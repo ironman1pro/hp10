@@ -1,3 +1,4 @@
+# Runs on GitHub Actions. Also startable from the site admin page (/admin/).
 # The "one button": Actions tab -> "Scrape a city" -> Run workflow.
 # Scrapes Google Maps for one city, saves the results, ranks them and adds new lists to the publishing queue.
 # Running it again for a city that is already live refreshes its ratings, phones and hours.
