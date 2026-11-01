@@ -309,7 +309,11 @@ export function pPro(b: Business): Page {
     `${b.name} earns its place with a ${rt} average from ${rv} reviews. The business is located in ${where}${opensWeekend(b.hours) ? ' and is open on weekends' : ''}.`,
   ][hash(b.id) % 3];
   const isSample = b.id.startsWith('sample-');
-  const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.name + ' ' + b.street + ', ' + city.name + ', ' + st.abbr + ' ' + b.zip) + (isSample ? '' : '&query_place_id=' + encodeURIComponent(b.id));
+  // Directions: Google's place ID pins the exact listing. Sample businesses don't exist on Google, so they use their coordinates.
+  const maps = 'https://www.google.com/maps/dir/?api=1&destination=' +
+    (isSample || !b.id.startsWith('ChIJ')
+      ? encodeURIComponent(b.lat && b.lng ? `${b.lat},${b.lng}` : `${b.street}, ${city.name}, ${st.abbr} ${b.zip}`)
+      : encodeURIComponent(`${b.name}, ${b.street}, ${city.name}, ${st.abbr} ${b.zip}`) + '&destination_place_id=' + encodeURIComponent(b.id));
   const rankHtml = ranks.map((r) =>
     `<li><a href="${href(listSegs(r.list))}">${medal(r.rank)}<span>#${r.rank} of the 10 best ${esc(s.low)} in ${esc(r.list.hood ? r.list.hood.name : 'all of ' + city.name)}</span></a></li>`).join('');
   const cats = b.categories.filter((c) => c && c !== b.category);

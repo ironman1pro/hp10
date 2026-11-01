@@ -389,7 +389,11 @@ document.addEventListener('click', (ev) => {
   if ((el = t.closest('[data-sheet]'))) { openFinder(el.dataset.sheet!); return; }
   if ((el = t.closest('[data-find]'))) { openFinder(el.dataset.find!); return; }
   if (t.closest('[data-search]')) return runSearch();
-  if ((el = t.closest('[data-tile]'))) { const s = el.dataset.tile!; SEL.cat = SEL.cat === s ? null : s; heroMsg(''); syncHome(); flash('sb-svc-field'); return; }
+  if ((el = t.closest('[data-tile]'))) {
+    const s = el.dataset.tile!; SEL.cat = SEL.cat === s ? null : s; heroMsg(''); syncHome(); flash('sb-svc-field');
+    if (SEL.cat) openFinder('place'); // picked a service: ask where right away
+    return;
+  }
   if (t.closest('#open-only')) { OPEN_ONLY = !OPEN_ONLY; applyOpenOnly(); return; }
   if (t.closest('[data-showall]')) { OPEN_ONLY = false; applyOpenOnly(); return; }
   if ((el = t.closest('[data-copy]'))) {
