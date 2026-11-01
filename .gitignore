@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+data/new-urls.txt
+queries.txt
+out/

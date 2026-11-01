@@ -1,0 +1,850 @@
+{
+ "states": [
+  {
+   "slug": "tx",
+   "name": "Texas",
+   "abbr": "TX",
+   "tz": "America/Chicago",
+   "cities": [
+    {
+     "slug": "austin",
+     "name": "Austin",
+     "areaCode": "512",
+     "aliases": [
+      "atx"
+     ],
+     "lat": 30.275,
+     "lng": -97.734,
+     "neighborhoods": [
+      {
+       "slug": "zilker",
+       "name": "Zilker",
+       "zips": [
+        "78704"
+       ],
+       "lat": 30.26,
+       "lng": -97.77
+      },
+      {
+       "slug": "hyde-park",
+       "name": "Hyde Park",
+       "zips": [
+        "78751"
+       ],
+       "lat": 30.306,
+       "lng": -97.729
+      },
+      {
+       "slug": "mueller",
+       "name": "Mueller",
+       "zips": [
+        "78723"
+       ],
+       "lat": 30.299,
+       "lng": -97.705
+      },
+      {
+       "slug": "east-austin",
+       "name": "East Austin",
+       "zips": [
+        "78702"
+       ],
+       "lat": 30.262,
+       "lng": -97.722
+      },
+      {
+       "slug": "travis-heights",
+       "name": "Travis Heights",
+       "zips": [
+        "78704"
+       ],
+       "lat": 30.247,
+       "lng": -97.744
+      }
+     ]
+    },
+    {
+     "slug": "houston",
+     "name": "Houston",
+     "areaCode": "713",
+     "aliases": [
+      "htx"
+     ],
+     "lat": 29.745,
+     "lng": -95.409,
+     "neighborhoods": [
+      {
+       "slug": "the-heights",
+       "name": "The Heights",
+       "zips": [
+        "77008"
+       ],
+       "lat": 29.798,
+       "lng": -95.398
+      },
+      {
+       "slug": "montrose",
+       "name": "Montrose",
+       "zips": [
+        "77006"
+       ],
+       "lat": 29.744,
+       "lng": -95.391
+      },
+      {
+       "slug": "midtown",
+       "name": "Midtown",
+       "zips": [
+        "77002"
+       ],
+       "lat": 29.74,
+       "lng": -95.378
+      },
+      {
+       "slug": "river-oaks",
+       "name": "River Oaks",
+       "zips": [
+        "77019"
+       ],
+       "lat": 29.756,
+       "lng": -95.417
+      },
+      {
+       "slug": "meyerland",
+       "name": "Meyerland",
+       "zips": [
+        "77096"
+       ],
+       "lat": 29.689,
+       "lng": -95.46
+      }
+     ]
+    },
+    {
+     "slug": "dallas",
+     "name": "Dallas",
+     "areaCode": "214",
+     "aliases": [
+      "dfw"
+     ],
+     "lat": 32.827,
+     "lng": -96.779,
+     "neighborhoods": [
+      {
+       "slug": "uptown",
+       "name": "Uptown",
+       "zips": [
+        "75204"
+       ],
+       "lat": 32.8,
+       "lng": -96.8
+      },
+      {
+       "slug": "lakewood",
+       "name": "Lakewood",
+       "zips": [
+        "75214"
+       ],
+       "lat": 32.816,
+       "lng": -96.748
+      },
+      {
+       "slug": "bishop-arts",
+       "name": "Bishop Arts",
+       "zips": [
+        "75208"
+       ],
+       "lat": 32.748,
+       "lng": -96.828
+      },
+      {
+       "slug": "lake-highlands",
+       "name": "Lake Highlands",
+       "zips": [
+        "75238"
+       ],
+       "lat": 32.884,
+       "lng": -96.717
+      },
+      {
+       "slug": "preston-hollow",
+       "name": "Preston Hollow",
+       "zips": [
+        "75225"
+       ],
+       "lat": 32.887,
+       "lng": -96.804
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "fl",
+   "name": "Florida",
+   "abbr": "FL",
+   "tz": "America/New_York",
+   "cities": [
+    {
+     "slug": "tampa",
+     "name": "Tampa",
+     "areaCode": "813",
+     "aliases": [
+      "tpa"
+     ],
+     "lat": 27.969,
+     "lng": -82.49,
+     "neighborhoods": [
+      {
+       "slug": "hyde-park",
+       "name": "Hyde Park",
+       "zips": [
+        "33606"
+       ],
+       "lat": 27.937,
+       "lng": -82.473
+      },
+      {
+       "slug": "seminole-heights",
+       "name": "Seminole Heights",
+       "zips": [
+        "33603"
+       ],
+       "lat": 27.993,
+       "lng": -82.462
+      },
+      {
+       "slug": "westchase",
+       "name": "Westchase",
+       "zips": [
+        "33626"
+       ],
+       "lat": 28.055,
+       "lng": -82.61
+      },
+      {
+       "slug": "channelside",
+       "name": "Channelside",
+       "zips": [
+        "33602"
+       ],
+       "lat": 27.945,
+       "lng": -82.448
+      },
+      {
+       "slug": "davis-islands",
+       "name": "Davis Islands",
+       "zips": [
+        "33606"
+       ],
+       "lat": 27.917,
+       "lng": -82.455
+      }
+     ]
+    },
+    {
+     "slug": "orlando",
+     "name": "Orlando",
+     "areaCode": "407",
+     "aliases": [
+      "orl"
+     ],
+     "lat": 28.505,
+     "lng": -81.365,
+     "neighborhoods": [
+      {
+       "slug": "college-park",
+       "name": "College Park",
+       "zips": [
+        "32804"
+       ],
+       "lat": 28.573,
+       "lng": -81.394
+      },
+      {
+       "slug": "thornton-park",
+       "name": "Thornton Park",
+       "zips": [
+        "32801"
+       ],
+       "lat": 28.542,
+       "lng": -81.368
+      },
+      {
+       "slug": "baldwin-park",
+       "name": "Baldwin Park",
+       "zips": [
+        "32814"
+       ],
+       "lat": 28.565,
+       "lng": -81.326
+      },
+      {
+       "slug": "lake-nona",
+       "name": "Lake Nona",
+       "zips": [
+        "32827"
+       ],
+       "lat": 28.397,
+       "lng": -81.244
+      },
+      {
+       "slug": "dr-phillips",
+       "name": "Dr. Phillips",
+       "zips": [
+        "32819"
+       ],
+       "lat": 28.45,
+       "lng": -81.492
+      }
+     ]
+    },
+    {
+     "slug": "miami",
+     "name": "Miami",
+     "areaCode": "305",
+     "aliases": [
+      "mia"
+     ],
+     "lat": 25.772,
+     "lng": -80.209,
+     "neighborhoods": [
+      {
+       "slug": "brickell",
+       "name": "Brickell",
+       "zips": [
+        "33131"
+       ],
+       "lat": 25.76,
+       "lng": -80.193
+      },
+      {
+       "slug": "coconut-grove",
+       "name": "Coconut Grove",
+       "zips": [
+        "33133"
+       ],
+       "lat": 25.728,
+       "lng": -80.243
+      },
+      {
+       "slug": "little-havana",
+       "name": "Little Havana",
+       "zips": [
+        "33135"
+       ],
+       "lat": 25.77,
+       "lng": -80.22
+      },
+      {
+       "slug": "wynwood",
+       "name": "Wynwood",
+       "zips": [
+        "33127"
+       ],
+       "lat": 25.801,
+       "lng": -80.199
+      },
+      {
+       "slug": "edgewater",
+       "name": "Edgewater",
+       "zips": [
+        "33137"
+       ],
+       "lat": 25.8,
+       "lng": -80.188
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "az",
+   "name": "Arizona",
+   "abbr": "AZ",
+   "tz": "America/Phoenix",
+   "cities": [
+    {
+     "slug": "phoenix",
+     "name": "Phoenix",
+     "areaCode": "602",
+     "aliases": [
+      "phx"
+     ],
+     "lat": 33.485,
+     "lng": -112.019,
+     "neighborhoods": [
+      {
+       "slug": "arcadia",
+       "name": "Arcadia",
+       "zips": [
+        "85018"
+       ],
+       "lat": 33.498,
+       "lng": -111.972
+      },
+      {
+       "slug": "ahwatukee",
+       "name": "Ahwatukee",
+       "zips": [
+        "85044"
+       ],
+       "lat": 33.328,
+       "lng": -111.984
+      },
+      {
+       "slug": "downtown-phoenix",
+       "name": "Downtown Phoenix",
+       "zips": [
+        "85004"
+       ],
+       "lat": 33.448,
+       "lng": -112.074
+      },
+      {
+       "slug": "desert-ridge",
+       "name": "Desert Ridge",
+       "zips": [
+        "85050"
+       ],
+       "lat": 33.675,
+       "lng": -111.975
+      },
+      {
+       "slug": "encanto",
+       "name": "Encanto",
+       "zips": [
+        "85007"
+       ],
+       "lat": 33.474,
+       "lng": -112.089
+      }
+     ]
+    },
+    {
+     "slug": "scottsdale",
+     "name": "Scottsdale",
+     "areaCode": "480",
+     "aliases": [],
+     "lat": 33.581,
+     "lng": -111.903,
+     "neighborhoods": [
+      {
+       "slug": "old-town",
+       "name": "Old Town",
+       "zips": [
+        "85251"
+       ],
+       "lat": 33.494,
+       "lng": -111.926
+      },
+      {
+       "slug": "mccormick-ranch",
+       "name": "McCormick Ranch",
+       "zips": [
+        "85258"
+       ],
+       "lat": 33.556,
+       "lng": -111.902
+      },
+      {
+       "slug": "north-scottsdale",
+       "name": "North Scottsdale",
+       "zips": [
+        "85255"
+       ],
+       "lat": 33.699,
+       "lng": -111.889
+      },
+      {
+       "slug": "gainey-ranch",
+       "name": "Gainey Ranch",
+       "zips": [
+        "85258"
+       ],
+       "lat": 33.577,
+       "lng": -111.896
+      }
+     ]
+    },
+    {
+     "slug": "tucson",
+     "name": "Tucson",
+     "areaCode": "520",
+     "aliases": [],
+     "lat": 32.219,
+     "lng": -110.918,
+     "neighborhoods": [
+      {
+       "slug": "sam-hughes",
+       "name": "Sam Hughes",
+       "zips": [
+        "85719"
+       ],
+       "lat": 32.232,
+       "lng": -110.942
+      },
+      {
+       "slug": "catalina-foothills",
+       "name": "Catalina Foothills",
+       "zips": [
+        "85718"
+       ],
+       "lat": 32.298,
+       "lng": -110.918
+      },
+      {
+       "slug": "armory-park",
+       "name": "Armory Park",
+       "zips": [
+        "85701"
+       ],
+       "lat": 32.216,
+       "lng": -110.966
+      },
+      {
+       "slug": "rita-ranch",
+       "name": "Rita Ranch",
+       "zips": [
+        "85747"
+       ],
+       "lat": 32.133,
+       "lng": -110.79
+      },
+      {
+       "slug": "barrio-viejo",
+       "name": "Barrio Viejo",
+       "zips": [
+        "85701"
+       ],
+       "lat": 32.215,
+       "lng": -110.973
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "nc",
+   "name": "North Carolina",
+   "abbr": "NC",
+   "tz": "America/New_York",
+   "cities": [
+    {
+     "slug": "charlotte",
+     "name": "Charlotte",
+     "areaCode": "704",
+     "aliases": [
+      "clt"
+     ],
+     "lat": 35.188,
+     "lng": -80.834,
+     "neighborhoods": [
+      {
+       "slug": "south-end",
+       "name": "South End",
+       "zips": [
+        "28203"
+       ],
+       "lat": 35.212,
+       "lng": -80.859
+      },
+      {
+       "slug": "dilworth",
+       "name": "Dilworth",
+       "zips": [
+        "28203"
+       ],
+       "lat": 35.208,
+       "lng": -80.848
+      },
+      {
+       "slug": "noda",
+       "name": "NoDa",
+       "zips": [
+        "28205"
+       ],
+       "lat": 35.247,
+       "lng": -80.809
+      },
+      {
+       "slug": "plaza-midwood",
+       "name": "Plaza Midwood",
+       "zips": [
+        "28205"
+       ],
+       "lat": 35.222,
+       "lng": -80.808
+      },
+      {
+       "slug": "ballantyne",
+       "name": "Ballantyne",
+       "zips": [
+        "28277"
+       ],
+       "lat": 35.053,
+       "lng": -80.847
+      }
+     ]
+    },
+    {
+     "slug": "raleigh",
+     "name": "Raleigh",
+     "areaCode": "919",
+     "aliases": [
+      "rdu"
+     ],
+     "lat": 35.834,
+     "lng": -78.675,
+     "neighborhoods": [
+      {
+       "slug": "five-points",
+       "name": "Five Points",
+       "zips": [
+        "27608"
+       ],
+       "lat": 35.801,
+       "lng": -78.644
+      },
+      {
+       "slug": "north-hills",
+       "name": "North Hills",
+       "zips": [
+        "27609"
+       ],
+       "lat": 35.837,
+       "lng": -78.642
+      },
+      {
+       "slug": "oakwood",
+       "name": "Oakwood",
+       "zips": [
+        "27601"
+       ],
+       "lat": 35.786,
+       "lng": -78.63
+      },
+      {
+       "slug": "brier-creek",
+       "name": "Brier Creek",
+       "zips": [
+        "27617"
+       ],
+       "lat": 35.91,
+       "lng": -78.784
+      }
+     ]
+    },
+    {
+     "slug": "durham",
+     "name": "Durham",
+     "areaCode": "919",
+     "aliases": [
+      "rdu"
+     ],
+     "lat": 35.969,
+     "lng": -78.931,
+     "neighborhoods": [
+      {
+       "slug": "trinity-park",
+       "name": "Trinity Park",
+       "zips": [
+        "27701"
+       ],
+       "lat": 36.009,
+       "lng": -78.903
+      },
+      {
+       "slug": "old-west-durham",
+       "name": "Old West Durham",
+       "zips": [
+        "27705"
+       ],
+       "lat": 36.007,
+       "lng": -78.92
+      },
+      {
+       "slug": "southpoint",
+       "name": "Southpoint",
+       "zips": [
+        "27713"
+       ],
+       "lat": 35.904,
+       "lng": -78.945
+      },
+      {
+       "slug": "hope-valley",
+       "name": "Hope Valley",
+       "zips": [
+        "27707"
+       ],
+       "lat": 35.956,
+       "lng": -78.955
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "ga",
+   "name": "Georgia",
+   "abbr": "GA",
+   "tz": "America/New_York",
+   "cities": [
+    {
+     "slug": "atlanta",
+     "name": "Atlanta",
+     "areaCode": "404",
+     "aliases": [
+      "atl"
+     ],
+     "lat": 33.784,
+     "lng": -84.368,
+     "neighborhoods": [
+      {
+       "slug": "midtown",
+       "name": "Midtown",
+       "zips": [
+        "30308"
+       ],
+       "lat": 33.781,
+       "lng": -84.383
+      },
+      {
+       "slug": "buckhead",
+       "name": "Buckhead",
+       "zips": [
+        "30305"
+       ],
+       "lat": 33.84,
+       "lng": -84.38
+      },
+      {
+       "slug": "virginia-highland",
+       "name": "Virginia-Highland",
+       "zips": [
+        "30306"
+       ],
+       "lat": 33.781,
+       "lng": -84.353
+      },
+      {
+       "slug": "inman-park",
+       "name": "Inman Park",
+       "zips": [
+        "30307"
+       ],
+       "lat": 33.757,
+       "lng": -84.352
+      },
+      {
+       "slug": "old-fourth-ward",
+       "name": "Old Fourth Ward",
+       "zips": [
+        "30312"
+       ],
+       "lat": 33.763,
+       "lng": -84.372
+      }
+     ]
+    },
+    {
+     "slug": "savannah",
+     "name": "Savannah",
+     "areaCode": "912",
+     "aliases": [
+      "sav"
+     ],
+     "lat": 32.046,
+     "lng": -81.065,
+     "neighborhoods": [
+      {
+       "slug": "historic-district",
+       "name": "Historic District",
+       "zips": [
+        "31401"
+       ],
+       "lat": 32.076,
+       "lng": -81.091
+      },
+      {
+       "slug": "ardsley-park",
+       "name": "Ardsley Park",
+       "zips": [
+        "31405"
+       ],
+       "lat": 32.045,
+       "lng": -81.095
+      },
+      {
+       "slug": "starland",
+       "name": "Starland",
+       "zips": [
+        "31401"
+       ],
+       "lat": 32.06,
+       "lng": -81.099
+      },
+      {
+       "slug": "wilmington-island",
+       "name": "Wilmington Island",
+       "zips": [
+        "31410"
+       ],
+       "lat": 32.003,
+       "lng": -80.974
+      }
+     ]
+    },
+    {
+     "slug": "augusta",
+     "name": "Augusta",
+     "areaCode": "706",
+     "aliases": [
+      "ags"
+     ],
+     "lat": 33.484,
+     "lng": -82.031,
+     "neighborhoods": [
+      {
+       "slug": "summerville",
+       "name": "Summerville",
+       "zips": [
+        "30904"
+       ],
+       "lat": 33.48,
+       "lng": -82.015
+      },
+      {
+       "slug": "downtown-augusta",
+       "name": "Downtown Augusta",
+       "zips": [
+        "30901"
+       ],
+       "lat": 33.474,
+       "lng": -81.967
+      },
+      {
+       "slug": "west-augusta",
+       "name": "West Augusta",
+       "zips": [
+        "30907"
+       ],
+       "lat": 33.49,
+       "lng": -82.09
+      },
+      {
+       "slug": "national-hills",
+       "name": "National Hills",
+       "zips": [
+        "30909"
+       ],
+       "lat": 33.493,
+       "lng": -82.05
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>HomePros10</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout concept: "fill in the blanks". The whole site is one sentence, I need [a plumber] in [Zilker], with tape-yellow blanks you tap to change. Lists are calm ranked rows with one big Call button. */
+:root{
+  --bg:#F4F5F2;
+  --surface:#FFFFFF;
+  --soft:#EAEDE8;
+  --ink:#14212B;
+  --muted:#56646C;
+  --line:#D8DDD9;
+  --edge:#14212B;
+  --accent:#FFC400;
+  --accent-soft:#FFF1B8;
+  --accent-ink:#14212B;
+  --link:#0B5C6B;
+  --star:#E5A200;
+  --silver:#CDD6DB;
+  --bronze:#E6AA72;
+  --good:#17633A; --good-bg:#DAF1E0;
+  --warn:#8A3B0C; --warn-bg:#F8E3D4;
+  --ph1:#D9E6EA; --ph2:#DDE7E1; --ph3:#E1E3EE; --ph4:#E6E4D8;
+  --scrim:rgba(10,16,20,.55);
+  --on-hero:#FFFFFF;
+  --foot-bg:#14212B; --foot-fg:#C9D3D8; --foot-head:#FFFFFF; --foot-mute:#8FA0A9; --foot-line:#2B3B45;
+  --font-display:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Public Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-data:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1418; --surface:#152026; --soft:#1C2A31; --ink:#EAF0F1; --muted:#9DADB4;
+    --line:#2A3A43; --edge:#4D6470; --accent:#FFC92E; --accent-soft:#3A3214; --accent-ink:#14212B; --link:#74C7D8;
+    --star:#FFC92E; --silver:#A9B8C0; --bronze:#D29560;
+    --good:#7FD6A0; --good-bg:#183526; --warn:#F2A877; --warn-bg:#3A2416;
+    --ph1:#1B2C33; --ph2:#1E2E2B; --ph3:#252A3A; --ph4:#2C2A22;
+    --scrim:rgba(0,0,0,.65);
+    --foot-bg:#080D10; --foot-fg:#B9C6CC; --foot-head:#FFFFFF; --foot-mute:#7E909A; --foot-line:#1E2B33;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1418; --surface:#152026; --soft:#1C2A31; --ink:#EAF0F1; --muted:#9DADB4;
+  --line:#2A3A43; --edge:#4D6470; --accent:#FFC92E; --accent-soft:#3A3214; --accent-ink:#14212B; --link:#74C7D8;
+  --star:#FFC92E; --silver:#A9B8C0; --bronze:#D29560;
+  --good:#7FD6A0; --good-bg:#183526; --warn:#F2A877; --warn-bg:#3A2416;
+  --ph1:#1B2C33; --ph2:#1E2E2B; --ph3:#252A3A; --ph4:#2C2A22;
+  --scrim:rgba(0,0,0,.65);
+  --foot-bg:#080D10; --foot-fg:#B9C6CC; --foot-head:#FFFFFF; --foot-mute:#7E909A; --foot-line:#1E2B33;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+svg{flex:none}
+.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.narrow{max-width:820px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretch:74%}
+
+/* preview band + header */
+.preview-band{background:var(--ink);color:var(--bg);font:400 12px/1.4 var(--font-data);padding-block:7px}
+.preview-band .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.seo-toggle{background:transparent;color:var(--bg);border:1px solid var(--bg);border-radius:4px;padding:4px 8px;font:500 12px var(--font-data);cursor:pointer}
+.seo-toggle[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.logo{font-size:1.6rem;line-height:1;color:var(--ink);text-decoration:none}
+.ten{background:var(--accent);color:var(--accent-ink);padding:0 .14em;border-radius:3px}
+.logo .ten{margin-left:.08em}
+.find-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--font-body);cursor:pointer}
+.find-btn:hover{border-color:var(--edge)}
+.find-btn svg{width:18px;height:18px}
+
+/* the sentence */
+.home{padding-block:34px 10px}
+.kicker{font:500 12px/1.3 var(--font-data);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 14px}
+.sentence{font-family:var(--font-display);font-weight:800;font-stretch:74%;font-size:clamp(2.3rem,7.4vw,5.2rem);line-height:1.12;margin:0;text-wrap:balance}
+.blank{display:inline-flex;align-items:center;justify-content:flex-start;gap:.12em;font:inherit;color:var(--accent-ink);background:var(--accent);border:0;border-bottom:.08em solid var(--edge);border-radius:.14em;padding:0 .18em;margin:.04em 0;cursor:pointer;line-height:1.08;text-align:left;vertical-align:baseline}
+.blank svg{width:.5em;height:.5em;stroke-width:3}
+.blank.empty{background:var(--accent-soft);color:var(--muted);border-bottom-style:dashed;font-weight:700}
+.blank:hover{filter:brightness(.97)}
+.sentence-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:26px}
+.go{display:inline-flex;align-items:center;gap:10px;min-height:60px;padding:12px 26px;border-radius:14px;border:2px solid var(--edge);background:var(--ink);color:var(--bg);font:700 1.15rem var(--font-body);cursor:pointer;text-decoration:none}
+.go svg{width:22px;height:22px}
+.go:hover{background:var(--accent);color:var(--accent-ink)}
+.textbtn{background:none;border:0;padding:8px 2px;min-height:44px;color:var(--muted);font:600 15px var(--font-body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.textbtn:hover{color:var(--ink)}
+.tiphint{color:var(--muted);font-size:15px;margin:10px 0 0}
+
+/* photo hero with search bar */
+.hero{position:relative;margin-top:8px}
+.hero-img{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;max-width:100%}
+.hero-in{padding-top:18px}
+.hero h1{font-size:clamp(2.3rem,6.4vw,4.4rem);line-height:1;margin:0 0 8px;text-wrap:balance}
+.hero-sub{font-size:1.1rem;color:var(--muted);margin:0 0 18px}
+@media (min-width:820px){
+  .hero{min-height:540px;display:flex;align-items:flex-end;border-radius:22px}
+  .hero-img{position:absolute;inset:0;aspect-ratio:auto;border-radius:22px}
+  .hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,16,20,.82) 0%,rgba(10,16,20,.55) 42%,rgba(10,16,20,0) 72%),linear-gradient(0deg,rgba(10,16,20,.55),rgba(10,16,20,0) 45%)}
+  .hero-in{position:relative;z-index:2;padding:40px;max-width:820px}
+  .hero h1,.hero .hero-sub{color:var(--on-hero)}
+  .hero .hero-sub{opacity:.9}
+}
+.searchbar{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,1.3fr) auto;align-items:stretch;background:var(--surface);color:var(--ink);border:2px solid var(--edge);border-radius:18px;box-shadow:5px 5px 0 var(--edge);padding:6px;gap:6px}
+.sb-field{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border-radius:12px;background:transparent;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;width:100%}
+.sb-field:hover,.sb-field:focus-within{background:var(--soft)}
+.sb-field>svg{width:22px;height:22px;color:var(--muted)}
+.sb-field .sb-txt{display:grid;min-width:0;flex:1}
+.sb-field small{white-space:nowrap;font:500 11px/1.2 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.sb-field b{font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-field b.ph{color:var(--muted);font-weight:500}
+.sb-field .chev{width:18px;height:18px;color:var(--muted)}
+.sb-field input{border:0;background:transparent;padding:0;margin:0;font:600 1.08rem var(--font-body);color:var(--ink);width:100%;min-width:0;outline:none}
+.sb-field input::placeholder{color:var(--muted);font-weight:500}
+.sb-field:focus-within{outline:3px solid var(--link);outline-offset:0}
+.sb-div{position:relative}
+.sb-div::before{content:"";position:absolute;left:-4px;top:14px;bottom:14px;width:1px;background:var(--line)}
+.sb-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:0 26px;border-radius:12px;border:2px solid var(--edge);background:var(--accent);color:var(--accent-ink);font:700 1.1rem var(--font-body);cursor:pointer}
+.sb-go svg{width:22px;height:22px}
+.sb-go:hover{filter:brightness(.96)}
+.sb-list{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 10px);margin:0;padding:6px;list-style:none;background:var(--surface);border:2px solid var(--edge);border-radius:14px;box-shadow:4px 4px 0 var(--edge);max-height:360px;overflow:auto;cursor:default}
+.sb-list li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.sb-list li svg{width:20px;height:20px;color:var(--muted)}
+.sb-list li div{display:grid;min-width:0}
+.sb-list li b{font-size:16px}
+.sb-list li small{color:var(--muted);font-size:14px;text-transform:none;letter-spacing:0;font-family:var(--font-body)}
+.sb-list li.on{background:var(--soft)}
+.sb-list .lab{font:500 11px/1 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 12px 4px;cursor:default}
+.sb-list .miss{color:var(--warn);font-weight:600;cursor:default;display:block}
+.sb-msg{margin:12px 0 0;font-weight:600;background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:12px;max-width:640px}
+.sb-under{display:flex;align-items:center;gap:14px;margin-top:10px}
+@media (min-width:820px){.sb-under .textbtn{color:var(--on-hero)}}
+@media (max-width:819px){
+  .searchbar{grid-template-columns:minmax(0,1fr);padding:8px}
+  .sb-div::before{left:12px;right:12px;top:-4px;bottom:auto;width:auto;height:1px}
+  .sb-go{min-height:58px}
+}
+/* search bar v2 */
+.sb-svcwrap{padding:0;cursor:default}
+.sb-trigger{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:64px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:12px}
+.sb-trigger:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.sb-ico{display:grid;place-items:center;width:22px;height:22px;color:var(--muted);flex:none}
+.sb-ico svg{width:22px;height:22px}
+.sb-svcwrap .sb-ico{color:var(--ink)}
+.sb-x{width:32px;height:32px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;margin-right:4px}
+.sb-x:hover{background:var(--line)}
+.sb-x svg{width:16px;height:16px}
+.sb-x[hidden]{display:none!important}
+.sb-field.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.sb-field.flash{animation:none}}
+.sb-list,.sheet-list{list-style:none}
+.sb-list .opt,.sheet-list .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:52px}
+.sb-list .opt>svg,.sheet-list .opt>svg{width:20px;height:20px;color:var(--muted);flex:none}
+.opt div{display:grid;min-width:0;flex:1}
+.opt b{font-size:16px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt small{color:var(--muted);font-size:14px;text-transform:none;letter-spacing:0;font-family:var(--font-body);white-space:normal}
+.opt small.err{color:var(--warn);font-weight:600}
+.opt mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px;font-weight:800}
+.opt.on,.opt:hover{background:var(--soft)}
+.opt.loc>svg{color:var(--link)}
+.opt.loc b{color:var(--link)}
+.opt .go-ico{width:18px;height:18px;color:var(--muted);flex:none}
+.sb-list .lab,.sheet-list .lab{font:500 11px/1 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:12px 12px 6px;list-style:none}
+.sb-list .miss,.sheet-list .miss{background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:14px;border-radius:10px;padding:10px 12px;margin:4px 0;list-style:none}
+.svc-menu{max-height:420px}
+.svc-opt .thumb{width:56px;height:38px;border-radius:8px;overflow:hidden;flex:none;display:block}
+.svc-opt .thumb .photo-slot>svg{width:50%}
+.svc-opt .thumb .tag-photo{display:none}
+.svc-opt.sel b{font-weight:800}
+.svc-opt .sel-ico{width:20px;height:20px;color:var(--good);flex:none}
+.sheet-list{margin:0;padding:0}
+.big-input .in-x{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.big-input .in-x svg{position:static;transform:none;width:16px;height:16px}
+.big-input input{padding-right:52px}
+
+/* popup steps */
+.sheet-head{align-items:flex-start}
+.sheet-ttl{flex:1;min-width:0}
+.sheet-ttl h2{font-size:1.55rem;line-height:1.1;margin:2px 0 2px}
+.sheet-ttl p{margin:0;color:var(--muted);font-size:14px}
+.sb-placewrap{}
+.sheet .pic-tile{position:relative}
+.sheet .pic-tile.on{border-color:var(--edge);box-shadow:3px 3px 0 var(--edge)}
+@media (prefers-reduced-motion:no-preference){
+  dialog.sheet[open] .sheet-in{animation:sheetIn .2s ease-out}
+  dialog.sheet[open]::backdrop{animation:fadeIn .2s ease-out}
+  dialog.sheet.closing .sheet-in{animation:sheetOut .16s ease-in forwards}
+  dialog.sheet.closing::backdrop{animation:fadeOut .16s ease-in forwards}
+  .anim-fwd{animation:stepFwd .22s ease-out}
+  .anim-back{animation:stepBack .22s ease-out}
+}
+@keyframes sheetIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sheetOut{to{transform:translateY(16px);opacity:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes stepFwd{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes stepBack{from{transform:translateX(-28px);opacity:0}to{transform:none;opacity:1}}
+.area-list button.opt{width:100%;border:0;background:transparent;font:inherit;text-align:left;color:var(--ink)}
+.area-list .opt.all{border:2px solid var(--edge);background:var(--accent-soft);margin-bottom:6px}
+.area-list .opt.all:hover,.area-list .opt.all:focus-visible{background:var(--accent-soft);filter:brightness(.98)}
+.area-list .opt.sel b{font-weight:800}
+.area-list .opt .sel-ico{width:20px;height:20px;color:var(--good);flex:none}
+.area-list .opt:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.narrow-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 18px}
+.narrow-lbl{font-weight:600;color:var(--muted);font-size:15px}
+.narrow-row .chip{min-height:42px;padding:6px 14px;font-size:14.5px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on svg{color:var(--bg)}
+/* picture tiles as search shortcuts */
+.pic-tile .pic{position:relative}
+.pic-tile .tick{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);display:none;place-items:center;z-index:2}
+.pic-tile .tick svg{width:18px;height:18px}
+.pic-tile.on .tick{display:grid}
+.pic-tile.on{border-color:var(--edge);box-shadow:3px 3px 0 var(--edge)}
+
+/* floating summary bar */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+.dock-in{pointer-events:auto;max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);padding:8px}
+.dock-chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px var(--font-body);cursor:pointer;min-width:0;flex:1 1 auto}
+.dock-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-chip svg{width:18px;height:18px;flex:none}
+.dock-chip.empty{border-style:dashed;color:var(--muted);font-weight:600}
+.dock-chip:hover{border-color:var(--edge)}
+.dock-in-word{color:var(--muted);font-weight:600}
+.dock-go{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px;border-radius:12px;border:2px solid var(--edge);background:var(--accent);color:var(--accent-ink);font:700 15px var(--font-body);cursor:pointer;white-space:nowrap;flex:none}
+.dock-go svg{width:18px;height:18px}
+.dock-space{height:96px}
+@media (max-width:560px){
+  .dock-in{flex-wrap:wrap}
+  .dock-in-word{display:none}
+  .dock-chip{flex:1 1 40%}
+  .dock-go{flex:1 1 100%;justify-content:center}
+  .dock-space{height:150px}
+}
+@media (prefers-reduced-motion:no-preference){.dock-in{animation:dockin .2s ease-out}}
+@keyframes dockin{from{transform:translateY(12px);opacity:.4}to{transform:none;opacity:1}}
+.biz-photo{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:21/9;max-width:100%;margin:6px 0 4px}
+.photo-note{font-size:13px;color:var(--muted);margin:0 0 20px}
+@media (max-width:640px){.biz-photo{aspect-ratio:16/9}}
+
+/* picture tiles */
+.section{padding-block:30px 6px}
+.section>h2{font-size:clamp(1.4rem,3vw,1.75rem);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+.section>.hint{color:var(--muted);margin:-8px 0 14px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:780px){.pics{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pic-tile{display:flex;flex-direction:column;background:var(--surface);border:2px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none;text-align:left;font:inherit;cursor:pointer;padding:0;min-width:0}
+.pic-tile .pic{display:block;aspect-ratio:3/2;width:100%}
+.pic-tile .txt{display:grid;gap:1px;padding:9px 12px 11px}
+.pic-tile b{font-size:1.02rem;line-height:1.2}
+.pic-tile small{color:var(--muted);font-size:13.5px;line-height:1.35}
+.pic-tile:hover{border-color:var(--edge)}
+.pic-tile.on{border-color:var(--edge);box-shadow:3px 3px 0 var(--edge)}
+@media (prefers-reduced-motion:no-preference){.pic-tile,.chip,.place-btn,.row{transition:border-color .12s,box-shadow .12s}}
+
+.photo-slot{position:relative;overflow:hidden;display:grid;place-items:center;height:100%;width:100%;color:var(--ink);background:linear-gradient(135deg,var(--ph1),var(--ph3))}
+.photo-slot.v1{background:linear-gradient(135deg,var(--ph2),var(--ph1))}
+.photo-slot.v2{background:linear-gradient(135deg,var(--ph3),var(--ph4))}
+.photo-slot.v3{background:linear-gradient(135deg,var(--ph4),var(--ph2))}
+.photo-slot>svg{width:30%;max-width:60px;height:auto;opacity:.3}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag-photo{position:absolute;left:8px;bottom:7px;font:500 10px/1 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+.pic-tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:4px;align-content:start}
+.steps .s-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.steps .s-ico{width:56px;height:56px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;border:2px solid var(--edge)}
+.steps .s-ico svg{width:28px;height:28px}
+.steps .s-n{font:800 2.6rem/1 var(--font-display);font-stretch:62%;color:var(--line)}
+.steps b{font-size:1.15rem}
+.steps .t{color:var(--muted);font-size:15px}
+
+/* chips + places */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 16px;border:2px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font:600 15px var(--font-body);cursor:pointer}
+.chip svg{width:18px;height:18px;color:var(--muted)}
+.chip:hover{border-color:var(--edge)}
+.place-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.place-btn{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:68px;background:var(--surface);border:2px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font:inherit;text-align:left;cursor:pointer;width:100%}
+.place-btn:hover{border-color:var(--edge)}
+.place-btn .ico{width:40px;height:40px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none}
+.place-btn .ico svg{width:22px;height:22px}
+.place-btn span{display:grid;min-width:0}
+.place-btn b{font-size:1.05rem;line-height:1.25}
+.place-btn small{color:var(--muted);font-size:14px}
+
+.facts3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.facts3 li{display:flex;gap:12px;align-items:flex-start}
+.facts3 .ico{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.facts3 .ico svg{width:20px;height:20px}
+.facts3 b{display:block}
+.facts3 span{color:var(--muted);font-size:15px}
+
+/* page heads */
+.back{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--ink);font-weight:600;text-decoration:none;min-height:44px}
+.back:hover{text-decoration:underline}
+.back svg{width:18px;height:18px}
+.page-head{padding-block:10px 18px}
+h1.title{font-size:clamp(2rem,5.4vw,3.3rem);line-height:1.08;margin:0;text-wrap:balance}
+h1.title .blank{font-size:1em}
+.lead{font-size:1.08rem;color:var(--muted);max-width:56ch;margin:10px 0 0}
+
+/* list */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:4px 0 14px}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:6px 16px 6px 6px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--font-body);cursor:pointer}
+.switch .track{width:46px;height:28px;border-radius:999px;background:var(--soft);border:2px solid var(--line);position:relative;flex:none}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted)}
+.switch[aria-checked="true"]{border-color:var(--edge)}
+.switch[aria-checked="true"] .track{background:var(--good);border-color:var(--good)}
+.switch[aria-checked="true"] .track::after{left:20px;background:var(--surface)}
+@media (prefers-reduced-motion:no-preference){.switch .track::after{transition:left .15s}}
+.count{color:var(--muted);font-size:15px}
+.notice{display:flex;gap:12px;align-items:flex-start;background:var(--accent-soft);border:2px solid var(--edge);border-radius:14px;padding:14px 16px;margin:0 0 16px}
+.notice svg{width:22px;height:22px;margin-top:2px}
+.notice p{margin:0}
+
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 16px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.row.r1{border-color:var(--edge);box-shadow:4px 4px 0 var(--edge)}
+.medal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 1.5rem/1 var(--font-display);font-stretch:70%;background:var(--surface);color:var(--ink);border:2px solid var(--edge);flex:none}
+.medal.m1{background:var(--accent);color:var(--accent-ink)}
+.medal.m2{background:var(--silver);color:var(--accent-ink)}
+.medal.m3{background:var(--bronze);color:var(--accent-ink)}
+.row h2{font-size:1.4rem;line-height:1.12;margin:0 0 4px}
+.row h2 a{color:var(--ink);text-decoration:none}
+.row h2 a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.stars{position:relative;display:inline-block;font-size:18px;line-height:1;letter-spacing:1px;color:var(--line)}
+.stars::before{content:"★★★★★"}
+.stars i{position:absolute;inset:0 auto 0 0;overflow:hidden;white-space:nowrap;color:var(--star);font-style:normal}
+.stars i::before{content:"★★★★★"}
+.status{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.status.open{background:var(--good-bg);color:var(--good)}
+.status.closed{background:var(--warn-bg);color:var(--warn)}
+.status.always{background:var(--accent);color:var(--accent-ink)}
+.call{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 18px;border-radius:12px;border:2px solid var(--edge);background:var(--accent);color:var(--accent-ink);text-decoration:none;font:700 16px var(--font-body);white-space:nowrap}
+.call svg{width:20px;height:20px}
+.call:hover{filter:brightness(.96)}
+.call small{font:500 14px var(--font-data)}
+.details{font-size:14px;font-weight:600;color:var(--link)}
+@media (max-width:640px){
+  .row{grid-template-columns:auto minmax(0,1fr);padding:14px}
+  .row .call{grid-column:1/-1}
+  .row h2{font-size:1.25rem}
+}
+.no-open{background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:24px;text-align:center}
+.no-open b{font-size:1.1rem}
+.no-open p{margin:6px 0 14px;color:var(--muted)}
+
+.more{margin-top:44px;border-top:2px solid var(--ink)}
+.more h2{font-size:1.4rem;line-height:1.1;margin:28px 0 10px}
+.more>p{max-width:66ch;margin:0 0 10px}
+.fold{border:2px solid var(--line);border-radius:14px;background:var(--surface);margin-top:12px}
+.fold>summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:48px}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:540px}
+th,td{padding:10px 14px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+th{font:500 11px/1.3 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--soft)}
+td.num{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+td a{color:var(--ink);font-weight:600}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:700}
+.faq p{margin:8px 0 0;color:var(--muted)}
+.crumbs{font-size:14px;color:var(--muted);padding-block:28px 40px}
+.crumbs a{color:var(--muted)}
+
+/* business page */
+.biz{display:grid;gap:12px;padding-block:6px 20px}
+.biz h1{font-size:clamp(2rem,5.4vw,3.2rem);line-height:1.05;margin:0}
+.biz-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 18px;border-radius:12px;border:2px solid var(--edge);background:var(--surface);color:var(--ink);text-decoration:none;font:700 16px var(--font-body);cursor:pointer}
+.btn svg{width:20px;height:20px}
+.btn:hover{background:var(--soft)}
+@media (max-width:640px){.biz-actions>*{flex:1 1 40%}.biz-actions .call{flex-basis:100%}}
+.gallery{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:repeat(2,130px);gap:8px;margin:6px 0 22px}
+.gallery .photo-slot{border-radius:12px}
+.gallery .photo-slot:first-child{grid-row:span 2}
+@media (max-width:640px){.gallery{grid-template-columns:1fr 1fr;grid-template-rows:190px 100px}.gallery .photo-slot:first-child{grid-column:1/-1;grid-row:auto}}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0 0 8px;padding:0;list-style:none}
+.info li{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.info .lbl{display:flex;align-items:center;gap:8px;font:500 11px/1 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.info .lbl svg{width:16px;height:16px}
+.info b{display:block}
+.info span{color:var(--muted);font-size:15px}
+.ranks{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ranks a{display:flex;align-items:center;gap:14px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600}
+.ranks a:hover{border-color:var(--edge)}
+.ranks .medal{width:40px;height:40px;font-size:1.25rem}
+.services{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.services li{padding:8px 14px;border-radius:999px;background:var(--surface);border:2px solid var(--line);font-weight:600;font-size:15px}
+
+.citycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.citycard{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.citycard h3{font-size:1.35rem;margin:0}
+.mini{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;padding:6px 0}
+.mini .medal{width:36px;height:36px;font-size:1.15rem}
+.mini b{flex:1;min-width:0}
+.mini:hover b{text-decoration:underline}
+
+/* sheet (dialog) */
+dialog.sheet{border:0;padding:0;margin:auto;width:min(760px,calc(100% - 24px));max-height:calc(100% - 48px);border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 2px var(--edge),6px 6px 0 var(--edge);overflow:hidden}
+dialog.sheet::backdrop{background:var(--scrim)}
+.sheet-in{display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 10px 20px}
+.sheet-head h2{font-size:1.6rem;line-height:1.1;margin:0}
+.x{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.x:hover{border-color:var(--edge)}
+.x svg{width:20px;height:20px}
+.sheet-body{padding:6px 20px 22px;overflow:auto}
+.sheet .pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:700px){.sheet .pics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sheet .pic-tile .pic{aspect-ratio:16/9}
+.big-input{position:relative;margin-bottom:14px}
+.big-input svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:24px;height:24px;color:var(--ink);pointer-events:none}
+.big-input input{width:100%;min-height:62px;padding:12px 16px 12px 52px;border:2px solid var(--edge);border-radius:14px;background:var(--bg);color:var(--ink);font:500 1.15rem var(--font-body)}
+.big-input input::placeholder{color:var(--muted)}
+.results{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.results .place-btn{min-height:62px}
+.results li:first-child .place-btn{border-color:var(--edge)}
+.res-label{font:500 11px/1 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 10px}
+.nomatch{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 6px;font-weight:600}
+@media (max-width:640px){
+  dialog.sheet{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92%;box-shadow:0 -2px 0 var(--edge)}
+  .sheet-in{max-height:92vh}
+  .sheet-body{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
+
+/* SEO details panel */
+.seo{background:var(--soft);border:1px dashed var(--edge);border-radius:8px;padding:14px 16px;margin-top:14px;font-size:13px}
+.seo-top{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:10px}
+.seo .url{font:500 14px/1.4 var(--font-data);overflow-wrap:anywhere}
+.seo dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 14px;margin:0}
+.seo dt{font:500 11px/1.7 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.seo dd{margin:0;overflow-wrap:anywhere}
+.seo .cnt{color:var(--muted);font-family:var(--font-data);font-size:12px}
+.seo details{margin-top:10px}
+.seo summary{cursor:pointer;font-weight:600}
+.seo pre{overflow-x:auto;background:var(--surface);padding:10px;border:1px solid var(--line);border-radius:4px;font:12px/1.5 var(--font-data);margin:8px 0 0;max-height:320px}
+.seo .note{margin:10px 0 0;color:var(--muted)}
+.seo .tbl-wrap{margin:12px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.seo table{min-width:520px;font-size:13px}
+.pill{display:inline-block;font:500 11px/1 var(--font-data);padding:4px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em}
+.pill.ok{background:var(--good-bg);color:var(--good)}
+.pill.no{background:var(--warn-bg);color:var(--warn)}
+@media (max-width:620px){.seo dl{grid-template-columns:minmax(0,1fr);gap:2px}.seo dd{margin-bottom:8px}}
+
+/* footer */
+.site-foot{background:var(--foot-bg);color:var(--foot-fg);border-top:1px solid var(--line);margin-top:56px;padding-block:44px 0;font-size:15px}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.1fr);gap:32px 28px;padding-bottom:36px}
+@media (max-width:900px){.foot-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:560px){.foot-grid{grid-template-columns:minmax(0,1fr)}}
+.foot-logo{color:var(--foot-head);font-size:1.7rem}
+.foot-brand p{color:var(--foot-fg);margin:12px 0 16px;max-width:30ch}
+.foot-find{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:700 15px var(--font-body);cursor:pointer}
+.foot-find svg{width:18px;height:18px}
+.foot-find:hover{filter:brightness(.95)}
+.foot-brand .foot-stat{font:500 12px/1.4 var(--font-data);color:var(--foot-mute);text-transform:uppercase;letter-spacing:.06em;margin-top:16px}
+.foot-col h2{font:500 12px/1.3 var(--font-data);text-transform:uppercase;letter-spacing:.1em;color:var(--foot-mute);margin:0 0 14px}
+.foot-col .foot-h2b{margin-top:22px}
+.foot-col p{margin:0 0 10px;color:var(--foot-fg);max-width:34ch}
+.foot-col .sel{color:var(--foot-head);font-weight:600;user-select:all;overflow-wrap:anywhere}
+.foot-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+@media (max-width:560px){.foot-list.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foot-list a,.foot-places a{display:inline-block;padding:5px 0;color:var(--foot-fg);text-decoration:none}
+.foot-list a:hover,.foot-places a:hover{color:var(--foot-head);text-decoration:underline;text-underline-offset:3px}
+#foot-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.foot-state a.st{color:var(--foot-head);font-weight:700;padding:0 0 2px}
+.foot-state ul{list-style:none;margin:0;padding:0}
+.foot-state ul a{padding:3px 0;font-size:14px}
+.foot-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-top:1px solid var(--foot-line);padding-block:18px calc(22px + env(safe-area-inset-bottom,0px));font-size:13.5px;color:var(--foot-mute)}
+.foot-top{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--foot-line);background:transparent;color:var(--foot-head);font:600 13.5px var(--font-body);cursor:pointer}
+.foot-top svg{width:16px;height:16px}
+.foot-top:hover{border-color:var(--foot-head)}
+.site-foot a:focus-visible,.site-foot button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+
+
+<div class="preview-band"><div class="wrap">
+  <span>Design preview. All businesses, ratings and phone numbers are sample data.</span>
+  <button class="seo-toggle" id="seo-toggle" type="button" aria-pressed="false">SEO details: off</button>
+</div></div>
+
+<header class="wrap head">
+  <a class="logo" href="#home" aria-label="HomePros10 home">HomePros<span class="ten">10</span></a>
+  <button class="find-btn" type="button" data-sheet="place" id="head-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Change area</button>
+</header>
+
+<main id="app"></main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+
+<footer class="site-foot" aria-label="Site footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo foot-logo" href="#home" aria-label="HomePros10 home">HomePros<span class="ten">10</span></a>
+        <p>The 10 best-rated home pros in every neighborhood. Pick a service, pick your area, call.</p>
+        <button type="button" class="foot-find" data-find="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Find a pro</button>
+        <p class="foot-stat" id="foot-stat"></p>
+      </div>
+      <nav class="foot-col" aria-label="Services"><h2>Services</h2><ul class="foot-list two" id="foot-cats"></ul></nav>
+      <nav class="foot-col foot-places" aria-label="Places"><h2>Places</h2><div id="foot-states"></div></nav>
+      <div class="foot-col"><h2>How we rank</h2>
+        <p>Each list is ranked by Google star rating, weighted by the number of reviews, so a 4.9 with 400 reviews beats a 5.0 with 8.</p>
+        <p>Phone numbers, hours and addresses are checked every few months.</p>
+        <h2 class="foot-h2b">Own a business?</h2>
+        <p>To fix your details, email <span class="sel">fixes@homepros10.com</span></p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 HomePros10</span>
+      <span>Ratings and review counts come from Google Maps.</span>
+      <span>Sample data for design review.</span>
+      <button type="button" class="foot-top" id="foot-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SITE='yoursite.com', CHECKED='Nov 1, 2026', MONTH='Nov 2026';
+
+/* Real photos: put an image URL next to each key. Empty = designed placeholder.
+   Business cards fall back to their category photo until the business has its own. */
+const PHOTOS={
+  hero:'images/home-service-pro-greeting-homeowner.webp',
+  plumbers:'images/plumber-fixing-kitchen-sink.webp',
+  electricians:'images/electrician-testing-electrical-panel.webp',
+  hvac:'images/hvac-technician-servicing-ac-unit.webp',
+  roofers:'images/roofer-installing-shingles.webp',
+  landscapers:'images/landscaper-mowing-lawn.webp',
+  'house-cleaners':'images/house-cleaner-cleaning-kitchen.webp',
+  painters:'images/house-painter-painting-living-room.webp',
+  'pest-control':'images/pest-control-technician-treating-home.webp',
+  'garage-doors':'images/garage-door-repair-technician.webp',
+  movers:'images/movers-carrying-sofa-into-home.webp'
+};
+const PHOTO_ALT={
+  hero:'Home service pro with a toolbox greeting a homeowner at her front door',
+  plumbers:'Plumber fixing the pipes under a kitchen sink',
+  electricians:'Electrician testing a home electrical panel',
+  hvac:'HVAC technician checking an outdoor AC unit',
+  roofers:'Roofer installing new shingles on a house roof',
+  landscapers:'Landscaper mowing a front lawn',
+  'house-cleaners':'House cleaner wiping a kitchen counter',
+  painters:'Painter rolling green paint onto a living room wall',
+  'pest-control':'Pest control technician spraying around a home\u2019s foundation',
+  'garage-doors':'Technician adjusting a garage door spring',
+  movers:'Movers carrying furniture into a home'
+};
+
+/* ---------- icons ---------- */
+const P={
+  plumbers:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.6 17.2a1.8 1.8 0 0 0 2.6 2.6l5.7-5.7a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.5-.5-2.3z"/>',
+  electricians:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  hvac:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/>',
+  roofers:'<path d="M2.5 12 12 4l9.5 8"/><path d="M5 10.5V20h14v-9.5"/><path d="M10 20v-5h4v5"/>',
+  landscapers:'<path d="M5 20c0-9 6-15 15-15 0 9-6 15-15 15z"/><path d="M5 20 13 12"/>',
+  'house-cleaners':'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
+  painters:'<rect x="3" y="3" width="14" height="6" rx="1"/><path d="M17 6h3v6h-8v3"/><rect x="10.5" y="15" width="3" height="6" rx="1"/>',
+  'pest-control':'<path d="M8 11a4 4 0 0 1 8 0v3a4 4 0 0 1-8 0z"/><path d="M9.5 7.5a2.5 2.5 0 0 1 5 0M12 11v7M4 9l4 2.5M20 9l-4 2.5M3.5 15H8M20.5 15H16M5 20.5l3.5-3M19 20.5l-3.5-3"/>',
+  'garage-doors':'<path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-9h10v9M7 15h10M7 18h10"/>',
+  movers:'<rect x="2" y="6" width="12" height="10" rx="1"/><path d="M14 9.5h4l3 3.5v3h-7z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  phone:'<path d="M5 3.5h3.5l2 5-2.6 1.6a11 11 0 0 0 5 5l1.6-2.6 5 2V18a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  route:'<path d="M3 11 21 3l-8 18-2-8z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  ten:'<path d="M4 5h16M4 12h16M4 19h10"/>',
+  star:'<path d="m12 3 2.8 5.8 6.2.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.2-.8z"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  city:'<path d="M3 21h18M5 21V8l6-3v16M11 21V10h8v11M8 10v.01M8 14v.01M15 14v.01M15 17v.01"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
+};
+const svg=(k,cls)=>'<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[k]+'</svg>';
+
+/* ---------- categories + places ---------- */
+const CATS=[
+ {slug:'plumbers',title:'Plumbers',btn:'Plumber',hint:'Leaks and clogs',ask:'a plumber',low:'plumbers',one:'plumber',schema:'Plumber',base:['Plumbing','Plumbing & Drain','Plumbing Co.','Rooter'],svc:['drain cleaning','water heaters','leak repair','repiping','sewer line repair','fixture installation'],emerg:true},
+ {slug:'electricians',title:'Electricians',btn:'Electrician',hint:'Outlets and panels',ask:'an electrician',low:'electricians',one:'electrician',schema:'Electrician',base:['Electric','Electrical Services','Electric Co.','Electrical'],svc:['panel upgrades','EV charger installation','rewiring','lighting installation','generator hookups','safety inspections'],emerg:true},
+ {slug:'hvac',title:'HVAC Contractors',btn:'Heating & AC',hint:'AC and heating',ask:'heating & AC help',low:'HVAC contractors',one:'HVAC contractor',schema:'HVACBusiness',base:['Heating & Air','Air Conditioning','Climate Control','HVAC'],svc:['AC repair','furnace installation','duct cleaning','heat pump service','thermostat installation','seasonal tune-ups'],emerg:true},
+ {slug:'roofers',title:'Roofers',btn:'Roofer',hint:'Leaks and new roofs',ask:'a roofer',low:'roofers',one:'roofer',schema:'RoofingContractor',base:['Roofing','Roofing & Restoration','Roofing Co.','Roof Systems'],svc:['roof replacement','storm damage repair','leak repair','gutter installation','shingle and tile roofs','free inspections'],emerg:false},
+ {slug:'landscapers',title:'Landscapers',btn:'Lawn & Garden',hint:'Lawns and yards',ask:'lawn & garden help',low:'landscapers',one:'landscaper',schema:'HomeAndConstructionBusiness',base:['Landscaping','Lawn & Garden','Outdoor Design','Landscape Co.'],svc:['lawn maintenance','tree trimming','irrigation systems','patios and walkways','sod installation','seasonal cleanup'],emerg:false},
+ {slug:'house-cleaners',title:'House Cleaners',btn:'House Cleaning',hint:'Regular or deep cleans',ask:'a house cleaner',low:'house cleaners',one:'house cleaner',schema:'HomeAndConstructionBusiness',base:['Cleaning','Cleaning Co.','Maid Service','Home Cleaning'],svc:['recurring cleaning','deep cleaning','move-out cleaning','window cleaning','post-construction cleanup','eco-friendly products'],emerg:false},
+ {slug:'painters',title:'Painters',btn:'Painter',hint:'Inside and outside',ask:'a painter',low:'painters',one:'painter',schema:'HousePainter',base:['Painting','Painting Co.','Paint & Finish','Painters'],svc:['interior painting','exterior painting','cabinet refinishing','deck staining','drywall repair','color consulting'],emerg:false},
+ {slug:'pest-control',title:'Pest Control Companies',btn:'Pest Control',hint:'Bugs and termites',ask:'pest control',low:'pest control companies',one:'pest control company',schema:'HomeAndConstructionBusiness',base:['Pest Control','Pest Solutions','Exterminating','Pest Management'],svc:['termite treatment','rodent control','ant and roach control','mosquito treatment','wildlife removal','quarterly plans'],emerg:false},
+ {slug:'garage-doors',title:'Garage Door Companies',btn:'Garage Doors',hint:'Springs and openers',ask:'garage door help',low:'garage door companies',one:'garage door company',schema:'HomeAndConstructionBusiness',base:['Garage Doors','Garage Door Repair','Overhead Doors','Door Co.'],svc:['spring replacement','opener repair','new door installation','cable and track repair','smart opener setup','same-day service'],emerg:true},
+ {slug:'movers',title:'Movers',btn:'Movers',hint:'Local and long-distance',ask:'movers',low:'movers',one:'mover',schema:'MovingCompany',base:['Moving','Moving & Storage','Movers','Moving Co.'],svc:['local moves','long-distance moves','packing services','piano moving','apartment moves','storage options'],emerg:false}
+];
+
+const RAW=[
+ ['tx','Texas','TX','America/Chicago',[
+  ['austin','Austin','512',[['zilker','Zilker','78704'],['hyde-park','Hyde Park','78751'],['mueller','Mueller','78723'],['east-austin','East Austin','78702'],['travis-heights','Travis Heights','78704']]],
+  ['houston','Houston','713',[['the-heights','The Heights','77008'],['montrose','Montrose','77006'],['midtown','Midtown','77002'],['river-oaks','River Oaks','77019'],['meyerland','Meyerland','77096']]],
+  ['dallas','Dallas','214',[['uptown','Uptown','75204'],['lakewood','Lakewood','75214'],['bishop-arts','Bishop Arts','75208'],['lake-highlands','Lake Highlands','75238'],['preston-hollow','Preston Hollow','75225']]]
+ ]],
+ ['fl','Florida','FL','America/New_York',[
+  ['tampa','Tampa','813',[['hyde-park','Hyde Park','33606'],['seminole-heights','Seminole Heights','33603'],['westchase','Westchase','33626'],['channelside','Channelside','33602'],['davis-islands','Davis Islands','33606']]],
+  ['orlando','Orlando','407',[['college-park','College Park','32804'],['thornton-park','Thornton Park','32801'],['baldwin-park','Baldwin Park','32814'],['lake-nona','Lake Nona','32827'],['dr-phillips','Dr. Phillips','32819']]],
+  ['miami','Miami','305',[['brickell','Brickell','33131'],['coconut-grove','Coconut Grove','33133'],['little-havana','Little Havana','33135'],['wynwood','Wynwood','33127'],['edgewater','Edgewater','33137']]]
+ ]],
+ ['az','Arizona','AZ','America/Phoenix',[
+  ['phoenix','Phoenix','602',[['arcadia','Arcadia','85018'],['ahwatukee','Ahwatukee','85044'],['downtown-phoenix','Downtown Phoenix','85004'],['desert-ridge','Desert Ridge','85050'],['encanto','Encanto','85007']]],
+  ['scottsdale','Scottsdale','480',[['old-town','Old Town','85251'],['mccormick-ranch','McCormick Ranch','85258'],['north-scottsdale','North Scottsdale','85255'],['gainey-ranch','Gainey Ranch','85258']]],
+  ['tucson','Tucson','520',[['sam-hughes','Sam Hughes','85719'],['catalina-foothills','Catalina Foothills','85718'],['armory-park','Armory Park','85701'],['rita-ranch','Rita Ranch','85747'],['barrio-viejo','Barrio Viejo','85701']]]
+ ]],
+ ['nc','North Carolina','NC','America/New_York',[
+  ['charlotte','Charlotte','704',[['south-end','South End','28203'],['dilworth','Dilworth','28203'],['noda','NoDa','28205'],['plaza-midwood','Plaza Midwood','28205'],['ballantyne','Ballantyne','28277']]],
+  ['raleigh','Raleigh','919',[['five-points','Five Points','27608'],['north-hills','North Hills','27609'],['oakwood','Oakwood','27601'],['brier-creek','Brier Creek','27617']]],
+  ['durham','Durham','919',[['trinity-park','Trinity Park','27701'],['old-west-durham','Old West Durham','27705'],['southpoint','Southpoint','27713'],['hope-valley','Hope Valley','27707']]]
+ ]],
+ ['ga','Georgia','GA','America/New_York',[
+  ['atlanta','Atlanta','404',[['midtown','Midtown','30308'],['buckhead','Buckhead','30305'],['virginia-highland','Virginia-Highland','30306'],['inman-park','Inman Park','30307'],['old-fourth-ward','Old Fourth Ward','30312']]],
+  ['savannah','Savannah','912',[['historic-district','Historic District','31401'],['ardsley-park','Ardsley Park','31405'],['starland','Starland','31401'],['wilmington-island','Wilmington Island','31410']]],
+  ['augusta','Augusta','706',[['summerville','Summerville','30904'],['downtown-augusta','Downtown Augusta','30901'],['west-augusta','West Augusta','30907'],['national-hills','National Hills','30909']]]
+ ]]
+];
+
+const SURN=['Hartwell','Okafor','Delgado','Brennan','Nakamura','Castellano','Whitfield','Moreau','Lindqvist','Abernathy','Reyes','Calloway','Voss','Pruitt','Tanaka','Beaumont','Sorensen','Mallory','Fontaine','Duarte','Kowalski','Banerjee','Thornton','Alvarez','Greer','Holloway','Mendoza','Ashby','Quinlan','Romero','Stroud','Iverson','Petrakis','Whitaker','Ngata','Barlow'];
+const ADJ=['Premier','Summit','Reliable','Cornerstone','Evergreen','Pioneer','Keystone','Trusty','Metro','Bright','Ironwood','Clearwater','Blue Ribbon','Northstar','Heritage','Redline'];
+const STREETS=['Oak Ridge Rd','Commerce St','Industrial Blvd','Maple Ave','Ranch Rd','Mill Creek Dr','Market St','Harbor Way','Cedar Ln','Foundry Pkwy','Elm St','Lakeview Dr'];
+const HOURS=[
+  {t:'Mon–Fri, 8 AM – 5 PM',d:[1,2,3,4,5],o:8,c:17,ld:'Mo-Fr 08:00-17:00'},
+  {t:'Mon–Sat, 7 AM – 6 PM',d:[1,2,3,4,5,6],o:7,c:18,ld:'Mo-Sa 07:00-18:00'},
+  {t:'Mon–Sat, 8 AM – 8 PM',d:[1,2,3,4,5,6],o:8,c:20,ld:'Mo-Sa 08:00-20:00'},
+  {t:'Every day, 7 AM – 7 PM',d:[0,1,2,3,4,5,6],o:7,c:19,ld:'Mo-Su 07:00-19:00'}
+];
+const H24={t:'Open 24 hours, every day',all:true,ld:'Mo-Su 00:00-23:59'};
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmt=n=>n.toLocaleString('en-US');
+const slugify=s=>s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=hash(seed);return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function shuffle(arr,r){const x=arr.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=x[i];x[i]=x[j];x[j]=t}return x}
+const score=b=>(b.rating*b.reviews+4.3*60)/(b.reviews+60);
+const byScore=(a,b)=>score(b)-score(a);
+function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+
+/* ---------- build sample data ---------- */
+const CAT=Object.fromEntries(CATS.map(c=>[c.slug,c]));
+const STATES=RAW.map(([code,name,abbr,tz,cities])=>{
+  const st={code,name,abbr,tz,cities:[],cityBy:{}};
+  cities.forEach(([slug,cname,area,hoods])=>{
+    const city={slug,name:cname,area,st,hoods:[],hoodBy:{},list:{}};
+    hoods.forEach(([hs,hn,zip])=>{const h={slug:hs,name:hn,zip,city,list:{}};city.hoods.push(h);city.hoodBy[hs]=h});
+    st.cities.push(city);st.cityBy[slug]=city;
+  });
+  return st;
+});
+const STATE=Object.fromEntries(STATES.map(s=>[s.code,s]));
+const BIZ={},ALLBIZ=[];
+
+for(const st of STATES)for(const city of st.cities)for(const c of CATS){
+  const r=rng(st.code+'|'+city.slug+'|'+c.slug);
+  const pick=a=>a[Math.floor(r()*a.length)];
+  const used=new Set();
+  let all=[];
+  for(const h of city.hoods){
+    const thin=r()<0.15;
+    const n=thin?5+Math.floor(r()*4):10+Math.floor(r()*4);
+    const arr=[];
+    let guard=0;
+    while(arr.length<n&&guard++<300){
+      const s=pick(SURN),base=pick(c.base);
+      const name=pick([s+' '+base,s+' '+base,s+' & Sons '+base,pick(ADJ)+' '+base,h.name+' '+base,city.name+' '+base]);
+      if(used.has(name))continue;
+      used.add(name);
+      const h24=c.emerg&&r()<0.35;
+      arr.push({
+        name,c,city,hood:h,st,
+        rating:Math.round((4.4+r()*0.6)*10)/10,
+        reviews:Math.floor(20+Math.pow(r(),2)*1200),
+        years:Math.floor(3+r()*30),
+        svcs:shuffle(c.svc,r).slice(0,3+Math.floor(r()*2)),
+        phone:'('+city.area+') 555-01'+String(Math.floor(r()*100)).padStart(2,'0'),
+        street:(100+Math.floor(r()*9800))+' '+pick(STREETS),
+        hrs:h24?H24:pick(HOURS),
+        h24,v:Math.floor(r()*3),lists:[]
+      });
+    }
+    arr.sort(byScore);
+    const published=arr.length>=10;
+    h.list[c.slug]={items:arr.slice(0,10),found:arr.length,published};
+    if(published)h.list[c.slug].items.forEach((b,i)=>b.lists.push({k:'hood',rank:i+1}));
+    all=all.concat(arr);
+    ALLBIZ.push(...arr);
+  }
+  all.sort(byScore);
+  city.list[c.slug]=all.slice(0,10);
+  city.list[c.slug].forEach((b,i)=>b.lists.push({k:'city',rank:i+1}));
+}
+for(const b of ALLBIZ){
+  if(!b.lists.length)continue;
+  b.lists.sort((x,y)=>(x.k==='hood'?0:1)-(y.k==='hood'?0:1));
+  let base=slugify(b.name+' '+b.city.name+' '+b.st.abbr),slug=base,i=2;
+  while(BIZ[slug])slug=base+'-'+(i++);
+  b.slug=slug;BIZ[slug]=b;
+  b.addr=b.street+', '+b.city.name+', '+b.st.abbr+' '+b.hood.zip;
+  const rv=fmt(b.reviews),rt=b.rating.toFixed(1),a1=b.svcs[0],a2=b.svcs[1],where=b.hood.name+' in '+b.city.name;
+  b.about=[
+    b.name+' is based in '+where+' and has been in business for '+b.years+' years. Across '+rv+' reviews it holds a '+rt+' rating, and customers most often book it for '+andList(b.svcs)+'.',
+    'With '+b.years+' years serving '+b.city.name+', '+b.name+' is a steady pick for '+a1+' and '+a2+'. It is located in '+b.hood.name+' and has '+rv+' reviews averaging '+rt+' stars.',
+    b.name+' earns its place with a '+rt+' average from '+rv+' reviews. The team works out of '+where+' and focuses on '+a1+' and '+a2+'.'
+  ][b.v];
+}
+const COUNT={hoods:0,hoodLive:0,hoodHeld:0,cities:0,biz:Object.keys(BIZ).length};
+STATES.forEach(st=>st.cities.forEach(city=>{COUNT.cities++;city.hoods.forEach(h=>{COUNT.hoods++;CATS.forEach(c=>{h.list[c.slug].published?COUNT.hoodLive++:COUNT.hoodHeld++})})}));
+
+/* ---------- open now ---------- */
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const hr=h=>(h%12||12)+' '+(h<12?'AM':'PM');
+function openState(b){
+  const H=b.hrs;
+  if(H.all)return {cls:'always',txt:'Open 24/7'};
+  try{
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:b.st.tz,weekday:'short',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date());
+    const day=DAYS.indexOf(parts.find(p=>p.type==='weekday').value);
+    const hour=parseInt(parts.find(p=>p.type==='hour').value,10)%24;
+    if(H.d.includes(day)&&hour>=H.o&&hour<H.c)return {cls:'open',txt:'Open now · until '+hr(H.c)};
+    if(H.d.includes(day)&&hour<H.o)return {cls:'closed',txt:'Closed · opens '+hr(H.o)+' today'};
+    for(let k=1;k<=7;k++){const d=(day+k)%7;if(H.d.includes(d))return {cls:'closed',txt:'Closed · opens '+(k===1?'tomorrow':DAYS[d])+' '+hr(H.o)}}
+  }catch(e){}
+  return {cls:'',txt:H.t};
+}
+
+/* ---------- URLs ---------- */
+const href=segs=>'#'+(segs.length?segs.join('--'):'home');
+const url=segs=>SITE+'/'+(segs.length?segs.join('/')+'/':'');
+const sSegs=st=>[st.code];
+const cSegs=city=>[city.st.code,city.slug];
+const hSegs=h=>cSegs(h.city).concat(h.slug);
+const pSegs=b=>['pro',b.slug];
+const tHome=()=>[['Home',[]]];
+const tState=st=>tHome().concat([[st.name,sSegs(st)]]);
+const tCity=city=>tState(city.st).concat([[city.name,cSegs(city)]]);
+const tHood=h=>tCity(h.city).concat([[h.name,hSegs(h)]]);
+
+function parse(raw){
+  const s=raw.split('--').filter(Boolean);
+  if(!s.length||s[0]==='home')return {t:'home'};
+  if(s[0]==='pro')return BIZ[s[1]]?{t:'pro',b:BIZ[s[1]]}:null;
+  if(s.length===1&&CAT[s[0]])return {t:'cat',c:CAT[s[0]]};
+  const st=STATE[s[0]];if(!st)return null;
+  if(s.length===1)return {t:'state',st};
+  if(s.length===2&&CAT[s[1]])return {t:'statecat',st,c:CAT[s[1]]};
+  const city=st.cityBy[s[1]];if(!city)return null;
+  if(s.length===2)return {t:'city',city};
+  if(s.length===3&&CAT[s[2]])return {t:'citycat',city,c:CAT[s[2]]};
+  const hood=city.hoodBy[s[2]];if(!hood)return null;
+  if(s.length===3)return {t:'hood',hood};
+  if(s.length===4&&CAT[s[3]])return {t:'hoodcat',hood,c:CAT[s[3]]};
+  return null;
+}
+
+/* ---------- schema ---------- */
+const abs=segs=>'https://'+url(segs);
+function bcLD(trail){return {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:trail.map((t,i)=>({'@type':'ListItem',position:i+1,name:t[0],item:abs(t[1])}))}}
+function listLD(name,items){return {'@context':'https://schema.org','@type':'ItemList',name,numberOfItems:items.length,itemListElement:items.map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,url:abs(pSegs(b))}))}}
+function bizLD(b){return {'@context':'https://schema.org','@type':b.c.schema,name:b.name,telephone:b.phone,url:abs(pSegs(b)),address:{'@type':'PostalAddress',streetAddress:b.street,addressLocality:b.city.name,addressRegion:b.st.abbr,postalCode:b.hood.zip,addressCountry:'US'},openingHours:b.hrs.ld}}
+function faqLD(f){return {'@context':'https://schema.org','@type':'FAQPage',mainEntity:f.map(q=>({'@type':'Question',name:q[0],acceptedAnswer:{'@type':'Answer',text:q[1]}}))}}
+const pageLD=(trail,name)=>[bcLD(trail),{'@context':'https://schema.org','@type':'CollectionPage',name}];
+
+/* ---------- SEO details panel ---------- */
+function seoPanel(s,html){
+  const links=(html.match(/href="#/g)||[]).length,tl=s.title.length,dl=s.desc.length;
+  const types=s.ld.map(x=>x['@type']).join(', ')||'None';
+  return '<div class="wrap"><section class="seo" aria-label="SEO details for this page">'+
+    '<div class="seo-top"><span class="url">'+esc(url(s.segs))+'</span>'+(s.index?'<span class="pill ok">Indexable</span>':'<span class="pill no">Noindex</span>')+'</div>'+
+    '<dl>'+
+      '<dt>Title tag</dt><dd>'+esc(s.title)+' <span class="cnt">'+tl+' chars'+(tl>60?' · may be cut off':'')+'</span></dd>'+
+      (s.desc?'<dt>Meta description</dt><dd>'+esc(s.desc)+' <span class="cnt">'+dl+' chars</span></dd>':'')+
+      '<dt>H1</dt><dd>'+esc(s.h1)+'</dd>'+
+      '<dt>Canonical</dt><dd>https://'+esc(url(s.canonical||s.segs))+'</dd>'+
+      '<dt>Robots</dt><dd>'+(s.index?'index, follow':'noindex, follow')+'</dd>'+
+      '<dt>Sitemap</dt><dd>'+(s.sitemap?esc(s.sitemap):'Not included')+'</dd>'+
+      '<dt>Schema</dt><dd>'+esc(types)+'</dd>'+
+      '<dt>Internal links</dt><dd>'+links+' in page body</dd>'+
+    '</dl>'+(s.note?'<p class="note">'+esc(s.note)+'</p>':'')+(s.extra||'')+
+    (s.ld.length?'<details><summary>Structured data (JSON-LD)</summary><pre>'+esc(JSON.stringify(s.ld.length===1?s.ld[0]:s.ld,null,2))+'</pre></details>':'')+
+  '</section></div>';
+}
+
+
+P.x='<path d="M6 6l12 12M18 6 6 18"/>';
+P.arrow='<path d="M5 12h14M13 6l6 6-6 6"/>';
+P.info='<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>';
+P.flag='<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>';
+
+/* ---------- shared UI ---------- */
+function slot(key,v,alt){
+  const src=PHOTOS[key];
+  return '<span class="photo-slot v'+(v%4)+'"'+(src?'':' role="img" aria-label="Photo placeholder: '+esc(alt)+'"')+'>'+
+    (src?'<img src="'+esc(src)+'" alt="'+esc(PHOTO_ALT[key]||alt)+'"'+(key==='hero'?' fetchpriority="high"':' loading="lazy"')+'>':(P[key]?svg(key):'')+'<span class="tag-photo">Photo</span>')+'</span>';
+}
+function ph(b,k){return slot(b.c.slug,hash(b.name)+k,b.name)}
+function back(segs,label){return '<a class="back" href="'+href(segs)+'">'+svg('back')+esc(label)+'</a>'}
+function crumbs(trail){return '<nav class="crumbs" aria-label="Breadcrumb">You are here: '+trail.map((t,i)=>i<trail.length-1?'<a href="'+href(t[1])+'">'+esc(t[0])+'</a>':'<span aria-current="page">'+esc(t[0])+'</span>').join(' / ')+'</nav>'}
+function stars(r){return '<span class="stars" role="img" aria-label="'+r.toFixed(1)+' out of 5 stars"><i style="width:'+(Math.round(r/5*1000)/10)+'%"></i></span>'}
+function medal(n){return '<span class="medal'+(n<=3?' m'+n:'')+'" aria-hidden="true">'+n+'</span>'}
+function withRank(items){return items.map((b,i)=>Object.assign(Object.create(b),{rank:i+1}))}
+const telHref=p=>'tel:+1'+p.replace(/\D/g,'');
+function stats(items){
+  const n=items.length,avg=items.reduce((a,b)=>a+b.rating,0)/n,total=items.reduce((a,b)=>a+b.reviews,0);
+  const n24=items.filter(b=>b.h24);
+  const freq={};items.forEach(b=>b.svcs.forEach(s=>freq[s]=(freq[s]||0)+1));
+  const topSvc=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]);
+  const ys=items.map(b=>b.years),maxY=Math.max(...ys),minY=Math.min(...ys);
+  return {avg:avg.toFixed(1),total,n24,topSvc,maxY,minY,oldest:items.find(b=>b.years===maxY)};
+}
+function picTile(c,i,linkSegs){
+  const inner='<span class="pic">'+slot(c.slug,i,c.btn)+'</span><span class="txt"><b>'+esc(c.btn)+'</b><small>'+esc(c.hint)+'</small></span>';
+  if(linkSegs)return '<a class="pic-tile" href="'+href(linkSegs)+'">'+inner+'</a>';
+  return '<button type="button" class="pic-tile'+(SEL.cat===c.slug?' on':'')+'" data-pickcat="'+c.slug+'" aria-pressed="'+(SEL.cat===c.slug)+'">'+inner+'</button>';
+}
+function chip(segs,label,icon){return '<li><a class="chip" href="'+href(segs)+'">'+(icon?svg(icon):'')+esc(label)+'</a></li>'}
+function placeLink(segs,title,sub,icon){return '<a class="place-btn" href="'+href(segs)+'"><span class="ico">'+svg(icon||'city')+'</span><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span></a>'}
+function svgFor(c){return c?svg(c.slug):svg('search')}
+function blank(kind,label,empty){return '<button type="button" class="blank'+(empty?' empty':'')+'" data-sheet="'+kind+'">'+esc(label)+svg('chev')+'</button>'}
+
+/* ---------- forgiving place search ---------- */
+const INDEX=[];
+const ALIAS={austin:'atx',houston:'htx',dallas:'dfw',tampa:'tpa',orlando:'orl',miami:'mia',phoenix:'phx',scottsdale:'',tucson:'',charlotte:'clt',raleigh:'rdu',durham:'rdu',atlanta:'atl',savannah:'sav',augusta:'ags'};
+STATES.forEach(st=>{
+  INDEX.push({kind:2,name:st.name,short:st.name,sub:'State · '+st.cities.length+' cities',segs:sSegs(st),own:st.name.toLowerCase(),text:(st.name+' '+st.abbr).toLowerCase()});
+  st.cities.forEach(city=>{
+    INDEX.push({kind:0,name:city.name+', '+st.abbr,short:city.name,sub:'City in '+st.name,segs:cSegs(city),own:(city.name+' '+(ALIAS[city.slug]||'')).toLowerCase(),text:(city.name+' '+st.name+' '+st.abbr+' '+(ALIAS[city.slug]||'')).toLowerCase()});
+    city.hoods.forEach(h=>INDEX.push({kind:1,name:h.name,short:h.name+', '+city.name,sub:city.name+', '+st.abbr+' · ZIP '+h.zip,segs:hSegs(h),own:h.name.toLowerCase(),zip:h.zip,text:(h.name+' '+city.name+' '+st.name+' '+st.abbr+' '+h.zip).toLowerCase()}));
+  });
+});
+INDEX.forEach(e=>{e.words=e.text.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);e.ownWords=e.own.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean)});
+const entryBySegs=segs=>INDEX.find(e=>e.segs.join('--')===segs.join('--'))||null;
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}
+  return prev[n];
+}
+function tokenHit(t,words){
+  let best=-1;
+  for(const w of words){
+    if(w.startsWith(t))return 0;
+    if(t.length>=4&&w.length>=4){const d=lev(t,w.slice(0,t.length));if(d<=1&&t[0]===w[0])best=1;else if(t.length>=6&&lev(t,w)<=1)best=best<0?2:best}
+  }
+  return best;
+}
+const STOP=new Set(['in','near','the','of','my','at','area','neighborhood','city','usa','us']);
+function findPlaces(q){
+  const toks=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(t=>t&&!STOP.has(t));
+  if(!toks.length)return [];
+  const res=[];
+  for(const e of INDEX){
+    let cost=0,ok=true;
+    for(const t of toks){
+      if(/^\d+$/.test(t)){if(e.zip&&e.zip.startsWith(t))continue;ok=false;break}
+      const h=tokenHit(t,e.words);if(h<0){ok=false;break}cost+=h;
+    }
+    if(!ok)continue;
+    const own=tokenHit(toks[0],e.ownWords)>=0?0:3;
+    res.push([cost*2+own+e.kind*0.5,e]);
+  }
+  res.sort((a,b)=>a[0]-b[0]);
+  return res.slice(0,8).map(x=>x[1]);
+}
+const POPULAR=[['tx','austin'],['tx','houston'],['tx','dallas'],['fl','miami'],['fl','tampa'],['az','phoenix'],['ga','atlanta'],['nc','charlotte']].map(([s,c])=>entryBySegs([s,c]));
+
+/* ---------- choices + memory ---------- */
+let SEL={cat:null,place:null},CTX={t:'home'},OPEN_ONLY=false,POOL=[];
+function saveLast(cat,segs){try{localStorage.setItem('hp10-last',JSON.stringify({cat,segs}))}catch(e){}}
+function loadLast(){try{const a=JSON.parse(localStorage.getItem('hp10-last')||'null');if(a&&CAT[a.cat]&&Array.isArray(a.segs)){const e=entryBySegs(a.segs);if(e)return {cat:a.cat,place:e}}}catch(e){}return null}
+function clearLast(){try{localStorage.removeItem('hp10-last')}catch(e){}}
+
+/* ---------- pages ---------- */
+function pHome(){
+  const c=SEL.cat?CAT[SEL.cat]:null,pl=SEL.place;
+  const html='<div class="wrap">'+
+    '<section class="hero">'+
+      '<div class="hero-img">'+slot('hero',0,'Home service pro greeting a homeowner')+'</div>'+
+      '<div class="hero-in">'+
+        '<h1>Find a great pro near&nbsp;you.</h1>'+
+        '<p class="hero-sub">The 10 best-rated pros in your neighborhood. Pick a service and your area.</p>'+
+        '<form class="searchbar" id="hero-search" role="search" novalidate>'+
+          '<div class="sb-field sb-svcwrap" id="sb-svc-field">'+
+            '<button type="button" class="sb-trigger" id="sb-svc" data-find="cat" aria-haspopup="dialog">'+
+              '<span class="sb-ico" id="sb-svc-ico">'+svgFor(c)+'</span><span class="sb-txt"><small>What do you need?</small><b id="sb-svc-label"'+(c?'':' class="ph"')+'>'+(c?esc(c.btn):'Pick a service')+'</b></span>'+svg('chev','chev')+
+            '</button>'+
+            '<button type="button" class="sb-x" id="sb-svc-x" aria-label="Clear service"'+(c?'':' hidden')+'>'+svg('x')+'</button>'+
+          '</div>'+
+          '<div class="sb-field sb-svcwrap sb-div" id="sb-place-field">'+
+            '<button type="button" class="sb-trigger" id="sb-place" data-find="place" aria-haspopup="dialog">'+
+              '<span class="sb-ico">'+svg('pin')+'</span><span class="sb-txt"><small>Where?</small><b id="sb-place-label"'+(pl?'':' class="ph"')+'>'+(pl?esc(pl.short):'City, neighborhood or ZIP')+'</b></span>'+
+            '</button>'+
+            '<button type="button" class="sb-x" id="sb-place-x" aria-label="Clear area"'+(pl?'':' hidden')+'>'+svg('x')+'</button>'+
+          '</div>'+
+          '<button type="submit" class="sb-go">'+svg('search')+'<span>Search</span></button>'+
+        '</form>'+
+        '<p class="sb-msg" id="sb-msg" role="status" hidden></p>'+
+      '</div>'+
+    '</section>'+
+    '<section class="section"><h2>Or just tap a picture</h2><p class="hint">It fills in the search for you.</p><div class="pics">'+CATS.map((k,i)=>tileBtn(k,i)).join('')+'</div></section>'+
+    '<section class="section"><h2>How it works</h2><ol class="steps">'+
+      '<li><div class="s-top"><span class="s-ico">'+svg('plumbers')+'</span><span class="s-n" aria-hidden="true">1</span></div><b>Pick a service</b><span class="t">Plumber, roofer, cleaner and more.</span></li>'+
+      '<li><div class="s-top"><span class="s-ico">'+svg('pin')+'</span><span class="s-n" aria-hidden="true">2</span></div><b>Pick your area</b><span class="t">Your city, neighborhood or ZIP code.</span></li>'+
+      '<li><div class="s-top"><span class="s-ico">'+svg('phone')+'</span><span class="s-n" aria-hidden="true">3</span></div><b>Call one of the 10 best</b><span class="t">Ranked by Google stars and number of reviews.</span></li>'+
+    '</ol></section>'+
+    '<div class="dock" id="dock" role="region" aria-label="Your search" hidden></div>'+
+    '<div class="dock-space" id="dock-space" hidden></div>'+
+  '</div>';
+  const P2=COUNT.hoodLive,cityLists=COUNT.cities*CATS.length,stateCat=STATES.length*CATS.length;
+  const total=1+STATES.length+COUNT.cities+COUNT.hoods+CATS.length+stateCat+cityLists+P2+COUNT.biz;
+  const rows=[['Home','/','1'],['State hub','/tx/',STATES.length],['City hub','/tx/austin/',COUNT.cities],['Neighborhood hub','/tx/austin/zilker/',COUNT.hoods],['Service hub','/plumbers/',CATS.length],['State + service','/tx/plumbers/',stateCat],['City Top 10','/tx/austin/plumbers/',cityLists],['Neighborhood Top 10','/tx/austin/zilker/plumbers/',fmt(P2)+' indexed · '+COUNT.hoodHeld+' fall back to city list (noindex)'],['Business page','/pro/{business}-austin-tx/',fmt(COUNT.biz)]];
+  const extra='<div class="tbl-wrap"><table><thead><tr><th>Page type</th><th>Example URL</th><th>Pages</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td></tr>').join('')+'<tr><td><b>Indexable total</b></td><td></td><td class="num"><b>'+fmt(total)+'</b></td></tr></tbody></table></div>';
+  return {html,seo:{segs:[],title:'HomePros10: The 10 Best Home Service Pros Near You',desc:'Find the 10 best plumbers, electricians, roofers and more in your city or neighborhood. Compare ratings and reviews, then call.',h1:'Find a great pro near you.',index:true,sitemap:'sitemap-index.xml',ld:[{'@context':'https://schema.org','@type':'WebSite',name:'HomePros10',url:'https://'+SITE+'/'}],extra}};
+}
+
+function pState(st){
+  const trail=tState(st);
+  const html='<div class="wrap">'+back([],'Home')+
+    '<header class="page-head"><h1 class="title">Find a pro in '+st.name+'</h1></header>'+
+    '<section class="section" style="padding-top:6px"><h2>Pick your city</h2><div class="place-grid">'+st.cities.map(x=>placeLink(cSegs(x),x.name,x.hoods.length+' neighborhoods','city')).join('')+'</div></section>'+
+    '<section class="section"><h2>Or pick a service</h2><p class="hint">See the best in every '+st.name+' city.</p><div class="pics">'+CATS.map((c,i)=>picTile(c,i,sSegs(st).concat(c.slug))).join('')+'</div></section>'+
+    crumbs(trail)+'</div>';
+  return {html,seo:{segs:sSegs(st),title:'Home Service Pros in '+st.name+' by City | HomePros10',desc:'Find the 10 best home service businesses in '+andList(st.cities.map(x=>x.name))+' and their neighborhoods.',h1:'Find a pro in '+st.name,index:true,sitemap:'sitemap-'+st.code+'.xml',ld:[bcLD(trail),{'@context':'https://schema.org','@type':'CollectionPage',name:'Home Service Pros in '+st.name}]}};
+}
+
+function pCity(city){
+  const st=city.st,trail=tCity(city),where=city.name+', '+st.abbr;
+  const html='<div class="wrap">'+back(sSegs(st),st.name)+
+    '<header class="page-head"><h1 class="title">Find a pro in '+where+'</h1></header>'+
+    '<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">'+CATS.map((c,i)=>picTile(c,i,cSegs(city).concat(c.slug))).join('')+'</div></section>'+
+    '<section class="section"><h2>Want someone closer to home?</h2><p class="hint">Pick your neighborhood.</p><ul class="chips">'+city.hoods.map(h=>chip(hSegs(h),h.name,'pin')).join('')+'</ul></section>'+
+    '<section class="section"><h2>Other cities in '+st.name+'</h2><ul class="chips">'+st.cities.filter(x=>x!==city).map(x=>chip(cSegs(x),x.name,'city')).join('')+'</ul></section>'+
+    crumbs(trail)+'</div>';
+  return {html,seo:{segs:cSegs(city),title:'Best Home Service Pros in '+where+' | HomePros10',desc:'Top 10 plumbers, electricians, roofers and more in '+where+', plus lists for '+andList(city.hoods.slice(0,3).map(h=>h.name))+' and other neighborhoods.',h1:'Find a pro in '+where,index:true,sitemap:'sitemap-'+st.code+'.xml',ld:[bcLD(trail),{'@context':'https://schema.org','@type':'CollectionPage',name:'Home Service Pros in '+where}]}};
+}
+
+function pHood(h){
+  const city=h.city,st=city.st,trail=tHood(h),where=h.name+', '+city.name;
+  const html='<div class="wrap">'+back(cSegs(city),'All of '+city.name)+
+    '<header class="page-head"><h1 class="title">Find a pro in '+where+'</h1></header>'+
+    '<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">'+CATS.map((c,i)=>picTile(c,i,hSegs(h).concat(c.slug))).join('')+'</div></section>'+
+    '<section class="section"><h2>Nearby neighborhoods</h2><ul class="chips">'+city.hoods.filter(x=>x!==h).map(x=>chip(hSegs(x),x.name,'pin')).join('')+chip(cSegs(city),'All of '+city.name,'city')+'</ul></section>'+
+    crumbs(trail)+'</div>';
+  return {html,seo:{segs:hSegs(h),title:'Best Home Service Pros in '+where+', '+st.abbr+' | HomePros10',desc:'Top 10 home service businesses in '+h.name+', '+city.name+' ('+h.zip+'). Compare ratings and reviews, then call.',h1:'Find a pro in '+where,index:true,sitemap:'sitemap-'+st.code+'.xml',ld:[bcLD(trail),{'@context':'https://schema.org','@type':'CollectionPage',name:'Home Service Pros in '+where}]}};
+}
+
+function pCat(c){
+  const trail=tHome().concat([[c.title,[c.slug]]]);
+  const html='<div class="wrap">'+back([],'Home')+
+    '<header class="page-head"><h1 class="title">Find '+c.ask+' near you</h1></header>'+
+    '<button type="button" class="go" data-sheet="place">'+svg('pin')+'Pick your area</button>'+
+    STATES.map(st=>'<section class="section"><h2>'+st.name+'</h2><ul class="chips">'+st.cities.map(x=>chip(cSegs(x).concat(c.slug),x.name,'city')).join('')+'</ul></section>').join('')+
+    crumbs(trail)+'</div>';
+  return {html,seo:{segs:[c.slug],title:'Best '+c.title+' by State and City | HomePros10',desc:'Find the 10 best '+c.low+' in your state, city or neighborhood. Ranked by Google rating and review count.',h1:'Find '+c.ask+' near you',index:true,sitemap:'sitemap-services.xml',ld:[bcLD(trail),{'@context':'https://schema.org','@type':'CollectionPage',name:'Best '+c.title+' by State'}]}};
+}
+
+function pStateCat(st,c){
+  const trail=tState(st).concat([[c.title,sSegs(st).concat(c.slug)]]);
+  const cards=st.cities.map(city=>{
+    const L=withRank(city.list[c.slug]);
+    return '<div class="citycard"><h3>'+city.name+'</h3>'+L.slice(0,3).map(b=>'<a class="mini" href="'+href(pSegs(b))+'">'+medal(b.rank)+'<b>'+esc(b.name)+'</b>'+stars(b.rating)+'</a>').join('')+
+      '<a class="btn" href="'+href(cSegs(city).concat(c.slug))+'">See all 10 in '+city.name+'</a></div>';
+  }).join('');
+  const html='<div class="wrap">'+back(sSegs(st),st.name)+
+    '<header class="page-head"><h1 class="title">Best '+c.title+' in '+st.name+'</h1><p class="lead">The top 3 in each city. Tap a city to see all 10.</p></header>'+
+    '<div class="citycards">'+cards+'</div>'+crumbs(trail)+'</div>';
+  return {html,seo:{segs:sSegs(st).concat(c.slug),title:'Best '+c.title+' in '+st.name+' by City ('+MONTH+') | HomePros10',desc:'Top-rated '+c.low+' in '+andList(st.cities.map(x=>x.name))+'. See each city’s top 10.',h1:'Best '+c.title+' in '+st.name,index:true,sitemap:'sitemap-'+st.code+'.xml',ld:[bcLD(trail),{'@context':'https://schema.org','@type':'CollectionPage',name:'Best '+c.title+' in '+st.name}]}};
+}
+
+function row(b,showHood){
+  const os=openState(b),isOpen=os.cls==='open'||os.cls==='always';
+  return '<li class="row'+(b.rank===1?' r1':'')+'" data-open="'+(isOpen?1:0)+'">'+medal(b.rank)+
+    '<div><h2><a href="'+href(pSegs(b))+'">'+esc(b.name)+'</a></h2>'+
+      '<div class="meta">'+stars(b.rating)+'<b>'+b.rating.toFixed(1)+'</b><span>('+fmt(b.reviews)+')</span><span class="status '+os.cls+'">'+esc(os.txt)+'</span>'+(showHood?'<span>'+esc(b.hood.name)+'</span>':'')+'<a class="details" href="'+href(pSegs(b))+'">Details</a></div></div>'+
+    '<a class="call" href="'+telHref(b.phone)+'">'+svg('phone')+'<span>Call</span><small>'+b.phone+'</small></a></li>';
+}
+
+function pList(o){
+  const c=o.c,city=o.city,st=city.st,h=o.hood,fallback=h&&!o.published;
+  const where=(h?h.name+', ':'')+city.name+', '+st.abbr,short=h?h.name:city.name;
+  const segs=(h?hSegs(h):cSegs(city)).concat(c.slug);
+  const trail=(h?tHood(h):tCity(city)).concat([[c.title,segs]]);
+  const items=fallback?city.list[c.slug]:o.items;
+  const L=withRank(items),S=stats(items),lead=L[0],n24=S.n24.length;
+  const h1Text='10 Best '+c.title+' '+(fallback?'near':'in')+' '+where;
+  const intro=[
+    'We compared '+c.low+' '+(h&&!fallback?'located in '+h.name:'across '+city.name)+' by star rating and review volume. These 10 average '+S.avg+' stars across '+fmt(S.total)+' Google reviews'+(c.emerg&&n24?', and '+n24+' of them are open 24 hours':'')+'. The most requested service is '+S.topSvc[0]+'.',
+    'These are the 10 highest-rated '+c.low+' '+(h&&!fallback?'based in '+h.name+', '+city.name:'in '+city.name)+'. Together they have '+fmt(S.total)+' reviews and an average rating of '+S.avg+'. '+lead.name+' ranks first with '+lead.rating.toFixed(1)+' stars from '+fmt(lead.reviews)+' reviews.',
+    'Looking for a '+c.one+' in '+short+'? Start with these 10. Ratings average '+S.avg+' stars over '+fmt(S.total)+' reviews, and the most experienced, '+S.oldest.name+', has been in business for '+S.maxY+' years.'
+  ][hash(where+c.slug)%3];
+  const faq=[
+    ['Who is the best-rated '+c.one+' in '+short+'?',lead.name+' ranks #1 with '+lead.rating.toFixed(1)+' stars from '+fmt(lead.reviews)+' reviews.'],
+    c.emerg?['Which '+c.low+' in '+short+' are open 24 hours?',n24?andList(S.n24.map(b=>b.name))+(n24===1?' is':' are')+' open 24 hours, 7 days a week.':'None of these 10 are open 24 hours. Check each listing for its hours.']
+           :['What services do '+c.low+' in '+short+' offer most?','The most common services on this list are '+andList(S.topSvc.slice(0,3))+'.'],
+    ['How long have these '+c.low+' been in business?','Between '+S.minY+' and '+S.maxY+' years. The longest-running is '+S.oldest.name+'.'],
+    ['How is this list ranked?','We rank by Google star rating weighted by review count, so a 4.9 with 400 reviews beats a 5.0 with 8. Details were last checked '+CHECKED+'.']
+  ];
+  const table='<details class="fold"><summary>Compare all 10 side by side</summary><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Business</th><th>Rating</th><th>Reviews</th><th>Years</th>'+(c.emerg?'<th>24/7</th>':'')+'</tr></thead><tbody>'+
+    L.map(b=>'<tr><td class="num">'+b.rank+'</td><td><a href="'+href(pSegs(b))+'">'+esc(b.name)+'</a></td><td class="num">'+b.rating.toFixed(1)+'</td><td class="num">'+fmt(b.reviews)+'</td><td class="num">'+b.years+'</td>'+(c.emerg?'<td>'+(b.h24?'Yes':'No')+'</td>':'')+'</tr>').join('')+'</tbody></table></div></details>';
+  const narrowChip=(segs2,label,icon,on)=>'<li><a class="chip'+(on?' on':'')+'" href="'+href(segs2)+'"'+(on?' aria-current="page"':'')+'>'+svg(on?'check':icon)+esc(label)+'</a></li>';
+  const narrow='<nav class="narrow-row" aria-label="Narrow by neighborhood"><span class="narrow-lbl">Narrow it down:</span><ul class="chips">'+
+    narrowChip(cSegs(city).concat(c.slug),'All of '+city.name,'city',!h)+
+    city.hoods.map(x=>narrowChip(hSegs(x).concat(c.slug),x.name,'pin',x===h)).join('')+'</ul></nav>';
+  const otherCities=st.cities.filter(x=>x!==city).map(x=>chip(cSegs(x).concat(c.slug),x.name+', '+st.abbr,'city')).join('')+chip(sSegs(st).concat(c.slug),'All of '+st.name,'flag');
+  const backLink=h?back(hSegs(h),'Other services in '+h.name):back(cSegs(city),'Other services in '+city.name);
+  const html='<div class="wrap narrow">'+backLink+
+    '<header class="page-head"><h1 class="title">10 best '+blank('cat',c.title)+' '+(fallback?'near':'in')+' '+blank('place',where)+'</h1>'+
+      '<p class="lead">Tap a yellow word to change it. Tap <b>Call</b> to talk to a pro.</p></header>'+
+    narrow+
+    (fallback?'<div class="notice">'+svg('info')+'<p>There aren’t 10 '+esc(c.low)+' based in '+esc(h.name)+' yet, so here are the 10 best in all of '+esc(city.name)+'.</p></div>':'')+
+    '<div class="toolbar"><button type="button" class="switch" role="switch" id="open-only" aria-checked="'+OPEN_ONLY+'"><span class="track" aria-hidden="true"></span>Open now only</button><span class="count" id="open-count" aria-live="polite"></span></div>'+
+    '<ol class="rows" id="rows" aria-label="Top 10 '+esc(c.low)+'">'+L.map(b=>row(b,!h||fallback)).join('')+'</ol>'+
+    '<div class="no-open" id="rows-empty" hidden><b>Nobody on this list is open right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>'+
+    '<div class="more">'+
+      '<h2>About this list</h2><p>'+esc(intro)+'</p><p style="color:var(--muted)">Last checked '+CHECKED+'.</p>'+table+
+      '<h2>Questions people ask</h2><div class="faq">'+faq.map(q=>'<details><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>').join('')+'</div>'+
+      '<h2>'+esc(c.title)+' in other '+esc(st.name)+' cities</h2><ul class="chips">'+otherCities+'</ul>'+
+    '</div>'+crumbs(trail)+'</div>';
+  if(fallback)return {html,seo:{segs,title:h1Text+' | HomePros10',desc:'',h1:h1Text,index:false,sitemap:null,ld:[],canonical:cSegs(city).concat(c.slug),note:'Only '+o.found+' of 10 businesses found in '+h.name+'. Visitors see the city list instead of a dead end. The page is noindex with a canonical to the city list until it fills up.'}};
+  const desc='Compare the 10 top-rated '+c.low+' in '+where+'. Average '+S.avg+' stars from '+fmt(S.total)+' reviews. See phone numbers and hours.';
+  return {html,seo:{segs,title:h1Text+' ('+MONTH+')',desc,h1:h1Text,index:true,sitemap:'sitemap-'+st.code+'.xml',ld:[bcLD(trail),listLD(h1Text,L),faqLD(faq)],note:'The H1 reads “'+h1Text+'” to Google; the yellow words are buttons inside it. Intro and FAQ are built from this list’s own numbers.'}};
+}
+
+function pPro(b){
+  const c=b.c,city=b.city,st=b.st,h=b.hood;
+  const segs=pSegs(b),trail=tHood(h).concat([[b.name,segs]]),os=openState(b);
+  const main=b.lists[0],mainSegs=main.k==='hood'?hSegs(h).concat(c.slug):cSegs(city).concat(c.slug);
+  const ranks=b.lists.map(l=>{
+    const s=l.k==='hood'?hSegs(h).concat(c.slug):cSegs(city).concat(c.slug);
+    return '<li><a href="'+href(s)+'">'+medal(l.rank)+'<span>#'+l.rank+' of the 10 best '+c.low+' in '+(l.k==='hood'?h.name:'all of '+city.name)+'</span></a></li>';
+  }).join('');
+  const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.addr);
+  const html='<div class="wrap narrow">'+back(mainSegs,'Back to the list')+
+    '<header class="biz"><h1>'+esc(b.name)+'</h1>'+
+      '<div class="meta">'+stars(b.rating)+'<b>'+b.rating.toFixed(1)+'</b><span>('+fmt(b.reviews)+' reviews)</span><span class="status '+os.cls+'">'+esc(os.txt)+'</span></div>'+
+      '<div class="biz-actions"><a class="call" href="'+telHref(b.phone)+'">'+svg('phone')+'<span>Call</span><small>'+b.phone+'</small></a>'+
+        '<button class="btn" type="button" data-copy="'+b.phone+'">'+svg('copy')+'Copy number</button>'+
+        '<a class="btn" href="'+maps+'" target="_blank" rel="noopener">'+svg('route')+'Directions</a></div>'+
+    '</header>'+
+    '<div class="biz-photo">'+slot(c.slug,0,c.btn)+'</div>'+
+    (PHOTOS[c.slug]?'<p class="photo-note">Example photo of '+esc(c.low)+' at work. Business photos are added when available.</p>':'<div style="height:16px"></div>')+
+    '<ul class="info">'+
+      '<li><span class="lbl">'+svg('clock')+'Hours</span><b>'+esc(b.hrs.t)+'</b></li>'+
+      '<li><span class="lbl">'+svg('pin')+'Address</span><b>'+esc(b.street)+'</b><span>'+esc(h.name+', '+city.name+', '+st.abbr+' '+h.zip)+'</span></li>'+
+    '</ul>'+
+    '<section class="section"><h2>Where it ranks</h2><ul class="ranks">'+ranks+'</ul></section>'+
+    '<section class="section"><h2>What they do</h2><ul class="services">'+b.svcs.map(s=>'<li>'+esc(cap(s))+'</li>').join('')+'</ul></section>'+
+    '<section class="section"><h2>About</h2><p style="max-width:62ch;margin:0">'+esc(b.about)+'</p><p style="color:var(--muted);font-size:14px">'+b.years+' years in business. Rating and review count come from Google Maps.</p></section>'+
+    crumbs(trail)+'</div>';
+  return {html,seo:{segs,title:b.name+' | '+cap(c.one)+' in '+h.name+', '+city.name+', '+st.abbr,desc:b.name+' is a '+c.one+' in '+h.name+', '+city.name+'. '+b.rating.toFixed(1)+' stars from '+fmt(b.reviews)+' reviews. Phone, hours and services.',h1:b.name,index:true,sitemap:'sitemap-'+st.code+'-pros.xml',ld:[bcLD(trail),bizLD(b)],note:'One URL per business, even when it appears on both a city and a neighborhood list. Star ratings are left out of the structured data on purpose: Google only shows review stars for reviews collected on your own site.'}};
+}
+
+/* ---------- extra icons ---------- */
+P.next='<path d="M9 6l6 6-6 6"/>';
+P.plus='<path d="M12 5v14M5 12h14"/>';
+P.locate='<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>';
+P.history='<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/>';
+
+/* ---------- approximate coordinates, used only for "Use my current location" ---------- */
+const COORD={
+ 'tx/austin':{zilker:[30.260,-97.770],'hyde-park':[30.306,-97.729],mueller:[30.299,-97.705],'east-austin':[30.262,-97.722],'travis-heights':[30.247,-97.744]},
+ 'tx/houston':{'the-heights':[29.798,-95.398],montrose:[29.744,-95.391],midtown:[29.740,-95.378],'river-oaks':[29.756,-95.417],meyerland:[29.689,-95.460]},
+ 'tx/dallas':{uptown:[32.800,-96.800],lakewood:[32.816,-96.748],'bishop-arts':[32.748,-96.828],'lake-highlands':[32.884,-96.717],'preston-hollow':[32.887,-96.804]},
+ 'fl/tampa':{'hyde-park':[27.937,-82.473],'seminole-heights':[27.993,-82.462],westchase:[28.055,-82.610],channelside:[27.945,-82.448],'davis-islands':[27.917,-82.455]},
+ 'fl/orlando':{'college-park':[28.573,-81.394],'thornton-park':[28.542,-81.368],'baldwin-park':[28.565,-81.326],'lake-nona':[28.397,-81.244],'dr-phillips':[28.450,-81.492]},
+ 'fl/miami':{brickell:[25.760,-80.193],'coconut-grove':[25.728,-80.243],'little-havana':[25.770,-80.220],wynwood:[25.801,-80.199],edgewater:[25.800,-80.188]},
+ 'az/phoenix':{arcadia:[33.498,-111.972],ahwatukee:[33.328,-111.984],'downtown-phoenix':[33.448,-112.074],'desert-ridge':[33.675,-111.975],encanto:[33.474,-112.089]},
+ 'az/scottsdale':{'old-town':[33.494,-111.926],'mccormick-ranch':[33.556,-111.902],'north-scottsdale':[33.699,-111.889],'gainey-ranch':[33.577,-111.896]},
+ 'az/tucson':{'sam-hughes':[32.232,-110.942],'catalina-foothills':[32.298,-110.918],'armory-park':[32.216,-110.966],'rita-ranch':[32.133,-110.790],'barrio-viejo':[32.215,-110.973]},
+ 'nc/charlotte':{'south-end':[35.212,-80.859],dilworth:[35.208,-80.848],noda:[35.247,-80.809],'plaza-midwood':[35.222,-80.808],ballantyne:[35.053,-80.847]},
+ 'nc/raleigh':{'five-points':[35.801,-78.644],'north-hills':[35.837,-78.642],oakwood:[35.786,-78.630],'brier-creek':[35.910,-78.784]},
+ 'nc/durham':{'trinity-park':[36.009,-78.903],'old-west-durham':[36.007,-78.920],southpoint:[35.904,-78.945],'hope-valley':[35.956,-78.955]},
+ 'ga/atlanta':{midtown:[33.781,-84.383],buckhead:[33.840,-84.380],'virginia-highland':[33.781,-84.353],'inman-park':[33.757,-84.352],'old-fourth-ward':[33.763,-84.372]},
+ 'ga/savannah':{'historic-district':[32.076,-81.091],'ardsley-park':[32.045,-81.095],starland:[32.060,-81.099],'wilmington-island':[32.003,-80.974]},
+ 'ga/augusta':{summerville:[33.480,-82.015],'downtown-augusta':[33.474,-81.967],'west-augusta':[33.490,-82.090],'national-hills':[33.493,-82.050]}
+};
+function miles(a,b){const R=3958.8,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function nearestHood(lat,lng){
+  let best=null;
+  STATES.forEach(st=>st.cities.forEach(city=>city.hoods.forEach(h=>{const c=(COORD[st.code+'/'+city.slug]||{})[h.slug];if(!c)return;const d=miles([lat,lng],c);if(!best||d<best.mi)best={h,mi:d}})));
+  return best;
+}
+
+/* ---------- reading what people type ---------- */
+const SVC_STEMS=[['plumb','plumbers'],['leak','plumbers'],['drain','plumbers'],['clog','plumbers'],['pipe','plumbers'],['water heater','plumbers'],
+  ['electric','electricians'],['outlet','electricians'],['wiring','electricians'],['hvac','hvac'],['furnace','hvac'],['heating','hvac'],['heater','hvac'],['cooling','hvac'],['=ac','hvac'],['=a/c','hvac'],['=air','hvac'],
+  ['roof','roofers'],['shingle','roofers'],['gutter','roofers'],['lawn','landscapers'],['landscap','landscapers'],['=yard','landscapers'],['garden','landscapers'],['mow','landscapers'],
+  ['clean','house-cleaners'],['maid','house-cleaners'],['paint','painters'],['pest','pest-control'],['=bug','pest-control'],['=bugs','pest-control'],['termite','pest-control'],['extermin','pest-control'],['roach','pest-control'],['rodent','pest-control'],
+  ['garage','garage-doors'],['=door','garage-doors'],['moving','movers'],['mover','movers'],['=move','movers']];
+function parseQuery(q){
+  const toks=q.toLowerCase().replace(/[^a-z0-9/ ]/g,' ').split(/\s+/).filter(Boolean);
+  let cat=null;const rest=[];
+  toks.forEach(t=>{
+    const hit=SVC_STEMS.find(([s])=>s[0]==='='?t===s.slice(1):t.startsWith(s));
+    if(hit&&!cat)cat=hit[1];else if(!hit)rest.push(t);
+  });
+  return {cat,rest:rest.join(' ')};
+}
+function hl(text,q){
+  let out=esc(text);
+  q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(t=>t.length>0&&!/^\d+$/.test(t)).forEach(t=>{
+    const re=new RegExp('(^|[\\s,.\\-])('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');
+    if(!/<mark>/.test(out))out=out.replace(re,'$1<mark>$2</mark>');
+  });
+  return out;
+}
+
+/* ---------- recent searches ---------- */
+function loadRecent(){try{const a=JSON.parse(localStorage.getItem('hp10-recent')||'[]');return a.map(r=>({cat:r.cat,e:entryBySegs(r.segs||[])})).filter(r=>CAT[r.cat]&&r.e).slice(0,3)}catch(e){return []}}
+function saveRecent(cat,segs){try{const a=JSON.parse(localStorage.getItem('hp10-recent')||'[]').filter(r=>!(r.cat===cat&&(r.segs||[]).join('--')===segs.join('--')));a.unshift({cat,segs});localStorage.setItem('hp10-recent',JSON.stringify(a.slice(0,3)))}catch(e){}}
+
+/* ---------- one place picker, used in the hero and in the sheet ---------- */
+let GEO={state:'idle',msg:''};
+function buildOptions(q){
+  const qt=q.trim(),items=[];
+  if(!qt){
+    items.push({t:'loc'});
+    const rec=loadRecent();
+    if(rec.length){items.push({t:'label',text:'Recent searches'});rec.forEach(r=>items.push({t:'recent',cat:r.cat,e:r.e}))}
+    items.push({t:'label',text:'Popular cities'});POPULAR.forEach(e=>items.push({t:'place',e}));
+    return items;
+  }
+  const {cat,rest}=parseQuery(qt);
+  if(cat&&!rest){
+    items.push({t:'svc',cat});
+    items.push({t:'label',text:CAT[cat].title+' in popular cities'});POPULAR.slice(0,5).forEach(e=>items.push({t:'combo',cat,e}));
+    return items;
+  }
+  const places=findPlaces(rest||qt);
+  if(places.length){places.forEach(e=>items.push(cat?{t:'combo',cat,e}:{t:'place',e}));return items}
+  items.push({t:'miss',text:qt});items.push({t:'loc'});
+  items.push({t:'label',text:'Popular cities'});POPULAR.forEach(e=>items.push(cat?{t:'combo',cat,e}:{t:'place',e}));
+  return items;
+}
+const pickable=o=>!['label','miss'].includes(o.t);
+function optHTML(o,i,active,q,pre){
+  if(o.t==='label')return '<li class="lab" role="presentation">'+esc(o.text)+'</li>';
+  if(o.t==='miss')return '<li class="miss" role="presentation">We don’t cover “'+esc(o.text)+'” yet. We cover Texas, Florida, Arizona, North Carolina and Georgia.</li>';
+  const a=i===active,attrs=' role="option" id="'+pre+'-o'+i+'" data-oi="'+i+'" aria-selected="'+a+'" class="opt'+(a?' on':'')+(o.t==='loc'?' loc':'')+'"';
+  let ico,title,sub;
+  if(o.t==='loc'){ico=svg('locate');title=GEO.state==='busy'?'Finding your location…':'Use my current location';sub=GEO.msg||'We’ll pick the closest neighborhood'}
+  else if(o.t==='recent'){ico=svg('history');title=esc(CAT[o.cat].title)+' in '+esc(o.e.short);sub='Recent search'}
+  else if(o.t==='combo'){ico=svg(o.cat);title=esc(CAT[o.cat].title)+' in '+hl(o.e.name,q);sub=esc(o.e.sub)}
+  else if(o.t==='svc'){ico=svg(o.cat);title='Looking for '+esc(CAT[o.cat].ask)+'?';sub='Pick this service, then add your area'}
+  else{ico=svg(o.e.kind===0?'city':o.e.kind===2?'flag':'pin');title=hl(o.e.name,q);sub=esc(o.e.sub)}
+  return '<li'+attrs+'>'+ico+'<div><b>'+title+'</b><small'+(o.t==='loc'&&GEO.state==='err'?' class="err"':'')+'>'+sub+'</small></div>'+(o.t==='recent'||o.t==='combo'?svg('arrow','go-ico'):'')+'</li>';
+}
+function makePicker(input,list,pre,onChoose){
+  const P={items:[],active:-1,open:false};
+  P.draw=function(){
+    const q=input.value;
+    P.items=buildOptions(q);
+    if(P.active>=0&&!pickable(P.items[P.active]||{t:'label'}))P.active=P.items.findIndex(pickable);
+    if(P.active>=P.items.length)P.active=-1;
+    list.innerHTML=P.items.map((o,i)=>optHTML(o,i,P.active,q,pre)).join('');
+    list.hidden=false;P.open=true;input.setAttribute('aria-expanded','true');
+    if(P.active>=0){input.setAttribute('aria-activedescendant',pre+'-o'+P.active);const el=document.getElementById(pre+'-o'+P.active);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
+    else input.removeAttribute('aria-activedescendant');
+  };
+  P.close=function(){if(list.dataset.static)return;list.hidden=true;P.open=false;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant')};
+  P.move=function(dir){
+    const idx=P.items.map((o,i)=>pickable(o)?i:-1).filter(i=>i>=0);if(!idx.length)return;
+    let pos=idx.indexOf(P.active);pos=pos<0?(dir>0?0:idx.length-1):Math.min(idx.length-1,Math.max(0,pos+dir));
+    P.active=idx[pos];P.draw();
+  };
+  P.choose=function(i){const o=P.items[i];if(o&&pickable(o))onChoose(o,P)};
+  input.addEventListener('focus',()=>{P.active=-1;P.draw()});
+  input.addEventListener('input',()=>{const q=input.value.trim();P.active=-1;P.draw();if(q)P.move(1)});
+  input.addEventListener('keydown',ev=>{
+    if(ev.key==='ArrowDown'){if(!P.open)P.draw();P.move(1);ev.preventDefault()}
+    else if(ev.key==='ArrowUp'){P.move(-1);ev.preventDefault()}
+    else if(ev.key==='Escape'){if(P.open){P.close();ev.preventDefault();ev.stopPropagation()}}
+    else if(ev.key==='Enter'&&P.open&&P.active>=0){ev.preventDefault();P.choose(P.active)}
+  });
+  list.addEventListener('mousedown',ev=>{ev.preventDefault();const li=ev.target.closest('li[data-oi]');if(li)P.choose(+li.dataset.oi)});
+  input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==input)P.close()},120));
+  return P;
+}
+function locate(P,then){
+  GEO={state:'busy',msg:'This takes a few seconds'};P.draw();
+  const fail=m=>{GEO={state:'err',msg:m};P.draw()};
+  if(!navigator.geolocation)return fail('Location isn’t available here. Type your city or ZIP instead.');
+  try{
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const r=nearestHood(pos.coords.latitude,pos.coords.longitude);
+      if(r&&r.mi<=20){GEO={state:'idle',msg:''};then(entryBySegs(hSegs(r.h)),r.mi)}
+      else fail('You’re about '+fmt(Math.round(r?r.mi:0))+' mi from our closest area ('+(r?r.h.city.name+', '+r.h.city.st.abbr:'')+'). We don’t cover your area yet.');
+    },err=>fail(err&&err.code===1?'Location is blocked for this site. Type your city or ZIP instead.':'We couldn’t find you. Type your city or ZIP instead.'),{timeout:8000,maximumAge:600000});
+  }catch(e){fail('Location isn’t available here. Type your city or ZIP instead.')}
+}
+
+/* ---------- one popup for services and places, with Back and Close ---------- */
+const sheet=document.getElementById('sheet');
+let FIND={stack:[]},SHEET_PICKER=null;
+const coarse=()=>window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function openFinder(step){
+  FIND.stack=[{s:step}];GEO={state:'idle',msg:''};
+  renderStep('open');
+  try{if(!sheet.open)sheet.showModal()}catch(e){sheet.setAttribute('open','')}
+}
+function goStep(step,extra){FIND.stack.push(Object.assign({s:step},extra||{}));renderStep('fwd')}
+function stepBack(){if(FIND.stack.length>1){FIND.stack.pop();renderStep('back')}}
+function renderStep(dir){
+  const top=FIND.stack[FIND.stack.length-1],step=top.s,c=SEL.cat?CAT[SEL.cat]:null;
+  let title=step==='cat'?'What do you need help with?':(c?'Where do you need '+c.ask+'?':'Where do you need help?');
+  let sub=step==='cat'?(SEL.place?'Showing results for '+SEL.place.short:'Next, you’ll pick your area'):(c?'Your city, neighborhood or ZIP':'Next, you’ll pick a service');
+  const canBack=FIND.stack.length>1;
+  let body;
+  if(step==='area'){
+    const e=top.e,cur=SEL.place?SEL.place.segs.join('--'):'';
+    const row=(segs,ttl,sb,icon,attr,big)=>{const k=segs.join('--'),on=k===cur;return '<li><button type="button" class="opt'+(big?' all':'')+(on?' sel':'')+'" '+attr+'="'+k+'">'+svg(icon)+'<div><b>'+esc(ttl)+'</b><small>'+esc(sb)+'</small></div>'+(attr==='data-drill'?svg('next','go-ico'):(on?svg('check','sel-ico'):''))+'</button></li>'};
+    let rows='';
+    if(e.kind===0){
+      const city=STATE[e.segs[0]].cityBy[e.segs[1]];
+      title='Where in '+city.name+'?';sub='Pick your neighborhood, or all of '+city.name+'.';
+      rows=row(e.segs,'All of '+city.name,'The 10 best across the whole city','city','data-pickseg',true)+'<li class="lab" role="presentation">Neighborhoods</li>'+
+        city.hoods.map(h=>row(hSegs(h),h.name,'ZIP '+h.zip,'pin','data-pickseg')).join('');
+    }else{
+      const st=STATE[e.segs[0]];
+      title='Where in '+st.name+'?';sub='Pick your city to see its neighborhoods.';
+      rows=row(e.segs,'All of '+st.name,'The best in every '+st.name+' city','flag','data-pickseg',true)+'<li class="lab" role="presentation">Cities</li>'+
+        st.cities.map(x=>row(cSegs(x),x.name+', '+st.abbr,x.hoods.length+' neighborhoods','city','data-drill')).join('');
+    }
+    body='<ul class="sheet-list area-list">'+rows+'</ul>';
+  }
+  else if(step==='cat')body='<div class="pics">'+CATS.map((k,i)=>picTile(k,i)).join('')+'</div>';
+  else body='<div class="big-input">'+svg('search')+'<label for="sheet-input" class="sr">City, neighborhood or ZIP</label><input id="sheet-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="sheet-list" placeholder="City, neighborhood or ZIP" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sb-x in-x" id="sheet-x" aria-label="Clear" hidden>'+svg('x')+'</button></div>'+
+    '<ul class="sheet-list" id="sheet-list" role="listbox" aria-label="Places" data-static="1"></ul>';
+  sheet.innerHTML='<div class="sheet-in"><div class="sheet-head">'+
+      (canBack?'<button type="button" class="x" data-back aria-label="Back">'+svg('back')+'</button>':'')+
+      '<div class="sheet-ttl"><h2 id="sheet-title">'+esc(title)+'</h2><p>'+esc(sub)+'</p></div>'+
+      '<button type="button" class="x" data-close aria-label="Close">'+svg('x')+'</button></div>'+
+    '<div class="sheet-body anim-'+(reduceMotion()?'none':dir)+'">'+body+'</div></div>';
+  if(step==='place'){
+    const inp=document.getElementById('sheet-input'),x=document.getElementById('sheet-x');
+    SHEET_PICKER=makePicker(inp,document.getElementById('sheet-list'),'sh',(o,K)=>(o.t==='place'&&o.e.kind!==1)?goStep('area',{e:o.e}):choose(o,K));
+    inp.addEventListener('input',()=>{x.hidden=!inp.value});
+    x.addEventListener('click',()=>{inp.value='';x.hidden=true;inp.focus();SHEET_PICKER.draw()});
+    SHEET_PICKER.draw();
+    if(!coarse())setTimeout(()=>inp.focus({preventScroll:true}),40);
+  }else if(step==='area'){
+    setTimeout(()=>{const f=sheet.querySelector('.area-list .opt.sel')||sheet.querySelector('.area-list .opt');if(f&&!coarse())f.focus({preventScroll:true})},40);
+  }else{
+    setTimeout(()=>{const on=sheet.querySelector('.pic-tile.on')||sheet.querySelector('.pic-tile');if(on&&!coarse())on.focus({preventScroll:true})},40);
+  }
+}
+function closeSheet(){
+  if(!sheet.open)return;
+  if(reduceMotion()){try{sheet.close()}catch(e){sheet.removeAttribute('open')}return}
+  sheet.classList.add('closing');
+  setTimeout(()=>{sheet.classList.remove('closing');try{sheet.close()}catch(e){sheet.removeAttribute('open')}},160);
+}
+const openSheet=openFinder;
+
+/* ---------- choosing ---------- */
+const goSegs=segs=>{closeSheet();location.hash=href(segs).slice(1)};
+function goList(place,cat){saveLast(cat,place.segs);saveRecent(cat,place.segs);goSegs(place.segs.concat(cat))}
+function choose(o,K){
+  if(o.t==='loc')return locate(K,e=>choose({t:'place',e},K));
+  if(o.t==='recent'||o.t==='combo'){SEL.cat=o.cat;SEL.place=o.e;return goList(o.e,o.cat)}
+  if(o.t==='svc'){
+    SEL.cat=o.cat;syncHome();
+    if(SEL.place&&CTX.t!=='home')return goList(SEL.place,o.cat);
+    renderStep('none');return;
+  }
+  if(o.t==='place'){
+    SEL.place=o.e;syncHome();
+    if(SEL.cat)return goList(o.e,SEL.cat);
+    if(CTX.t==='home')return goStep('cat');
+    goSegs(o.e.segs);
+  }
+}
+function pickCat(slug){
+  SEL.cat=slug;syncHome();
+  if(SEL.place)return goList(SEL.place,slug);
+  goStep('place');
+}
+
+/* ---------- home: search bar, picture tiles, floating bar ---------- */
+let HERO_SEEN=true,HERO_IO=null;
+function tileBtn(c,i){
+  const on=SEL.cat===c.slug;
+  return '<button type="button" class="pic-tile'+(on?' on':'')+'" data-tile="'+c.slug+'" aria-pressed="'+on+'"><span class="pic">'+slot(c.slug,i,c.btn)+'<span class="tick" aria-hidden="true">'+svg('check')+'</span></span><span class="txt"><b>'+esc(c.btn)+'</b><small>'+esc(c.hint)+'</small></span></button>';
+}
+function heroMsg(t){const m=document.getElementById('sb-msg');if(!m)return;m.textContent=t||'';m.hidden=!t}
+function flash(id){const el=document.getElementById(id);if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function syncHome(){
+  const lab=document.getElementById('sb-svc-label');if(!lab)return;
+  const c=SEL.cat?CAT[SEL.cat]:null,pl=SEL.place;
+  lab.textContent=c?c.btn:'Pick a service';lab.className=c?'':'ph';
+  document.getElementById('sb-svc-ico').innerHTML=svgFor(c);
+  document.getElementById('sb-svc-x').hidden=!c;
+  const pk=document.getElementById('sb-place-label');
+  pk.textContent=pl?pl.short:'City, neighborhood or ZIP';pk.className=pl?'':'ph';
+  document.getElementById('sb-place-x').hidden=!pl;
+  document.querySelectorAll('[data-tile]').forEach(t=>{const on=t.dataset.tile===SEL.cat;t.classList.toggle('on',on);t.setAttribute('aria-pressed',String(on))});
+  drawDock();
+}
+function drawDock(){
+  const d=document.getElementById('dock'),sp=document.getElementById('dock-space');if(!d)return;
+  const c=SEL.cat?CAT[SEL.cat]:null,pl=SEL.place;
+  const show=!HERO_SEEN&&(c||pl);
+  d.hidden=!show;sp.hidden=!show;
+  if(!show)return;
+  d.innerHTML='<div class="dock-in">'+
+    '<button type="button" class="dock-chip'+(c?'':' empty')+'" data-find="cat">'+(c?svg(c.slug):svg('plus'))+'<span>'+(c?esc(c.btn):'Add a service')+'</span></button>'+
+    '<span class="dock-in-word">in</span>'+
+    '<button type="button" class="dock-chip'+(pl?'':' empty')+'" data-find="place">'+(pl?svg('pin'):svg('plus'))+'<span>'+(pl?esc(pl.short):'Add your area')+'</span></button>'+
+    '<button type="button" class="dock-go" data-search>'+(c&&pl?'Show the 10 best':'Next')+svg('arrow')+'</button></div>';
+}
+function runSearch(){
+  heroMsg('');
+  if(!SEL.cat)return openFinder('cat');
+  if(!SEL.place)return openFinder('place');
+  goList(SEL.place,SEL.cat);
+}
+function mountHome(){
+  const f=document.getElementById('hero-search');if(!f)return;
+  document.getElementById('sb-svc-x').addEventListener('click',()=>{SEL.cat=null;syncHome();document.getElementById('sb-svc').focus()});
+  document.getElementById('sb-place-x').addEventListener('click',()=>{SEL.place=null;syncHome();document.getElementById('sb-place').focus()});
+  f.addEventListener('submit',ev=>{ev.preventDefault();runSearch()});
+  if(HERO_IO)HERO_IO.disconnect();
+  HERO_SEEN=true;
+  if('IntersectionObserver' in window){HERO_IO=new IntersectionObserver(es=>{HERO_SEEN=es[0].isIntersecting;drawDock()},{threshold:0});HERO_IO.observe(f)}
+  syncHome();
+}
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='/'&&CTX.t==='home'&&!/input|textarea/i.test((document.activeElement||{}).tagName||'')&&!sheet.open){ev.preventDefault();openFinder(SEL.cat?'place':'cat')}
+});
+sheet.addEventListener('cancel',ev=>{ev.preventDefault();closeSheet()});
+
+/* ---------- router ---------- */
+const app=document.getElementById('app');
+let seoOn=false;
+try{const v=localStorage.getItem('hp10-seo');if(v!==null)seoOn=v==='1'}catch(e){}
+function syncSel(p){
+  const e=s=>entryBySegs(s);
+  if(p.t==='home'){if(!SEL.cat&&!SEL.place){const l=loadLast();if(l)SEL={cat:l.cat,place:l.place}}return}
+  if(p.t==='state')SEL={cat:null,place:e(sSegs(p.st))};
+  else if(p.t==='city')SEL={cat:null,place:e(cSegs(p.city))};
+  else if(p.t==='hood')SEL={cat:null,place:e(hSegs(p.hood))};
+  else if(p.t==='cat')SEL={cat:p.c.slug,place:null};
+  else if(p.t==='statecat')SEL={cat:p.c.slug,place:e(sSegs(p.st))};
+  else if(p.t==='citycat'){SEL={cat:p.c.slug,place:e(cSegs(p.city))};saveLast(p.c.slug,cSegs(p.city))}
+  else if(p.t==='hoodcat'){SEL={cat:p.c.slug,place:e(hSegs(p.hood))};saveLast(p.c.slug,hSegs(p.hood))}
+  else if(p.t==='pro')SEL={cat:p.b.c.slug,place:e(hSegs(p.b.hood))};
+}
+const RENDER={
+  home:()=>pHome(),
+  state:p=>pState(p.st),
+  city:p=>pCity(p.city),
+  hood:p=>pHood(p.hood),
+  cat:p=>pCat(p.c),
+  statecat:p=>pStateCat(p.st,p.c),
+  citycat:p=>pList({c:p.c,city:p.city,items:p.city.list[p.c.slug],published:true}),
+  hoodcat:p=>{const L=p.hood.list[p.c.slug];return pList({c:p.c,city:p.hood.city,hood:p.hood,items:L.items,published:L.published,found:L.found})},
+  pro:p=>pPro(p.b)
+};
+function render(scroll){
+  const p=parse((location.hash||'').replace(/^#/,''))||{t:'home'};
+  if(scroll!==false)syncSel(p);
+  CTX=p;
+  const page=RENDER[p.t](p);
+  app.innerHTML=(seoOn?seoPanel(page.seo,page.html):'')+page.html;
+  const t=document.getElementById('seo-toggle');
+  t.setAttribute('aria-pressed',String(seoOn));t.textContent='SEO details: '+(seoOn?'on':'off');
+  const hf=document.getElementById('head-find');
+  hf.lastChild.textContent=SEL.place?'Change area':'Pick your area';
+  hf.hidden=p.t==='home';
+  if(p.t==='home')mountHome();else if(HERO_IO){HERO_IO.disconnect();HERO_IO=null}
+  applyOpenOnly();
+  if(scroll!==false)window.scrollTo(0,0);
+}
+function applyOpenOnly(){
+  const rows=[...document.querySelectorAll('#rows .row')];if(!rows.length)return;
+  let n=0,open=0;
+  rows.forEach(li=>{const ok=li.dataset.open==='1';if(ok)open++;li.hidden=OPEN_ONLY&&!ok;if(!li.hidden)n++});
+  const sw=document.getElementById('open-only');sw.setAttribute('aria-checked',String(OPEN_ONLY));
+  document.getElementById('open-count').textContent=open+' of '+rows.length+' open now';
+  document.getElementById('rows-empty').hidden=n>0;
+}
+
+/* ---------- one click handler for everything ---------- */
+document.addEventListener('click',ev=>{
+  const t=ev.target;if(!t.closest)return;
+  if(t===sheet){closeSheet();return}
+  let el;
+  if((el=t.closest('[data-close]'))){closeSheet();return}
+  if((el=t.closest('[data-pickcat]'))){pickCat(el.dataset.pickcat);return}
+  if((el=t.closest('[data-back]'))){stepBack();return}
+  if((el=t.closest('[data-pickseg]'))){const e=entryBySegs(el.dataset.pickseg.split('--'));if(e)choose({t:'place',e},null);return}
+  if((el=t.closest('[data-drill]'))){const e=entryBySegs(el.dataset.drill.split('--'));if(e)goStep('area',{e});return}
+  if((el=t.closest('[data-sheet]'))){openFinder(el.dataset.sheet);return}
+  if((el=t.closest('[data-find]'))){openFinder(el.dataset.find);return}
+  if((el=t.closest('[data-search]'))){runSearch();return}
+  if((el=t.closest('[data-tile]'))){const s=el.dataset.tile;SEL.cat=SEL.cat===s?null:s;heroMsg('');syncHome();flash('sb-svc-field');return}
+  if((el=t.closest('#open-only'))){OPEN_ONLY=!OPEN_ONLY;applyOpenOnly();return}
+  if((el=t.closest('[data-showall]'))){OPEN_ONLY=false;applyOpenOnly();return}
+  if((el=t.closest('[data-copy]'))){
+    const text=el.getAttribute('data-copy'),orig=el.innerHTML;
+    const done=()=>{el.innerHTML=svg('check')+'Copied';setTimeout(()=>{el.innerHTML=orig},1500)};
+    const fallback=()=>{el.textContent=text;setTimeout(()=>{el.innerHTML=orig},4000)};
+    try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+  }
+});
+document.getElementById('seo-toggle').addEventListener('click',()=>{
+  seoOn=!seoOn;
+  try{localStorage.setItem('hp10-seo',seoOn?'1':'0')}catch(e){}
+  render(false);
+});
+document.getElementById('foot-states').innerHTML=STATES.map(st=>'<div class="foot-state"><a class="st" href="'+href(sSegs(st))+'">'+st.name+'</a><ul>'+st.cities.map(x=>'<li><a href="'+href(cSegs(x))+'">'+x.name+'</a></li>').join('')+'</ul></div>').join('');
+document.getElementById('foot-stat').textContent=STATES.length+' states \u00b7 '+COUNT.cities+' cities \u00b7 '+COUNT.hoods+' neighborhoods';
+document.getElementById('foot-top').addEventListener('click',()=>{const r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});const l=document.querySelector('.logo');if(l)l.focus({preventScroll:true})});
+document.getElementById('foot-cats').innerHTML=CATS.map(c=>'<li><a href="'+href([c.slug])+'">'+c.title+'</a></li>').join('');
+window.addEventListener('hashchange',()=>render());
+render();
+</script>
+
+</body>
+</html>

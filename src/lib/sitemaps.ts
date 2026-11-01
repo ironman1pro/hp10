@@ -1,0 +1,20 @@
+import { SITE_URL } from '../config';
+import { allPages } from './render';
+import { href } from './urls';
+import { latest } from './model';
+
+export interface Entry { loc: string; lastmod?: string }
+
+/** Sitemap files: "main" (home, trust pages, service hubs), one per state, one per state for business pages. */
+export function sitemapFiles(): Record<string, Entry[]> {
+  const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/about/' }] };
+  for (const p of allPages()) (files[p.sitemap] ||= []).push({ loc: SITE_URL + href(p.segs), lastmod: p.lastmod });
+  return files;
+}
+
+export const fileLastmod = (entries: Entry[]) => latest(entries.map((e) => e.lastmod || ''));
+
+export function xml(entries: Entry[]) {
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    entries.map((e) => `<url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n';
+}

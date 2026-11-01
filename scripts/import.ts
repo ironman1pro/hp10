@@ -1,0 +1,128 @@
+// Turns scraper output in data/raw/ into data/businesses.json.
+//
+// Reads every .json / .jsonl file in data/raw/ (gosom/google-maps-scraper format).
+// The scrape date comes from the file name ("2026-11-01-tx-austin.jsonl"); otherwise today.
+// Steps: normalize -> skip closed / incomplete -> map to service, city, neighborhood -> dedupe by place_id (newest wins)
+// -> keep existing URL slugs stable -> write.
+import fs from 'node:fs';
+import path from 'node:path';
+import { serviceForCategory } from '../src/data/services';
+import { stateByAbbr, STATES, cityByName, hoodFor } from '../src/lib/places';
+import { parseWeek } from '../src/lib/hours';
+import { HOOD_RADIUS_MILES } from '../src/config';
+import type { Business } from '../src/lib/model';
+
+const RAW = 'data/raw', OUT = 'data/businesses.json';
+const today = new Date().toISOString().slice(0, 10);
+
+const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+function readEntries(file: string): any[] {
+  const text = fs.readFileSync(file, 'utf8').trim();
+  if (!text) return [];
+  if (text.startsWith('[')) return JSON.parse(text);
+  return text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+}
+
+function phoneFmt(p: string): string | null {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('1')) d = d.slice(1);
+  if (d.length !== 10) return null;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+
+const skipped: Record<string, number> = {};
+const unmapped: Record<string, number> = {};
+const skip = (why: string) => { skipped[why] = (skipped[why] || 0) + 1; return null; };
+
+function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'> | null {
+  const id = e.place_id || e.data_id || e.cid;
+  if (!id || !e.title) return skip('missing id or name');
+  if (/permanently|closed/i.test(e.status || '') && !/open/i.test(e.status || '')) return skip('closed');
+  const cats: string[] = [e.category, ...(e.categories || [])].filter(Boolean);
+  const service = cats.map(serviceForCategory).find(Boolean);
+  if (!service) { const c = e.category || '(none)'; unmapped[c] = (unmapped[c] || 0) + 1; return skip('category not a home service'); }
+
+  const ca = e.complete_address || {};
+  const addr: string = e.address || '';
+  const st = stateByAbbr(ca.state) || STATES.find((s) => s.name.toLowerCase() === String(ca.state || '').toLowerCase()) ||
+    stateByAbbr((addr.match(/,\s*([A-Z]{2})\s+\d{5}/) || [])[1] || '');
+  if (!st) return skip('state not covered');
+  const cityName = ca.city || (addr.split(',').slice(-2, -1)[0] || '').trim();
+  const city = cityByName(st, cityName);
+  if (!city) return skip('city not covered');
+  const zip = String(ca.postal_code || (addr.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\d{5})/) || [])[1] || '').slice(0, 5);
+  const lat = Number(e.latitude) || 0, lng = Number(e.longitude ?? e.longtitude) || 0;
+  const phone = phoneFmt(e.phone);
+  if (!phone) return skip('no phone');
+  const rating = Number(e.review_rating) || 0, reviews = Number(e.review_count) || 0;
+  if (!rating || reviews < 1) return skip('no reviews');
+  const hood = hoodFor(city, zip, lat, lng, HOOD_RADIUS_MILES);
+
+  return {
+    id, name: String(e.title).trim(), service, category: e.category || '', categories: [...new Set(cats)],
+    st: st.slug, city: city.slug, hood: hood?.slug || null,
+    street: (ca.street || addr.split(',')[0] || '').trim(), zip, lat, lng, phone,
+    website: e.web_site || e.website || '', rating: Math.round(rating * 10) / 10, reviews,
+    hours: parseWeek(e.open_hours), mapsUrl: e.link || '', checked,
+  };
+}
+
+// ---------- run ----------
+const files = fs.existsSync(RAW) ? fs.readdirSync(RAW).filter((f) => /\.jsonl?$/.test(f)).sort() : [];
+const prev: Business[] = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : [];
+const prevBy = new Map(prev.map((b) => [b.id, b]));
+
+const byId = new Map<string, Omit<Business, 'slug' | 'firstSeen'>>();
+let total = 0;
+for (const f of files) {
+  const checked = (f.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || today;
+  for (const e of readEntries(path.join(RAW, f))) {
+    total++;
+    const b = normalize(e, checked);
+    if (!b) continue;
+    const old = byId.get(b.id);
+    if (!old || old.checked <= b.checked) byId.set(b.id, b);
+  }
+}
+
+// Stable slugs: a business keeps its URL forever once it has one.
+const used = new Set<string>();
+const out: Business[] = [];
+const sorted = [...byId.values()].sort((a, b) => (prevBy.has(a.id) ? 0 : 1) - (prevBy.has(b.id) ? 0 : 1) || a.id.localeCompare(b.id));
+for (const b of sorted) {
+  const p = prevBy.get(b.id);
+  let slug = p?.slug;
+  if (!slug || used.has(slug)) {
+    const st = STATES.find((s) => s.slug === b.st)!;
+    const base = slugify(`${b.name} ${st.cityBy[b.city].name} ${st.abbr}`);
+    slug = base;
+    for (let i = 2; used.has(slug); i++) slug = `${base}-${i}`;
+  }
+  used.add(slug);
+  out.push({ ...b, slug, firstSeen: p?.firstSeen || b.checked });
+}
+out.sort((a, b) => a.st.localeCompare(b.st) || a.city.localeCompare(b.city) || a.service.localeCompare(b.service) || a.slug.localeCompare(b.slug));
+fs.writeFileSync(OUT, JSON.stringify(out));
+
+// New cities start without a center point: fill it in from their businesses (used by "Use my current location").
+const PLACES = 'data/config/places.json';
+const placesJson = JSON.parse(fs.readFileSync(PLACES, 'utf8'));
+let filled = 0;
+for (const st of placesJson.states) for (const c of st.cities) {
+  if (c.lat && c.lng) continue;
+  const pts = out.filter((b) => b.st === st.slug && b.city === c.slug && b.lat && b.lng);
+  if (!pts.length) continue;
+  c.lat = +(pts.reduce((a, b) => a + b.lat, 0) / pts.length).toFixed(3);
+  c.lng = +(pts.reduce((a, b) => a + b.lng, 0) / pts.length).toFixed(3);
+  filled++;
+}
+if (filled) { fs.writeFileSync(PLACES, JSON.stringify(placesJson, null, 1) + '\n'); console.log(`Filled in the center point for ${filled} new city(ies).`); }
+
+console.log(`Read ${total} records from ${files.length} file(s). Kept ${out.length} businesses.`);
+for (const [k, v] of Object.entries(skipped)) console.log(`  skipped ${v}: ${k}`);
+const top = Object.entries(unmapped).sort((a, b) => b[1] - a[1]).slice(0, 15);
+if (top.length) {
+  console.log('  Categories we could not map (add words to `match` in src/data/services.ts if they belong):');
+  for (const [c, n] of top) console.log(`    ${n}  ${c}`);
+}

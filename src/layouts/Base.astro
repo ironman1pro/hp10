@@ -1,0 +1,94 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/public-sans/latin-400.css';
+import '@fontsource/public-sans/latin-500.css';
+import '@fontsource/public-sans/latin-600.css';
+import '@fontsource/public-sans/latin-700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/site.css';
+import { BRAND, SITE_URL, SAMPLE_DATA, CONTACT_EMAIL } from '../config';
+import { footerData, type Seo } from '../lib/render';
+import { href } from '../lib/urls';
+import { svg } from '../lib/icons';
+
+interface Props { seo: Seo }
+const { seo } = Astro.props;
+const canonical = SITE_URL + href(seo.segs);
+const index = seo.index && !SAMPLE_DATA;
+const image = SITE_URL + (seo.image || '/images/home-service-pro-greeting-homeowner.webp');
+const foot = footerData();
+const year = new Date().getFullYear();
+const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{seo.title}</title>
+{seo.desc && <meta name="description" content={seo.desc}>}
+<link rel="canonical" href={canonical}>
+<meta name="robots" content={index ? 'index, follow, max-image-preview:large' : 'noindex, follow'}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={BRAND}>
+<meta property="og:title" content={seo.title}>
+{seo.desc && <meta property="og:description" content={seo.desc}>}
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={image}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14212B">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{seo.lastmod && <meta property="article:modified_time" content={seo.lastmod}>}
+<link rel="sitemap" href="/sitemap-index.xml">
+{seo.ld.length > 0 && <script type="application/ld+json" set:html={ld}></script>}
+</head>
+<body data-ctx={JSON.stringify(seo.ctx)}>
+{SAMPLE_DATA && (
+  <div class="preview-band"><div class="wrap"><span>Preview with sample data. Businesses, ratings and phone numbers are not real.</span></div></div>
+)}
+<header class="wrap head">
+  <a class="logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
+  {seo.segs.length > 0 && <button class="find-btn" type="button" data-sheet="place" id="head-find"><Fragment set:html={svg('search')} />{seo.ctx.place ? 'Change area' : 'Pick your area'}</button>}
+</header>
+
+<main id="app"><slot /></main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+
+<footer class="site-foot" aria-label="Site footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo foot-logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
+        <p>The 10 best-rated home pros in every neighborhood. Pick a service, pick your area, call.</p>
+        <button type="button" class="foot-find" data-find="cat"><Fragment set:html={svg('search')} />Find a pro</button>
+        <p class="foot-stat">{foot.stat}</p>
+      </div>
+      <nav class="foot-col" aria-label="Services"><h2>Services</h2>
+        <ul class="foot-list two">{foot.services.map((s) => <li><a href={href([s.slug])}>{s.title}</a></li>)}</ul>
+      </nav>
+      <nav class="foot-col foot-places" aria-label="Places"><h2>Places</h2>
+        <div id="foot-states">{foot.states.map(({ st, cities }) => (
+          <div class="foot-state"><a class="st" href={href([st.slug])}>{st.name}</a><ul>{cities.map((c) => <li><a href={href([st.slug, c.slug])}>{c.name}</a></li>)}</ul></div>
+        ))}</div>
+      </nav>
+      <div class="foot-col"><h2>How we rank</h2>
+        <p>Each list is ranked by Google star rating, weighted by the number of reviews, so a 4.9 with 400 reviews beats a 5.0 with 8.</p>
+        <p><a href="/how-we-rank/" style="color:var(--foot-head)">How we rank, in detail</a></p>
+        <h2 class="foot-h2b">Own a business?</h2>
+        <p>To fix your details, email <a href={`mailto:${CONTACT_EMAIL}`} style="color:var(--foot-head)">{CONTACT_EMAIL}</a></p>
+        <p><a href="/about/" style="color:var(--foot-head)">About {BRAND}</a></p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; {year} {BRAND}</span>
+      <span>Ratings and review counts come from Google Maps.</span>
+      <button type="button" class="foot-top" id="foot-top"><Fragment set:html={svg('up')} />Back to top</button>
+    </div>
+  </div>
+</footer>
+<script>
+  import '../client/finder';
+</script>
+</body>
+</html>
