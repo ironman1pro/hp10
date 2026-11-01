@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { BRAND, CONTACT_EMAIL, SITE_URL } from '../../config';
+import { BRAND, SITE_URL } from '../../config';
 import { crumbs } from '../../lib/render';
 
 const trail: [string, string[]][] = [['Home', []], ['How we rank', ['how-we-rank']]];
 const seo = {
   segs: ['how-we-rank'], title: `How We Rank Home Service Pros | ${BRAND}`,
-  desc: 'How every HomePros10 list is built: Google star rating weighted by review count, checked regularly, with no paid placements.',
+  desc: 'How every HomePros10 list is built: Google star rating weighted by review count, checked regularly.',
   h1: 'How we rank', index: true, ctx: { cat: null, place: null },
   ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
 };
@@ -14,7 +14,7 @@ const seo = {
 <Base seo={seo}>
 <div class="wrap narrow prose">
   <header class="page-head"><h1 class="title">How we rank</h1>
-    <p class="lead">Every list has exactly 10 businesses. The order comes from public Google ratings, not from payments.</p></header>
+    <p class="lead">Every list has exactly 10 businesses, ranked by their public Google ratings.</p></header>
 
   <h2>The short version</h2>
   <p>We rank by Google star rating, weighted by the number of reviews. A 4.9 with 400 reviews beats a 5.0 with 8, because a high rating from many customers tells you more than a perfect rating from a few.</p>
@@ -35,13 +35,7 @@ const seo = {
   <p>Ratings, review counts, phone numbers and hours are re-checked regularly. Every list shows the date it was last checked, and the month in the page title matches that date.</p>
 
   <h2>What we don't do</h2>
-  <ul>
-    <li>No one can pay to be listed or to rank higher.</li>
-    <li>We don't copy review text or photos from Google.</li>
-  </ul>
-
-  <h2>Fix a listing</h2>
-  <p>Own one of these businesses and something is wrong? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we'll fix it.</p>
+  <p>We don't copy review text or photos from Google.</p>
   <Fragment set:html={crumbs(trail)} />
 </div>
 </Base>

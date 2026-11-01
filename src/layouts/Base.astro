@@ -6,7 +6,7 @@ import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/site.css';
-import { BRAND, SITE_URL, SAMPLE_DATA, CONTACT_EMAIL } from '../config';
+import { BRAND, SITE_URL, SAMPLE_DATA } from '../config';
 import { footerData, type Seo } from '../lib/render';
 import { href } from '../lib/urls';
 import { svg } from '../lib/icons';
@@ -75,8 +75,6 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
       <div class="foot-col"><h2>How we rank</h2>
         <p>Each list is ranked by Google star rating, weighted by the number of reviews, so a 4.9 with 400 reviews beats a 5.0 with 8.</p>
         <p><a href="/how-we-rank/" style="color:var(--foot-head)">How we rank, in detail</a></p>
-        <h2 class="foot-h2b">Own a business?</h2>
-        <p>To fix your details, email <a href={`mailto:${CONTACT_EMAIL}`} style="color:var(--foot-head)">{CONTACT_EMAIL}</a></p>
         <p><a href="/about/" style="color:var(--foot-head)">About {BRAND}</a></p>
       </div>
     </div>

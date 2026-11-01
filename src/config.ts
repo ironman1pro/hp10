@@ -4,7 +4,6 @@
 export const SITE_URL = 'https://homepros10.com';
 
 export const BRAND = 'HomePros10';
-export const CONTACT_EMAIL = 'fixes@homepros10.com';
 
 /**
  * true while the site runs on generated sample businesses.

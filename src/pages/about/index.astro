@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { BRAND, CONTACT_EMAIL, SITE_URL } from '../../config';
+import { BRAND, SITE_URL } from '../../config';
 import { crumbs } from '../../lib/render';
 
 const trail: [string, string[]][] = [['Home', []], ['About', ['about']]];
@@ -25,11 +25,6 @@ const seo = {
   <h2>Where the data comes from</h2>
   <p>Ratings, review counts, addresses, phone numbers and hours come from public Google Maps listings. We re-check them regularly and show the date on every list. See <a href="/how-we-rank/">how we rank</a> for the full method.</p>
 
-  <h2>Independent</h2>
-  <p>Businesses can't pay to be listed or to move up. The order comes only from ratings and review counts.</p>
-
-  <h2>Contact</h2>
-  <p>Questions, or a listing that needs fixing: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
   <Fragment set:html={crumbs(trail)} />
 </div>
 </Base>
