@@ -7,6 +7,6 @@ const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude
 export const GET: APIRoute = () => {
   const body = SAMPLE_DATA
     ? 'User-agent: *\nDisallow: /\n'
-    : 'User-agent: *\nAllow: /\n\n' + AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n') + `\n\nSitemap: ${SITE_URL}/sitemap-index.xml\n`;
+    : 'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\n' + AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin/\nDisallow: /api/`).join('\n\n') + `\n\nSitemap: ${SITE_URL}/sitemap-index.xml\n`;
   return new Response(body, { headers: { 'Content-Type': 'text/plain' } });
 };

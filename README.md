@@ -54,6 +54,31 @@ npm run import
 
 Then commit and push the `data/` folder.
 
+## Admin page (`/admin/`)
+
+Scrape a city, publish now, see recent jobs, and fix a business, all from the site. It's protected by Cloudflare Access, so only your email can open it.
+
+**One-time setup:**
+
+1. **GitHub token.** Go to GitHub → Settings → Developer settings → Fine-grained tokens → **Generate new token**.
+   - Repository access: **Only select repositories** → `housepros10`.
+   - Permissions: **Actions: Read and write**, **Contents: Read and write**. Leave everything else as "No access".
+   - Copy the token.
+2. **Cloudflare Access.** In Cloudflare, open **Zero Trust**. The free plan covers up to 50 users; pick a team name if asked.
+   - Go to **Access → Applications → Add an application → Self-hosted**.
+   - Add two destinations: `housepros10.pages.dev` with path `admin`, and `housepros10.pages.dev` with path `api/admin`. Add the same two for your own domain once you have one.
+   - Policy: **Allow**, Include → **Emails** → your email.
+   - Save. Then open the application and copy its **Application Audience (AUD) Tag**. Your team domain is shown under Settings, e.g. `yourteam.cloudflareaccess.com`.
+3. **Cloudflare Pages settings.** Go to your project → **Settings → Variables and Secrets** (Production) and add:
+   - `GITHUB_TOKEN`: the token from step 1. Use **Encrypt**.
+   - `ACCESS_TEAM_DOMAIN`: e.g. `yourteam.cloudflareaccess.com`
+   - `ACCESS_AUD`: the AUD tag from step 2
+4. Redeploy once (Deployments → latest → **Retry deployment**) so the settings take effect.
+
+If any of these are missing, the admin buttons refuse every request. They never run unprotected.
+
+**Cloudflare usage stays tiny.** Only `/api/admin/*` runs code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day, and the admin page uses a few per click. Job status refreshes every 30 seconds only while a job is running and the tab is open. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the daily publish uses about 30. So group several fixes together if you're making many changes in one day.
+
 ## Going live with real data (one time)
 
 The site starts in **sample mode**: fake businesses, a "sample data" band, `noindex` on every page and `robots.txt` blocking all crawlers.

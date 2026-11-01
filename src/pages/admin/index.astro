@@ -1,0 +1,154 @@
+---
+// Admin page. Protected by Cloudflare Access (see README → Admin page). Not indexed, not in sitemaps.
+import '@fontsource/public-sans/latin-400.css';
+import '@fontsource/public-sans/latin-600.css';
+import '@fontsource/public-sans/latin-700.css';
+import '../../styles/site.css';
+import { BRAND, SAMPLE_DATA, LISTS_PER_DAY } from '../../config';
+import { SERVICES } from '../../data/services';
+import { STATES } from '../../lib/places';
+import { model, cityList, liveHoods } from '../../lib/model';
+import { allPages } from '../../lib/render';
+
+const m = model();
+const waiting = m.lists.filter((l) => m.eligible(l) && !l.published).length;
+const pages = allPages().length + 3;
+const builtAt = new Date().toISOString();
+const cities = STATES.flatMap((st) => st.cities.map((c) => {
+  const biz = m.businesses.filter((b) => b.st === st.slug && b.city === c.slug);
+  const last = biz.reduce((a, b) => (b.checked > a ? b.checked : a), '');
+  const live = SERVICES.filter((s) => cityList(st, c, s)).length;
+  const ready = m.lists.filter((l) => l.city === c && l.kind === 'city' && m.eligible(l)).length;
+  return { name: `${c.name}, ${st.abbr}`, biz: biz.length, live, ready, hoods: liveHoods(c).length, allHoods: c.neighborhoods.length, last };
+}));
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | {BRAND}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style is:global>
+  .adm{padding:20px 0 60px}
+  .adm h1{font-size:28px;margin:0 0 4px}
+  .adm .sub{color:var(--muted);margin:0 0 20px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card b{display:block;font-size:26px;font-family:var(--font-display)}
+  .card span{color:var(--muted);font-size:14px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .panel h2{font-size:20px;margin:0 0 4px}
+  .panel>p.hint{color:var(--muted);margin:0 0 14px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+  label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+  .f input,.f select,.f textarea{font:inherit;font-weight:400;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+  .f textarea{min-height:90px}
+  label.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;min-height:44px}
+  label.chk input{width:20px;height:20px}
+  .primary{background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);border-radius:12px;font:inherit;font-weight:700;padding:11px 18px;min-height:44px;cursor:pointer}
+  .primary[disabled]{opacity:.6;cursor:wait}
+  .msg{margin:12px 0 0;font-size:15px}
+  .msg.ok{color:var(--good)} .msg.err{color:var(--warn)}
+  .runs{list-style:none;margin:0;padding:0}
+  .runs li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-size:15px;flex-wrap:wrap}
+  .pill{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--soft)}
+  .pill.success{background:var(--good-bg);color:var(--good)} .pill.failure{background:var(--warn-bg);color:var(--warn)}
+  .pill.in_progress,.pill.queued{background:var(--accent-soft)}
+  .res{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow:auto}
+  .res button{width:100%;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;cursor:pointer;color:var(--ink);min-height:44px}
+  .res button:hover{background:var(--soft)}
+  .res small{color:var(--muted);display:block}
+  .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .muted{color:var(--muted)}
+  .tbl-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="wrap head">
+  <a class="logo" href="/">HomePros<span class="ten">10</span></a>
+  <a class="find-btn" href="/">View site</a>
+</header>
+<main class="wrap adm">
+  <h1>Admin</h1>
+  <p class="sub">Numbers below are from the last site build ({new Date(builtAt).toUTCString()}). Buttons work right away.</p>
+  {SAMPLE_DATA && <p class="notice" style="margin-bottom:16px"><span>The site is in <b>sample mode</b>: every list with 10+ businesses is shown, and Publish does nothing until sample mode is turned off.</span></p>}
+
+  <div class="cards">
+    <div class="card"><b>{m.live.length}</b><span>Live list pages</span></div>
+    <div class="card"><b>{waiting}</b><span>Lists waiting in the queue{!SAMPLE_DATA && waiting ? ` (~${Math.ceil(waiting / LISTS_PER_DAY)} days)` : ''}</span></div>
+    <div class="card"><b>{m.businesses.length.toLocaleString('en-US')}</b><span>Businesses in data</span></div>
+    <div class="card"><b>{pages.toLocaleString('en-US')}</b><span>Pages on the site</span></div>
+  </div>
+
+  <section class="panel">
+    <h2>Scrape a city</h2>
+    <p class="hint">Adds a new city, or refreshes one that is already live. Takes 30–90 minutes for all services. New lists join the queue when it's done.</p>
+    <form id="scrape" class="grid">
+      <label class="f">State
+        <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
+      <label class="f">City
+        <input name="city" list="cities" placeholder="e.g. San Antonio" autocomplete="off"></label>
+      <datalist id="cities">{STATES.flatMap((s) => s.cities.map((c) => <option value={c.name}>{s.abbr}</option>))}</datalist>
+      <label class="f">Services
+        <select name="services"><option value="all">All 10 services</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
+      <label class="f">Depth (1–20)
+        <input name="depth" type="number" min="1" max="20" value="5"></label>
+      <label class="chk"><input name="neighborhoods" type="checkbox" checked> Also search neighborhood ZIPs</label>
+      <button class="primary" type="submit">Start scrape</button>
+    </form>
+    <p class="hint" style="margin:10px 0 0">Leave City empty to refresh the city with the oldest data.</p>
+    <p class="msg" id="scrape-msg" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Publish now</h2>
+    <p class="hint">The site publishes {LISTS_PER_DAY} list pages every day by itself. Use this to publish a batch right away.</p>
+    <form id="publish" class="grid">
+      <label class="f">How many list pages
+        <input name="count" type="number" min="1" max="500" value={LISTS_PER_DAY}></label>
+      <button class="primary" type="submit">Publish</button>
+    </form>
+    <p class="msg" id="publish-msg" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2 style="display:flex;justify-content:space-between;align-items:center;gap:10px">Recent jobs <button class="btn" type="button" id="runs-refresh">Refresh</button></h2>
+    <ul class="runs" id="runs"><li class="muted">Loading…</li></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Fix a business</h2>
+    <p class="hint">Hide a business, correct its phone number, or add your own description. Each save rebuilds the site (a few minutes).</p>
+    <label class="f">Search by name, city or phone
+      <input id="biz-q" type="search" placeholder="e.g. Hartwell Plumbing" autocomplete="off"></label>
+    <ul class="res" id="biz-res"></ul>
+    <form id="fix" hidden>
+      <p style="margin:14px 0 6px"><b id="fix-name"></b><br><span class="muted" id="fix-sub"></span></p>
+      <input type="hidden" name="id">
+      <div class="grid">
+        <label class="chk"><input type="checkbox" name="hide"> Hide from the site</label>
+        <label class="f">Correct phone (optional)<input name="phone" inputmode="tel" placeholder="(512) 555-0100"></label>
+      </div>
+      <label class="f" style="margin-top:12px">Description, in your own words (optional)<textarea name="description" maxlength="600"></textarea></label>
+      <div class="row2"><button class="primary" type="submit">Save</button><button class="btn" type="button" id="fix-clear">Remove all fixes for this business</button></div>
+    </form>
+    <p class="msg" id="fix-msg" role="status"></p>
+    <h3 style="margin:22px 0 6px;font-size:16px">Current fixes</h3>
+    <ul class="runs" id="fixes"><li class="muted">Loading…</li></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Cities</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>City</th><th>Businesses</th><th>City lists live</th><th>Ready (10+)</th><th>Neighborhoods live</th><th>Last scraped</th></tr></thead>
+      <tbody>{cities.map((c) => <tr><td>{c.name}</td><td class="num">{c.biz}</td><td class="num">{c.live} / 10</td><td class="num">{c.ready}</td><td class="num">{c.hoods} / {c.allHoods}</td><td class="num">{c.last || 'never'}</td></tr>)}</tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+  import '../../client/admin';
+</script>
+</body>
+</html>
