@@ -46,14 +46,16 @@ function cleanUrl(u: string): string {
 // the city is added automatically (no neighborhoods). Its lists only go live once it has 10 businesses per service,
 // usually after you scrape it by name.
 const ADD_CITIES = true;
+const MIN_NEW_CITY = 5; // a town is only added once the data has this many businesses there
 const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', 'admin', 'badges', 'images', 'api', ...SERVICES.map((s) => s.slug)]);
 const newCities: string[] = [];
+const townCount = new Map<string, number>(); // filled by a first pass over the raw files
 function addCity(st: State, name: string): City | null {
   const slug = slugify(name);
   if (!slug || RESERVED.has(slug) || st.cityBy[slug]) return st.cityBy[slug] || null;
   const raw = JSON.parse(fs.readFileSync('data/config/places.json', 'utf8'));
   const rs = raw.states.find((x: any) => x.slug === st.slug);
-  rs.cities.push({ slug, name, areaCode: '', aliases: [], lat: 0, lng: 0, neighborhoods: [] });
+  rs.cities.push({ slug, name, areaCode: '', aliases: [], lat: 0, lng: 0, neighborhoods: [], auto: true });
   fs.writeFileSync('data/config/places.json', JSON.stringify(raw, null, 1) + '\n');
   const city = { slug, name, areaCode: '', aliases: [], lat: 0, lng: 0, neighborhoods: [], hoodBy: {}, state: st } as unknown as City;
   st.cities.push(city); st.cityBy[slug] = city;
@@ -95,7 +97,7 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
   if (!st) return skip('state not covered');
   const cityName = ca.city || (addr.split(',').slice(-2, -1)[0] || '').trim();
   let city = cityByName(st, cityName);
-  if (!city && cityName && ADD_CITIES) city = addCity(st, cityName);
+  if (!city && cityName && ADD_CITIES && (townCount.get(st.slug + '|' + cityName.toLowerCase().trim()) || 0) >= MIN_NEW_CITY) city = addCity(st, cityName);
   if (!city) return skip('city not covered');
   const zip = String(ca.postal_code || (addr.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\d{5})/) || [])[1] || '').slice(0, 5);
   const lat = Number(e.latitude) || 0, lng = Number(e.longitude ?? e.longtitude) || 0;
@@ -120,6 +122,18 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
 const files = fs.existsSync(RAW) ? fs.readdirSync(RAW).filter((f) => /\.jsonl?$/.test(f)).sort() : [];
 const prev: Business[] = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : [];
 const prevBy = new Map(prev.map((b) => [b.id, b]));
+
+// First pass: count businesses per town (unique by place id) so only towns with enough businesses get added
+{
+  const seen = new Set<string>();
+  for (const f of files) for (const e of readEntries(path.join(RAW, f))) {
+    const id = e.place_id || e.data_id || e.cid; if (!id || seen.has(id)) continue; seen.add(id);
+    const ca = e.complete_address || {};
+    const st = stateByAbbr(ca.state) || STATES.find((s) => s.name.toLowerCase() === String(ca.state || '').toLowerCase());
+    const name = String(ca.city || '').toLowerCase().trim();
+    if (st && name) townCount.set(st.slug + '|' + name, (townCount.get(st.slug + '|' + name) || 0) + 1);
+  }
+}
 
 const byId = new Map<string, Omit<Business, 'slug' | 'firstSeen'>>();
 let total = 0;
@@ -156,6 +170,30 @@ for (const b of sorted) {
 }
 out.sort((a, b) => a.st.localeCompare(b.st) || a.city.localeCompare(b.city) || a.service.localeCompare(b.service) || a.slug.localeCompare(b.slug));
 fs.writeFileSync(OUT, JSON.stringify(out));
+
+// Remove auto-added towns that don't (or no longer) have enough businesses, unless they have a published list
+{
+  const placesJson0 = JSON.parse(fs.readFileSync('data/config/places.json', 'utf8'));
+  const pub = Object.keys((fs.existsSync('data/publish-state.json') ? JSON.parse(fs.readFileSync('data/publish-state.json', 'utf8')) : { lists: {} }).lists || {});
+  let removed = 0;
+  for (const st of placesJson0.states) {
+    st.cities = st.cities.filter((c: any) => {
+      if (!c.auto) return true;
+      const n = out.filter((b) => b.st === st.slug && b.city === c.slug).length;
+      const keep = n >= MIN_NEW_CITY || pub.some((k) => k.startsWith(`${st.slug}/${c.slug}/`));
+      if (!keep) removed++;
+      return keep;
+    });
+  }
+  if (removed) {
+    fs.writeFileSync('data/config/places.json', JSON.stringify(placesJson0, null, 1) + '\n');
+    const keepSet = new Set(placesJson0.states.flatMap((s: any) => s.cities.map((c: any) => s.slug + '/' + c.slug)));
+    const before = out.length;
+    out.splice(0, out.length, ...out.filter((b) => keepSet.has(b.st + '/' + b.city)));
+    fs.writeFileSync(OUT, JSON.stringify(out));
+    console.log(`  removed ${removed} small auto-added town(s) and ${before - out.length} business(es) in them`);
+  }
+}
 
 // New cities start without a center point: fill it in from their businesses (used by "Use my current location").
 const PLACES = 'data/config/places.json';

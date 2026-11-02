@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: c
         run: |
-          echo "cities=$(node -e 'const p=require("./data/config/places.json");console.log(JSON.stringify(p.states.flatMap(s=>s.cities.map(c=>({state:s.abbr,city:c.name,name:s.slug+"-"+c.slug})))))')" >> "$GITHUB_OUTPUT"
+          echo "cities=$(node -e 'const p=require("./data/config/places.json");console.log(JSON.stringify(p.states.flatMap(s=>s.cities.filter(c=>!c.auto).map(c=>({state:s.abbr,city:c.name,name:s.slug+"-"+c.slug})))))')" >> "$GITHUB_OUTPUT"
 
   scrape:
     needs: plan

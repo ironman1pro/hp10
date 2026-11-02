@@ -4,7 +4,7 @@ import placesJson from '../../data/config/places.json';
 import { SERVICES } from '../data/services';
 
 export interface Hood { slug: string; name: string; zips: string[]; lat: number; lng: number; city: City }
-export interface City { slug: string; name: string; areaCode: string; aliases: string[]; lat: number; lng: number; neighborhoods: Hood[]; state: State; hoodBy: Record<string, Hood> }
+export interface City { auto?: boolean; slug: string; name: string; areaCode: string; aliases: string[]; lat: number; lng: number; neighborhoods: Hood[]; state: State; hoodBy: Record<string, Hood> }
 export interface State { slug: string; name: string; abbr: string; tz: string; cities: City[]; cityBy: Record<string, City> }
 
 type RawHood = Omit<Hood, 'city'>;
