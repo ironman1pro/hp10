@@ -57,7 +57,7 @@ export const HOODS_LIVE = false;
  */
 export const RULES = {
   bigCity: 40, // city list in a big city
-  smallCity: 25, // city list in a small city
+  smallCity: 20, // city list in a small city (the floor: never below 20)
   spec: 25, // specialty list (drain cleaning, AC repair...)
   h24: 25, // 24-hour list: businesses open 24/7
   strongMin: 30, // quality exception: 30-39 candidates is enough when all 10 on the list are strong

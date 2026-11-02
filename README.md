@@ -126,7 +126,7 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
 
 - **Only deep-scraped cities** go live: they have `"tier": "big"` or `"small"` in `data/config/places.json`.
   Other towns stay in the data but hidden. Neighborhood pages are off (`HOODS_LIVE` in `src/config.ts`).
-- **Minimum businesses compared** (`RULES` in `src/config.ts`): 40 for big cities, 25 for small cities,
+- **Minimum businesses compared** (`RULES` in `src/config.ts`): 40 for big cities, 20 for small cities, 25 for
   specialty lists and 24-hour lists. 30-39 is enough when all 10 have 4.5+ stars and 25+ reviews.
   A live list stays live while it keeps 20, so pages don't come and go.
 - **Accuracy checks** (every build): the main Google category must be the trade, one spot per business
