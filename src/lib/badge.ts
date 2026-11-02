@@ -42,8 +42,9 @@ function medal(cx: number, cy: number, r: number, gid: string) {
     `<text x="${cx}" y="${r1(cy + 15 * k)}" text-anchor="middle" font-family="${FB}" font-weight="800" font-size="${r1(28 * k)}" letter-spacing="${r1(-1.2 * k)}" fill="#14212B">10</text>`;
 }
 
-/** Five small stars in a row starting at x (left edge). */
-function stars(x: number, y: number, s: number, fill: string) {
+/** Five small stars in a row, centered on cx. */
+function stars(cx0: number, y: number, s: number, fill: string) {
+  const x = cx0 - 5.6 * s; // the row is 11.2 star-radii wide
   const star = (cx: number) => {
     let d = '';
     for (let i = 0; i < 10; i++) {
@@ -79,8 +80,8 @@ function bar(o: { title: string; place: string; year: string | number; theme: Ba
 <path d="M0 0H82L94 52L82 104H0Z" fill="url(#${id}g)"/>
 <path d="M82 0L94 52L82 104" fill="none" stroke="#14212B" stroke-opacity=".18"/>
 <text x="45" y="34" text-anchor="middle" font-family="${F}" font-weight="900" font-size="14" letter-spacing="2" fill="#14212B">TOP</text>
-<text x="44" y="70" text-anchor="middle" font-family="${F}" font-weight="800" font-size="40" letter-spacing="-2" fill="#14212B">10</text>
-${stars(23.5, 84, 3.4, '#14212B')}
+<text x="43" y="70" text-anchor="middle" font-family="${F}" font-weight="800" font-size="40" letter-spacing="-2" fill="#14212B">10</text>
+${stars(44, 84, 3.4, '#14212B')}
 </g>
 <rect x=".5" y=".5" width="299" height="103" rx="13.5" fill="none" stroke="${dark ? '#000' : '#D3D9D5'}" stroke-opacity="${dark ? '.5' : '1'}"/>
 <text x="${tx}" y="28" font-family="${F}" font-weight="700" font-size="9" letter-spacing="1.2" fill="${accent}">BEST OF ${o.year}</text>
@@ -106,8 +107,8 @@ function seal(o: { title: string; place: string; year: string | number }) {
 <text font-family="${F}" font-weight="700" font-size="${botFs}" letter-spacing="${r1(botFs * 0.14)}" fill="#14212B"><textPath href="#${id}B" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
 <circle cx="15" cy="91" r="2.2" fill="#14212B"/><circle cx="165" cy="91" r="2.2" fill="#14212B"/>
 <text x="91" y="66" text-anchor="middle" font-family="${F}" font-weight="900" font-size="13" letter-spacing="2.2" fill="#FFC400">TOP</text>
-<text x="90" y="102" text-anchor="middle" font-family="${F}" font-weight="800" font-size="38" letter-spacing="-2" fill="url(#${id}g)">10</text>
-${stars(67, 111, 3.2, '#FFC400')}
+<text x="89" y="102" text-anchor="middle" font-family="${F}" font-weight="800" font-size="38" letter-spacing="-2" fill="url(#${id}g)">10</text>
+${stars(90, 111, 3.2, '#FFC400')}
 <text x="90" y="129" text-anchor="middle" font-family="${F}" font-weight="800" font-size="10" fill="#FFFFFF">HomePros<tspan fill="#FFC400">10</tspan></text>
 </svg>`;
 }
