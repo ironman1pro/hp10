@@ -372,14 +372,19 @@ export function pList(l: List): Page {
   ];
   // Before you hire: official license lookup for this trade and state, plus plain advice.
   const lic = licenseFor(st.slug, s.slug);
-  const ext = (a: { name: string; url: string }) => `<a href="${a.url}" target="_blank" rel="noopener">${esc(a.name)}</a>`;
-  const hire = `<h2>Before you hire ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}</h2><ol class="hire">` +
-    `<li><b>Check the license.</b> ${lic ? `In ${esc(st.name)}, look them up with the ${ext(lic)}.` : `Ask which licenses and permits they hold for work in ${esc(city.name)}, and check with the city if the job needs a permit.`}</li>` +
-    (s.slug === 'movers' ? `<li><b>Moving to another state?</b> The mover needs a USDOT number. Check it at ${ext(FMCSA)}.</li>` : '') +
-    '<li><b>Ask for proof of insurance.</b> Liability insurance covers damage to your home if something goes wrong.</li>' +
-    '<li><b>Get 2 or 3 written quotes.</b> Compare what each one includes, not just the price.</li>' +
-    "<li><b>Don't pay everything upfront.</b> A deposit is normal. Pay the rest when the work is done.</li>" +
-    '<li><b>Read the newest reviews.</b> Recent reviews say more about the business today than old ones.</li></ol>';
+  const ext = (a: { name: string; url: string }) => `<a href="${a.url}" target="_blank" rel="noopener">${esc(a.name)}${svg('ext', 'ext')}</a>`;
+  const tip = (icon: string, title: string, text: string, cls = '') => `<li class="tip${cls}"><span class="tip-ic">${svg(icon)}</span><div><b>${title}</b><p>${text}</p></div></li>`;
+  const tips = [
+    tip('shield', 'Check the license.', lic ? `In ${esc(st.name)}, look them up with the ${ext(lic)}.` : `Ask which licenses and permits they hold for work in ${esc(city.name)}, and check with the city if the job needs a permit.`, ' tip-key'),
+    s.slug === 'movers' ? tip('movers', 'Moving to another state?', `The mover needs a USDOT number. Check it at ${ext(FMCSA)}.`, ' tip-wide') : '',
+    tip('umbrella', 'Ask for proof of insurance.', 'Liability insurance covers damage to your home if something goes wrong.'),
+    tip('doc', 'Get 2 or 3 written quotes.', 'Compare what each one includes, not just the price.'),
+    tip('cash', "Don't pay everything upfront.", 'A deposit is normal. Pay the rest when the work is done.'),
+    tip('chat', 'Read the newest reviews.', 'Recent reviews say more about the business today than old ones.'),
+  ].filter(Boolean);
+  const hire = `<section class="hire-box" aria-labelledby="hire-h"><div class="box-head"><span class="box-badge">${svg('check')}</span><div>` +
+    `<h2 id="hire-h">Before you hire ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}</h2><p>${tips.length} quick checks before you call.</p></div></div>` +
+    `<ol class="tips">${tips.join('')}</ol></section>`;
   if (lic) faq.splice(3, 0, [`How do I check if ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + s.one} in ${short} is licensed?`, `Look them up with the ${lic.name} at ${lic.url}. Also ask for proof of insurance before work starts.`]);
   const table = '<details class="fold"><summary>Compare all 10 side by side</summary><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Business</th><th>Rating</th><th>Reviews</th>' + (s.emerg ? '<th>24/7</th>' : '<th>Weekends</th>') + '</tr></thead><tbody>' +
     items.map((b, i) => `<tr><td class="num">${i + 1}</td><td><a href="${href(pSegs(b))}">${esc(b.name)}</a></td><td class="num">${b.rating.toFixed(1)}</td><td class="num">${fmt(b.reviews)}</td><td>${(s.emerg ? is247(b.hours) : opensWeekend(b.hours)) ? 'Yes' : 'No'}</td></tr>`).join('') +
@@ -414,7 +419,9 @@ export function pList(l: List): Page {
     `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
     '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
     '<div class="more">' +
-      `<h2>About this list</h2><p>${esc(intro)}</p><p style="color:var(--muted)">Last checked <time datetime="${checked}">${longDate(checked)}</time>.</p>${table}` + hire +
+      `<section class="about-box" aria-labelledby="about-h"><h2 id="about-h">About this list</h2><p>${esc(intro)}</p>` +
+        `<div class="about-meta"><span class="meta-pill">${svg('check')}Last checked <time datetime="${checked}">${longDate(checked)}</time></span>` +
+        `<a class="meta-pill" href="/how-we-rank/">How we rank${svg('arrow')}</a></div>${table}</section>` + hire +
       `<h2>Questions people ask</h2><div class="faq">${faq.map((q) => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>` +
       (specs.length ? `<h2>${esc(s.title)} by specialty in ${esc(city.name)}</h2><ul class="chips">${specs.map((x) => chip(listSegs(x), x.spec!.title, 'check')).join('')}</ul>` : '') +
       (otherSvcs ? `<h2>Other services in ${esc(short)}</h2><ul class="chips">${otherSvcs}</ul>` : '') +
