@@ -33,6 +33,10 @@ const grid = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => {
   });
   return { st, c, name: c.name, abbr: st.abbr, tier: c.tier!, biz: biz.length, last, cells, live: cells.filter((x) => x.state === 'live').length };
 }));
+const cityView = grid.map((r) => ({ ...r,
+  liveSvcs: SERVICES.filter((sv) => cityList(r.st, r.c, sv)),
+  waitSvcs: SERVICES.filter((sv) => !cityList(r.st, r.c, sv)),
+  specs: m.live.filter((l) => l.kind === 'spec' && l.city === r.c).length + m.h24.filter((l) => l.city === r.c).length }));
 const hidden = STATES.reduce((n, st) => n + st.cities.filter((c) => !c.tier).length, 0);
 const cityLive = grid.reduce((n, r) => n + r.live, 0);
 ---
@@ -91,6 +95,14 @@ const cityLive = grid.reduce((n, r) => n + r.live, 0);
   .mini-h{font-size:15px;margin:18px 0 6px}
   .row-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .fine{color:var(--muted);font-size:13px;margin:12px 0 0}
+  .live-list{list-style:none;margin:0;padding:0}
+  .live-list li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+  .ll-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .ll-head .muted{font-size:14px}
+  .chips-a{display:flex;flex-wrap:wrap;gap:6px}
+  .chip-a{font-size:13px;font-weight:600;border-radius:99px;padding:4px 10px;background:var(--good-bg);color:var(--good);text-decoration:none}
+  a.chip-a:hover{text-decoration:underline}
+  .chip-a.off{background:var(--soft);color:var(--muted);font-weight:400}
   .card b small{font-size:15px;color:var(--muted);font-family:var(--font-body)}
   .card.warn{border-color:var(--warn);background:var(--warn-bg)}
   .cov{border-collapse:separate;border-spacing:3px;font-size:14px;width:100%}
@@ -121,83 +133,59 @@ const cityLive = grid.reduce((n, r) => n + r.live, 0);
   <span style="display:flex;gap:8px"><a class="find-btn" href="/">View site</a><a class="find-btn" href="/api/admin/logout">Log out</a></span>
 </header>
 <main class="wrap adm">
-  <div class="adm-top">
-    <h1>Dashboard</h1>
-    <span class={'status-pill ' + (INDEXABLE ? 'on' : 'off')}>{INDEXABLE ? 'Live on Google' : 'Hidden from Google'}</span>
-  </div>
-  <p class="sub">Updated with every site build ({new Date(builtAt).toUTCString().replace(' GMT', ' UTC')}). Everything runs by itself; this page is for checking and small fixes.</p>
-
-  <div class="cards">
-    <div class="card"><b>{cityLive} <small>/ {grid.length * SERVICES.length}</small></b><span>City Top 10s live</span></div>
-    <div class="card"><b>{m.live.length - cityLive + m.h24.length}</b><span>Specialty + 24-hour lists live</span></div>
-    <div class="card"><b>{specWaiting}</b><span>Waiting to publish{!SAMPLE_DATA && specWaiting ? ` (~${Math.ceil(specWaiting / LISTS_PER_DAY)} days)` : ''}</span></div>
-    <div class="card"><b>{pages.toLocaleString('en-US')}</b><span>Pages on the site</span></div>
-    <div class="card"><b>{accuracy}%</b><span>Pass the accuracy checks</span></div>
-    <div class={'card' + (minutes >= 1800 ? ' warn' : '')}><b>{minutes.toLocaleString('en-US')} <small>/ 2,000</small></b><span>GitHub minutes this month{minutes >= 1800 ? ' (refresh paused)' : ''}</span></div>
-  </div>
+  <h1>Admin</h1>
+  <p class="sub">{cityLive} city lists live in {cityView.filter((r) => r.live).length} cities · {pages.toLocaleString('en-US')} pages · updated {new Date(builtAt).toUTCString().slice(5, 22)} UTC</p>
 
   <section class="panel">
-    <h2>Cities</h2>
-    <p class="hint">Each box is a city Top 10; the number is how many businesses we compared.
-      <span class="key live">Live</span><span class="key ready">Goes live next publish</span><span class="key low">Needs more data</span></p>
-    <div class="tbl-wrap"><table class="cov">
-      <thead><tr><th>City</th>{SERVICES.map((s) => <th class="svc" title={s.title}>{s.title.replace(' Companies', '').replace(' Contractors', '')}</th>)}<th>Live</th><th></th></tr></thead>
-      <tbody>{grid.map((r) => (
-        <tr>
-          <th scope="row">{r.name}, {r.abbr}<small>{r.tier} · {r.biz.toLocaleString('en-US')} businesses · checked {r.last ? r.last.slice(5).replace('-', '/') : 'never'}</small></th>
-          {r.cells.map((x) => <td class={'cell ' + x.state} title={`${x.svc}: ${x.found} compared, needs ${x.min}`}>{x.state === 'live' ? <a href={x.href} target="_blank">{x.found}</a> : x.found}</td>)}
-          <td class="num"><b>{r.live}</b>/10</td>
-          <td><button type="button" class="mini-btn icon" data-deep={r.name} data-st={r.abbr} title="Rescrape now (about 1 hour of GitHub minutes)" aria-label={`Rescrape ${r.name} now`}>↻</button></td>
-        </tr>))}</tbody>
-    </table></div>
-    <p class="msg" id="deep-msg" role="status"></p>
-    <p class="fine">Minimum to go live: {RULES.bigCity} compared in big cities, {RULES.smallCity} in small ones ({RULES.strongMin}+ when all 10 have {RULES.strongRating}★ and {RULES.strongReviews}+ reviews).
-      Kept out automatically: {q.wrongType} wrong kind of business, {q.far} too far away, {q.merged} duplicates, {q.few} with under {RULES.minReviews} reviews.</p>
+    <h2>What's live</h2>
+    <p class="hint">Top 10 lists on the site, by city. Lists that don't have enough businesses yet go live by themselves once they do.</p>
+    <ul class="live-list">{cityView.map((r) => (
+      <li>
+        <div class="ll-head"><b>{r.name}, {r.abbr}</b><span class="muted">{r.live} of 10{r.specs ? ` · +${r.specs} specialty lists` : ''}</span></div>
+        <div class="chips-a">
+          {r.liveSvcs.map((sv) => <a class="chip-a" href={`/${r.st.slug}/${r.c.slug}/${sv.slug}/`} target="_blank">{sv.title}</a>)}
+          {r.waitSvcs.map((sv) => <span class="chip-a off" title="Not enough businesses yet">{sv.title}</span>)}
+        </div>
+      </li>))}
+    </ul>
   </section>
 
-  <div class="two">
-    <section class="panel">
-      <h2>Add a city</h2>
-      <p class="hint">Deep-scraped on the next nightly run, then its lists go live by themselves.</p>
-      <form id="plan-add" class="grid">
-        <label class="f">State
-          <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
-        <label class="f">City
-          <input name="city" placeholder="e.g. San Antonio" autocomplete="off" required></label>
-        <label class="f">Size
-          <select name="tier"><option value="big">Big city (40 minimum)</option><option value="small">Small city (25 minimum)</option></select></label>
-        <button class="primary" type="submit">Add</button>
-      </form>
-      <p class="msg" id="plan-msg" role="status"></p>
-      <h3 class="mini-h">Up next</h3>
-      <ol class="plan" id="plan"><li class="muted">Loading…</li></ol>
-    </section>
-
-    <section class="panel">
-      <h2 class="row-h">Recent jobs <button class="mini-btn" type="button" id="runs-refresh">Refresh</button></h2>
-      <ul class="runs" id="runs"><li class="muted">Loading…</li></ul>
-    </section>
-  </div>
+  <section class="panel">
+    <h2>Add a city</h2>
+    <p class="hint">It's scraped on an upcoming night (one city per night), and its lists go live by themselves.</p>
+    <form id="plan-add" class="grid">
+      <label class="f">State
+        <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
+      <label class="f">City
+        <input name="city" placeholder="e.g. San Antonio" autocomplete="off" required></label>
+      <label class="f">Size
+        <select name="tier"><option value="big">Big city</option><option value="small">Small city</option></select></label>
+      <button class="primary" type="submit">Add city</button>
+    </form>
+    <p class="msg" id="plan-msg" role="status"></p>
+    <h3 class="mini-h">Waiting to be added</h3>
+    <ol class="plan" id="plan"><li class="muted">Loading…</li></ol>
+  </section>
 
   <section class="panel">
-    <h2>Fix a business</h2>
-    <p class="hint">Hide a business, hide its photos, or correct its phone. Changes go live with the next build (about 3 minutes).</p>
+    <h2>Edit or remove a business</h2>
+    <p class="hint">Find a business, then remove it, hide its photos, fix its phone, or add a description. Changes show on the site in about 3 minutes.</p>
     <label class="f">Search by name or phone
       <input id="biz-q" type="search" placeholder="e.g. Hartwell Plumbing" autocomplete="off"></label>
     <ul class="res" id="biz-res"></ul>
     <form id="fix" hidden>
       <p style="margin:14px 0 6px"><b id="fix-name"></b><br><span class="muted" id="fix-sub"></span></p>
       <input type="hidden" name="id">
-      <label class="chk"><input name="hide" type="checkbox"> Hide this business everywhere</label>
+      <label class="chk"><input name="hide" type="checkbox"> Remove from the site</label>
       <label class="chk"><input name="noPhotos" type="checkbox"> Hide its photos</label>
       <label class="f">Phone (leave empty to use Google's)
         <input name="phone" type="tel" placeholder="(512) 555-0100"></label>
       <label class="f">Description (optional, our own words)
         <textarea name="description" maxlength="600"></textarea></label>
-      <div class="row2"><button class="primary" type="submit">Save</button><button class="btn" type="button" id="fix-clear">Remove all fixes for this business</button></div>
+      <div class="row2"><button class="primary" type="submit">Save</button><button class="btn" type="button" id="fix-clear">Undo all changes for this business</button></div>
     </form>
     <p class="msg" id="fix-msg" role="status"></p>
-    <h3 class="mini-h">Current fixes</h3>
+    <h3 class="mini-h">Businesses you changed</h3>
     <ul class="runs" id="fixes"><li class="muted">Loading…</li></ul>
   </section>
 </main>

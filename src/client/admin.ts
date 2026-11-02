@@ -1,5 +1,5 @@
 // Admin page script. Talks to /api/admin/* (Cloudflare Pages Functions, password login).
-// Kept light on purpose: a page view makes 3 small requests (jobs, plan, fixes) and nothing refreshes by itself.
+// Kept light on purpose: a page view makes 2 small requests (plan, changes) and nothing refreshes by itself.
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -15,33 +15,6 @@ function say(id: string, text: string, ok: boolean) { const el = $(id); el.textC
 
 const val = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
 const chk = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).checked;
-
-// Rescrape one city now from the Cities table (city + neighborhood ZIPs + specialties, deep scroll)
-document.addEventListener('click', async (e) => {
-  const b = (e.target as Element).closest<HTMLButtonElement>('[data-deep]');
-  if (!b) return;
-  b.disabled = true;
-  try {
-    const j = await api('scrape', { state: b.dataset.st, city: b.dataset.deep, services: 'all', depth: 10, neighborhoods: true, specialties: true });
-    say('deep-msg', j.message + ' Takes about an hour; the table updates after it finishes.', true); setTimeout(loadRuns, 4000);
-  } catch (err) { say('deep-msg', (err as Error).message, false); }
-  finally { b.disabled = false; }
-});
-
-// ---------- recent jobs ----------
-async function loadRuns() {
-  const ul = $('runs');
-  try {
-    const { runs } = await api('runs');
-    ul.innerHTML = runs.length ? runs.slice(0, 8).map((r: any) => {
-      const state = r.status === 'completed' ? r.conclusion || 'done' : r.status;
-      const when = new Date(r.created).toLocaleString();
-      return `<li><span><b>${esc(r.name)}</b> <span class="muted">· ${esc(when)}</span></span><span><span class="pill ${esc(state)}">${esc(state.replace('_', ' '))}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">Log</a></span></li>`;
-    }).join('') : '<li class="muted">No jobs yet.</li>';
-  } catch (e) { ul.innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; }
-}
-$('runs-refresh').addEventListener('click', loadRuns);
-loadRuns();
 
 // ---------- fix a business ----------
 type Row = [id: string, name: string, place: string, service: string, phone: string, slug: string];
@@ -91,7 +64,7 @@ async function drawFixes() {
   const rows = await loadBiz().catch(() => [] as Row[]);
   ul.innerHTML = ids.map((id) => {
     const r = rows.find((x) => x[0] === id), f = FIXES[id];
-    const what = [f.hide ? 'hidden' : '', f.noPhotos ? 'no photos' : '', f.phone ? 'phone ' + f.phone : '', f.description ? 'description' : ''].filter(Boolean).join(', ');
+    const what = [f.hide ? 'removed' : '', f.noPhotos ? 'no photos' : '', f.phone ? 'phone ' + f.phone : '', f.description ? 'description' : ''].filter(Boolean).join(', ');
     return `<li><span><b>${esc(r ? r[1] : id)}</b> <span class="muted">${esc(r ? r[2] : '')}</span></span><span><span class="pill">${esc(what)}</span> <button class="btn" type="button" data-id="${esc(id)}">Edit</button></span></li>`;
   }).join('');
 }
