@@ -85,6 +85,9 @@ If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays lo
 
 ## Your domain: homepros10.com
 
+> **Status:** not connected yet, so `ALLOW_INDEXING = false` in `src/config.ts` (search engines blocked, IndexNow off).
+> When the domain shows the site: set `ALLOW_INDEXING = true`, push, then submit the sitemap in Search Console and Bing.
+
 The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canonical links, sitemaps and structured data. To make it work:
 
 1. **Connect the domain.** In Cloudflare go to **Workers & Pages → housepros10 → Custom domains → Set up a custom domain**, and enter `homepros10.com`. If the domain's DNS is on Cloudflare this takes a minute; otherwise follow the DNS record Cloudflare shows you. Repeat for `www.homepros10.com`.
