@@ -33,8 +33,9 @@ on:
         default: '5'
   # Every day: re-check the city with the oldest data (only the services it already has),
   # so ratings, phones, hours, photos and the "Checked" dates stay current.
+  # Several start times: GitHub sometimes drops scheduled runs; the guard refreshes once per day
   schedule:
-    - cron: '41 7 * * *'
+    - cron: '41 7,12,19 * * *'
 
 permissions:
   contents: write
@@ -53,9 +54,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Once a day (scheduled refresh only)
+        id: gate
+        run: node scripts/once-a-day.mjs check refresh >> "$GITHUB_OUTPUT"
+
       - run: npm ci
+        if: steps.gate.outputs.RUN == 'yes'
 
       - name: Build the search list
+        if: steps.gate.outputs.RUN == 'yes'
         id: q
         run: |
           if [ -n "${{ inputs.city }}" ]; then
@@ -66,6 +73,7 @@ jobs:
           cat queries.txt
 
       - name: Scrape Google Maps (gosom/google-maps-scraper)
+        if: steps.gate.outputs.RUN == 'yes'
         run: |
           mkdir -p out
           docker run --rm \
@@ -80,6 +88,7 @@ jobs:
           ls -la out
 
       - name: Save, import and rank
+        if: steps.gate.outputs.RUN == 'yes'
         run: |
           npx tsx scripts/ingest.ts out/results.json "${{ steps.q.outputs.NAME }}"
           npm run import
@@ -89,10 +98,12 @@ jobs:
           npm run rank-history
 
       - name: Commit the new data
+        if: steps.gate.outputs.RUN == 'yes'
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
-          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json
+          if [ -z "${{ inputs.city }}" ]; then node scripts/once-a-day.mjs mark refresh; fi
+          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json data/last-run.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Scrape ${{ steps.q.outputs.NAME }}"
           git pull --rebase

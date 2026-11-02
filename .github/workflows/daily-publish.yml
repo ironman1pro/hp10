@@ -5,7 +5,8 @@ name: Daily publish
 
 on:
   schedule:
-    - cron: '23 13 * * *' # 13:23 UTC every day
+    # Several start times: GitHub sometimes drops scheduled runs; the guard below does the work once per day
+    - cron: '23 13,17,21 * * *'
   workflow_dispatch:
     inputs:
       count:
@@ -29,23 +30,33 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Once a day
+        id: gate
+        run: node scripts/once-a-day.mjs check publish >> "$GITHUB_OUTPUT"
+
       - run: npm ci
+        if: steps.gate.outputs.RUN == 'yes'
 
       - name: Check business photos (broken links are dropped from the site)
+        if: steps.gate.outputs.RUN == 'yes'
         run: npx tsx scripts/check-photos.ts
 
       - name: Publish the next batch
+        if: steps.gate.outputs.RUN == 'yes'
         run: npm run publish-lists -- --count "${{ inputs.count || '10' }}"
 
       - name: Record published URLs and list order (redirects, rank history)
+        if: steps.gate.outputs.RUN == 'yes'
         run: npm run url-history && npm run rank-history
 
       - name: Commit
+        if: steps.gate.outputs.RUN == 'yes'
         id: commit
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
-          git add data/publish-state.json data/broken-photos.json data/url-history.json data/rank-history.json
+          node scripts/once-a-day.mjs mark publish
+          git add data/publish-state.json data/broken-photos.json data/url-history.json data/rank-history.json data/last-run.json
           if git diff --cached --quiet; then echo "Nothing changed"; echo "pushed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Daily publish $(date -u +%Y-%m-%d)"
           git pull --rebase
@@ -53,5 +64,5 @@ jobs:
           echo "pushed=yes" >> "$GITHUB_OUTPUT"
 
       - name: Tell Bing about the new pages (waits for Cloudflare to deploy; skipped while indexing is off)
-        if: steps.commit.outputs.pushed == 'yes'
+        if: steps.gate.outputs.RUN == 'yes' && steps.commit.outputs.pushed == 'yes'
         run: npx tsx scripts/indexnow.ts --wait

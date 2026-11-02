@@ -5,7 +5,8 @@ name: Scrape plan (one task per night)
 
 on:
   schedule:
-    - cron: '41 3 * * *' # 03:41 UTC (~9:41 PM Central), before the nightly refresh and the daily publish
+    # Several start times: GitHub sometimes drops scheduled runs; the guard runs one task per day
+    - cron: '11 3,9,15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,11 +26,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Once a day
+        id: gate
+        run: node scripts/once-a-day.mjs check plan >> "$GITHUB_OUTPUT"
       - run: npm ci
 
       - name: Pick the next task
         id: t
-        run: npx tsx scripts/plan.ts next >> "$GITHUB_OUTPUT"
+        run: |
+          if [ "${{ steps.gate.outputs.RUN }}" = "yes" ]; then npx tsx scripts/plan.ts next >> "$GITHUB_OUTPUT"; else echo "HAS_TASK=no" >> "$GITHUB_OUTPUT"; fi
 
       - name: Build the search list
         if: steps.t.outputs.HAS_TASK == 'yes'
@@ -43,7 +48,7 @@ jobs:
         run: |
           mkdir -p out
           docker run --rm -v "$PWD/queries.txt:/queries.txt:ro" -v "$PWD/out:/out" gosom/google-maps-scraper:v1.18.1 \
-            -input /queries.txt -results /out/results.json -json -depth 5 -c 4 -exit-on-inactivity 3m
+            -input /queries.txt -results /out/results.json -json -depth "${{ steps.t.outputs.DEPTH }}" -c 4 -exit-on-inactivity 3m
 
       - name: Save, import, publish city lists
         if: steps.t.outputs.HAS_TASK == 'yes'
@@ -65,6 +70,7 @@ jobs:
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
+          node scripts/once-a-day.mjs mark plan
           git add data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Scrape plan: ${{ steps.t.outputs.CITY }}, ${{ steps.t.outputs.STATE }}"

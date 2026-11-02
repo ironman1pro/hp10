@@ -60,6 +60,78 @@
        ],
        "lat": 30.247,
        "lng": -97.744
+      },
+      {
+       "slug": "downtown-austin",
+       "name": "Downtown Austin",
+       "zips": [
+        "78701"
+       ],
+       "lat": 30.268,
+       "lng": -97.743
+      },
+      {
+       "slug": "clarksville",
+       "name": "Clarksville",
+       "zips": [
+        "78703"
+       ],
+       "lat": 30.285,
+       "lng": -97.76
+      },
+      {
+       "slug": "allandale",
+       "name": "Allandale",
+       "zips": [
+        "78757"
+       ],
+       "lat": 30.35,
+       "lng": -97.74
+      },
+      {
+       "slug": "the-domain",
+       "name": "The Domain",
+       "zips": [
+        "78758"
+       ],
+       "lat": 30.4,
+       "lng": -97.72
+      },
+      {
+       "slug": "circle-c",
+       "name": "Circle C",
+       "zips": [
+        "78739"
+       ],
+       "lat": 30.195,
+       "lng": -97.885
+      },
+      {
+       "slug": "steiner-ranch",
+       "name": "Steiner Ranch",
+       "zips": [
+        "78732"
+       ],
+       "lat": 30.38,
+       "lng": -97.88
+      },
+      {
+       "slug": "avery-ranch",
+       "name": "Avery Ranch",
+       "zips": [
+        "78717"
+       ],
+       "lat": 30.495,
+       "lng": -97.77
+      },
+      {
+       "slug": "southpark-meadows",
+       "name": "Southpark Meadows",
+       "zips": [
+        "78748"
+       ],
+       "lat": 30.165,
+       "lng": -97.8
       }
      ]
     },
@@ -117,6 +189,87 @@
        ],
        "lat": 29.689,
        "lng": -95.46
+      },
+      {
+       "slug": "galleria-uptown",
+       "name": "Galleria / Uptown",
+       "zips": [
+        "77056"
+       ],
+       "lat": 29.742,
+       "lng": -95.463
+      },
+      {
+       "slug": "memorial",
+       "name": "Memorial",
+       "zips": [
+        "77024"
+       ],
+       "lat": 29.77,
+       "lng": -95.52
+      },
+      {
+       "slug": "museum-district",
+       "name": "Museum District",
+       "zips": [
+        "77004"
+       ],
+       "lat": 29.722,
+       "lng": -95.39
+      },
+      {
+       "slug": "eado",
+       "name": "EaDo",
+       "zips": [
+        "77003"
+       ],
+       "lat": 29.751,
+       "lng": -95.349
+      },
+      {
+       "slug": "oak-forest",
+       "name": "Oak Forest",
+       "zips": [
+        "77018"
+       ],
+       "lat": 29.828,
+       "lng": -95.43
+      },
+      {
+       "slug": "rice-military",
+       "name": "Rice Military",
+       "zips": [
+        "77007"
+       ],
+       "lat": 29.77,
+       "lng": -95.412
+      },
+      {
+       "slug": "clear-lake",
+       "name": "Clear Lake",
+       "zips": [
+        "77058"
+       ],
+       "lat": 29.56,
+       "lng": -95.12
+      },
+      {
+       "slug": "spring-branch",
+       "name": "Spring Branch",
+       "zips": [
+        "77080"
+       ],
+       "lat": 29.808,
+       "lng": -95.52
+      },
+      {
+       "slug": "westchase",
+       "name": "Westchase",
+       "zips": [
+        "77042"
+       ],
+       "lat": 29.738,
+       "lng": -95.56
       }
      ]
     },
@@ -174,6 +327,78 @@
        ],
        "lat": 32.887,
        "lng": -96.804
+      },
+      {
+       "slug": "deep-ellum",
+       "name": "Deep Ellum",
+       "zips": [
+        "75226"
+       ],
+       "lat": 32.784,
+       "lng": -96.783
+      },
+      {
+       "slug": "oak-lawn",
+       "name": "Oak Lawn",
+       "zips": [
+        "75219"
+       ],
+       "lat": 32.811,
+       "lng": -96.817
+      },
+      {
+       "slug": "downtown-dallas",
+       "name": "Downtown Dallas",
+       "zips": [
+        "75201"
+       ],
+       "lat": 32.785,
+       "lng": -96.799
+      },
+      {
+       "slug": "lower-greenville",
+       "name": "Lower Greenville",
+       "zips": [
+        "75206"
+       ],
+       "lat": 32.828,
+       "lng": -96.77
+      },
+      {
+       "slug": "far-north-dallas",
+       "name": "Far North Dallas",
+       "zips": [
+        "75252"
+       ],
+       "lat": 32.997,
+       "lng": -96.79
+      },
+      {
+       "slug": "bluffview",
+       "name": "Bluffview",
+       "zips": [
+        "75209"
+       ],
+       "lat": 32.845,
+       "lng": -96.833
+      },
+      {
+       "slug": "pleasant-grove",
+       "name": "Pleasant Grove",
+       "zips": [
+        "75217"
+       ],
+       "lat": 32.71,
+       "lng": -96.68
+      },
+      {
+       "slug": "white-rock",
+       "name": "White Rock",
+       "zips": [
+        "75218"
+       ],
+       "lat": 32.84,
+       "lng": -96.705
       }
      ]
     },
@@ -575,6 +800,51 @@
        ],
        "lat": 27.917,
        "lng": -82.455
+      },
+      {
+       "slug": "palma-ceia",
+       "name": "Palma Ceia",
+       "zips": [
+        "33629"
+       ],
+       "lat": 27.92,
+       "lng": -82.505
+      },
+      {
+       "slug": "carrollwood",
+       "name": "Carrollwood",
+       "zips": [
+        "33618"
+       ],
+       "lat": 28.06,
+       "lng": -82.505
+      },
+      {
+       "slug": "new-tampa",
+       "name": "New Tampa",
+       "zips": [
+        "33647"
+       ],
+       "lat": 28.135,
+       "lng": -82.35
+      },
+      {
+       "slug": "ybor-city",
+       "name": "Ybor City",
+       "zips": [
+        "33605"
+       ],
+       "lat": 27.96,
+       "lng": -82.437
+      },
+      {
+       "slug": "town-n-country",
+       "name": "Town 'n' Country",
+       "zips": [
+        "33615"
+       ],
+       "lat": 28.01,
+       "lng": -82.58
       }
      ]
     },
@@ -632,6 +902,51 @@
        ],
        "lat": 28.45,
        "lng": -81.492
+      },
+      {
+       "slug": "metrowest",
+       "name": "MetroWest",
+       "zips": [
+        "32835"
+       ],
+       "lat": 28.51,
+       "lng": -81.47
+      },
+      {
+       "slug": "conway",
+       "name": "Conway",
+       "zips": [
+        "32812"
+       ],
+       "lat": 28.5,
+       "lng": -81.33
+      },
+      {
+       "slug": "audubon-park",
+       "name": "Audubon Park",
+       "zips": [
+        "32803"
+       ],
+       "lat": 28.565,
+       "lng": -81.355
+      },
+      {
+       "slug": "hunters-creek",
+       "name": "Hunters Creek",
+       "zips": [
+        "32837"
+       ],
+       "lat": 28.36,
+       "lng": -81.42
+      },
+      {
+       "slug": "avalon-park",
+       "name": "Avalon Park",
+       "zips": [
+        "32828"
+       ],
+       "lat": 28.515,
+       "lng": -81.16
       }
      ]
     },
@@ -689,6 +1004,60 @@
        ],
        "lat": 25.8,
        "lng": -80.188
+      },
+      {
+       "slug": "downtown-miami",
+       "name": "Downtown Miami",
+       "zips": [
+        "33132"
+       ],
+       "lat": 25.778,
+       "lng": -80.19
+      },
+      {
+       "slug": "little-river",
+       "name": "Little River",
+       "zips": [
+        "33138"
+       ],
+       "lat": 25.84,
+       "lng": -80.19
+      },
+      {
+       "slug": "kendall",
+       "name": "Kendall",
+       "zips": [
+        "33176"
+       ],
+       "lat": 25.66,
+       "lng": -80.36
+      },
+      {
+       "slug": "westchester",
+       "name": "Westchester",
+       "zips": [
+        "33165"
+       ],
+       "lat": 25.735,
+       "lng": -80.335
+      },
+      {
+       "slug": "allapattah",
+       "name": "Allapattah",
+       "zips": [
+        "33142"
+       ],
+       "lat": 25.81,
+       "lng": -80.23
+      },
+      {
+       "slug": "flagami",
+       "name": "Flagami",
+       "zips": [
+        "33144"
+       ],
+       "lat": 25.76,
+       "lng": -80.31
       }
      ]
     },
@@ -914,6 +1283,69 @@
        ],
        "lat": 33.474,
        "lng": -112.089
+      },
+      {
+       "slug": "biltmore",
+       "name": "Biltmore",
+       "zips": [
+        "85016"
+       ],
+       "lat": 33.51,
+       "lng": -112.03
+      },
+      {
+       "slug": "north-mountain",
+       "name": "North Mountain",
+       "zips": [
+        "85021"
+       ],
+       "lat": 33.565,
+       "lng": -112.09
+      },
+      {
+       "slug": "maryvale",
+       "name": "Maryvale",
+       "zips": [
+        "85031"
+       ],
+       "lat": 33.495,
+       "lng": -112.18
+      },
+      {
+       "slug": "laveen",
+       "name": "Laveen",
+       "zips": [
+        "85339"
+       ],
+       "lat": 33.36,
+       "lng": -112.17
+      },
+      {
+       "slug": "south-mountain",
+       "name": "South Mountain",
+       "zips": [
+        "85042"
+       ],
+       "lat": 33.385,
+       "lng": -112.04
+      },
+      {
+       "slug": "deer-valley",
+       "name": "Deer Valley",
+       "zips": [
+        "85027"
+       ],
+       "lat": 33.69,
+       "lng": -112.11
+      },
+      {
+       "slug": "moon-valley",
+       "name": "Moon Valley",
+       "zips": [
+        "85023"
+       ],
+       "lat": 33.63,
+       "lng": -112.085
       }
      ]
     },
@@ -960,6 +1392,33 @@
        ],
        "lat": 33.577,
        "lng": -111.896
+      },
+      {
+       "slug": "south-scottsdale",
+       "name": "South Scottsdale",
+       "zips": [
+        "85257"
+       ],
+       "lat": 33.465,
+       "lng": -111.915
+      },
+      {
+       "slug": "kierland",
+       "name": "Kierland",
+       "zips": [
+        "85254"
+       ],
+       "lat": 33.625,
+       "lng": -111.925
+      },
+      {
+       "slug": "troon-north",
+       "name": "Troon North",
+       "zips": [
+        "85262"
+       ],
+       "lat": 33.77,
+       "lng": -111.86
       }
      ]
     },
@@ -1015,6 +1474,24 @@
        ],
        "lat": 32.215,
        "lng": -110.973
+      },
+      {
+       "slug": "midtown-tucson",
+       "name": "Midtown Tucson",
+       "zips": [
+        "85716"
+       ],
+       "lat": 32.245,
+       "lng": -110.92
+      },
+      {
+       "slug": "northwest-tucson",
+       "name": "Northwest Tucson",
+       "zips": [
+        "85741"
+       ],
+       "lat": 32.335,
+       "lng": -111.04
       }
      ]
     },
@@ -1150,6 +1627,69 @@
        ],
        "lat": 35.053,
        "lng": -80.847
+      },
+      {
+       "slug": "uptown-charlotte",
+       "name": "Uptown Charlotte",
+       "zips": [
+        "28202"
+       ],
+       "lat": 35.227,
+       "lng": -80.843
+      },
+      {
+       "slug": "myers-park",
+       "name": "Myers Park",
+       "zips": [
+        "28207"
+       ],
+       "lat": 35.19,
+       "lng": -80.82
+      },
+      {
+       "slug": "elizabeth",
+       "name": "Elizabeth",
+       "zips": [
+        "28204"
+       ],
+       "lat": 35.215,
+       "lng": -80.825
+      },
+      {
+       "slug": "southpark",
+       "name": "SouthPark",
+       "zips": [
+        "28211"
+       ],
+       "lat": 35.155,
+       "lng": -80.825
+      },
+      {
+       "slug": "university-city",
+       "name": "University City",
+       "zips": [
+        "28262"
+       ],
+       "lat": 35.31,
+       "lng": -80.74
+      },
+      {
+       "slug": "steele-creek",
+       "name": "Steele Creek",
+       "zips": [
+        "28273"
+       ],
+       "lat": 35.13,
+       "lng": -80.95
+      },
+      {
+       "slug": "highland-creek",
+       "name": "Highland Creek",
+       "zips": [
+        "28269"
+       ],
+       "lat": 35.36,
+       "lng": -80.79
       }
      ]
     },
@@ -1198,6 +1738,60 @@
        ],
        "lat": 35.91,
        "lng": -78.784
+      },
+      {
+       "slug": "north-raleigh",
+       "name": "North Raleigh",
+       "zips": [
+        "27615"
+       ],
+       "lat": 35.885,
+       "lng": -78.64
+      },
+      {
+       "slug": "crabtree",
+       "name": "Crabtree",
+       "zips": [
+        "27612"
+       ],
+       "lat": 35.84,
+       "lng": -78.68
+      },
+      {
+       "slug": "wakefield",
+       "name": "Wakefield",
+       "zips": [
+        "27614"
+       ],
+       "lat": 35.95,
+       "lng": -78.57
+      },
+      {
+       "slug": "southeast-raleigh",
+       "name": "Southeast Raleigh",
+       "zips": [
+        "27610"
+       ],
+       "lat": 35.76,
+       "lng": -78.58
+      },
+      {
+       "slug": "west-raleigh",
+       "name": "West Raleigh",
+       "zips": [
+        "27606"
+       ],
+       "lat": 35.77,
+       "lng": -78.7
+      },
+      {
+       "slug": "stonehenge",
+       "name": "Stonehenge",
+       "zips": [
+        "27613"
+       ],
+       "lat": 35.89,
+       "lng": -78.7
       }
      ]
     },
@@ -1246,6 +1840,33 @@
        ],
        "lat": 35.956,
        "lng": -78.955
+      },
+      {
+       "slug": "north-durham",
+       "name": "North Durham",
+       "zips": [
+        "27704"
+       ],
+       "lat": 36.03,
+       "lng": -78.88
+      },
+      {
+       "slug": "east-durham",
+       "name": "East Durham",
+       "zips": [
+        "27703"
+       ],
+       "lat": 35.975,
+       "lng": -78.85
+      },
+      {
+       "slug": "northern-durham",
+       "name": "Northern Durham",
+       "zips": [
+        "27712"
+       ],
+       "lat": 36.09,
+       "lng": -78.92
       }
      ]
     },
@@ -1481,6 +2102,69 @@
        ],
        "lat": 33.763,
        "lng": -84.372
+      },
+      {
+       "slug": "west-midtown",
+       "name": "West Midtown",
+       "zips": [
+        "30318"
+       ],
+       "lat": 33.79,
+       "lng": -84.41
+      },
+      {
+       "slug": "grant-park",
+       "name": "Grant Park",
+       "zips": [
+        "30315"
+       ],
+       "lat": 33.738,
+       "lng": -84.37
+      },
+      {
+       "slug": "east-atlanta",
+       "name": "East Atlanta",
+       "zips": [
+        "30316"
+       ],
+       "lat": 33.74,
+       "lng": -84.345
+      },
+      {
+       "slug": "kirkwood",
+       "name": "Kirkwood",
+       "zips": [
+        "30317"
+       ],
+       "lat": 33.755,
+       "lng": -84.32
+      },
+      {
+       "slug": "lindbergh",
+       "name": "Lindbergh",
+       "zips": [
+        "30324"
+       ],
+       "lat": 33.818,
+       "lng": -84.36
+      },
+      {
+       "slug": "west-end",
+       "name": "West End",
+       "zips": [
+        "30310"
+       ],
+       "lat": 33.737,
+       "lng": -84.42
+      },
+      {
+       "slug": "downtown-atlanta",
+       "name": "Downtown Atlanta",
+       "zips": [
+        "30303"
+       ],
+       "lat": 33.753,
+       "lng": -84.39
       }
      ]
     },
@@ -1529,6 +2213,33 @@
        ],
        "lat": 32.003,
        "lng": -80.974
+      },
+      {
+       "slug": "southside-savannah",
+       "name": "Southside Savannah",
+       "zips": [
+        "31419"
+       ],
+       "lat": 31.99,
+       "lng": -81.2
+      },
+      {
+       "slug": "midtown-savannah",
+       "name": "Midtown Savannah",
+       "zips": [
+        "31404"
+       ],
+       "lat": 32.04,
+       "lng": -81.065
+      },
+      {
+       "slug": "windsor-forest",
+       "name": "Windsor Forest",
+       "zips": [
+        "31406"
+       ],
+       "lat": 31.98,
+       "lng": -81.115
       }
      ]
     },
@@ -1577,6 +2288,33 @@
        ],
        "lat": 33.493,
        "lng": -82.05
+      },
+      {
+       "slug": "south-augusta",
+       "name": "South Augusta",
+       "zips": [
+        "30906"
+       ],
+       "lat": 33.39,
+       "lng": -82.02
+      },
+      {
+       "slug": "forest-hills",
+       "name": "Forest Hills",
+       "zips": [
+        "30909"
+       ],
+       "lat": 33.475,
+       "lng": -82.04
+      },
+      {
+       "slug": "belair",
+       "name": "Belair",
+       "zips": [
+        "30907"
+       ],
+       "lat": 33.5,
+       "lng": -82.13
       }
      ]
     },

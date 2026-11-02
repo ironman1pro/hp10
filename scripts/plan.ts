@@ -3,7 +3,7 @@
 //   npx tsx scripts/plan.ts finish <id> <done|failed> [note]
 import fs from 'node:fs';
 
-export interface PlanTask { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; status: 'pending' | 'running' | 'done' | 'failed'; added: string; ran?: string; note?: string }
+export interface PlanTask { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; status: 'pending' | 'running' | 'done' | 'failed'; added: string; ran?: string; note?: string }
 const FILE = 'data/scrape-plan.json';
 const plan: PlanTask[] = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
 const save = () => fs.writeFileSync(FILE, JSON.stringify(plan, null, 1) + '\n');
@@ -13,7 +13,7 @@ if (cmd === 'next') {
   const t = plan.find((x) => x.status === 'pending');
   if (!t) { console.log('HAS_TASK=no'); process.exit(0); }
   console.log(['HAS_TASK=yes', `ID=${t.id}`, `STATE=${t.state}`, `CITY=${t.city}`, `SERVICES=${t.services}`,
-    `HOODS=${t.neighborhoods ? 'yes' : 'no'}`, `SPECIALTIES=${t.specialties ? 'yes' : 'no'}`].join('\n'));
+    `HOODS=${t.neighborhoods ? 'yes' : 'no'}`, `SPECIALTIES=${t.specialties ? 'yes' : 'no'}`, `DEPTH=${t.depth || 5}`].join('\n'));
 } else if (cmd === 'finish') {
   const t = plan.find((x) => x.id === id);
   if (!t) throw new Error('No plan task ' + id);

@@ -8,7 +8,20 @@
   "specialties": true,
   "status": "done",
   "added": "2026-11-02",
-  "ran": "2026-11-02"
+  "ran": "2026-11-02",
+  "note": "light run (depth 5, 5 neighborhoods)"
+ },
+ {
+  "id": "p016",
+  "state": "TX",
+  "city": "Houston",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "status": "pending",
+  "added": "2026-11-02",
+  "note": "deep re-run"
  },
  {
   "id": "p002",
@@ -18,7 +31,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p003",
@@ -28,7 +42,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p004",
@@ -38,7 +53,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p005",
@@ -48,7 +64,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p006",
@@ -58,7 +75,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p007",
@@ -68,7 +86,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p008",
@@ -78,7 +97,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p009",
@@ -88,7 +108,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p010",
@@ -98,7 +119,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 10
  },
  {
   "id": "p011",
@@ -108,7 +130,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 6
  },
  {
   "id": "p012",
@@ -118,7 +141,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 6
  },
  {
   "id": "p013",
@@ -128,7 +152,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 6
  },
  {
   "id": "p014",
@@ -138,7 +163,8 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 6
  },
  {
   "id": "p015",
@@ -148,6 +174,7 @@
   "neighborhoods": true,
   "specialties": true,
   "status": "pending",
-  "added": "2026-11-02"
+  "added": "2026-11-02",
+  "depth": 6
  }
 ]
