@@ -78,7 +78,7 @@ function bar(o: { title: string; place: string; year: string | number; theme: Ba
 <rect width="300" height="104" fill="${dark ? '#14212B' : '#FFFFFF'}"/>
 <path d="M0 0H82L94 52L82 104H0Z" fill="url(#${id}g)"/>
 <path d="M82 0L94 52L82 104" fill="none" stroke="#14212B" stroke-opacity=".18"/>
-<text x="44" y="33" text-anchor="middle" font-family="${F}" font-weight="800" font-size="10" letter-spacing="2.4" fill="#14212B">TOP</text>
+<text x="45" y="34" text-anchor="middle" font-family="${F}" font-weight="900" font-size="14" letter-spacing="2" fill="#14212B">TOP</text>
 <text x="44" y="70" text-anchor="middle" font-family="${F}" font-weight="800" font-size="40" letter-spacing="-2" fill="#14212B">10</text>
 ${stars(23.5, 84, 3.4, '#14212B')}
 </g>
@@ -105,8 +105,8 @@ function seal(o: { title: string; place: string; year: string | number }) {
 <text font-family="${F}" font-weight="800" font-size="${topFs}" letter-spacing="${r1(topFs * 0.16)}" fill="#14212B"><textPath href="#${id}T" startOffset="50%" text-anchor="middle">${esc(top)}</textPath></text>
 <text font-family="${F}" font-weight="700" font-size="${botFs}" letter-spacing="${r1(botFs * 0.14)}" fill="#14212B"><textPath href="#${id}B" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
 <circle cx="15" cy="91" r="2.2" fill="#14212B"/><circle cx="165" cy="91" r="2.2" fill="#14212B"/>
-<text x="90" y="64" text-anchor="middle" font-family="${F}" font-weight="800" font-size="9" letter-spacing="2.6" fill="#FFC400">TOP</text>
-<text x="90" y="100" text-anchor="middle" font-family="${F}" font-weight="800" font-size="40" letter-spacing="-2" fill="url(#${id}g)">10</text>
+<text x="91" y="66" text-anchor="middle" font-family="${F}" font-weight="900" font-size="13" letter-spacing="2.2" fill="#FFC400">TOP</text>
+<text x="90" y="102" text-anchor="middle" font-family="${F}" font-weight="800" font-size="38" letter-spacing="-2" fill="url(#${id}g)">10</text>
 ${stars(67, 111, 3.2, '#FFC400')}
 <text x="90" y="129" text-anchor="middle" font-family="${F}" font-weight="800" font-size="10" fill="#FFFFFF">HomePros<tspan fill="#FFC400">10</tspan></text>
 </svg>`;
