@@ -27,9 +27,10 @@ on:
         description: 'How far to scroll each Google Maps search (more = more businesses, slower)'
         required: false
         default: '5'
-  # Turn this on once real data is live: refreshes the oldest city every day, so each city is re-checked about every 2-3 weeks.
-  # schedule:
-  #   - cron: '41 7 * * *'
+  # Every day: re-check the city with the oldest data (only the services it already has),
+  # so ratings, phones, hours, photos and the "Checked" dates stay current.
+  schedule:
+    - cron: '41 7 * * *'
 
 permissions:
   contents: write
@@ -56,7 +57,7 @@ jobs:
           if [ -n "${{ inputs.city }}" ]; then
             npx tsx scripts/queries.ts --state "${{ inputs.state }}" --city "${{ inputs.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == false && 'no' || 'yes' }}" >> "$GITHUB_OUTPUT"
           else
-            npx tsx scripts/queries.ts --oldest >> "$GITHUB_OUTPUT"
+            npx tsx scripts/queries.ts --oldest --existing --hoods no >> "$GITHUB_OUTPUT"
           fi
           cat queries.txt
 

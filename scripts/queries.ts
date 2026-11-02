@@ -1,6 +1,6 @@
 // Builds the search list for the scraper and adds the city to data/config/places.json if it is new.
 //   npx tsx scripts/queries.ts --state TX --city "San Antonio" [--services all|plumbers,hvac] [--hoods yes|no]
-//   npx tsx scripts/queries.ts --oldest      -> picks the live city whose data is oldest (for scheduled refreshes)
+//   npx tsx scripts/queries.ts --oldest --existing -> the city whose data is oldest, only the services it already has (scheduled refresh)
 // Writes queries.txt and prints NAME=<st>-<city> for the file name of the results.
 import fs from 'node:fs';
 import { SERVICES } from '../src/data/services';
@@ -15,9 +15,10 @@ if (process.argv.includes('--oldest') || !cityIn) {
   const biz: { st: string; city: string; checked: string }[] = fs.existsSync('data/businesses.json') ? JSON.parse(fs.readFileSync('data/businesses.json', 'utf8')) : [];
   const newest: Record<string, string> = {};
   for (const b of biz) { const k = b.st + '/' + b.city; if (!newest[k] || b.checked > newest[k]) newest[k] = b.checked; }
-  const all = places.states.flatMap((s: any) => s.cities.map((c: any) => ({ s, c, k: s.slug + '/' + c.slug })));
+  let all = places.states.flatMap((s: any) => s.cities.map((c: any) => ({ s, c, k: s.slug + '/' + c.slug })));
+  if (process.argv.includes('--existing')) all = all.filter((x: any) => newest[x.k]); // refresh = only cities we already have
   all.sort((a: any, b: any) => (newest[a.k] || '').localeCompare(newest[b.k] || ''));
-  if (!all.length) throw new Error('No cities in data/config/places.json');
+  if (!all.length) throw new Error('No cities to refresh yet. Scrape a city first.');
   stIn = all[0].s.abbr; cityIn = all[0].c.name;
   console.error(`Refreshing the city with the oldest data: ${cityIn}, ${stIn} (last scraped ${newest[all[0].k] || 'never'})`);
 }
@@ -35,7 +36,16 @@ if (!city) {
   console.error(`Added new city ${name}, ${st.abbr} to ${PLACES}. Its center is filled in after the import.`);
 }
 
-const want = (arg('--services') || 'all').trim().toLowerCase();
+let want = (arg('--services') || 'all').trim().toLowerCase();
+// Scheduled refresh: only re-check services this city already has, so refreshes never add new lists by surprise.
+if (process.argv.includes('--existing')) {
+  const biz: { st: string; city: string; service: string }[] = fs.existsSync('data/businesses.json') ? JSON.parse(fs.readFileSync('data/businesses.json', 'utf8')) : [];
+  // Services with a published list in this city; if none are published yet, the services we have data for.
+  const pub: string[] = Object.keys((fs.existsSync('data/publish-state.json') ? JSON.parse(fs.readFileSync('data/publish-state.json', 'utf8')) : { lists: {} }).lists || {});
+  const live = [...new Set(pub.filter((k) => k.startsWith(`${st.slug}/${city.slug}/`)).map((k) => k.split('/').pop()!))].filter((x) => SERVICES.some((s) => s.slug === x));
+  const have = live.length ? live : [...new Set(biz.filter((b) => b.st === st.slug && b.city === city.slug).map((b) => b.service))];
+  if (have.length) { want = have.join(','); console.error(`Refreshing existing services only: ${want}`); }
+}
 const svcs = want === 'all' ? SERVICES : SERVICES.filter((s) => want.split(/[\s,]+/).includes(s.slug));
 if (!svcs.length) throw new Error(`No services matched "${want}". Use "all" or slugs like plumbers,hvac`);
 const hoods = (arg('--hoods') || 'yes') !== 'no';
