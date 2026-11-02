@@ -1,7 +1,7 @@
 // Page HTML + SEO data for every page type. Markup and copy follow homepros10-prototype/index.html.
-import { BRAND, SITE_URL } from '../config';
+import { BRAND, SITE_URL, SOCIAL_PROFILES } from '../config';
 import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
-import { STATES, type State, type City, type Hood } from './places';
+import { STATES, miles, type State, type City, type Hood } from './places';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
   liveCitiesForService, latest, otherTrades, type Business, type List,
@@ -127,7 +127,9 @@ export function pHome(): Page {
     desc: 'Find the 10 best plumbers, electricians, roofers and more in your city or neighborhood. Compare ratings and reviews, then call.',
     h1: 'Find a great pro near you.', index: true, image: HERO.photo, ctx: ctx(null, null),
     ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE_URL + '/' },
-      { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE_URL + '/', logo: SITE_URL + '/favicon.svg' }],
+      { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE_URL + '/', logo: SITE_URL + '/favicon.svg',
+        contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: SITE_URL + '/contact/' },
+        ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}) }],
   } };
 }
 
@@ -302,7 +304,9 @@ export function pList(l: List): Page {
       narrowChip([...cSegs(city), s.slug], 'All of ' + city.name, 'city', !h) +
       hoods.map((x) => narrowChip([...hSegs(x), s.slug], x.name, 'pin', x === h)).join('') + '</ul></nav>'
     : '';
-  const otherCities = liveCitiesForService(st, s).filter((c) => c !== city).map((c) => chip([...cSegs(c), s.slug], c.name + ', ' + st.abbr, 'city')).join('') + chip([st.slug, s.slug], 'All of ' + st.name, 'flag');
+  const dist = (c: City) => (c.lat && city.lat ? miles([city.lat, city.lng], [c.lat, c.lng]) : 9999);
+  const otherCities = liveCitiesForService(st, s).filter((c) => c !== city).sort((a, b) => dist(a) - dist(b)).slice(0, 8)
+    .map((c) => chip([...cSegs(c), s.slug], c.name + ', ' + st.abbr, 'city')).join('') + chip([st.slug, s.slug], 'All of ' + st.name, 'flag');
   const otherSvcs = (h ? liveServicesInHood(h) : liveServicesInCity(city)).filter((x) => x !== s)
     .map((x) => chip([...(h ? hSegs(h) : cSegs(city)), x.slug], x.title, x.slug)).join('');
   const backLink = h && hoodLive(h) ? back(hSegs(h), 'Other services in ' + h.name) : back(cSegs(city), 'Other services in ' + city.name);
@@ -321,7 +325,7 @@ export function pList(l: List): Page {
       `<h2>About this list</h2><p>${esc(intro)}</p><p style="color:var(--muted)">Last checked <time datetime="${checked}">${longDate(checked)}</time>.</p>${table}` +
       `<h2>Questions people ask</h2><div class="faq">${faq.map((q) => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>` +
       (otherSvcs ? `<h2>Other services in ${esc(short)}</h2><ul class="chips">${otherSvcs}</ul>` : '') +
-      `<h2>${esc(s.title)} in other ${esc(st.name)} cities</h2><ul class="chips">${otherCities}</ul>` +
+      `<h2>${esc(s.title)} in nearby cities</h2><ul class="chips">${otherCities}</ul>` +
     '</div>' + crumbs(trail) + '</div>';
   return { html, seo: {
     segs, title: `${h1Text} (${month})`,
@@ -389,6 +393,10 @@ export function pPro(b: Business): Page {
     `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>` +
   '</aside>';
   const topRank = ranks[0];
+  // Other businesses from the same list, closest first
+  const nearby = main.items.filter((x) => x.id !== b.id).map((x) => ({ x, rank: main.items.indexOf(x) + 1, mi: b.lat && x.lat ? miles([b.lat, b.lng], [x.lat, x.lng]) : 999 }))
+    .sort((p, q) => p.mi - q.mi).slice(0, 3);
+  const alsoIn = liveServicesInCity(city).filter((x) => x !== s);
   const html = '<div class="wrap pro">' + back(listSegs(main), 'Back to the list') +
     '<div class="pro-grid">' +
       `<header class="biz pro-head"><p class="pro-kicker">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(s.low)} in ${esc(topRank.list.hood ? topRank.list.hood.name : city.name)}</span></p>` +
@@ -402,6 +410,10 @@ export function pPro(b: Business): Page {
         `<section class="section"><h2>About</h2><p class="pro-about">${esc(about)}</p><p class="pro-fine">Rating and review count come from Google Maps. Last checked <time datetime="${b.checked}">${longDate(b.checked)}</time>.</p></section>` +
         `<section class="section"><h2>Where it ranks</h2><ul class="ranks">${rankHtml}</ul></section>` +
         (cats.length ? `<section class="section"><h2>What they do</h2><ul class="services">${[b.category, ...cats].map((c) => `<li>${esc(cap(c))}</li>`).join('')}</ul></section>` : '') +
+        (nearby.length ? `<section class="section"><h2>Other top ${esc(s.low)} nearby</h2><ul class="mini-list">${nearby.map(({ x, rank, mi }) =>
+          `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}</ul></section>` : '') +
+        (alsoIn.length ? `<section class="section"><h2>Also in ${esc(city.name)}</h2><ul class="chips">${alsoIn.map((x) => chip([...cSegs(city), x.slug], '10 best ' + x.low, x.slug)).join('')}</ul></section>` : '') +
+        ownerBox(b, s, main, segs) +
       '</div>' +
     '</div>' +
     crumbs(trail) + '</div>';
@@ -420,6 +432,20 @@ export function pPro(b: Business): Page {
     h1: b.name, index: true, lastmod: b.checked, image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };
+}
+
+/** "Is this your business?": the Top 10 badge (a backlink to the list) and links to fix or remove the listing. */
+function ownerBox(b: Business, s: Service, main: List, segs: string[]) {
+  const listUrl = abs(listSegs(main)), where = listWhere(main);
+  const code = `<a href="${listUrl}" target="_blank" rel="noopener" title="10 Best ${s.title} in ${where}"><img src="${SITE_URL}/badges/top10.svg" alt="Top 10 ${s.title} in ${where} on ${BRAND}" width="200" height="72"></a>`;
+  const q = (topic: string) => '/contact/?topic=' + topic + '&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs));
+  return '<section class="section"><div class="owner">' +
+    '<h2>Is this your business?</h2>' +
+    `<p>You're on our list of the 10 best ${esc(s.low)} in ${esc(where)}. Show it on your website: copy this badge code and paste it into your site.</p>` +
+    `<div class="badge-row"><img src="/badges/top10.svg" alt="" width="200" height="72"><button class="btn" type="button" data-copy="${esc(code)}">${svg('copy')}Copy badge code</button></div>` +
+    `<textarea readonly aria-label="Badge code" rows="3">${esc(code)}</textarea>` +
+    `<div class="row2"><a class="btn" href="${esc(q('fix'))}">Fix my listing</a><a class="btn" href="${esc(q('remove'))}">Remove my business</a></div>` +
+  '</div></section>';
 }
 
 // =============================================================== ALL PAGES

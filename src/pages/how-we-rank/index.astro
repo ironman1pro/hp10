@@ -122,7 +122,7 @@ const steps = [
   <section class="rk-sec" aria-labelledby="q-h">
     <h2 id="q-h">Questions</h2>
     <div class="faq">{faq.map((q) => <details><summary>{q[0]}</summary><p>{q[1]}</p></details>)}</div>
-    <p class="rk-fine">Ratings and review counts come from Google Maps. We don't copy review text.{checked && <> Lists last checked {longDate(checked)}.</>}</p>
+    <p class="rk-fine">Ratings and review counts come from Google Maps. We don't copy review text. Own a listed business? <a href="/contact/?topic=fix">Fix or remove your listing</a>.{checked && <> Lists last checked {longDate(checked)}.</>}</p>
   </section>
 
   <div class="rk-cta"><button type="button" class="call" data-find="cat"><Fragment set:html={svg('search')} /><span>Find a pro near you</span></button></div>

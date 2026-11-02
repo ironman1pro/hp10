@@ -5,7 +5,7 @@ import { model } from '../src/lib/model';
 import { SAMPLE_DATA, LISTS_PER_DAY } from '../src/config';
 
 const pages = allPages();
-const counts: Record<string, number> = { Home: 1, 'Trust pages (about, how we rank)': 2 };
+const counts: Record<string, number> = { Home: 1, 'Trust pages (about, how we rank, contact)': 3 };
 for (const p of pages) counts[p.kind] = (counts[p.kind] || 0) + 1;
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
 

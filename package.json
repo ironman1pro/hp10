@@ -4,13 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && tsx scripts/write-redirects.ts",
     "preview": "astro preview",
     "sample": "tsx scripts/make-sample.ts",
     "import": "tsx scripts/import.ts",
     "publish-lists": "tsx scripts/publish.ts",
     "report": "tsx scripts/report.ts",
-    "queries": "tsx scripts/queries.ts"
+    "queries": "tsx scripts/queries.ts",
+    "url-history": "tsx scripts/url-history.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

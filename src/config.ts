@@ -6,6 +6,12 @@ export const SITE_URL = 'https://homepros10.com';
 
 export const BRAND = 'HomePros10';
 
+/** Contact form endpoint (Formspree). Free plan: 50 messages a month. */
+export const CONTACT_FORM = 'https://formspree.io/f/mbggprgp';
+
+/** Your social profile URLs (Facebook, Instagram, LinkedIn, X...). Helps Google and AI engines trust the brand. */
+export const SOCIAL_PROFILES: string[] = [];
+
 /**
  * true while the site runs on generated sample businesses.
  * Shows a "sample data" band, adds noindex to every page and blocks crawlers in robots.txt.

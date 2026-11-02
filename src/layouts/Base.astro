@@ -73,13 +73,15 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
       </nav>
       <nav class="foot-col foot-places" aria-label="Places"><h2>Places</h2>
         <div id="foot-states">{foot.states.map(({ st, cities }) => (
-          <div class="foot-state"><a class="st" href={href([st.slug])}>{st.name}</a><ul>{cities.map((c) => <li><a href={href([st.slug, c.slug])}>{c.name}</a></li>)}</ul></div>
+          <div class="foot-state"><a class="st" href={href([st.slug])}>{st.name}</a><ul>{cities.slice(0, 6).map((c) => <li><a href={href([st.slug, c.slug])}>{c.name}</a></li>)}{cities.length > 6 && <li><a href={href([st.slug])}>All {cities.length} cities</a></li>}</ul></div>
         ))}</div>
       </nav>
       <div class="foot-col"><h2>How we rank</h2>
         <p>Each list is ranked by Google star rating, weighted by the number of reviews, so a 4.9 with 400 reviews beats a 5.0 with 8.</p>
         <p><a href="/how-we-rank/" style="color:var(--foot-head)">How we rank, in detail</a></p>
-        <p><a href="/about/" style="color:var(--foot-head)">About {BRAND}</a></p>
+        <h2 class="foot-h2b">Own a business?</h2>
+        <p><a href="/contact/?topic=fix" style="color:var(--foot-head)">Fix or remove your listing</a></p>
+        <p><a href="/about/" style="color:var(--foot-head)">About {BRAND}</a> · <a href="/contact/" style="color:var(--foot-head)">Contact</a></p>
       </div>
     </div>
     <div class="foot-bottom">

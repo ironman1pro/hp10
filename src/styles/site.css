@@ -685,3 +685,25 @@ h1.title{font-size:clamp(1.9rem,4.6vw,2.9rem)}
 .rk-fine{color:var(--muted);font-size:14px;margin:16px 0 0}
 .rk-cta{padding:44px 0 8px;display:flex;justify-content:center}
 .rk-cta .call{min-height:56px;padding-inline:26px;font-size:17px}
+
+/* ---------- contact form ---------- */
+.cform{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:8px}
+.cform .f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.cform input,.cform select,.cform textarea{font:inherit;font-weight:400;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.cgrid{display:grid;gap:14px}
+@media (min-width:640px){.cgrid{grid-template-columns:1fr 1fr}}
+.cform .call{justify-self:start}
+.cmsg{margin:0;font-weight:600}.cmsg.ok{color:var(--good)}.cmsg.err{color:var(--warn)}
+/* ---------- business page: nearby + owner box ---------- */
+.mini-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mini-list a{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.mini-list a:hover{border-color:var(--edge)}
+.mini-list .medal{width:32px;height:32px;font-size:1rem}
+.mini-list b{display:block}
+.mini-list small{color:var(--muted)}
+.owner{margin-top:8px;background:var(--accent-soft);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:14px}
+.owner h2{margin:0;font-size:1.3rem}
+.owner p{margin:0;color:var(--ink);opacity:.85}
+.owner .badge-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.owner textarea{width:100%;font:13px/1.4 var(--font-data);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:84px;resize:vertical}
+.owner .row2{display:flex;flex-wrap:wrap;gap:8px}

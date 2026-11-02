@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BRAND, SITE_URL, CONTACT_FORM } from '../../config';
+import { crumbs } from '../../lib/render';
+
+const trail: [string, string[]][] = [['Home', []], ['Contact', ['contact']]];
+const seo = {
+  segs: ['contact'], title: `Contact ${BRAND}`,
+  desc: `Questions, or a listing to fix or remove? Send ${BRAND} a message and we'll get back to you.`,
+  h1: 'Contact us', index: true, ctx: { cat: null, place: null },
+  ld: [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
+    { '@context': 'https://schema.org', '@type': 'ContactPage', name: `Contact ${BRAND}`, url: SITE_URL + '/contact/' },
+  ],
+};
+---
+<Base seo={seo}>
+<div class="wrap narrow">
+  <header class="page-head"><h1 class="title">Contact us</h1>
+    <p class="lead">Own a business on one of our lists and something is wrong? Want it removed? Or just have a question? Send us a message.</p></header>
+  <form class="cform" id="cform" action={CONTACT_FORM} method="POST">
+    <label class="f">What is this about?
+      <select name="topic" id="c-topic">
+        <option>Fix my listing (phone, hours, photos)</option>
+        <option>Remove my business</option>
+        <option>Add my business</option>
+        <option>Question or feedback</option>
+        <option>Other</option>
+      </select></label>
+    <div class="cgrid">
+      <label class="f">Your name<input name="name" autocomplete="name" required></label>
+      <label class="f">Your email<input name="email" type="email" autocomplete="email" required></label>
+    </div>
+    <label class="f">Business name (if it's about a listing)<input name="business" id="c-biz"></label>
+    <input type="hidden" name="page" id="c-page">
+    <label class="f">Message<textarea name="message" rows="5" required></textarea></label>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">
+    <input type="hidden" name="_subject" value="HomePros10 contact form">
+    <button class="call" type="submit"><span>Send message</span></button>
+    <p class="cmsg" id="cmsg" role="status"></p>
+  </form>
+  <Fragment set:html={crumbs(trail)} />
+</div>
+<script is:inline>
+(function () {
+  var q = new URLSearchParams(location.search), f = document.getElementById('cform');
+  if (q.get('business')) document.getElementById('c-biz').value = q.get('business');
+  if (q.get('page')) document.getElementById('c-page').value = q.get('page');
+  var t = q.get('topic'), sel = document.getElementById('c-topic');
+  if (t) for (var i = 0; i < sel.options.length; i++) if (sel.options[i].text.toLowerCase().indexOf(t) === 0) sel.selectedIndex = i;
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var btn = f.querySelector('button'), msg = document.getElementById('cmsg');
+    btn.disabled = true; msg.textContent = 'Sending…'; msg.className = 'cmsg';
+    fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw 0; f.reset(); msg.textContent = 'Thanks! Your message was sent. We usually reply within 2 business days.'; msg.className = 'cmsg ok'; })
+      .catch(function () { msg.textContent = 'Sorry, that didn’t go through. Please try again in a minute.'; msg.className = 'cmsg err'; })
+      .finally(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</Base>
