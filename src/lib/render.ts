@@ -294,7 +294,14 @@ function tradeTag(b: Business, svc: Service) {
 /** ♡ Save button: the visitor's shortlist lives in their browser (localStorage), so the button carries what the Saved page shows. */
 function saveBtn(b: Business, svc: Service, cls: string, label = '') {
   const st = STATES.find((x) => x.slug === b.st)!, city = st.cityBy[b.city];
-  const data = { id: b.id, n: b.name, u: href(pSegs(b)), r: b.rating, v: b.reviews, p: b.phone, w: b.website, s: svc.title, c: `${city.name}, ${st.abbr}` };
+  // Where it ranks (best spot on a live list) and what the row shows, so the Saved page can draw the same row.
+  const top = (model().ranksBy.get(b.id) || []).slice().sort((x, y) => x.rank - y.rank)[0];
+  const other = otherTrades(b).map((x) => SERVICE[x].trade);
+  const data = { id: b.id, n: b.name, u: href(pSegs(b)), r: b.rating, v: b.reviews, p: b.phone, w: b.website, s: svc.title, c: `${city.name}, ${st.abbr}`,
+    k: top?.rank || 0, l: top ? cap(rankPhrase(top.list).replace(' in all of ', ' in ')) : '', z: b.zip, tz: st.tz, h: b.hours,
+    t: other.length ? 'Also does: ' + andList(other) : svc.trade + ' specialist',
+    i: b.gphotos?.length && !b.photo ? gsize(b.gphotos[0], 320, 240) : b.photo || svc.photo.replace('.webp', '-480w.webp'),
+    f: svc.photo.replace('.webp', '-480w.webp') };
   return `<button type="button" class="${cls}" data-save='${esc(JSON.stringify(data))}' aria-pressed="false" aria-label="Save ${esc(b.name)}">${svg('heart')}${label ? `<span>${label}</span>` : ''}</button>`;
 }
 

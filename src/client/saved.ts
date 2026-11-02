@@ -1,7 +1,9 @@
 // Shortlist (♡ Save). Saved pros live in this browser only (localStorage): no account, nothing sent anywhere.
 import { svg } from '../lib/icons';
+import { openState, type Week } from '../lib/hours';
 
-interface Saved { id: string; n: string; u: string; r: number; v: number; p: string; w: string; s: string; c: string }
+interface Saved { id: string; n: string; u: string; r: number; v: number; p: string; w: string; s: string; c: string;
+  k?: number; l?: string; z?: string; tz?: string; h?: Week | null; t?: string; i?: string; f?: string }
 const KEY = 'hp10-saved', MAX = 20;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -48,24 +50,37 @@ function render() {
   if (!app) return;
   EMPTY ??= app.innerHTML; // the empty state is in the page
   if (!LIST.length) { app.innerHTML = EMPTY; return; }
-  const best = (f: (x: Saved) => number) => Math.max(...LIST.map(f));
-  const bestR = best((x) => x.r), bestV = best((x) => x.v);
-  const many = LIST.length > 1;
-  const star = (on: boolean) => (many && on ? ' class="best" title="Best of your saved pros"' : '');
-  app.innerHTML =
-    `<div class="saved-tools"><p>${LIST.length} saved${LIST.length === 1 ? '. Save one more to compare.' : ''}</p><button type="button" class="btn" data-clear-saved>Clear all</button></div>` +
-    '<ul class="cmp">' + LIST.map((x) =>
-      '<li class="cmp-card">' +
+  // Same row as the Top 10 lists
+  const stars = (r: number) => `<span class="stars" role="img" aria-label="${r.toFixed(1)} out of 5 stars"><i style="width:${Math.round((r / 5) * 1000) / 10}%"></i></span>`;
+  const medal = (n: number) => `<span class="medal${n <= 3 ? ' m' + n : ''}" aria-hidden="true">${n}</span>`;
+  const row = (x: Saved) => {
+    const os = x.h !== undefined ? openState(x.h || null, x.tz || 'America/New_York') : null;
+    const img = x.i || x.f || '';
+    return '<li class="r">' +
+      `<div class="r-ph"><a class="r-photo" href="${esc(x.u)}" tabindex="-1" aria-hidden="true">` +
+        (img ? `<img src="${esc(img)}"${x.f && x.f !== img ? ` data-fallback="${esc(x.f)}"` : ''} width="320" height="240" alt="${esc(x.n)}" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '') +
+        (x.k ? medal(x.k) : '') + '</a>' +
+        `<button type="button" class="save" data-unsave="${esc(x.id)}" aria-pressed="true" aria-label="Remove ${esc(x.n)}">${svg('heart')}</button></div>` +
+      '<div class="r-body">' +
         `<h2><a href="${esc(x.u)}">${esc(x.n)}</a></h2>` +
-        `<p class="cmp-sub">${esc(x.s)} \u00b7 ${esc(x.c)}</p>` +
-        '<dl>' +
-          `<div><dt>Rating</dt><dd${star(x.r === bestR)}>${x.r.toFixed(1)}</dd></div>` +
-          `<div><dt>Reviews</dt><dd${star(x.v === bestV)}>${fmt(x.v)}</dd></div>` +
-          `<div><dt>Website</dt><dd>${x.w ? `<a href="${esc(x.w)}" target="_blank" rel="nofollow noopener">Visit</a>` : '<span class="cmp-none">None listed</span>'}</dd></div>` +
-        '</dl>' +
-        `<a class="call" href="${tel(x.p)}" aria-label="Call ${esc(x.n)}, ${esc(x.p)}">${svg('phone')}<span>Call</span></a>` +
-        `<p class="cmp-foot"><a href="${esc(x.u)}">Details</a><button type="button" class="rm" data-unsave="${esc(x.id)}">Remove</button></p>` +
-      '</li>').join('') + '</ul>';
+        `<div class="meta">${stars(x.r)}<b>${x.r.toFixed(1)}</b><span>${fmt(x.v)} reviews</span></div>` +
+        '<div class="r-tags">' +
+          (os ? `<span class="status ${os.cls}">${esc(os.txt)}</span>` : '') +
+          (x.k && x.l ? `<span class="tag tag-spec">#${x.k} ${esc(x.l)}</span>` : `<span class="tag">${esc(x.s)} \u00b7 ${esc(x.c)}</span>`) +
+          (x.t && !/specialist/.test(x.t) ? `<span class="tag">${esc(x.t)}</span>` : '') +
+          (x.z ? `<span class="tag">${svg('pin')}${esc(x.c.split(',')[0])} \u00b7 ${esc(x.z)}</span>` : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="r-actions">' +
+        `<a class="call" href="${tel(x.p)}" aria-label="Call ${esc(x.n)}, ${esc(x.p)}">${svg('phone')}<span>Call</span><small>${esc(x.p)}</small></a>` +
+        `<a class="btn r-more" href="${esc(x.u)}">View details${svg('next')}</a>` +
+      '</div></li>';
+  };
+  app.innerHTML =
+    `<div class="saved-tools"><p>${LIST.length} saved</p><button type="button" class="btn" data-clear-saved>Clear all</button></div>` +
+    `<ol class="rows">${LIST.map(row).join('')}</ol>`;
+  // Broken Google photo: fall back to the service photo
+  app.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((im) => im.addEventListener('error', () => { im.src = im.dataset.fallback!; im.removeAttribute('data-fallback'); }, { once: true }));
 }
 
 sync();

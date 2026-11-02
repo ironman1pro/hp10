@@ -881,19 +881,3 @@ a.fchip{text-decoration:none}
 .saved-empty p{margin:0;color:var(--muted);max-width:44ch}
 .saved-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .saved-tools p{margin:0;color:var(--muted)}
-.cmp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.cmp-card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:10px;min-width:0}
-.cmp-card h2{font-size:1.15rem;line-height:1.15;margin:0;overflow-wrap:anywhere}
-.cmp-card h2 a{color:var(--ink);text-decoration:none}
-.cmp-card h2 a:hover{text-decoration:underline}
-.cmp-sub{margin:0;color:var(--muted);font-size:14px}
-.cmp-card dl{margin:0;display:grid;gap:6px;align-content:start}
-.cmp-card dl div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px}
-.cmp-card dt{color:var(--muted);font-size:13px}
-.cmp-card dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
-.cmp-card dd.best::after{content:" \2605";color:var(--star)}
-.cmp-none{color:var(--muted);font-weight:400}
-.cmp-card .call{min-height:46px;width:100%}
-.cmp-card .call small{display:none}
-.cmp-foot{margin:0;display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.cmp .rm{border:0;background:none;color:var(--muted);cursor:pointer;font:600 13px var(--font-body);padding:4px 0;text-decoration:underline}
