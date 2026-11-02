@@ -31,6 +31,16 @@ function phoneFmt(p: string): string | null {
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
 }
 
+// Drop tracking parameters (utm_*, gclid...) from business websites.
+function cleanUrl(u: string): string {
+  if (!u) return '';
+  try {
+    const url = new URL(u);
+    for (const k of [...url.searchParams.keys()]) if (/^(utm_|gclid|fbclid|msclkid|y_source)/i.test(k)) url.searchParams.delete(k);
+    return url.toString();
+  } catch { return ''; }
+}
+
 const skipped: Record<string, number> = {};
 const unmapped: Record<string, number> = {};
 const skip = (why: string) => { skipped[why] = (skipped[why] || 0) + 1; return null; };
@@ -63,7 +73,7 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
     id, name: String(e.title).trim(), service, category: e.category || '', categories: [...new Set(cats)],
     st: st.slug, city: city.slug, hood: hood?.slug || null,
     street: (ca.street || addr.split(',')[0] || '').trim(), zip, lat, lng, phone,
-    website: e.web_site || e.website || '', rating: Math.round(rating * 10) / 10, reviews,
+    website: cleanUrl(e.web_site || e.website || ''), rating: Math.round(rating * 10) / 10, reviews,
     hours: parseWeek(e.open_hours), mapsUrl: e.link || '', checked,
   };
 }

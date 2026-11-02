@@ -75,15 +75,19 @@ If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays lo
 
 **Cloudflare usage stays tiny.** Only `/admin/*` and `/api/admin/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day, and the admin page uses a few per click. Job status refreshes every 30 seconds only while a job is running and the tab is open. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the daily publish uses about 30. So group several fixes together if you're making many changes in one day.
 
-## Going live with real data (one time)
+## Your domain: homepros10.com
 
-The site starts in **sample mode**: fake businesses, a "sample data" band, `noindex` on every page and `robots.txt` blocking all crawlers.
+The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canonical links, sitemaps and structured data. To make it work:
 
-1. Run **Scrape a city** for each city you want to start with.
-2. Delete the sample file `data/raw/2026-11-01-sample.jsonl` and run `npm run import`. Or simply run the scrape and then remove the sample file in the same commit.
-3. In `src/config.ts`, set `SAMPLE_DATA = false` and set `SITE_URL` to your domain.
-4. Commit and push. From then on the queue publishes 10 lists a day.
-5. Optional: uncomment the `schedule` in `.github/workflows/scrape.yml` so the oldest city is re-scraped every day.
+1. **Connect the domain.** In Cloudflare go to **Workers & Pages → housepros10 → Custom domains → Set up a custom domain**, and enter `homepros10.com`. If the domain's DNS is on Cloudflare this takes a minute; otherwise follow the DNS record Cloudflare shows you. Repeat for `www.homepros10.com`.
+2. **Send pages.dev visitors to the real domain**, so Google only sees one copy of the site. In Cloudflare: **Bulk Redirects → Create a list** with one URL redirect from `housepros10.pages.dev` to `https://homepros10.com`, status **301**, with **Preserve query string**, **Subpath matching** and **Preserve path suffix** turned on. Then **Create a Bulk Redirect rule** that uses that list. This is free.
+3. Check: opening `https://housepros10.pages.dev/tx/austin/plumbers/` should land on `https://homepros10.com/tx/austin/plumbers/`.
+
+## Real data and indexing
+
+- `SAMPLE_DATA = false`: the site shows only real scraped businesses, and the daily queue publishes 10 lists a day.
+- `ALLOW_INDEXING = true`: search engines and AI crawlers are allowed (`robots.txt`, no `noindex`), and IndexNow pings Bing about new pages.
+- To regenerate sample data for local testing only: `npm run sample` (don't commit it).
 
 ## After launch
 

@@ -1,8 +1,8 @@
 // One place for site-wide settings.
 
 /** Your domain, with https:// and no trailing slash. When you move to your own domain, change this
- *  and redirect housepros10.pages.dev to it (see README → Moving to your own domain). */
-export const SITE_URL = 'https://housepros10.pages.dev';
+ *  and redirect housepros10.pages.dev to it (see README → Your domain). */
+export const SITE_URL = 'https://homepros10.com';
 
 export const BRAND = 'HomePros10';
 
@@ -11,7 +11,7 @@ export const BRAND = 'HomePros10';
  * Shows a "sample data" band, adds noindex to every page and blocks crawlers in robots.txt.
  * Set to false the day real scraped data goes in.
  */
-export const SAMPLE_DATA = true;
+export const SAMPLE_DATA = false;
 
 /**
  * false = every page is noindex and robots.txt blocks crawlers (the site still works for visitors).
