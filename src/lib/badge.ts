@@ -37,21 +37,26 @@ function bar(o: { title: string; place: string; year: string | number; theme: Ba
   const dark = o.theme === 'dark';
   const fg = dark ? '#FFFFFF' : '#14212B', mut = dark ? '#B9C6CC' : '#56646C', accent = dark ? '#FFC400' : '#A87A00';
   const leaf = dark ? '#FFC400' : '#E5A200';
-  const long = o.title.length > 20;
+  const long = o.title.length > 20, longPlace = o.place.length > 26;
   const label = `${o.title} in ${o.place}, ${o.year}`;
+  // Center the medal + text group: estimate the widest text line (Arial-ish widths), then shift everything.
+  const w = (t: string, px: number, k: number) => t.length * px * k;
+  const textW = Math.min(172, Math.max(w(`* TOP 10 · ${o.year}`, 10, 0.72), long ? 172 : w(o.title, 18, 0.56), longPlace ? 172 : w('in ' + o.place, 12.5, 0.5), 128));
+  const groupW = 101 + textW; // medal + laurel (13..99) + gap, then text
+  const dx = r1(Math.max(0, (300 - groupW) / 2 - 13));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="104" viewBox="0 0 300 104" role="img" aria-label="Top 10 ${esc(label)}, HomePros10">
 <defs>${gold(`hp10${o.theme}g`)}<linearGradient id="hp10${o.theme}bg" x1="0" y1="0" x2="1" y2="1">${dark ? '<stop offset="0" stop-color="#1D2E39"/><stop offset="1" stop-color="#0E181E"/>' : '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3F5F1"/>'}</linearGradient></defs>
 <rect x=".5" y=".5" width="299" height="103" rx="18" fill="url(#hp10${o.theme}bg)" stroke="${dark ? '#000' : '#D8DDD9'}" stroke-opacity="${dark ? '.4' : '1'}"/>
 <rect x="3.5" y="3.5" width="293" height="97" rx="15" fill="none" stroke="${dark ? '#FFFFFF' : '#14212B'}" stroke-opacity="${dark ? '.07' : '.05'}"/>
+<g transform="translate(${dx} 0)">
 ${laurel(56, 52, 43, 105, 215, 7, leaf)}${laurel(56, 52, 43, 75, -35, 7, leaf)}
 ${medal(56, 52, 33, `hp10${o.theme}g`)}
 <text x="114" y="30" font-family="${F}" font-weight="700" font-size="10" letter-spacing="1.6" fill="${accent}">★ TOP 10 · ${o.year}</text>
 <text x="114" y="53" font-family="${F}" font-weight="700" font-size="18" fill="${fg}"${long ? ' textLength="172" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(o.title)}</text>
-<text x="114" y="71" font-family="${F}" font-size="12.5" fill="${mut}"${o.place.length > 26 ? ' textLength="172" lengthAdjust="spacingAndGlyphs"' : ''}>in ${esc(o.place)}</text>
-<line x1="114" y1="80" x2="284" y2="80" stroke="${fg}" stroke-opacity=".12"/>
-<text x="114" y="94" font-family="${F}" font-size="10" fill="${mut}">Rated on</text>
-<text x="160" y="94" font-family="${FB}" font-weight="900" font-size="10.5" fill="${fg}">HomePros</text>
-<rect x="215" y="85" width="16" height="12" rx="2.5" fill="#FFC400"/><text x="223" y="94.5" text-anchor="middle" font-family="${FB}" font-weight="900" font-size="9" fill="#14212B">10</text>
+<text x="114" y="71" font-family="${F}" font-size="12.5" fill="${mut}"${longPlace ? ' textLength="172" lengthAdjust="spacingAndGlyphs"' : ''}>in ${esc(o.place)}</text>
+<line x1="114" y1="80" x2="${r1(114 + textW)}" y2="80" stroke="${fg}" stroke-opacity=".12"/>
+<text x="114" y="94" font-family="${F}" font-size="10" fill="${mut}">Rated on <tspan font-family="${FB}" font-weight="900" font-size="10.5" fill="${fg}">HomePros</tspan><tspan font-family="${FB}" font-weight="900" font-size="10.5" fill="${accent}">10</tspan></text>
+</g>
 </svg>`;
 }
 

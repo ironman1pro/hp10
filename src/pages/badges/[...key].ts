@@ -8,10 +8,15 @@ const placeOf = (l: ReturnType<typeof model>['live'][number]) => (l.hood ? l.hoo
 
 export function getStaticPaths() {
   const m = model();
-  return [...m.live, ...m.h24].flatMap((l) => (['dark', 'light', 'seal'] as const).map((theme) => ({
-    params: { key: `${l.key}/${theme}.svg` },
-    props: { title: titleOf(l), place: placeOf(l), theme },
-  })));
+  const themes = ['dark', 'light', 'seal'] as const;
+  return [
+    // Neutral example for the badge page
+    ...themes.map((theme) => ({ params: { key: `example/${theme}.svg` }, props: { title: 'Your Service', place: 'Your City, ST', theme } })),
+    ...[...m.live, ...m.h24].flatMap((l) => themes.map((theme) => ({
+      params: { key: `${l.key}/${theme}.svg` },
+      props: { title: titleOf(l), place: placeOf(l), theme },
+    }))),
+  ];
 }
 export const GET: APIRoute = ({ props }) =>
   new Response(badgeSvg({ ...(props as { title: string; place: string; theme: BadgeTheme }), year: new Date().getFullYear() }), { headers: { 'Content-Type': 'image/svg+xml' } });

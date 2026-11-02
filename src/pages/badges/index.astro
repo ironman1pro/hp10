@@ -8,7 +8,7 @@ import { svg } from '../../lib/icons';
 
 const trail: [string, string[]][] = [['Home', []], ['Top 10 badge', ['badges']]];
 const ex = model().live.find((l) => l.kind === 'city') || model().live[0];
-const exSrc = ex ? `/badges/${ex.key}` : '';
+const exSrc = '/badges/example';
 const seo = {
   segs: ['badges'], title: `Get Your Top 10 Badge | ${BRAND}`,
   desc: `Is your business on a ${BRAND} Top 10 list? Add a free badge to your website and show customers you're one of the best-rated in your area.`,
@@ -22,11 +22,11 @@ const seo = {
     <p class="rk-eyebrow"><Fragment set:html={svg('star')} />For business owners</p>
     <h1 class="title">Show customers you're one of the 10 best.</h1>
     <p class="lead">If your business is on one of our lists, add this free badge to your website. It links to your list, so customers can see where you rank.</p>
-    {ex && (
+    {(
       <div class="bp-show">
-        <img src={`${exSrc}/dark.svg`} width="300" height="104" alt="Example Top 10 badge, dark">
-        <img src={`${exSrc}/light.svg`} width="300" height="104" alt="Example Top 10 badge, light">
-        <img src={`${exSrc}/seal.svg`} width="140" height="140" alt="Example Top 10 badge, round seal">
+        <img src={`${exSrc}/dark.svg`} width="300" height="104" alt="Example badge, dark: Top 10 Your Service in Your City">
+        <img src={`${exSrc}/light.svg`} width="300" height="104" alt="Example badge, light">
+        <img src={`${exSrc}/seal.svg`} width="140" height="140" alt="Example badge, round seal">
       </div>
     )}
   </header>
