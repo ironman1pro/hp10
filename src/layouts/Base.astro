@@ -6,7 +6,7 @@ import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/site.css';
-import { BRAND, SITE_URL, SAMPLE_DATA, INDEXABLE } from '../config';
+import { BRAND, SITE_URL, SAMPLE_DATA, INDEXABLE, GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION } from '../config';
 import { footerData, type Seo } from '../lib/render';
 import { href } from '../lib/urls';
 import { svg } from '../lib/icons';
@@ -38,6 +38,8 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14212B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{seo.segs.length === 0 && GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION}>}
+{seo.segs.length === 0 && BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION}>}
 {seo.lastmod && <meta property="article:modified_time" content={seo.lastmod}>}
 <link rel="sitemap" href="/sitemap-index.xml">
 {seo.ld.length > 0 && <script type="application/ld+json" set:html={ld}></script>}
