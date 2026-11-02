@@ -430,12 +430,16 @@ function fixGallery(gal: HTMLElement) {
   if (!gal.querySelector('.gal-main')) { // main photo broke: the next one takes its place
     const first = btns[0], img = first.querySelector('img')!;
     first.className = 'gal-main';
-    img.setAttribute('width', '800'); img.setAttribute('height', '600');
+    img.setAttribute('width', '1000'); img.setAttribute('height', '625');
     img.removeAttribute('loading'); img.src = first.dataset.main!;
     gal.insertBefore(first, gal.firstChild);
   }
   const thumbs = gal.querySelector('.gal-thumbs');
   if (thumbs && !thumbs.children.length) thumbs.remove();
+  else if (thumbs) (thumbs as HTMLElement).style.setProperty('--n', String(thumbs.children.length));
+  const badge = gal.querySelector('.gal-count');
+  if (btns.length < 2) { badge?.remove(); gal.classList.remove('has-thumbs'); gal.classList.add('gal-one'); }
+  else if (badge) { badge.lastChild!.textContent = btns.length + ' photos'; gal.querySelector('.gal-main')!.appendChild(badge); }
   btns.forEach((b, i) => { b.dataset.gi = String(i); b.setAttribute('aria-label', 'Open photo ' + (i + 1) + ' of ' + btns.length); });
   const note = gal.nextElementSibling;
   if (note?.matches('[data-gal-note]')) note.innerHTML = note.innerHTML.replace(/^(Photo|\d+ photos)/, btns.length === 1 ? 'Photo' : btns.length + ' photos');

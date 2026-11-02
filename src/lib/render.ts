@@ -298,10 +298,11 @@ export function pList(l: List): Page {
 function gallery(b: Business, s: Service) {
   const ph = b.gphotos!;
   const btn = (i: number, w: number, h: number, cls: string) =>
-    `<button type="button" class="${cls}" data-gi="${i}" data-main="${esc(gsize(ph[i], 800, 600))}" data-full="${esc(gsize(ph[i], 1600, 1200))}" aria-label="Open photo ${i + 1} of ${ph.length}">` +
+    `<button type="button" class="${cls}" data-gi="${i}" data-main="${esc(gsize(ph[i], 1000, 625))}" data-full="${esc(gsize(ph[i], 1600, 1200))}" aria-label="Open photo ${i + 1} of ${ph.length}">` +
     `<img src="${esc(gsize(ph[i], w, h))}" width="${w}" height="${h}" alt="${esc(b.name)}, photo ${i + 1}" referrerpolicy="no-referrer"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></button>`;
-  return `<div class="gal" data-gallery data-title="${esc(b.name)}">${btn(0, 800, 600, 'gal-main')}` +
-    (ph.length > 1 ? `<div class="gal-thumbs">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
+  const main = btn(0, 1000, 625, 'gal-main').replace('</button>', ph.length > 1 ? `<span class="gal-count">${svg('copy')}${ph.length} photos</span></button>` : '</button>');
+  return `<div class="gal${ph.length > 1 ? ' has-thumbs' : ' gal-one'}" data-gallery data-title="${esc(b.name)}">${main}` +
+    (ph.length > 1 ? `<div class="gal-thumbs" style="--n:${ph.length - 1}">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
     // Shown instead if every photo turns out to be broken
     `<template class="gal-fallback"><div class="biz-photo">${slot(s.photo, s.alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p></template>` +
     `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} from ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}. Tap a photo to enlarge.</p>`;
@@ -319,7 +320,7 @@ export function pPro(b: Business): Page {
   const firstRank = ranks[0];
   const about = b.description || [
     `${b.name} is a ${s.one} based in ${where}, ${st.abbr}. Across ${rv} Google reviews it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
-    `${b.name} serves ${city.name} from ${where}. It has ${rv} reviews averaging ${rt} stars and ranks #${firstRank.rank} of the 10 best ${s.low} in ${firstRank.list.hood ? firstRank.list.hood.name : 'all of ' + city.name}.`,
+    `${b.name} ${h ? `serves ${city.name} from ${h.name}` : `is based in ${city.name}`}. It has ${rv} reviews averaging ${rt} stars and ranks #${firstRank.rank} of the 10 best ${s.low} in ${firstRank.list.hood ? firstRank.list.hood.name : 'all of ' + city.name}.`,
     `${b.name} earns its place with a ${rt} average from ${rv} reviews. The business is located in ${where}${opensWeekend(b.hours) ? ' and is open on weekends' : ''}.`,
   ][hash(b.id) % 3];
   const isSample = b.id.startsWith('sample-');
@@ -331,26 +332,39 @@ export function pPro(b: Business): Page {
   const rankHtml = ranks.map((r) =>
     `<li><a href="${href(listSegs(r.list))}">${medal(r.rank)}<span>#${r.rank} of the 10 best ${esc(s.low)} in ${esc(r.list.hood ? r.list.hood.name : 'all of ' + city.name)}</span></a></li>`).join('');
   const cats = b.categories.filter((c) => c && c !== b.category);
-  const html = '<div class="wrap narrow">' + back(listSegs(main), 'Back to the list') +
-    `<header class="biz"><h1>${esc(b.name)}</h1>` +
-      `<div class="meta">${stars(b.rating)}<b>${rt}</b><span>(${rv} reviews)</span><span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${st.tz}">${esc(hoursLines(b.hours)[0])}</span></div>` +
-      `<div class="biz-actions"><a class="call" href="${telHref(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
-        `<button class="btn" type="button" data-copy="${esc(b.phone)}">${svg('copy')}Copy number</button>` +
-        `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}Directions</a>` +
-        (b.website ? `<a class="btn" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('arrow')}Website</a>` : '') + '</div>' +
-    '</header>' +
-    (b.photo
-      ? `<div class="biz-photo"><span class="photo-slot v0"><img src="${esc(b.photo)}" alt="${esc(b.name)}" loading="lazy"></span></div><div style="height:16px"></div>`
-      : b.gphotos?.length
-        ? gallery(b, s)
-        : `<div class="biz-photo">${slot(s.photo, s.alt, 0, { eager: true, sizes: '(min-width:700px) 660px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p>`) +
-    '<ul class="info">' +
-      `<li><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l, i) => (i ? '<span>' : '<b>') + esc(l) + (i ? '</span>' : '</b>')).join('')}</li>` +
-      `<li><span class="lbl">${svg('pin')}Address</span><b>${esc(b.street)}</b><span>${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></li>` +
-    '</ul>' +
-    `<section class="section"><h2>Where it ranks</h2><ul class="ranks">${rankHtml}</ul></section>` +
-    (cats.length ? `<section class="section"><h2>What they do</h2><ul class="services">${[b.category, ...cats].map((c) => `<li>${esc(cap(c))}</li>`).join('')}</ul></section>` : '') +
-    `<section class="section"><h2>About</h2><p style="max-width:62ch;margin:0">${esc(about)}</p><p style="color:var(--muted);font-size:14px">Rating and review count come from Google Maps. Last checked <time datetime="${b.checked}">${longDate(b.checked)}</time>.</p></section>` +
+  const status = `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${st.tz}">${esc(hoursLines(b.hours)[0])}</span>`;
+  const media = b.photo
+    ? `<div class="gal gal-one"><span class="gal-main photo-slot v0"><img src="${esc(b.photo)}" alt="${esc(b.name)}" fetchpriority="high"></span></div>`
+    : b.gphotos?.length
+      ? gallery(b, s)
+      : `<div class="biz-photo">${slot(s.photo, s.alt, 0, { eager: true, sizes: '(min-width:960px) 600px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p>`;
+  // Contact card: first thing after the name on phones, a sticky right column on desktop.
+  const card = '<aside class="pro-card" aria-label="Contact">' +
+    `<div class="pc-status">${status}</div>` +
+    `<a class="call" href="${telHref(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
+    '<div class="pc-actions">' +
+      `<button class="btn" type="button" data-copy="${esc(b.phone)}">${svg('copy')}Copy</button>` +
+      `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}Directions</a>` +
+      (b.website ? `<a class="btn" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('arrow')}Website</a>` : '') +
+    '</div>' +
+    `<div class="pc-row"><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l) => `<span class="pc-line">${esc(l)}</span>`).join('')}</div>` +
+    `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>` +
+  '</aside>';
+  const topRank = ranks[0];
+  const html = '<div class="wrap pro">' + back(listSegs(main), 'Back to the list') +
+    '<div class="pro-grid">' +
+      `<header class="biz pro-head"><p class="pro-kicker">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(s.low)} in ${esc(topRank.list.hood ? topRank.list.hood.name : city.name)}</span></p>` +
+        `<h1>${esc(b.name)}</h1>` +
+        `<div class="meta">${stars(b.rating)}<b>${rt}</b><span>(${rv} Google reviews)</span><span>${esc(cap(s.one))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
+      '</header>' +
+      card +
+      `<div class="pro-media">${media}</div>` +
+      '<div class="pro-body">' +
+        `<section class="section"><h2>About</h2><p class="pro-about">${esc(about)}</p><p class="pro-fine">Rating and review count come from Google Maps. Last checked <time datetime="${b.checked}">${longDate(b.checked)}</time>.</p></section>` +
+        `<section class="section"><h2>Where it ranks</h2><ul class="ranks">${rankHtml}</ul></section>` +
+        (cats.length ? `<section class="section"><h2>What they do</h2><ul class="services">${[b.category, ...cats].map((c) => `<li>${esc(cap(c))}</li>`).join('')}</ul></section>` : '') +
+      '</div>' +
+    '</div>' +
     crumbs(trail) + '</div>';
   const biz: Record<string, unknown> = {
     '@context': 'https://schema.org', '@type': s.schema, '@id': abs(segs) + '#business', name: b.name, telephone: b.phone,
