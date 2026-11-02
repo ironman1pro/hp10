@@ -16,7 +16,6 @@ export const FALLBACKS: Record<string, Photo[]> = {
     ['plumber-repairing-toilet-tank', 'Plumber repairing a toilet tank'],
     ['plumber-arriving-with-toolbox', 'Plumber arriving at a home with a tool bag'],
     ['plumber-fixing-laundry-sink-drain', 'Plumber fixing a laundry sink drain'],
-    ['plumber-testing-water-pressure', 'Plumber testing water pressure at an outdoor spigot'],
   ]),
 };
 

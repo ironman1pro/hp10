@@ -292,6 +292,30 @@ function tradeTag(b: Business, svc: Service) {
     : `<span class="tag tag-spec">${svg('check')}${esc(svc.trade)} specialist</span>`;
 }
 
+/**
+ * One fallback photo per business, used on every list and on its own page.
+ * Assigned list by list (city lists first): a business keeps its ID-based photo unless another
+ * business on the same list already has it, then it moves to the next free one.
+ */
+let FB: Map<string, number> | null = null;
+function fbIndex(b: Business, svc: Service): number {
+  if (!FB) {
+    FB = new Map();
+    const m = model(), ord = { city: 0, h24: 1, spec: 2, hood: 3 } as const;
+    for (const l of [...m.live, ...m.h24].sort((a, c) => ord[a.kind] - ord[c.kind])) {
+      const n = fallbackCount(l.svc), used = new Set(l.items.filter((x) => FB!.has(x.id)).map((x) => FB!.get(x.id)!));
+      for (const x of l.items) {
+        if (FB.has(x.id)) continue;
+        let k = hash(x.id) % n;
+        if (n > 1) while (used.has(k) && used.size < n) k = (k + 1) % n;
+        used.add(k); FB.set(x.id, k);
+      }
+    }
+  }
+  return FB.get(b.id) ?? hash(b.id) % fallbackCount(svc);
+}
+const fbOf = (b: Business, svc: Service) => fallbackPhoto(svc, fbIndex(b, svc));
+
 /** ♡ Save button: the visitor's shortlist lives in their browser (localStorage), so the button carries what the Saved page shows. */
 function saveBtn(b: Business, svc: Service, cls: string, label = '') {
   const st = STATES.find((x) => x.slug === b.st)!, city = st.cityBy[b.city];
@@ -301,12 +325,12 @@ function saveBtn(b: Business, svc: Service, cls: string, label = '') {
   const data = { id: b.id, n: b.name, u: href(pSegs(b)), r: b.rating, v: b.reviews, p: b.phone, w: b.website, s: svc.title, c: `${city.name}, ${st.abbr}`,
     k: top?.rank || 0, l: top ? cap(rankPhrase(top.list).replace(' in all of ', ' in ')) : '', z: b.zip, tz: st.tz, h: b.hours,
     t: other.length ? 'Also does: ' + andList(other) : svc.trade + ' specialist',
-    i: b.gphotos?.length && !b.photo ? gsize(b.gphotos[0], 320, 240) : b.photo || small(fallbackPhoto(svc, hash(b.id)).src),
-    f: small(fallbackPhoto(svc, hash(b.id)).src) };
+    i: b.gphotos?.length && !b.photo ? gsize(b.gphotos[0], 320, 240) : b.photo || small(fbOf(b, svc).src),
+    f: small(fbOf(b, svc).src) };
   return `<button type="button" class="${cls}" data-save="${esc(JSON.stringify(data))}" aria-pressed="false" aria-label="Save ${esc(b.name)}">${svg('heart')}${label ? `<span>${label}</span>` : ''}</button>`;
 }
 
-function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean, chg?: { label: string; cls: string }, fb: Photo = fallbackPhoto(svc, hash(b.id))) {
+function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean, chg?: { label: string; cls: string }, fb: Photo = fbOf(b, svc)) {
   const hood = b.hood ? STATES.find((x) => x.slug === b.st)!.cityBy[b.city].hoodBy[b.hood] : null;
   const url = href(pSegs(b));
   const eager = rank <= 2;
@@ -343,9 +367,6 @@ export function pList(l: List): Page {
   const h24 = !isH && !sp && !h ? h24List(city, s) : null;
   const specs = !isH && !sp ? liveSpecs(city, s) : [];
   const items = l.items, S = listStats(items), lead = items[0], n24 = S.n24.length, nw = S.weekend.length;
-  // Fallback photos: each business keeps its own (by ID), bumped to the next free one so no two rows on this list match
-  const nFb = fallbackCount(s), usedFb = new Set<number>();
-  const fbIdx = items.map((b) => { let k = hash(b.id) % nFb; if (nFb > 1) while (usedFb.has(k) && usedFb.size < nFb) k = (k + 1) % nFb; usedFb.add(k); return k; });
   const checked = l.checked, month = monthYear(checked);
   const h1Text = `10 Best ${label} in ${where}`;
   const intro = sp
@@ -427,7 +448,7 @@ export function pList(l: List): Page {
       (h24 ? `<a class="fchip" href="${href(listSegs(h24))}">${svg('clock')}10 best open 24 hours${svg('next')}</a>` : '') +
       (isH || sp ? `<a class="fchip" href="${href([...cSegs(city), s.slug])}">${svg('back')}All ${esc(s.low)} in ${esc(city.name)}</a>` : '') +
       '<span class="count" id="open-count" aria-live="polite"></span></div>' +
-    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0, changes.get(b.id), fallbackPhoto(s, fbIdx[i]))).join('')}</ol>` +
+    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
     '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
     '<div class="more">' +
       `<section class="about-box" aria-labelledby="about-h"><h2 id="about-h">About this list</h2><p>${esc(intro)}</p>` +
@@ -457,7 +478,7 @@ function gallery(b: Business, s: Service) {
   return `<div class="gal${ph.length > 1 ? ' has-thumbs' : ' gal-one'}" data-gallery data-title="${esc(b.name)}">${main}` +
     (ph.length > 1 ? `<div class="gal-thumbs" style="--n:${ph.length - 1}">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
     // Shown instead if every photo turns out to be broken
-    `<template class="gal-fallback"><div class="biz-photo">${slot(fallbackPhoto(s, hash(b.id)).src, fallbackPhoto(s, hash(b.id)).alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div></template>` +
+    `<template class="gal-fallback"><div class="biz-photo">${slot(fbOf(b, s).src, fbOf(b, s).alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div></template>` +
     `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} from ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}. Tap a photo to enlarge.</p>`;
 }
 
@@ -490,7 +511,7 @@ export function pPro(b: Business): Page {
     ? `<div class="gal gal-one"><span class="gal-main photo-slot v0"><img src="${esc(b.photo)}" alt="${esc(b.name)}" fetchpriority="high"></span></div>`
     : b.gphotos?.length
       ? gallery(b, s)
-      : `<div class="biz-photo">${slot(fallbackPhoto(s, hash(b.id)).src, fallbackPhoto(s, hash(b.id)).alt, 0, { eager: true, sizes: '(min-width:960px) 600px, 100vw' })}</div>`;
+      : `<div class="biz-photo">${slot(fbOf(b, s).src, fbOf(b, s).alt, 0, { eager: true, sizes: '(min-width:960px) 600px, 100vw' })}</div>`;
   // Contact card: first thing after the name on phones, a sticky right column on desktop.
   const card = '<aside class="pro-card" aria-label="Contact">' +
     `<div class="pc-status">${status}</div>` +
