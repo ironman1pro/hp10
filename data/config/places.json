@@ -220,16 +220,8 @@
      "aliases": [],
      "lat": 30.387,
      "lng": -98.044,
-     "neighborhoods": []
-    },
-    {
-     "slug": "driftwood",
-     "name": "Driftwood",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.123,
-     "lng": -98.032,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "leander",
@@ -238,34 +230,8 @@
      "aliases": [],
      "lat": 30.568,
      "lng": -97.851,
-     "neighborhoods": []
-    },
-    {
-     "slug": "manchaca",
-     "name": "Manchaca",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.135,
-     "lng": -97.822,
-     "neighborhoods": []
-    },
-    {
-     "slug": "sunset-valley",
-     "name": "Sunset Valley",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.236,
-     "lng": -97.82,
-     "neighborhoods": []
-    },
-    {
-     "slug": "lexington",
-     "name": "Lexington",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.412,
-     "lng": -96.99,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "buda",
@@ -274,25 +240,8 @@
      "aliases": [],
      "lat": 30.076,
      "lng": -97.842,
-     "neighborhoods": []
-    },
-    {
-     "slug": "del-valle",
-     "name": "Del Valle",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.15,
-     "lng": -97.663,
-     "neighborhoods": []
-    },
-    {
-     "slug": "kyle",
-     "name": "Kyle",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30,
-     "lng": -97.877,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "dripping-springs",
@@ -301,16 +250,8 @@
      "aliases": [],
      "lat": 30.221,
      "lng": -98.068,
-     "neighborhoods": []
-    },
-    {
-     "slug": "taylor",
-     "name": "Taylor",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.586,
-     "lng": -97.405,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "bee-cave",
@@ -319,7 +260,8 @@
      "aliases": [],
      "lat": 30.309,
      "lng": -97.94,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "liberty-hill",
@@ -328,7 +270,8 @@
      "aliases": [],
      "lat": 30.67,
      "lng": -97.901,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "georgetown",
@@ -337,7 +280,8 @@
      "aliases": [],
      "lat": 30.649,
      "lng": -97.685,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "hutto",
@@ -346,7 +290,8 @@
      "aliases": [],
      "lat": 30.548,
      "lng": -97.566,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "lago-vista",
@@ -355,7 +300,8 @@
      "aliases": [],
      "lat": 30.467,
      "lng": -97.977,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "marble-falls",
@@ -364,16 +310,8 @@
      "aliases": [],
      "lat": 30.583,
      "lng": -98.275,
-     "neighborhoods": []
-    },
-    {
-     "slug": "cedar-creek",
-     "name": "Cedar Creek",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.167,
-     "lng": -97.511,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "plano",
@@ -382,25 +320,8 @@
      "aliases": [],
      "lat": 33.039,
      "lng": -96.767,
-     "neighborhoods": []
-    },
-    {
-     "slug": "coppell",
-     "name": "Coppell",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.96,
-     "lng": -96.993,
-     "neighborhoods": []
-    },
-    {
-     "slug": "lewisville",
-     "name": "Lewisville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.032,
-     "lng": -96.981,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "garland",
@@ -409,7 +330,8 @@
      "aliases": [],
      "lat": 32.893,
      "lng": -96.648,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "mesquite",
@@ -418,7 +340,8 @@
      "aliases": [],
      "lat": 32.784,
      "lng": -96.622,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "rowlett",
@@ -427,16 +350,8 @@
      "aliases": [],
      "lat": 32.91,
      "lng": -96.569,
-     "neighborhoods": []
-    },
-    {
-     "slug": "addison",
-     "name": "Addison",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.964,
-     "lng": -96.831,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "irving",
@@ -445,7 +360,8 @@
      "aliases": [],
      "lat": 32.83,
      "lng": -96.97,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "richardson",
@@ -454,7 +370,8 @@
      "aliases": [],
      "lat": 32.96,
      "lng": -96.724,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "farmers-branch",
@@ -463,7 +380,8 @@
      "aliases": [],
      "lat": 32.94,
      "lng": -96.871,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "carrollton",
@@ -472,133 +390,8 @@
      "aliases": [],
      "lat": 32.971,
      "lng": -96.891,
-     "neighborhoods": []
-    },
-    {
-     "slug": "flower-mound",
-     "name": "Flower Mound",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.047,
-     "lng": -97.059,
-     "neighborhoods": []
-    },
-    {
-     "slug": "north-richland-hills",
-     "name": "North Richland Hills",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.845,
-     "lng": -97.214,
-     "neighborhoods": []
-    },
-    {
-     "slug": "grapevine",
-     "name": "Grapevine",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.938,
-     "lng": -97.077,
-     "neighborhoods": []
-    },
-    {
-     "slug": "rockwall",
-     "name": "Rockwall",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.911,
-     "lng": -96.463,
-     "neighborhoods": []
-    },
-    {
-     "slug": "grand-prairie",
-     "name": "Grand Prairie",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.752,
-     "lng": -97.054,
-     "neighborhoods": []
-    },
-    {
-     "slug": "wylie",
-     "name": "Wylie",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.021,
-     "lng": -96.54,
-     "neighborhoods": []
-    },
-    {
-     "slug": "fort-worth",
-     "name": "Fort Worth",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.879,
-     "lng": -97.345,
-     "neighborhoods": []
-    },
-    {
-     "slug": "allen",
-     "name": "Allen",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.094,
-     "lng": -96.682,
-     "neighborhoods": []
-    },
-    {
-     "slug": "mckinney",
-     "name": "McKinney",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.195,
-     "lng": -96.612,
-     "neighborhoods": []
-    },
-    {
-     "slug": "sunnyvale",
-     "name": "Sunnyvale",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.787,
-     "lng": -96.578,
-     "neighborhoods": []
-    },
-    {
-     "slug": "lancaster",
-     "name": "Lancaster",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.623,
-     "lng": -96.8,
-     "neighborhoods": []
-    },
-    {
-     "slug": "lavon",
-     "name": "Lavon",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.025,
-     "lng": -96.419,
-     "neighborhoods": []
-    },
-    {
-     "slug": "heath",
-     "name": "Heath",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.861,
-     "lng": -96.472,
-     "neighborhoods": []
-    },
-    {
-     "slug": "jersey-village",
-     "name": "Jersey Village",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.883,
-     "lng": -95.564,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "cypress",
@@ -607,16 +400,8 @@
      "aliases": [],
      "lat": 29.964,
      "lng": -95.679,
-     "neighborhoods": []
-    },
-    {
-     "slug": "richmond",
-     "name": "Richmond",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.686,
-     "lng": -95.783,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "katy",
@@ -625,7 +410,8 @@
      "aliases": [],
      "lat": 29.771,
      "lng": -95.801,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "humble",
@@ -634,34 +420,8 @@
      "aliases": [],
      "lat": 29.984,
      "lng": -95.247,
-     "neighborhoods": []
-    },
-    {
-     "slug": "webster",
-     "name": "Webster",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.533,
-     "lng": -95.16,
-     "neighborhoods": []
-    },
-    {
-     "slug": "pasadena",
-     "name": "Pasadena",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.669,
-     "lng": -95.18,
-     "neighborhoods": []
-    },
-    {
-     "slug": "tomball",
-     "name": "Tomball",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.087,
-     "lng": -95.587,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "spring",
@@ -670,16 +430,8 @@
      "aliases": [],
      "lat": 30.069,
      "lng": -95.474,
-     "neighborhoods": []
-    },
-    {
-     "slug": "bellaire",
-     "name": "Bellaire",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.708,
-     "lng": -95.471,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "sugar-land",
@@ -688,142 +440,8 @@
      "aliases": [],
      "lat": 29.629,
      "lng": -95.62,
-     "neighborhoods": []
-    },
-    {
-     "slug": "montgomery",
-     "name": "Montgomery",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.388,
-     "lng": -95.655,
-     "neighborhoods": []
-    },
-    {
-     "slug": "league-city",
-     "name": "League City",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.509,
-     "lng": -95.094,
-     "neighborhoods": []
-    },
-    {
-     "slug": "baytown",
-     "name": "Baytown",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.744,
-     "lng": -94.963,
-     "neighborhoods": []
-    },
-    {
-     "slug": "south-houston",
-     "name": "South Houston",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.661,
-     "lng": -95.238,
-     "neighborhoods": []
-    },
-    {
-     "slug": "kingwood",
-     "name": "Kingwood",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.059,
-     "lng": -95.242,
-     "neighborhoods": []
-    },
-    {
-     "slug": "stafford",
-     "name": "Stafford",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.634,
-     "lng": -95.596,
-     "neighborhoods": []
-    },
-    {
-     "slug": "west-lake-hills",
-     "name": "West Lake Hills",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.278,
-     "lng": -97.815,
-     "neighborhoods": []
-    },
-    {
-     "slug": "the-hills",
-     "name": "The Hills",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.349,
-     "lng": -97.984,
-     "neighborhoods": []
-    },
-    {
-     "slug": "kingsland",
-     "name": "Kingsland",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.651,
-     "lng": -98.418,
-     "neighborhoods": []
-    },
-    {
-     "slug": "paige",
-     "name": "Paige",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.166,
-     "lng": -97.186,
-     "neighborhoods": []
-    },
-    {
-     "slug": "briarcliff",
-     "name": "Briarcliff",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.409,
-     "lng": -98.051,
-     "neighborhoods": []
-    },
-    {
-     "slug": "san-marcos",
-     "name": "San Marcos",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.881,
-     "lng": -97.941,
-     "neighborhoods": []
-    },
-    {
-     "slug": "temple",
-     "name": "Temple",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 31.078,
-     "lng": -97.386,
-     "neighborhoods": []
-    },
-    {
-     "slug": "wimberley",
-     "name": "Wimberley",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.021,
-     "lng": -98.102,
-     "neighborhoods": []
-    },
-    {
-     "slug": "manor",
-     "name": "Manor",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.369,
-     "lng": -97.554,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -1011,7 +629,8 @@
      "aliases": [],
      "lat": 25.802,
      "lng": -80.137,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "north-miami-beach",
@@ -1020,16 +639,8 @@
      "aliases": [],
      "lat": 25.926,
      "lng": -80.164,
-     "neighborhoods": []
-    },
-    {
-     "slug": "hialeah-gardens",
-     "name": "Hialeah Gardens",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.865,
-     "lng": -80.327,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "coral-gables",
@@ -1038,16 +649,8 @@
      "aliases": [],
      "lat": 25.749,
      "lng": -80.256,
-     "neighborhoods": []
-    },
-    {
-     "slug": "miami-shores",
-     "name": "Miami Shores",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.864,
-     "lng": -80.179,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "doral",
@@ -1056,16 +659,8 @@
      "aliases": [],
      "lat": 25.8,
      "lng": -80.345,
-     "neighborhoods": []
-    },
-    {
-     "slug": "miami-springs",
-     "name": "Miami Springs",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.818,
-     "lng": -80.282,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "hialeah",
@@ -1074,34 +669,8 @@
      "aliases": [],
      "lat": 25.869,
      "lng": -80.309,
-     "neighborhoods": []
-    },
-    {
-     "slug": "south-miami",
-     "name": "South Miami",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.703,
-     "lng": -80.29,
-     "neighborhoods": []
-    },
-    {
-     "slug": "davie",
-     "name": "Davie",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 26.09,
-     "lng": -80.238,
-     "neighborhoods": []
-    },
-    {
-     "slug": "miami-gardens",
-     "name": "Miami Gardens",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.929,
-     "lng": -80.247,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "north-miami",
@@ -1110,160 +679,8 @@
      "aliases": [],
      "lat": 25.898,
      "lng": -80.177,
-     "neighborhoods": []
-    },
-    {
-     "slug": "dania-beach",
-     "name": "Dania Beach",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 26.048,
-     "lng": -80.141,
-     "neighborhoods": []
-    },
-    {
-     "slug": "fort-lauderdale",
-     "name": "Fort Lauderdale",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 26.118,
-     "lng": -80.169,
-     "neighborhoods": []
-    },
-    {
-     "slug": "el-portal",
-     "name": "El Portal",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.855,
-     "lng": -80.194,
-     "neighborhoods": []
-    },
-    {
-     "slug": "cape-coral",
-     "name": "Cape Coral",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 26.621,
-     "lng": -81.977,
-     "neighborhoods": []
-    },
-    {
-     "slug": "homestead",
-     "name": "Homestead",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.499,
-     "lng": -80.483,
-     "neighborhoods": []
-    },
-    {
-     "slug": "pompano-beach",
-     "name": "Pompano Beach",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 26.21,
-     "lng": -80.132,
-     "neighborhoods": []
-    },
-    {
-     "slug": "hallandale-beach",
-     "name": "Hallandale Beach",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.979,
-     "lng": -80.152,
-     "neighborhoods": []
-    },
-    {
-     "slug": "medley",
-     "name": "Medley",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.844,
-     "lng": -80.323,
-     "neighborhoods": []
-    },
-    {
-     "slug": "hollywood",
-     "name": "Hollywood",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 26.029,
-     "lng": -80.203,
-     "neighborhoods": []
-    },
-    {
-     "slug": "carol-city",
-     "name": "Carol City",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.947,
-     "lng": -80.28,
-     "neighborhoods": []
-    },
-    {
-     "slug": "florida-city",
-     "name": "Florida City",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.452,
-     "lng": -80.496,
-     "neighborhoods": []
-    },
-    {
-     "slug": "palmetto-bay",
-     "name": "Palmetto Bay",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.607,
-     "lng": -80.347,
-     "neighborhoods": []
-    },
-    {
-     "slug": "miramar",
-     "name": "Miramar",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.977,
-     "lng": -80.307,
-     "neighborhoods": []
-    },
-    {
-     "slug": "key-biscayne",
-     "name": "Key Biscayne",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.697,
-     "lng": -80.163,
-     "neighborhoods": []
-    },
-    {
-     "slug": "pinecrest",
-     "name": "Pinecrest",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 25.68,
-     "lng": -80.315,
-     "neighborhoods": []
-    },
-    {
-     "slug": "maitland",
-     "name": "Maitland",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.627,
-     "lng": -81.386,
-     "neighborhoods": []
-    },
-    {
-     "slug": "pine-castle",
-     "name": "Pine Castle",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.47,
-     "lng": -81.369,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "altamonte-springs",
@@ -1272,7 +689,8 @@
      "aliases": [],
      "lat": 28.665,
      "lng": -81.388,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "longwood",
@@ -1281,7 +699,8 @@
      "aliases": [],
      "lat": 28.699,
      "lng": -81.352,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "winter-garden",
@@ -1290,16 +709,8 @@
      "aliases": [],
      "lat": 28.529,
      "lng": -81.588,
-     "neighborhoods": []
-    },
-    {
-     "slug": "winter-springs",
-     "name": "Winter Springs",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.705,
-     "lng": -81.288,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "winter-park",
@@ -1308,16 +719,8 @@
      "aliases": [],
      "lat": 28.606,
      "lng": -81.334,
-     "neighborhoods": []
-    },
-    {
-     "slug": "apopka",
-     "name": "Apopka",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.668,
-     "lng": -81.494,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "casselberry",
@@ -1326,16 +729,8 @@
      "aliases": [],
      "lat": 28.665,
      "lng": -81.33,
-     "neighborhoods": []
-    },
-    {
-     "slug": "oviedo",
-     "name": "Oviedo",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.615,
-     "lng": -81.207,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "kissimmee",
@@ -1344,34 +739,8 @@
      "aliases": [],
      "lat": 28.31,
      "lng": -81.398,
-     "neighborhoods": []
-    },
-    {
-     "slug": "st-cloud",
-     "name": "St Cloud",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.235,
-     "lng": -81.27,
-     "neighborhoods": []
-    },
-    {
-     "slug": "port-orange",
-     "name": "Port Orange",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 29.115,
-     "lng": -80.983,
-     "neighborhoods": []
-    },
-    {
-     "slug": "geneva",
-     "name": "Geneva",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.74,
-     "lng": -81.133,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "clermont",
@@ -1380,16 +749,8 @@
      "aliases": [],
      "lat": 28.566,
      "lng": -81.737,
-     "neighborhoods": []
-    },
-    {
-     "slug": "ocoee",
-     "name": "Ocoee",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.582,
-     "lng": -81.552,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "windermere",
@@ -1398,106 +759,8 @@
      "aliases": [],
      "lat": 28.483,
      "lng": -81.541,
-     "neighborhoods": []
-    },
-    {
-     "slug": "intercession-city",
-     "name": "Intercession City",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.261,
-     "lng": -81.507,
-     "neighborhoods": []
-    },
-    {
-     "slug": "sanford",
-     "name": "Sanford",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.733,
-     "lng": -81.299,
-     "neighborhoods": []
-    },
-    {
-     "slug": "wesley-chapel",
-     "name": "Wesley Chapel",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.234,
-     "lng": -82.327,
-     "neighborhoods": []
-    },
-    {
-     "slug": "oldsmar",
-     "name": "Oldsmar",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.039,
-     "lng": -82.664,
-     "neighborhoods": []
-    },
-    {
-     "slug": "valrico",
-     "name": "Valrico",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 27.917,
-     "lng": -82.246,
-     "neighborhoods": []
-    },
-    {
-     "slug": "largo",
-     "name": "Largo",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 27.892,
-     "lng": -82.743,
-     "neighborhoods": []
-    },
-    {
-     "slug": "seffner",
-     "name": "Seffner",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 27.997,
-     "lng": -82.291,
-     "neighborhoods": []
-    },
-    {
-     "slug": "pinellas-park",
-     "name": "Pinellas Park",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 27.84,
-     "lng": -82.732,
-     "neighborhoods": []
-    },
-    {
-     "slug": "st-petersburg",
-     "name": "St. Petersburg",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 27.817,
-     "lng": -82.681,
-     "neighborhoods": []
-    },
-    {
-     "slug": "wimauma",
-     "name": "Wimauma",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 27.76,
-     "lng": -82.321,
-     "neighborhoods": []
-    },
-    {
-     "slug": "thonotosassa",
-     "name": "Thonotosassa",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.085,
-     "lng": -82.307,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "lutz",
@@ -1506,16 +769,8 @@
      "aliases": [],
      "lat": 28.094,
      "lng": -82.462,
-     "neighborhoods": []
-    },
-    {
-     "slug": "new-port-richey",
-     "name": "New Port Richey",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.217,
-     "lng": -82.653,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "brandon",
@@ -1524,61 +779,8 @@
      "aliases": [],
      "lat": 27.927,
      "lng": -82.294,
-     "neighborhoods": []
-    },
-    {
-     "slug": "land-o-lakes",
-     "name": "Land O' Lakes",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.209,
-     "lng": -82.467,
-     "neighborhoods": []
-    },
-    {
-     "slug": "riverview",
-     "name": "Riverview",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 27.87,
-     "lng": -82.314,
-     "neighborhoods": []
-    },
-    {
-     "slug": "temple-terrace",
-     "name": "Temple Terrace",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.056,
-     "lng": -82.399,
-     "neighborhoods": []
-    },
-    {
-     "slug": "odessa",
-     "name": "Odessa",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.167,
-     "lng": -82.579,
-     "neighborhoods": []
-    },
-    {
-     "slug": "clearwater",
-     "name": "Clearwater",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.042,
-     "lng": -82.739,
-     "neighborhoods": []
-    },
-    {
-     "slug": "tarpon-springs",
-     "name": "Tarpon Springs",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 28.126,
-     "lng": -82.759,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -1753,7 +955,8 @@
      "aliases": [],
      "lat": 33.414,
      "lng": -111.938,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "glendale",
@@ -1762,7 +965,8 @@
      "aliases": [],
      "lat": 33.537,
      "lng": -112.18,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "peoria",
@@ -1771,16 +975,8 @@
      "aliases": [],
      "lat": 33.625,
      "lng": -112.234,
-     "neighborhoods": []
-    },
-    {
-     "slug": "avondale",
-     "name": "Avondale",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.487,
-     "lng": -112.339,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "chandler",
@@ -1789,7 +985,8 @@
      "aliases": [],
      "lat": 33.337,
      "lng": -111.832,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "cave-creek",
@@ -1798,25 +995,8 @@
      "aliases": [],
      "lat": 33.777,
      "lng": -111.965,
-     "neighborhoods": []
-    },
-    {
-     "slug": "carefree",
-     "name": "Carefree",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.818,
-     "lng": -111.893,
-     "neighborhoods": []
-    },
-    {
-     "slug": "queen-creek",
-     "name": "Queen Creek",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.265,
-     "lng": -111.646,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "fountain-hills",
@@ -1825,7 +1005,8 @@
      "aliases": [],
      "lat": 33.6,
      "lng": -111.715,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "mesa",
@@ -1834,79 +1015,8 @@
      "aliases": [],
      "lat": 33.425,
      "lng": -111.79,
-     "neighborhoods": []
-    },
-    {
-     "slug": "surprise",
-     "name": "Surprise",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.643,
-     "lng": -112.344,
-     "neighborhoods": []
-    },
-    {
-     "slug": "new-river",
-     "name": "New River",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.893,
-     "lng": -112.037,
-     "neighborhoods": []
-    },
-    {
-     "slug": "paradise-valley",
-     "name": "Paradise Valley",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.553,
-     "lng": -111.973,
-     "neighborhoods": []
-    },
-    {
-     "slug": "gilbert",
-     "name": "Gilbert",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.347,
-     "lng": -111.8,
-     "neighborhoods": []
-    },
-    {
-     "slug": "oro-valley",
-     "name": "Oro Valley",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.421,
-     "lng": -110.969,
-     "neighborhoods": []
-    },
-    {
-     "slug": "sahuarita",
-     "name": "Sahuarita",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 31.99,
-     "lng": -110.973,
-     "neighborhoods": []
-    },
-    {
-     "slug": "green-valley",
-     "name": "Green Valley",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 31.918,
-     "lng": -110.979,
-     "neighborhoods": []
-    },
-    {
-     "slug": "vail",
-     "name": "Vail",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.038,
-     "lng": -110.706,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -2076,7 +1186,8 @@
      "aliases": [],
      "lat": 35.915,
      "lng": -79.047,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "cary",
@@ -2085,7 +1196,8 @@
      "aliases": [],
      "lat": 35.778,
      "lng": -78.794,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "morrisville",
@@ -2094,7 +1206,8 @@
      "aliases": [],
      "lat": 35.848,
      "lng": -78.821,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "apex",
@@ -2103,7 +1216,8 @@
      "aliases": [],
      "lat": 35.736,
      "lng": -78.868,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "hillsborough",
@@ -2112,7 +1226,8 @@
      "aliases": [],
      "lat": 36.061,
      "lng": -79.099,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "wake-forest",
@@ -2121,7 +1236,8 @@
      "aliases": [],
      "lat": 35.951,
      "lng": -78.513,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "knightdale",
@@ -2130,7 +1246,8 @@
      "aliases": [],
      "lat": 35.791,
      "lng": -78.494,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "fuquay-varina",
@@ -2139,25 +1256,8 @@
      "aliases": [],
      "lat": 35.58,
      "lng": -78.762,
-     "neighborhoods": []
-    },
-    {
-     "slug": "sanford",
-     "name": "Sanford",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.493,
-     "lng": -79.183,
-     "neighborhoods": []
-    },
-    {
-     "slug": "greensboro",
-     "name": "Greensboro",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 36.055,
-     "lng": -79.792,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "mebane",
@@ -2166,52 +1266,8 @@
      "aliases": [],
      "lat": 36.092,
      "lng": -79.268,
-     "neighborhoods": []
-    },
-    {
-     "slug": "carrboro",
-     "name": "Carrboro",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.909,
-     "lng": -79.075,
-     "neighborhoods": []
-    },
-    {
-     "slug": "willow-spring",
-     "name": "Willow Spring",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.548,
-     "lng": -78.756,
-     "neighborhoods": []
-    },
-    {
-     "slug": "burlington",
-     "name": "Burlington",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 36.105,
-     "lng": -79.46,
-     "neighborhoods": []
-    },
-    {
-     "slug": "wilson",
-     "name": "Wilson",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.76,
-     "lng": -77.953,
-     "neighborhoods": []
-    },
-    {
-     "slug": "winston-salem",
-     "name": "Winston-Salem",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 36.025,
-     "lng": -80.251,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "garner",
@@ -2220,106 +1276,8 @@
      "aliases": [],
      "lat": 35.692,
      "lng": -78.592,
-     "neighborhoods": []
-    },
-    {
-     "slug": "rolesville",
-     "name": "Rolesville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.926,
-     "lng": -78.465,
-     "neighborhoods": []
-    },
-    {
-     "slug": "creedmoor",
-     "name": "Creedmoor",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 36.124,
-     "lng": -78.697,
-     "neighborhoods": []
-    },
-    {
-     "slug": "pittsboro",
-     "name": "Pittsboro",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.81,
-     "lng": -79.153,
-     "neighborhoods": []
-    },
-    {
-     "slug": "rougemont",
-     "name": "Rougemont",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 36.311,
-     "lng": -78.835,
-     "neighborhoods": []
-    },
-    {
-     "slug": "holly-springs",
-     "name": "Holly Springs",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.657,
-     "lng": -78.852,
-     "neighborhoods": []
-    },
-    {
-     "slug": "youngsville",
-     "name": "Youngsville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.98,
-     "lng": -78.368,
-     "neighborhoods": []
-    },
-    {
-     "slug": "wendell",
-     "name": "Wendell",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.749,
-     "lng": -78.371,
-     "neighborhoods": []
-    },
-    {
-     "slug": "clayton",
-     "name": "Clayton",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.642,
-     "lng": -78.48,
-     "neighborhoods": []
-    },
-    {
-     "slug": "rocky-mount",
-     "name": "Rocky Mount",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.948,
-     "lng": -77.828,
-     "neighborhoods": []
-    },
-    {
-     "slug": "fayetteville",
-     "name": "Fayetteville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.067,
-     "lng": -78.884,
-     "neighborhoods": []
-    },
-    {
-     "slug": "benson",
-     "name": "Benson",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.476,
-     "lng": -78.611,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "matthews",
@@ -2328,7 +1286,8 @@
      "aliases": [],
      "lat": 35.105,
      "lng": -80.706,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "mint-hill",
@@ -2337,7 +1296,8 @@
      "aliases": [],
      "lat": 35.185,
      "lng": -80.648,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "indian-trail",
@@ -2346,7 +1306,8 @@
      "aliases": [],
      "lat": 35.081,
      "lng": -80.65,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "pineville",
@@ -2355,25 +1316,8 @@
      "aliases": [],
      "lat": 35.108,
      "lng": -80.896,
-     "neighborhoods": []
-    },
-    {
-     "slug": "paw-creek",
-     "name": "Paw Creek",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.279,
-     "lng": -80.93,
-     "neighborhoods": []
-    },
-    {
-     "slug": "belmont",
-     "name": "Belmont",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.245,
-     "lng": -81.033,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "concord",
@@ -2382,16 +1326,8 @@
      "aliases": [],
      "lat": 35.387,
      "lng": -80.632,
-     "neighborhoods": []
-    },
-    {
-     "slug": "mooresville",
-     "name": "Mooresville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.558,
-     "lng": -80.867,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "huntersville",
@@ -2400,7 +1336,8 @@
      "aliases": [],
      "lat": 35.421,
      "lng": -80.876,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "monroe",
@@ -2409,124 +1346,8 @@
      "aliases": [],
      "lat": 35.009,
      "lng": -80.588,
-     "neighborhoods": []
-    },
-    {
-     "slug": "gastonia",
-     "name": "Gastonia",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.244,
-     "lng": -81.157,
-     "neighborhoods": []
-    },
-    {
-     "slug": "maiden",
-     "name": "Maiden",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.606,
-     "lng": -81.176,
-     "neighborhoods": []
-    },
-    {
-     "slug": "denver",
-     "name": "Denver",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.513,
-     "lng": -81.019,
-     "neighborhoods": []
-    },
-    {
-     "slug": "harrisburg",
-     "name": "Harrisburg",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.289,
-     "lng": -80.629,
-     "neighborhoods": []
-    },
-    {
-     "slug": "midland",
-     "name": "Midland",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.249,
-     "lng": -80.562,
-     "neighborhoods": []
-    },
-    {
-     "slug": "weddington",
-     "name": "Weddington",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.024,
-     "lng": -80.729,
-     "neighborhoods": []
-    },
-    {
-     "slug": "waxhaw",
-     "name": "Waxhaw",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 34.984,
-     "lng": -80.689,
-     "neighborhoods": []
-    },
-    {
-     "slug": "marvin",
-     "name": "Marvin",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.021,
-     "lng": -80.808,
-     "neighborhoods": []
-    },
-    {
-     "slug": "cornelius",
-     "name": "Cornelius",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.481,
-     "lng": -80.886,
-     "neighborhoods": []
-    },
-    {
-     "slug": "salisbury",
-     "name": "Salisbury",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.712,
-     "lng": -80.406,
-     "neighborhoods": []
-    },
-    {
-     "slug": "locust",
-     "name": "Locust",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.254,
-     "lng": -80.437,
-     "neighborhoods": []
-    },
-    {
-     "slug": "kannapolis",
-     "name": "Kannapolis",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.503,
-     "lng": -80.584,
-     "neighborhoods": []
-    },
-    {
-     "slug": "high-point",
-     "name": "High Point",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 35.991,
-     "lng": -79.996,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -2696,16 +1517,8 @@
      "aliases": [],
      "lat": 33.924,
      "lng": -84.215,
-     "neighborhoods": []
-    },
-    {
-     "slug": "alpharetta",
-     "name": "Alpharetta",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 34.084,
-     "lng": -84.297,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "marietta",
@@ -2714,7 +1527,8 @@
      "aliases": [],
      "lat": 33.958,
      "lng": -84.523,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "smyrna",
@@ -2723,7 +1537,8 @@
      "aliases": [],
      "lat": 33.869,
      "lng": -84.508,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "roswell",
@@ -2732,16 +1547,8 @@
      "aliases": [],
      "lat": 34.026,
      "lng": -84.339,
-     "neighborhoods": []
-    },
-    {
-     "slug": "peachtree-corners",
-     "name": "Peachtree Corners",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.963,
-     "lng": -84.206,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "decatur",
@@ -2750,25 +1557,8 @@
      "aliases": [],
      "lat": 33.785,
      "lng": -84.29,
-     "neighborhoods": []
-    },
-    {
-     "slug": "college-park",
-     "name": "College Park",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.659,
-     "lng": -84.44,
-     "neighborhoods": []
-    },
-    {
-     "slug": "mableton",
-     "name": "Mableton",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.811,
-     "lng": -84.563,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "chamblee",
@@ -2777,25 +1567,8 @@
      "aliases": [],
      "lat": 33.897,
      "lng": -84.293,
-     "neighborhoods": []
-    },
-    {
-     "slug": "lawrenceville",
-     "name": "Lawrenceville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.932,
-     "lng": -83.967,
-     "neighborhoods": []
-    },
-    {
-     "slug": "brookhaven",
-     "name": "Brookhaven",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.842,
-     "lng": -84.318,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "sandy-springs",
@@ -2804,16 +1577,8 @@
      "aliases": [],
      "lat": 33.915,
      "lng": -84.37,
-     "neighborhoods": []
-    },
-    {
-     "slug": "kennesaw",
-     "name": "Kennesaw",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 34.031,
-     "lng": -84.605,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "lilburn",
@@ -2822,160 +1587,8 @@
      "aliases": [],
      "lat": 33.897,
      "lng": -84.112,
-     "neighborhoods": []
-    },
-    {
-     "slug": "stone-mountain",
-     "name": "Stone Mountain",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.82,
-     "lng": -84.176,
-     "neighborhoods": []
-    },
-    {
-     "slug": "woodstock",
-     "name": "Woodstock",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 34.089,
-     "lng": -84.542,
-     "neighborhoods": []
-    },
-    {
-     "slug": "canton",
-     "name": "Canton",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 34.169,
-     "lng": -84.492,
-     "neighborhoods": []
-    },
-    {
-     "slug": "stockbridge",
-     "name": "Stockbridge",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.556,
-     "lng": -84.262,
-     "neighborhoods": []
-    },
-    {
-     "slug": "winder",
-     "name": "Winder",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.994,
-     "lng": -83.753,
-     "neighborhoods": []
-    },
-    {
-     "slug": "forest-park",
-     "name": "Forest Park",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.605,
-     "lng": -84.402,
-     "neighborhoods": []
-    },
-    {
-     "slug": "doraville",
-     "name": "Doraville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.891,
-     "lng": -84.26,
-     "neighborhoods": []
-    },
-    {
-     "slug": "dunwoody",
-     "name": "Dunwoody",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.945,
-     "lng": -84.316,
-     "neighborhoods": []
-    },
-    {
-     "slug": "tucker",
-     "name": "Tucker",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.85,
-     "lng": -84.242,
-     "neighborhoods": []
-    },
-    {
-     "slug": "hapeville",
-     "name": "Hapeville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.661,
-     "lng": -84.414,
-     "neighborhoods": []
-    },
-    {
-     "slug": "loganville",
-     "name": "Loganville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.858,
-     "lng": -83.946,
-     "neighborhoods": []
-    },
-    {
-     "slug": "avondale-estates",
-     "name": "Avondale Estates",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.777,
-     "lng": -84.268,
-     "neighborhoods": []
-    },
-    {
-     "slug": "scottdale",
-     "name": "Scottdale",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.785,
-     "lng": -84.267,
-     "neighborhoods": []
-    },
-    {
-     "slug": "ellenwood",
-     "name": "Ellenwood",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.625,
-     "lng": -84.272,
-     "neighborhoods": []
-    },
-    {
-     "slug": "douglasville",
-     "name": "Douglasville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.754,
-     "lng": -84.713,
-     "neighborhoods": []
-    },
-    {
-     "slug": "lithonia",
-     "name": "Lithonia",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.737,
-     "lng": -84.116,
-     "neighborhoods": []
-    },
-    {
-     "slug": "fairburn",
-     "name": "Fairburn",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.612,
-     "lng": -84.61,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "martinez",
@@ -2984,7 +1597,8 @@
      "aliases": [],
      "lat": 33.507,
      "lng": -82.104,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "evans",
@@ -2993,7 +1607,8 @@
      "aliases": [],
      "lat": 33.542,
      "lng": -82.135,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "grovetown",
@@ -3002,115 +1617,8 @@
      "aliases": [],
      "lat": 33.485,
      "lng": -82.191,
-     "neighborhoods": []
-    },
-    {
-     "slug": "dearing",
-     "name": "Dearing",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.363,
-     "lng": -82.399,
-     "neighborhoods": []
-    },
-    {
-     "slug": "waynesboro",
-     "name": "Waynesboro",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.132,
-     "lng": -81.959,
-     "neighborhoods": []
-    },
-    {
-     "slug": "stapleton",
-     "name": "Stapleton",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.19,
-     "lng": -82.457,
-     "neighborhoods": []
-    },
-    {
-     "slug": "matthews",
-     "name": "Matthews",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.232,
-     "lng": -82.3,
-     "neighborhoods": []
-    },
-    {
-     "slug": "wrens",
-     "name": "Wrens",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.125,
-     "lng": -82.358,
-     "neighborhoods": []
-    },
-    {
-     "slug": "thomson",
-     "name": "Thomson",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.486,
-     "lng": -82.514,
-     "neighborhoods": []
-    },
-    {
-     "slug": "madison",
-     "name": "Madison",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.582,
-     "lng": -83.484,
-     "neighborhoods": []
-    },
-    {
-     "slug": "sandersville",
-     "name": "Sandersville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.97,
-     "lng": -82.807,
-     "neighborhoods": []
-    },
-    {
-     "slug": "washington",
-     "name": "Washington",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.737,
-     "lng": -82.74,
-     "neighborhoods": []
-    },
-    {
-     "slug": "louisville",
-     "name": "Louisville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33,
-     "lng": -82.41,
-     "neighborhoods": []
-    },
-    {
-     "slug": "fayetteville",
-     "name": "Fayetteville",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.484,
-     "lng": -84.43,
-     "neighborhoods": []
-    },
-    {
-     "slug": "hephzibah",
-     "name": "Hephzibah",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.351,
-     "lng": -82.08,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "harlem",
@@ -3119,16 +1627,8 @@
      "aliases": [],
      "lat": 33.429,
      "lng": -82.316,
-     "neighborhoods": []
-    },
-    {
-     "slug": "blythe",
-     "name": "Blythe",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.336,
-     "lng": -82.175,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "statesboro",
@@ -3137,16 +1637,8 @@
      "aliases": [],
      "lat": 32.465,
      "lng": -81.773,
-     "neighborhoods": []
-    },
-    {
-     "slug": "avera",
-     "name": "Avera",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.162,
-     "lng": -82.526,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "pooler",
@@ -3155,7 +1647,8 @@
      "aliases": [],
      "lat": 32.105,
      "lng": -81.24,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "richmond-hill",
@@ -3164,7 +1657,8 @@
      "aliases": [],
      "lat": 31.927,
      "lng": -81.313,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "rincon",
@@ -3173,25 +1667,8 @@
      "aliases": [],
      "lat": 32.279,
      "lng": -81.225,
-     "neighborhoods": []
-    },
-    {
-     "slug": "port-wentworth",
-     "name": "Port Wentworth",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.156,
-     "lng": -81.166,
-     "neighborhoods": []
-    },
-    {
-     "slug": "macon",
-     "name": "Macon",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.78,
-     "lng": -83.647,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "garden-city",
@@ -3200,16 +1677,8 @@
      "aliases": [],
      "lat": 32.087,
      "lng": -81.169,
-     "neighborhoods": []
-    },
-    {
-     "slug": "pembroke",
-     "name": "Pembroke",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.191,
-     "lng": -81.614,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "guyton",
@@ -3218,52 +1687,8 @@
      "aliases": [],
      "lat": 32.243,
      "lng": -81.331,
-     "neighborhoods": []
-    },
-    {
-     "slug": "ellabell",
-     "name": "Ellabell",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.163,
-     "lng": -81.481,
-     "neighborhoods": []
-    },
-    {
-     "slug": "tybee-island",
-     "name": "Tybee Island",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.01,
-     "lng": -80.845,
-     "neighborhoods": []
-    },
-    {
-     "slug": "mcdonough",
-     "name": "McDonough",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.503,
-     "lng": -84.18,
-     "neighborhoods": []
-    },
-    {
-     "slug": "meldrim",
-     "name": "Meldrim",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.157,
-     "lng": -81.368,
-     "neighborhoods": []
-    },
-    {
-     "slug": "midway",
-     "name": "Midway",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 31.84,
-     "lng": -81.433,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     },
     {
      "slug": "hinesville",
@@ -3272,88 +1697,8 @@
      "aliases": [],
      "lat": 31.834,
      "lng": -81.603,
-     "neighborhoods": []
-    },
-    {
-     "slug": "brunswick",
-     "name": "Brunswick",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 31.207,
-     "lng": -81.507,
-     "neighborhoods": []
-    },
-    {
-     "slug": "valdosta",
-     "name": "Valdosta",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 30.809,
-     "lng": -83.294,
-     "neighborhoods": []
-    },
-    {
-     "slug": "columbus",
-     "name": "Columbus",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.479,
-     "lng": -84.95,
-     "neighborhoods": []
-    },
-    {
-     "slug": "forsyth",
-     "name": "Forsyth",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.036,
-     "lng": -83.936,
-     "neighborhoods": []
-    },
-    {
-     "slug": "griffin",
-     "name": "Griffin",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 33.314,
-     "lng": -84.289,
-     "neighborhoods": []
-    },
-    {
-     "slug": "thunderbolt",
-     "name": "Thunderbolt",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.045,
-     "lng": -81.051,
-     "neighborhoods": []
-    },
-    {
-     "slug": "register",
-     "name": "Register",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.312,
-     "lng": -81.931,
-     "neighborhoods": []
-    },
-    {
-     "slug": "springfield",
-     "name": "Springfield",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.371,
-     "lng": -81.326,
-     "neighborhoods": []
-    },
-    {
-     "slug": "bloomingdale",
-     "name": "Bloomingdale",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.133,
-     "lng": -81.303,
-     "neighborhoods": []
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   }
