@@ -81,12 +81,13 @@ jobs:
           npm run import
           npm run report
           npm run url-history
+          npm run rank-history
 
       - name: Commit the new data
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
-          git add data/raw data/businesses.json data/config/places.json data/url-history.json
+          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Scrape ${{ steps.q.outputs.NAME }}"
           git pull --rebase

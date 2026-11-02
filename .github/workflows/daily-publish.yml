@@ -37,15 +37,15 @@ jobs:
       - name: Publish the next batch
         run: npm run publish-lists -- --count "${{ inputs.count || '10' }}"
 
-      - name: Record published URLs (for redirects)
-        run: npm run url-history
+      - name: Record published URLs and list order (redirects, rank history)
+        run: npm run url-history && npm run rank-history
 
       - name: Commit
         id: commit
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
-          git add data/publish-state.json data/broken-photos.json data/url-history.json
+          git add data/publish-state.json data/broken-photos.json data/url-history.json data/rank-history.json
           if git diff --cached --quiet; then echo "Nothing changed"; echo "pushed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Daily publish $(date -u +%Y-%m-%d)"
           git pull --rebase

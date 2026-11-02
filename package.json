@@ -11,7 +11,8 @@
     "publish-lists": "tsx scripts/publish.ts",
     "report": "tsx scripts/report.ts",
     "queries": "tsx scripts/queries.ts",
-    "url-history": "tsx scripts/url-history.ts"
+    "url-history": "tsx scripts/url-history.ts",
+    "rank-history": "tsx scripts/rank-history.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
