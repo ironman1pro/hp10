@@ -1,6 +1,7 @@
 // Shortlist (♡ Save). Saved pros live in this browser only (localStorage): no account, nothing sent anywhere.
 import { svg } from '../lib/icons';
 import { openState, type Week } from '../lib/hours';
+import { SERVICES } from '../data/services';
 
 interface Saved { id: string; n: string; u: string; r: number; v: number; p: string; w: string; s: string; c: string;
   k?: number; l?: string; z?: string; tz?: string; h?: Week | null; t?: string; i?: string; f?: string }
@@ -11,6 +12,18 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 function load(): Saved[] { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
 function store(list: Saved[]) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* private mode: still works for this page view */ } }
 let LIST = load();
+
+// Keep saved entries fresh: when a page shows a saved business, update its details (photo, rank, hours...).
+function refresh() {
+  let changed = false;
+  document.querySelectorAll<HTMLButtonElement>('[data-save]').forEach((b) => {
+    try {
+      const d = JSON.parse(b.dataset.save!) as Saved, i = LIST.findIndex((x) => x.id === d.id);
+      if (i >= 0 && JSON.stringify(LIST[i]) !== JSON.stringify(d)) { LIST[i] = d; changed = true; }
+    } catch { /* ignore */ }
+  });
+  if (changed) store(LIST);
+}
 
 function sync() {
   const ids = new Set(LIST.map((x) => x.id));
@@ -55,7 +68,9 @@ function render() {
   const medal = (n: number) => `<span class="medal${n <= 3 ? ' m' + n : ''}" aria-hidden="true">${n}</span>`;
   const row = (x: Saved) => {
     const os = x.h !== undefined ? openState(x.h || null, x.tz || 'America/New_York') : null;
-    const img = x.i || x.f || '';
+    // Older saved entries have no photo: use the trade's photo
+    const svcPhoto = SERVICES.find((v) => v.title === x.s)?.photo.replace('.webp', '-480w.webp') || '';
+    const img = x.i || x.f || svcPhoto;
     return '<li class="r">' +
       `<div class="r-ph"><a class="r-photo" href="${esc(x.u)}" tabindex="-1" aria-hidden="true">` +
         (img ? `<img src="${esc(img)}"${x.f && x.f !== img ? ` data-fallback="${esc(x.f)}"` : ''} width="320" height="240" alt="${esc(x.n)}" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '') +
@@ -83,4 +98,5 @@ function render() {
   app.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((im) => im.addEventListener('error', () => { im.src = im.dataset.fallback!; im.removeAttribute('data-fallback'); }, { once: true }));
 }
 
+refresh();
 sync();
