@@ -22,6 +22,10 @@ on:
         description: 'How far to scroll each Google Maps search (more = more businesses, slower)'
         required: false
         default: '5'
+      cities:
+        description: 'Only these cities, comma separated (e.g. "Austin, Dallas"). Empty = every main city.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -38,8 +42,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: c
+        env:
+          ONLY: ${{ inputs.cities }}
         run: |
-          echo "cities=$(node -e 'const p=require("./data/config/places.json");console.log(JSON.stringify(p.states.flatMap(s=>s.cities.filter(c=>!c.auto).map(c=>({state:s.abbr,city:c.name,name:s.slug+"-"+c.slug})))))')" >> "$GITHUB_OUTPUT"
+          echo "cities=$(node -e 'const p=require("./data/config/places.json");const o=(process.env.ONLY||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);console.log(JSON.stringify(p.states.flatMap(s=>s.cities.filter(c=>!c.auto&&(!o.length||o.includes(c.name.toLowerCase()))).map(c=>({state:s.abbr,city:c.name,name:s.slug+"-"+c.slug})))))')" >> "$GITHUB_OUTPUT"
 
   scrape:
     needs: plan
