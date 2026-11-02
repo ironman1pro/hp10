@@ -96,6 +96,8 @@ export function pHome(): Page {
     '<section class="hero">' +
       `<div class="hero-img">${slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:820px) 1100px, 100vw' })}</div>` +
       '<div class="hero-in">' +
+        // Trust badge: businesses we checked (rounded down to the thousand, so it's never overstated)
+        `<p class="hero-badge">${svg('shield')}<span><b>${fmt(Math.floor(m.quality.checked / 1000) * 1000)}+</b> businesses checked</span></p>` +
         '<h1>Find a great pro near&nbsp;you.</h1>' +
         '<p class="hero-sub">The 10 best-rated home pros in your neighborhood.<br>Pick a service and your area.</p>' +
         '<form class="searchbar" id="hero-search" role="search" novalidate>' +
@@ -110,7 +112,7 @@ export function pHome(): Page {
           `<button type="submit" class="sb-go">${svg('search')}<span>Search</span></button>` +
         '</form>' +
         '<p class="sb-msg" id="sb-msg" role="status" hidden></p>' +
-        `<ul class="hero-trust"><li>${svg('star')}Ranked by Google stars and reviews</li>${checked ? `<li>${svg('refresh')}Checked ${esc(monthYear(checked))}</li>` : ''}<li>${svg('check')}Free, no sign-up</li></ul>` +
+        `<ul class="hero-trust"><li>${svg('star')}Fair rankings, never paid</li><li>${svg('refresh')}Fresh Google Maps data</li><li>${svg('check')}Free, no sign-up</li></ul>` +
       '</div>' +
     '</section>' +
     `<section class="section home-sec"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to start your search.</p></div><div class="pics">${tiles}</div></section>` +
