@@ -103,3 +103,37 @@ async function drawFixes() {
   }).join('');
 }
 api('override').then((j) => { FIXES = j.overrides || {}; drawFixes(); }).catch((e) => { $('fixes').innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; });
+
+// ---------- scrape plan ----------
+type Task = { id: string; state: string; city: string; neighborhoods: boolean; specialties: boolean; status: string; ran?: string; note?: string };
+function drawPlan(plan: Task[]) {
+  const ul = $('plan');
+  const nextId = plan.find((t) => t.status === 'pending')?.id;
+  ul.innerHTML = plan.length ? plan.map((t) => {
+    const what = [t.neighborhoods ? 'neighborhoods' : '', t.specialties ? 'specialties' : ''].filter(Boolean).join(' + ') || 'city only';
+    const st = t.id === nextId ? 'tonight' : t.status;
+    return `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b> <span class="muted">· ${esc(what)}${t.ran ? ' · ran ' + esc(t.ran) : ''}${t.note ? ' · ' + esc(t.note) : ''}</span></span>` +
+      `<span class="acts"><span class="pill ${esc(t.status)}">${esc(st)}</span>` +
+      (t.status === 'pending' ? `<button type="button" data-plan="up" data-id="${t.id}" aria-label="Move up">\u2191</button><button type="button" data-plan="down" data-id="${t.id}" aria-label="Move down">\u2193</button>` : '') +
+      (t.status === 'failed' ? `<button type="button" data-plan="retry" data-id="${t.id}">Retry</button>` : '') +
+      `<button type="button" data-plan="remove" data-id="${t.id}" aria-label="Remove">\u2715</button></span></li>`;
+  }).join('') : '<li class="muted">Nothing planned. Add a city below.</li>';
+}
+api('plan').then((j) => drawPlan(j.plan || [])).catch((e) => { $('plan').innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; });
+$('plan').addEventListener('click', async (ev) => {
+  const b = (ev.target as HTMLElement).closest('button[data-plan]') as HTMLButtonElement | null; if (!b) return;
+  if (b.dataset.plan === 'remove' && !confirm('Remove this task from the plan?')) return;
+  b.disabled = true;
+  try { const j = await api('plan', { action: b.dataset.plan, id: b.dataset.id }); drawPlan(j.plan); say('plan-msg', 'Saved.', true); }
+  catch (e) { say('plan-msg', (e as Error).message, false); b.disabled = false; }
+});
+const planForm = $<HTMLFormElement>('plan-add');
+planForm.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = planForm.querySelector('button') as HTMLButtonElement; btn.disabled = true;
+  try {
+    const j = await api('plan', { action: 'add', state: val(planForm, 'state'), city: val(planForm, 'city'), neighborhoods: chk(planForm, 'neighborhoods'), specialties: chk(planForm, 'specialties') });
+    drawPlan(j.plan); say('plan-msg', j.message, true); planForm.reset();
+  } catch (e) { say('plan-msg', (e as Error).message, false); }
+  finally { btn.disabled = false; }
+});

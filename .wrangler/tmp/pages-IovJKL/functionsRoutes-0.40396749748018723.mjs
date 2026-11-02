@@ -2,6 +2,8 @@ import { onRequestGet as __api_admin_login_ts_onRequestGet } from "/home/user/ho
 import { onRequestPost as __api_admin_login_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/login.ts"
 import { onRequestGet as __api_admin_override_ts_onRequestGet } from "/home/user/housepros10/functions/api/admin/override.ts"
 import { onRequestPost as __api_admin_override_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/override.ts"
+import { onRequestGet as __api_admin_plan_ts_onRequestGet } from "/home/user/housepros10/functions/api/admin/plan.ts"
+import { onRequestPost as __api_admin_plan_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/plan.ts"
 import { onRequestPost as __api_admin_publish_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/publish.ts"
 import { onRequestGet as __api_admin_runs_ts_onRequestGet } from "/home/user/housepros10/functions/api/admin/runs.ts"
 import { onRequestPost as __api_admin_scrape_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/scrape.ts"
@@ -38,6 +40,20 @@ export const routes = [
       method: "POST",
       middlewares: [],
       modules: [__api_admin_override_ts_onRequestPost],
+    },
+  {
+      routePath: "/api/admin/plan",
+      mountPath: "/api/admin",
+      method: "GET",
+      middlewares: [],
+      modules: [__api_admin_plan_ts_onRequestGet],
+    },
+  {
+      routePath: "/api/admin/plan",
+      mountPath: "/api/admin",
+      method: "POST",
+      middlewares: [],
+      modules: [__api_admin_plan_ts_onRequestPost],
     },
   {
       routePath: "/api/admin/publish",

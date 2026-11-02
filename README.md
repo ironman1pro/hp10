@@ -41,6 +41,10 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 4. Add your domain under the project's **Custom domains** tab, and put the domain in `SITE_URL` in `src/config.ts`.
 5. In Cloudflare, go to **Security → Bots** for your domain and make sure AI crawlers are **not** blocked. New domains often block them by default, and that keeps you out of ChatGPT, Claude and Perplexity answers.
 
+## Scrape plan (one task per night)
+
+`data/scrape-plan.json` is a to-do list of scrapes. Every night (~9:41 PM Central) the **Scrape plan** workflow runs the next pending task: one city, optionally with neighborhood ZIPs and specialty searches. City lists go live right away; neighborhood and specialty lists join the 10-a-day queue. Manage it from the admin page (add, reorder, remove, retry). A failed task is marked failed and the plan moves on the next night.
+
 ## The buttons (GitHub → Actions tab)
 
 | Button | What it does |

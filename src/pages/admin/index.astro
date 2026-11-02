@@ -62,6 +62,11 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
   .res small{color:var(--muted);display:block}
   .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
   .muted{color:var(--muted)}
+  .plan{margin:0;padding-left:0;list-style:none}
+  .plan li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+  .plan .acts{display:flex;gap:6px}
+  .plan .acts button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:36px;min-width:36px;padding:4px 10px;cursor:pointer}
+  .pill.pending{background:var(--soft)} .pill.done{background:var(--good-bg);color:var(--good)} .pill.failed{background:var(--warn-bg);color:var(--warn)}
   .tbl-wrap{overflow-x:auto}
 </style>
 </head>
@@ -117,6 +122,22 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
       <button class="primary" type="submit">Scrape all cities</button>
     </form>
     <p class="msg" id="scrapeall-msg" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Scrape plan <span class="muted" style="font-size:15px;font-weight:400">· one task per night, ~9:41 PM Central</span></h2>
+    <p class="hint">Runs the next pending task every night, by itself. New city lists go live right away; neighborhood and specialty lists join the 10-a-day queue.</p>
+    <ol class="plan" id="plan"><li class="muted">Loading…</li></ol>
+    <form id="plan-add" class="grid" style="margin-top:14px">
+      <label class="f">State
+        <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
+      <label class="f">City
+        <input name="city" list="cities" placeholder="e.g. San Antonio" autocomplete="off" required></label>
+      <label class="chk"><input name="neighborhoods" type="checkbox" checked> Neighborhoods</label>
+      <label class="chk"><input name="specialties" type="checkbox" checked> Specialties</label>
+      <button class="primary" type="submit">Add to plan</button>
+    </form>
+    <p class="msg" id="plan-msg" role="status"></p>
   </section>
 
   <section class="panel">

@@ -1,7 +1,7 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-// ../.wrangler/tmp/bundle-Aqvhru/strip-cf-connecting-ip-header.js
+// ../.wrangler/tmp/bundle-kSLDrq/strip-cf-connecting-ip-header.js
 function stripCfConnectingIPHeader(input, init) {
   const request = new Request(input, init);
   request.headers.delete("CF-Connecting-IP");
@@ -117,6 +117,35 @@ function gh(env) {
 }
 __name(gh, "gh");
 var fail = /* @__PURE__ */ __name((e) => json({ error: e instanceof Error ? e.message : String(e) }, 500), "fail");
+async function editJsonFile(env, path, change, message) {
+  const g = gh(env), ref = await g.defaultBranch();
+  const dec = /* @__PURE__ */ __name((b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), (c) => c.charCodeAt(0))), "dec");
+  const enc2 = /* @__PURE__ */ __name((s) => {
+    let bin = "";
+    for (const b of new TextEncoder().encode(s))
+      bin += String.fromCharCode(b);
+    return btoa(bin);
+  }, "enc");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const f = await g.call(`/contents/${path}?ref=${encodeURIComponent(ref)}`);
+    const next = change(JSON.parse(dec(f.content) || "null"));
+    try {
+      await g.call(`/contents/${path}`, { method: "PUT", body: JSON.stringify({ message, content: enc2(JSON.stringify(next, null, 1) + "\n"), sha: f.sha, branch: ref }) });
+      return next;
+    } catch (e) {
+      if (!(e instanceof Error && / 409/.test(e.message)) || attempt === 2)
+        throw e;
+    }
+  }
+  throw new Error("Could not save, please try again.");
+}
+__name(editJsonFile, "editJsonFile");
+async function readJsonFile(env, path) {
+  const g = gh(env), ref = await g.defaultBranch();
+  const f = await g.call(`/contents/${path}?ref=${encodeURIComponent(ref)}`);
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))));
+}
+__name(readJsonFile, "readJsonFile");
 
 // api/admin/override.ts
 var PATH = "/contents/data/overrides.json";
@@ -187,8 +216,62 @@ var onRequestPost2 = /* @__PURE__ */ __name(async ({ request, env, data }) => {
   }
 }, "onRequestPost");
 
-// api/admin/publish.ts
+// api/admin/plan.ts
+var PATH2 = "data/scrape-plan.json";
+var onRequestGet3 = /* @__PURE__ */ __name(async ({ env }) => {
+  try {
+    return json({ plan: await readJsonFile(env, PATH2) });
+  } catch (e) {
+    return fail(e);
+  }
+}, "onRequestGet");
 var onRequestPost3 = /* @__PURE__ */ __name(async ({ request, env }) => {
+  try {
+    const b = await request.json();
+    const action = String(b.action || "");
+    if (action === "add") {
+      const state = String(b.state || "").trim().toUpperCase(), city = String(b.city || "").trim();
+      const services = String(b.services || "all").trim().toLowerCase();
+      if (!/^[A-Z]{2}$/.test(state))
+        return json({ error: "State must be a 2-letter code like TX." }, 400);
+      if (!/^[A-Za-z][A-Za-z .'-]{1,39}$/.test(city))
+        return json({ error: "Enter a city name." }, 400);
+      if (!/^(all|[a-z-]+(,[a-z-]+)*)$/.test(services))
+        return json({ error: 'Services must be "all" or slugs like plumbers,hvac.' }, 400);
+      const plan2 = await editJsonFile(env, PATH2, (cur) => {
+        const list = cur || [];
+        const n = Math.max(0, ...list.map((t) => parseInt(t.id.slice(1), 10) || 0)) + 1;
+        list.push({ id: "p" + String(n).padStart(3, "0"), state, city, services, neighborhoods: b.neighborhoods !== false, specialties: b.specialties !== false, status: "pending", added: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) });
+        return list;
+      }, `Admin: add ${city}, ${state} to the scrape plan`);
+      return json({ ok: true, message: `Added ${city}, ${state}.`, plan: plan2 });
+    }
+    const id = String(b.id || "");
+    if (!/^p\d{3,}$/.test(id))
+      return json({ error: "Unknown task." }, 400);
+    const plan = await editJsonFile(env, PATH2, (cur) => {
+      const list = cur || [], i = list.findIndex((t) => t.id === id);
+      if (i < 0)
+        return list;
+      if (action === "remove")
+        list.splice(i, 1);
+      else if (action === "retry") {
+        list[i].status = "pending";
+        delete list[i].note;
+      } else if (action === "up" && i > 0)
+        [list[i - 1], list[i]] = [list[i], list[i - 1]];
+      else if (action === "down" && i < list.length - 1)
+        [list[i + 1], list[i]] = [list[i], list[i + 1]];
+      return list;
+    }, `Admin: ${action} scrape plan task ${id}`);
+    return json({ ok: true, plan });
+  } catch (e) {
+    return fail(e);
+  }
+}, "onRequestPost");
+
+// api/admin/publish.ts
+var onRequestPost4 = /* @__PURE__ */ __name(async ({ request, env }) => {
   try {
     const b = await request.json().catch(() => ({}));
     const count = Math.round(Number(b.count || 10));
@@ -203,7 +286,7 @@ var onRequestPost3 = /* @__PURE__ */ __name(async ({ request, env }) => {
 }, "onRequestPost");
 
 // api/admin/runs.ts
-var onRequestGet3 = /* @__PURE__ */ __name(async ({ env }) => {
+var onRequestGet4 = /* @__PURE__ */ __name(async ({ env }) => {
   try {
     const r = await gh(env).call("/actions/runs?per_page=15");
     return json({ runs: r.workflow_runs.map((x) => ({ name: x.name, title: x.display_title, status: x.status, conclusion: x.conclusion, created: x.created_at, updated: x.updated_at, url: x.html_url, event: x.event })) });
@@ -213,7 +296,7 @@ var onRequestGet3 = /* @__PURE__ */ __name(async ({ env }) => {
 }, "onRequestGet");
 
 // api/admin/scrape.ts
-var onRequestPost4 = /* @__PURE__ */ __name(async ({ request, env }) => {
+var onRequestPost5 = /* @__PURE__ */ __name(async ({ request, env }) => {
   try {
     const b = await request.json();
     const state = String(b.state || "").trim(), city = String(b.city || "").trim();
@@ -239,7 +322,7 @@ var onRequestPost4 = /* @__PURE__ */ __name(async ({ request, env }) => {
 }, "onRequestPost");
 
 // api/admin/scrape-all.ts
-var onRequestPost5 = /* @__PURE__ */ __name(async ({ request, env }) => {
+var onRequestPost6 = /* @__PURE__ */ __name(async ({ request, env }) => {
   try {
     const b = await request.json().catch(() => ({}));
     const services = String(b.services || "all").trim().toLowerCase();
@@ -322,32 +405,46 @@ var routes = [
     modules: [onRequestPost2]
   },
   {
-    routePath: "/api/admin/publish",
-    mountPath: "/api/admin",
-    method: "POST",
-    middlewares: [],
-    modules: [onRequestPost3]
-  },
-  {
-    routePath: "/api/admin/runs",
+    routePath: "/api/admin/plan",
     mountPath: "/api/admin",
     method: "GET",
     middlewares: [],
     modules: [onRequestGet3]
   },
   {
-    routePath: "/api/admin/scrape",
+    routePath: "/api/admin/plan",
+    mountPath: "/api/admin",
+    method: "POST",
+    middlewares: [],
+    modules: [onRequestPost3]
+  },
+  {
+    routePath: "/api/admin/publish",
     mountPath: "/api/admin",
     method: "POST",
     middlewares: [],
     modules: [onRequestPost4]
   },
   {
-    routePath: "/api/admin/scrape-all",
+    routePath: "/api/admin/runs",
+    mountPath: "/api/admin",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet4]
+  },
+  {
+    routePath: "/api/admin/scrape",
     mountPath: "/api/admin",
     method: "POST",
     middlewares: [],
     modules: [onRequestPost5]
+  },
+  {
+    routePath: "/api/admin/scrape-all",
+    mountPath: "/api/admin",
+    method: "POST",
+    middlewares: [],
+    modules: [onRequestPost6]
   },
   {
     routePath: "/api/admin/logout",
@@ -859,7 +956,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// ../.wrangler/tmp/bundle-Aqvhru/middleware-insertion-facade.js
+// ../.wrangler/tmp/bundle-kSLDrq/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -891,7 +988,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// ../.wrangler/tmp/bundle-Aqvhru/middleware-loader.entry.ts
+// ../.wrangler/tmp/bundle-kSLDrq/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;

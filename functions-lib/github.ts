@@ -27,3 +27,24 @@ export function gh(env: Env) {
 }
 
 export const fail = (e: unknown) => json({ error: e instanceof Error ? e.message : String(e) }, 500);
+
+/** Read a JSON file from the repo, change it, and commit it back (retries if someone else committed meanwhile). */
+export async function editJsonFile<T>(env: import('./auth').Env, path: string, change: (cur: T) => T, message: string): Promise<T> {
+  const g = gh(env), ref = await g.defaultBranch();
+  const dec = (b64: string) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+  const enc = (s: string) => { let bin = ''; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const f = (await g.call(`/contents/${path}?ref=${encodeURIComponent(ref)}`)) as { content: string; sha: string };
+    const next = change(JSON.parse(dec(f.content) || 'null') as T);
+    try {
+      await g.call(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message, content: enc(JSON.stringify(next, null, 1) + '\n'), sha: f.sha, branch: ref }) });
+      return next;
+    } catch (e) { if (!(e instanceof Error && / 409/.test(e.message)) || attempt === 2) throw e; }
+  }
+  throw new Error('Could not save, please try again.');
+}
+export async function readJsonFile<T>(env: import('./auth').Env, path: string): Promise<T> {
+  const g = gh(env), ref = await g.defaultBranch();
+  const f = (await g.call(`/contents/${path}?ref=${encodeURIComponent(ref)}`)) as { content: string };
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g, '')), (c) => c.charCodeAt(0))));
+}
