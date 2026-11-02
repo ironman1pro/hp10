@@ -908,3 +908,6 @@ a.fchip{text-decoration:none}
 .ai-note a{color:var(--link)}
 .ai-note + .site-foot{margin-top:0}
 #saved-app{padding-bottom:56px}
+.unsave{position:absolute;right:6px;bottom:48px;min-height:30px;padding:4px 12px;border-radius:999px;border:0;background:var(--heart);color:#fff;font:700 13px var(--font-body);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap}
+.unsave:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.btn.danger{border-color:var(--heart);color:var(--heart)}

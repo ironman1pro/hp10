@@ -49,10 +49,27 @@ function toggle(d: Saved) {
 document.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-save]');
   if (b) { e.preventDefault(); try { toggle(JSON.parse(b.dataset.save!)); } catch { /* ignore */ } return; }
+  // Removing is two taps, so nobody removes a pro by mistake: the heart opens a small "Remove" button next to it
+  const yes = (e.target as Element).closest<HTMLButtonElement>('[data-unsave-yes]');
+  if (yes) { LIST = LIST.filter((x) => x.id !== yes.dataset.unsaveYes); store(LIST); sync(); return; }
   const rm = (e.target as Element).closest<HTMLButtonElement>('[data-unsave]');
-  if (rm) { LIST = LIST.filter((x) => x.id !== rm.dataset.unsave); store(LIST); sync(); return; }
-  if ((e.target as Element).closest('[data-clear-saved]')) { LIST = []; store(LIST); sync(); }
+  closeConfirms(rm?.parentElement || null);
+  if (rm) {
+    const box = rm.parentElement!, open = box.querySelector('.unsave');
+    if (open) { open.remove(); return; }
+    box.insertAdjacentHTML('beforeend', `<button type="button" class="unsave" data-unsave-yes="${esc(rm.dataset.unsave)}">Remove</button>`);
+    (box.querySelector('.unsave') as HTMLButtonElement).focus();
+    return;
+  }
+  const clr = (e.target as Element).closest<HTMLButtonElement>('[data-clear-saved]');
+  if (clr) {
+    if (clr.dataset.sure) { LIST = []; store(LIST); sync(); return; }
+    clr.dataset.sure = '1'; clr.textContent = 'Yes, clear all'; clr.classList.add('danger');
+    setTimeout(() => { if (clr.isConnected) { delete clr.dataset.sure; clr.textContent = 'Clear all'; clr.classList.remove('danger'); } }, 4000);
+  }
 });
+const closeConfirms = (keep: Element | null) => document.querySelectorAll('.unsave').forEach((x) => { if (x.parentElement !== keep) x.remove(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeConfirms(null); });
 // Another tab changed the list
 addEventListener('storage', (e) => { if (e.key === KEY) { LIST = load(); sync(); } });
 
