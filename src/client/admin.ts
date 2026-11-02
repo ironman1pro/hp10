@@ -1,5 +1,5 @@
 // Admin page script. Talks to /api/admin/* (Cloudflare Pages Functions, password login).
-// Kept light on purpose: jobs only auto-refresh while one is running and the tab is open.
+// Kept light on purpose: a page view makes 3 small requests (jobs, plan, fixes) and nothing refreshes by itself.
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -13,50 +13,31 @@ async function api(path: string, body?: unknown) {
 }
 function say(id: string, text: string, ok: boolean) { const el = $(id); el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
 
-function wire(formId: string, msgId: string, path: string, read: (f: HTMLFormElement) => unknown) {
-  const f = $<HTMLFormElement>(formId);
-  f.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const btn = f.querySelector('button[type=submit]') as HTMLButtonElement;
-    btn.disabled = true;
-    try { const j = await api(path, read(f)); say(msgId, j.message || 'Done.', true); setTimeout(loadRuns, 4000); }
-    catch (e) { say(msgId, (e as Error).message, false); }
-    finally { btn.disabled = false; }
-  });
-}
 const val = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
 const chk = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).checked;
 
-wire('scrape', 'scrape-msg', 'scrape', (f) => ({ state: val(f, 'state'), city: val(f, 'city'), services: val(f, 'services'), depth: Number(val(f, 'depth')), neighborhoods: chk(f, 'neighborhoods'), specialties: chk(f, 'specialties') }));
-wire('publish', 'publish-msg', 'publish', (f) => ({ count: Number(val(f, 'count')) }));
-wire('scrapeall', 'scrapeall-msg', 'scrape-all', (f) => ({ services: val(f, 'services'), depth: Number(val(f, 'depth')), neighborhoods: chk(f, 'neighborhoods'), specialties: chk(f, 'specialties') }));
-
-// Deep scrape one city from the Coverage table (city + neighborhood ZIPs + specialties, deep scroll)
+// Rescrape one city now from the Cities table (city + neighborhood ZIPs + specialties, deep scroll)
 document.addEventListener('click', async (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-deep]');
   if (!b) return;
   b.disabled = true;
   try {
     const j = await api('scrape', { state: b.dataset.st, city: b.dataset.deep, services: 'all', depth: 10, neighborhoods: true, specialties: true });
-    say('deep-msg', j.message + ' Takes about an hour; the table updates after the next site build.', true); setTimeout(loadRuns, 4000);
+    say('deep-msg', j.message + ' Takes about an hour; the table updates after it finishes.', true); setTimeout(loadRuns, 4000);
   } catch (err) { say('deep-msg', (err as Error).message, false); }
   finally { b.disabled = false; }
 });
 
 // ---------- recent jobs ----------
-let timer: number | undefined;
 async function loadRuns() {
-  clearTimeout(timer);
   const ul = $('runs');
   try {
     const { runs } = await api('runs');
-    ul.innerHTML = runs.length ? runs.map((r: any) => {
+    ul.innerHTML = runs.length ? runs.slice(0, 8).map((r: any) => {
       const state = r.status === 'completed' ? r.conclusion || 'done' : r.status;
       const when = new Date(r.created).toLocaleString();
       return `<li><span><b>${esc(r.name)}</b> <span class="muted">· ${esc(when)}</span></span><span><span class="pill ${esc(state)}">${esc(state.replace('_', ' '))}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener">Log</a></span></li>`;
     }).join('') : '<li class="muted">No jobs yet.</li>';
-    // Only keep checking while something is running, and only while this tab is visible.
-    if (runs.some((r: any) => r.status !== 'completed')) timer = window.setTimeout(() => { if (!document.hidden) loadRuns(); else document.addEventListener('visibilitychange', loadRuns, { once: true }); }, 30000);
   } catch (e) { ul.innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; }
 }
 $('runs-refresh').addEventListener('click', loadRuns);
@@ -116,27 +97,20 @@ async function drawFixes() {
 }
 api('override').then((j) => { FIXES = j.overrides || {}; drawFixes(); }).catch((e) => { $('fixes').innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; });
 
-// ---------- scrape plan ----------
-type Task = { id: string; state: string; city: string; neighborhoods: boolean; specialties: boolean; status: string; ran?: string; note?: string };
+// ---------- add a city / up next ----------
+type Task = { id: string; state: string; city: string; status: string; tier?: string };
 function drawPlan(plan: Task[]) {
-  const ul = $('plan');
-  const nextId = plan.find((t) => t.status === 'pending')?.id;
-  ul.innerHTML = plan.length ? plan.map((t) => {
-    const what = [t.neighborhoods ? 'neighborhoods' : '', t.specialties ? 'specialties' : ''].filter(Boolean).join(' + ') || 'city only';
-    const st = t.id === nextId ? 'tonight' : t.status;
-    return `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b> <span class="muted">· ${esc(what)}${t.ran ? ' · ran ' + esc(t.ran) : ''}${t.note ? ' · ' + esc(t.note) : ''}</span></span>` +
-      `<span class="acts"><span class="pill ${esc(t.status)}">${esc(st)}</span>` +
-      (t.status === 'pending' ? `<button type="button" data-plan="up" data-id="${t.id}" aria-label="Move up">\u2191</button><button type="button" data-plan="down" data-id="${t.id}" aria-label="Move down">\u2193</button>` : '') +
-      (t.status === 'failed' ? `<button type="button" data-plan="retry" data-id="${t.id}">Retry</button>` : '') +
-      `<button type="button" data-plan="remove" data-id="${t.id}" aria-label="Remove">\u2715</button></span></li>`;
-  }).join('') : '<li class="muted">Nothing planned. Add a city below.</li>';
+  const ul = $('plan'), next = plan.filter((t) => t.status === 'pending' || t.status === 'failed');
+  ul.innerHTML = next.length ? next.map((t, i) =>
+    `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b> <span class="muted">${t.status === 'failed' ? '· failed, will not retry' : i === 0 ? '· tonight' : '· night ' + (i + 1)}</span></span>` +
+    `<span class="acts"><button type="button" data-plan="remove" data-id="${t.id}" aria-label="Remove ${esc(t.city)}">Remove</button></span></li>`).join('')
+    : '<li class="muted">Nothing waiting. Every city is up to date.</li>';
 }
 api('plan').then((j) => drawPlan(j.plan || [])).catch((e) => { $('plan').innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; });
 $('plan').addEventListener('click', async (ev) => {
   const b = (ev.target as HTMLElement).closest('button[data-plan]') as HTMLButtonElement | null; if (!b) return;
-  if (b.dataset.plan === 'remove' && !confirm('Remove this task from the plan?')) return;
   b.disabled = true;
-  try { const j = await api('plan', { action: b.dataset.plan, id: b.dataset.id }); drawPlan(j.plan); say('plan-msg', 'Saved.', true); }
+  try { const j = await api('plan', { action: 'remove', id: b.dataset.id }); drawPlan(j.plan); say('plan-msg', 'Removed.', true); }
   catch (e) { say('plan-msg', (e as Error).message, false); b.disabled = false; }
 });
 const planForm = $<HTMLFormElement>('plan-add');
@@ -144,7 +118,7 @@ planForm.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const btn = planForm.querySelector('button') as HTMLButtonElement; btn.disabled = true;
   try {
-    const j = await api('plan', { action: 'add', state: val(planForm, 'state'), city: val(planForm, 'city'), neighborhoods: chk(planForm, 'neighborhoods'), specialties: chk(planForm, 'specialties') });
+    const j = await api('plan', { action: 'add', state: val(planForm, 'state'), city: val(planForm, 'city'), tier: val(planForm, 'tier') });
     drawPlan(j.plan); say('plan-msg', j.message, true); planForm.reset();
   } catch (e) { say('plan-msg', (e as Error).message, false); }
   finally { btn.disabled = false; }

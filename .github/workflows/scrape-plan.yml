@@ -57,11 +57,11 @@ jobs:
         run: |
           if npx tsx scripts/ingest.ts out/results.json "${{ steps.q.outputs.NAME }}"; then
             npm run import
+            npx tsx scripts/plan.ts finish "${{ steps.t.outputs.ID }}" done
             npm run publish-lists -- --count 0
             npm run url-history
             npm run rank-history
             npm run report
-            npx tsx scripts/plan.ts finish "${{ steps.t.outputs.ID }}" done
           else
             npx tsx scripts/plan.ts finish "${{ steps.t.outputs.ID }}" failed "Scraper returned no businesses"
           fi

@@ -3,7 +3,7 @@
 //   npx tsx scripts/plan.ts finish <id> <done|failed> [note]
 import fs from 'node:fs';
 
-export interface PlanTask { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; status: 'pending' | 'running' | 'done' | 'failed'; added: string; ran?: string; note?: string }
+export interface PlanTask { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; tier?: 'big' | 'small'; status: 'pending' | 'running' | 'done' | 'failed'; added: string; ran?: string; note?: string }
 const FILE = 'data/scrape-plan.json';
 const plan: PlanTask[] = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
 const save = () => fs.writeFileSync(FILE, JSON.stringify(plan, null, 1) + '\n');
@@ -21,6 +21,13 @@ if (cmd === 'next') {
   t.ran = new Date().toISOString().slice(0, 10);
   if (note.length) t.note = note.join(' ');
   save();
+  // A city added from the admin carries its size: once deep-scraped, give it the tier so its lists can go live
+  if (t.status === 'done' && t.tier) {
+    const P = 'data/config/places.json', places = JSON.parse(fs.readFileSync(P, 'utf8'));
+    const st = places.states.find((s: any) => s.abbr.toLowerCase() === t.state.toLowerCase());
+    const c = st?.cities.find((x: any) => x.name.toLowerCase() === t.city.toLowerCase());
+    if (c && !c.tier) { c.tier = t.tier; delete c.auto; fs.writeFileSync(P, JSON.stringify(places, null, 1) + '\n'); console.log(`${t.city} is now a ${t.tier} city: its lists can go live`); }
+  }
   console.log(`Plan task ${id} (${t.city}, ${t.state}): ${t.status}`);
 } else {
   console.log('Usage: plan.ts next | finish <id> <done|failed> [note]');

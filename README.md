@@ -70,7 +70,16 @@ Then commit and push the `data/` folder.
 
 ## Admin page (`/admin/`)
 
-Scrape a city, publish now, see recent jobs, and fix a business, all from the site. It's protected by a password that only lives in Cloudflare.
+A simple dashboard. It's protected by a password that only lives in Cloudflare.
+
+- **Cards:** city Top 10s live, lists waiting, pages, accuracy rate, GitHub minutes this month.
+- **Cities:** every launched city × 10 trades. Green = live, yellow = goes live next publish, grey = needs more data.
+  The number is how many businesses were compared. ↻ rescrapes a city right away (about 1 hour of GitHub minutes).
+- **Add a city:** pick the state, city and size. It's deep-scraped on an upcoming night (one city per night) and
+  its lists go live by themselves.
+- **Recent jobs** and **Fix a business** (hide a business or its photos, correct a phone, add a description).
+
+Rare jobs (scrape all cities, publish now) run from GitHub → Actions.
 
 **One-time setup:**
 
@@ -87,7 +96,7 @@ Scrape a city, publish now, see recent jobs, and fix a business, all from the si
 
 If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays locked. Changing the password signs out every browser.
 
-**Cloudflare usage stays tiny.** Only `/admin/*` and `/api/admin/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day, and the admin page uses a few per click. Job status refreshes every 30 seconds only while a job is running and the tab is open. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the daily publish uses about 30. So group several fixes together if you're making many changes in one day.
+**Cloudflare usage stays tiny.** Only `/admin/*` and `/api/admin/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day; opening the dashboard uses 3 and nothing refreshes by itself. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the daily publish uses about 30. So group several fixes together if you're making many changes in one day.
 
 ## Your domain: homepros10.com
 
