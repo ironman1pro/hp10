@@ -65,7 +65,6 @@ function render() {
   if (!LIST.length) { app.innerHTML = EMPTY; return; }
   // Same row as the Top 10 lists
   const stars = (r: number) => `<span class="stars" role="img" aria-label="${r.toFixed(1)} out of 5 stars"><i style="width:${Math.round((r / 5) * 1000) / 10}%"></i></span>`;
-  const medal = (n: number) => `<span class="medal${n <= 3 ? ' m' + n : ''}" aria-hidden="true">${n}</span>`;
   const row = (x: Saved) => {
     const os = x.h !== undefined ? openState(x.h || null, x.tz || 'America/New_York') : null;
     // Older saved entries have no photo: use the trade's photo
@@ -74,7 +73,7 @@ function render() {
     return '<li class="r">' +
       `<div class="r-ph"><a class="r-photo" href="${esc(x.u)}" tabindex="-1" aria-hidden="true">` +
         (img ? `<img src="${esc(img)}"${x.f && x.f !== img ? ` data-fallback="${esc(x.f)}"` : ''} width="320" height="240" alt="${esc(x.n)}" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '') +
-        (x.k ? medal(x.k) : '') + '</a>' +
+        '</a>' +
         `<button type="button" class="save" data-unsave="${esc(x.id)}" aria-pressed="true" aria-label="Remove ${esc(x.n)}">${svg('heart')}</button></div>` +
       '<div class="r-body">' +
         `<h2><a href="${esc(x.u)}">${esc(x.n)}</a></h2>` +
