@@ -67,3 +67,59 @@ export function serviceForCategory(category: string): string | null {
   for (const s of SERVICES) if (s.match.some((m) => c.includes(m))) return s.slug;
   return null;
 }
+
+// ---------- specialties ----------
+// Narrower lists inside a service, built from Google categories (e.g. a plumber that also lists "Drainage service").
+// A specialty list goes live in a city once 10+ businesses of that service list a matching category.
+export interface Specialty {
+  slug: string; // URL part: /tx/austin/plumbers/drain-cleaning/
+  title: string; // "Drain Cleaning Services" -> "10 Best Drain Cleaning Services in Austin, TX"
+  low: string; // "drain cleaning services"
+  one: string; // "drain cleaning service"
+  match: string[]; // words in a Google category
+  query: string; // extra scraper search ("drain cleaning in Austin, TX")
+}
+export const SPECIALTIES: Record<string, Specialty[]> = {
+  plumbers: [
+    { slug: 'drain-cleaning', title: 'Drain Cleaning Services', low: 'drain cleaning services', one: 'drain cleaning service', match: ['drainage', 'drain cleaning'], query: 'drain cleaning' },
+    { slug: 'water-heater', title: 'Water Heater Plumbers', low: 'water heater plumbers', one: 'water heater plumber', match: ['water heater', 'hot water system'], query: 'water heater repair' },
+    { slug: 'septic-and-sewer', title: 'Septic & Sewer Services', low: 'septic and sewer services', one: 'septic and sewer service', match: ['septic', 'sewer'], query: 'sewer line repair' },
+    { slug: 'water-softeners', title: 'Water Softener & Filter Installers', low: 'water softener and filter installers', one: 'water softener installer', match: ['water softening', 'water filter', 'water treatment'], query: 'water softener installation' },
+    { slug: 'gas-line', title: 'Gas Line Plumbers', low: 'gas line plumbers', one: 'gas line plumber', match: ['gas installation', 'gasfitter'], query: 'gas line repair' },
+  ],
+  electricians: [
+    { slug: 'lighting', title: 'Lighting Electricians', low: 'lighting electricians', one: 'lighting electrician', match: ['lighting'], query: 'lighting installation electrician' },
+    { slug: 'ev-chargers', title: 'EV Charger Installers', low: 'EV charger installers', one: 'EV charger installer', match: ['electric vehicle', 'ev charg'], query: 'ev charger installation' },
+    { slug: 'generators', title: 'Generator Installers', low: 'generator installers', one: 'generator installer', match: ['generator'], query: 'generator installation' },
+  ],
+  hvac: [
+    { slug: 'ac-repair', title: 'AC Repair Companies', low: 'AC repair companies', one: 'AC repair company', match: ['air conditioning repair'], query: 'ac repair' },
+    { slug: 'furnace-repair', title: 'Furnace Repair Companies', low: 'furnace repair companies', one: 'furnace repair company', match: ['furnace', 'heating contractor'], query: 'furnace repair' },
+    { slug: 'duct-cleaning', title: 'Air Duct Cleaning Services', low: 'air duct cleaning services', one: 'air duct cleaning service', match: ['duct cleaning'], query: 'air duct cleaning' },
+  ],
+  roofers: [
+    { slug: 'gutters', title: 'Gutter Installers', low: 'gutter installers', one: 'gutter installer', match: ['gutter'], query: 'gutter installation' },
+    { slug: 'siding', title: 'Roofing & Siding Contractors', low: 'roofing and siding contractors', one: 'roofing and siding contractor', match: ['siding'], query: 'siding contractor' },
+  ],
+  landscapers: [
+    { slug: 'tree-service', title: 'Tree Services', low: 'tree services', one: 'tree service', match: ['tree service'], query: 'tree service' },
+    { slug: 'lawn-care', title: 'Lawn Care Services', low: 'lawn care services', one: 'lawn care service', match: ['lawn care', 'lawn mower'], query: 'lawn care service' },
+    { slug: 'irrigation', title: 'Sprinkler & Irrigation Companies', low: 'sprinkler and irrigation companies', one: 'sprinkler company', match: ['irrigation', 'sprinkler'], query: 'sprinkler repair' },
+  ],
+  'house-cleaners': [
+    { slug: 'window-cleaning', title: 'Window Cleaners', low: 'window cleaners', one: 'window cleaner', match: ['window cleaning'], query: 'window cleaning' },
+    { slug: 'commercial-cleaning', title: 'Commercial Cleaning Services', low: 'commercial cleaning services', one: 'commercial cleaning service', match: ['commercial cleaning', 'janitorial'], query: 'commercial cleaning' },
+  ],
+  'pest-control': [
+    { slug: 'termites', title: 'Termite Control Companies', low: 'termite control companies', one: 'termite control company', match: ['termite'], query: 'termite control' },
+    { slug: 'wildlife-removal', title: 'Wildlife Removal Services', low: 'wildlife removal services', one: 'wildlife removal service', match: ['wildlife', 'animal control'], query: 'wildlife removal' },
+  ],
+  movers: [
+    { slug: 'moving-and-storage', title: 'Moving & Storage Companies', low: 'moving and storage companies', one: 'moving and storage company', match: ['storage'], query: 'moving and storage' },
+  ],
+};
+/** Specialties a business qualifies for, from its Google categories. */
+export function specialtiesFor(service: string, categories: string[]): Specialty[] {
+  const cats = categories.map((c) => c.toLowerCase());
+  return (SPECIALTIES[service] || []).filter((sp) => cats.some((c) => sp.match.some((m) => c.includes(m))));
+}

@@ -23,6 +23,10 @@ on:
         description: 'Also search each neighborhood ZIP (fills neighborhood lists, takes longer)'
         type: boolean
         default: true
+      specialties:
+        description: 'Also search each specialty (drain cleaning, AC repair...) to fill specialty pages'
+        type: boolean
+        default: true
       depth:
         description: 'How far to scroll each Google Maps search (more = more businesses, slower)'
         required: false
@@ -55,7 +59,7 @@ jobs:
         id: q
         run: |
           if [ -n "${{ inputs.city }}" ]; then
-            npx tsx scripts/queries.ts --state "${{ inputs.state }}" --city "${{ inputs.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == false && 'no' || 'yes' }}" >> "$GITHUB_OUTPUT"
+            npx tsx scripts/queries.ts --state "${{ inputs.state }}" --city "${{ inputs.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == false && 'no' || 'yes' }}" --specialties "${{ inputs.specialties == false && 'no' || 'yes' }}" >> "$GITHUB_OUTPUT"
           else
             npx tsx scripts/queries.ts --oldest --existing --hoods no >> "$GITHUB_OUTPUT"
           fi

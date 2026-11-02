@@ -14,6 +14,10 @@ on:
         description: 'Also search each neighborhood ZIP (much longer; for neighborhood lists)'
         type: boolean
         default: false
+      specialties:
+        description: 'Also search each specialty (drain cleaning, AC repair...) to fill specialty pages'
+        type: boolean
+        default: true
       depth:
         description: 'How far to scroll each Google Maps search (more = more businesses, slower)'
         required: false
@@ -54,7 +58,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build the search list
-        run: npx tsx scripts/queries.ts --state "${{ matrix.state }}" --city "${{ matrix.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == true && 'yes' || 'no' }}"
+        run: npx tsx scripts/queries.ts --state "${{ matrix.state }}" --city "${{ matrix.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == true && 'yes' || 'no' }}" --specialties "${{ inputs.specialties == false && 'no' || 'yes' }}"
       - name: Scrape Google Maps (gosom/google-maps-scraper)
         run: |
           mkdir -p out

@@ -241,7 +241,7 @@ var onRequestPost4 = /* @__PURE__ */ __name2(async ({ request, env }) => {
     const g = gh(env);
     await g.call("/actions/workflows/scrape.yml/dispatches", {
       method: "POST",
-      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { state: state.toUpperCase(), city, services, neighborhoods: b.neighborhoods === false ? "false" : "true", depth: String(depth) } })
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { state: state.toUpperCase(), city, services, neighborhoods: b.neighborhoods === false ? "false" : "true", specialties: b.specialties === false ? "false" : "true", depth: String(depth) } })
     });
     return json({ ok: true, message: city ? `Scrape started for ${city}, ${state.toUpperCase()}.` : "Refresh of the oldest city started." });
   } catch (e) {
@@ -260,7 +260,7 @@ var onRequestPost5 = /* @__PURE__ */ __name2(async ({ request, env }) => {
     const g = gh(env);
     await g.call("/actions/workflows/scrape-all.yml/dispatches", {
       method: "POST",
-      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? "true" : "false", depth: String(depth) } })
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? "true" : "false", specialties: b.specialties === false ? "false" : "true", depth: String(depth) } })
     });
     return json({ ok: true, message: "Scraping every city started. It runs 5 cities at a time and publishes all city lists when done (about 1\u20132 hours)." });
   } catch (e) {

@@ -12,7 +12,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const g = gh(env);
     await g.call('/actions/workflows/scrape-all.yml/dispatches', {
       method: 'POST',
-      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? 'true' : 'false', depth: String(depth) } }),
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? 'true' : 'false', specialties: b.specialties === false ? 'false' : 'true', depth: String(depth) } }),
     });
     return json({ ok: true, message: 'Scraping every city started. It runs 5 cities at a time and publishes all city lists when done (about 1–2 hours).' });
   } catch (e) { return fail(e); }

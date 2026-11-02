@@ -1,0 +1,42 @@
+---
+// A human-readable map of every live page. Helps visitors, search engines and AI crawlers find everything.
+import Base from '../../layouts/Base.astro';
+import { BRAND, SITE_URL } from '../../config';
+import { SERVICES } from '../../data/services';
+import { crumbs } from '../../lib/render';
+import { liveStates, liveCities, cityList, liveHoods, hoodList, liveSpecs, h24List, liveCitiesForService } from '../../lib/model';
+
+const trail: [string, string[]][] = [['Home', []], ['All lists', ['sitemap']]];
+const seo = {
+  segs: ['sitemap'], title: `All Top 10 Lists by City and Service | ${BRAND}`,
+  desc: `Every ${BRAND} list in one place: the 10 best plumbers, electricians, HVAC contractors, roofers and more, by state, city and neighborhood.`,
+  h1: 'All lists', index: true, ctx: { cat: null, place: null },
+  ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
+};
+const u = (...p: string[]) => '/' + p.join('/') + '/';
+---
+<Base seo={seo}>
+<div class="wrap narrow smap">
+  <header class="page-head"><h1 class="title">All lists</h1><p class="lead">Every Top 10 list on {BRAND}, by state and city.</p></header>
+  <section class="section"><h2>By service</h2><ul class="chips">
+    {SERVICES.filter((s) => liveStates().some((st) => liveCitiesForService(st, s).length)).map((s) => <li><a class="chip" href={u(s.slug)}>{s.title}</a></li>)}
+  </ul></section>
+  {liveStates().map((st) => (
+    <section class="section">
+      <h2><a href={u(st.slug)}>{st.name}</a></h2>
+      {liveCities(st).map((c) => (
+        <div class="smap-city">
+          <h3><a href={u(st.slug, c.slug)}>{c.name}</a></h3>
+          <ul>
+            {SERVICES.map((s) => cityList(st, c, s)).filter(Boolean).map((l) => <li><a href={u(st.slug, c.slug, l!.svc.slug)}>10 best {l!.svc.low}</a></li>)}
+            {SERVICES.map((s) => h24List(c, s)).filter(Boolean).map((l) => <li><a href={u(st.slug, c.slug, l!.svc.slug, '24-hour')}>10 best 24-hour {l!.svc.low}</a></li>)}
+            {liveSpecs(c).map((l) => <li><a href={u(st.slug, c.slug, l.svc.slug, l.spec!.slug)}>10 best {l.spec!.low}</a></li>)}
+            {liveHoods(c).flatMap((h) => SERVICES.map((s) => hoodList(st, c, h, s)).filter(Boolean).map((l) => <li><a href={u(st.slug, c.slug, h.slug, l!.svc.slug)}>10 best {l!.svc.low} in {h.name}</a></li>))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  ))}
+  <Fragment set:html={crumbs(trail)} />
+</div>
+</Base>

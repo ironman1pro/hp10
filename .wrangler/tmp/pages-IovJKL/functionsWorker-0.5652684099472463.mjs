@@ -1,7 +1,7 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-// ../.wrangler/tmp/bundle-IZUTXi/strip-cf-connecting-ip-header.js
+// ../.wrangler/tmp/bundle-Aqvhru/strip-cf-connecting-ip-header.js
 function stripCfConnectingIPHeader(input, init) {
   const request = new Request(input, init);
   request.headers.delete("CF-Connecting-IP");
@@ -230,7 +230,7 @@ var onRequestPost4 = /* @__PURE__ */ __name(async ({ request, env }) => {
     const g = gh(env);
     await g.call("/actions/workflows/scrape.yml/dispatches", {
       method: "POST",
-      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { state: state.toUpperCase(), city, services, neighborhoods: b.neighborhoods === false ? "false" : "true", depth: String(depth) } })
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { state: state.toUpperCase(), city, services, neighborhoods: b.neighborhoods === false ? "false" : "true", specialties: b.specialties === false ? "false" : "true", depth: String(depth) } })
     });
     return json({ ok: true, message: city ? `Scrape started for ${city}, ${state.toUpperCase()}.` : "Refresh of the oldest city started." });
   } catch (e) {
@@ -251,7 +251,7 @@ var onRequestPost5 = /* @__PURE__ */ __name(async ({ request, env }) => {
     const g = gh(env);
     await g.call("/actions/workflows/scrape-all.yml/dispatches", {
       method: "POST",
-      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? "true" : "false", depth: String(depth) } })
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? "true" : "false", specialties: b.specialties === false ? "false" : "true", depth: String(depth) } })
     });
     return json({ ok: true, message: "Scraping every city started. It runs 5 cities at a time and publishes all city lists when done (about 1\u20132 hours)." });
   } catch (e) {
@@ -859,7 +859,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// ../.wrangler/tmp/bundle-IZUTXi/middleware-insertion-facade.js
+// ../.wrangler/tmp/bundle-Aqvhru/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -891,7 +891,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// ../.wrangler/tmp/bundle-IZUTXi/middleware-loader.entry.ts
+// ../.wrangler/tmp/bundle-Aqvhru/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;

@@ -1,9 +1,9 @@
 // Builds the search list for the scraper and adds the city to data/config/places.json if it is new.
-//   npx tsx scripts/queries.ts --state TX --city "San Antonio" [--services all|plumbers,hvac] [--hoods yes|no]
+//   npx tsx scripts/queries.ts --state TX --city "San Antonio" [--services all|plumbers,hvac] [--hoods yes|no] [--specialties yes|no]
 //   npx tsx scripts/queries.ts --oldest --existing -> the city whose data is oldest, only the services it already has (scheduled refresh)
 // Writes queries.txt and prints NAME=<st>-<city> for the file name of the results.
 import fs from 'node:fs';
-import { SERVICES } from '../src/data/services';
+import { SERVICES, SPECIALTIES } from '../src/data/services';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -58,6 +58,8 @@ const lines: string[] = [];
 for (const s of svcs) {
   lines.push(`${s.query} in ${city.name}, ${st.abbr} #!#${st.slug}/${city.slug}/${s.slug}`);
   for (const z of zips) lines.push(`${s.query} in ${z} #!#${st.slug}/${city.slug}/${s.slug}/${z}`);
+  // Specialty searches find more specialists, so more specialty pages reach 10 businesses
+  if ((arg('--specialties') || 'no') === 'yes') for (const sp of SPECIALTIES[s.slug] || []) lines.push(`${sp.query} in ${city.name}, ${st.abbr} #!#${st.slug}/${city.slug}/${s.slug}/${sp.slug}`);
 }
 fs.writeFileSync('queries.txt', lines.join('\n') + '\n');
 console.error(`Wrote ${lines.length} searches to queries.txt`);

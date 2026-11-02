@@ -54,7 +54,7 @@ export function hoodFor(city: City, zip: string, lat: number, lng: number, radiu
 }
 
 // Slugs share URL levels with services and fixed pages, so they must never collide.
-const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'images', 'search-index.json', '_astro', 'fonts', ...SERVICES.map((s) => s.slug)]);
+const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', 'admin', 'badges', 'api', 'images', 'search-index.json', '_astro', 'fonts', ...SERVICES.map((s) => s.slug)]);
 for (const st of STATES) {
   if (RESERVED.has(st.slug)) throw new Error(`State slug "${st.slug}" collides with a reserved or service slug`);
   for (const c of st.cities) {

@@ -7,7 +7,7 @@ export interface Entry { loc: string; lastmod?: string }
 
 /** Sitemap files: "main" (home, trust pages, service hubs), one per state, one per state for business pages. */
 export function sitemapFiles(): Record<string, Entry[]> {
-  const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }] };
+  const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }, { loc: SITE_URL + '/sitemap/' }] };
   for (const p of allPages()) (files[p.sitemap] ||= []).push({ loc: SITE_URL + href(p.segs), lastmod: p.lastmod });
   return files;
 }

@@ -15,7 +15,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const g = gh(env);
     await g.call('/actions/workflows/scrape.yml/dispatches', {
       method: 'POST',
-      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { state: state.toUpperCase(), city, services, neighborhoods: b.neighborhoods === false ? 'false' : 'true', depth: String(depth) } }),
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { state: state.toUpperCase(), city, services, neighborhoods: b.neighborhoods === false ? 'false' : 'true', specialties: b.specialties === false ? 'false' : 'true', depth: String(depth) } }),
     });
     return json({ ok: true, message: city ? `Scrape started for ${city}, ${state.toUpperCase()}.` : 'Refresh of the oldest city started.' });
   } catch (e) { return fail(e); }

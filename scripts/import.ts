@@ -46,7 +46,7 @@ function cleanUrl(u: string): string {
 // the city is added automatically (no neighborhoods). Its lists only go live once it has 10 businesses per service,
 // usually after you scrape it by name.
 const ADD_CITIES = true;
-const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'admin', 'badges', 'images', 'api', ...SERVICES.map((s) => s.slug)]);
+const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', 'admin', 'badges', 'images', 'api', ...SERVICES.map((s) => s.slug)]);
 const newCities: string[] = [];
 function addCity(st: State, name: string): City | null {
   const slug = slugify(name);

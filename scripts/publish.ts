@@ -1,6 +1,6 @@
 // Daily queue: publishes the next N list pages (default LISTS_PER_DAY from src/config.ts).
 // A list can be published once it has 10 businesses. City lists publish right away (CITY_LISTS_RIGHT_AWAY);
-// the daily batch is for expansion: neighborhood lists, in the order of data/config/places.json.
+// the daily batch is for expansion: specialty lists first, then neighborhood lists, in the order of data/config/places.json.
 //   npm run publish-lists -- --count 0   -> only city lists (used right after a scrape)
 // Writes data/publish-state.json and data/new-urls.txt (for IndexNow).
 //   npm run publish-lists            -> publish today's batch
@@ -21,11 +21,13 @@ if (SAMPLE_DATA) {
 
 const m = model();
 const state = m.publish;
-const waiting: List[] = m.lists.filter((l) => m.eligible(l) && !state.lists[l.key]);
+const parentOk = (l: List) => l.kind !== 'spec' || !!state.lists[`${l.state.slug}/${l.city.slug}/${l.svc.slug}`] || CITY_LISTS_RIGHT_AWAY;
+const waiting: List[] = m.lists.filter((l) => m.eligible(l) && !state.lists[l.key] && parentOk(l));
 // City lists go live as soon as they have 10 businesses. The daily queue (count) is for expansion: neighborhood lists.
 const cityNow = CITY_LISTS_RIGHT_AWAY ? waiting.filter((l) => l.kind === 'city') : [];
 const queue = waiting.filter((l) => !cityNow.includes(l));
-queue.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'city' ? -1 : 1)); // stable: keeps config order inside each kind
+const pri: Record<string, number> = { city: 0, spec: 1, hood: 2 }; // specialties before neighborhoods: more searches
+queue.sort((a, b) => pri[a.kind] - pri[b.kind]); // stable: keeps config order inside each kind
 const batch = [...cityNow, ...queue.slice(0, count)];
 
 for (const l of batch) state.lists[l.key] = today;

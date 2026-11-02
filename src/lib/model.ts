@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SAMPLE_DATA, GOOGLE_PHOTOS } from '../config';
-import { SERVICES, SERVICE, serviceForCategory, type Service } from '../data/services';
+import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, type Service, type Specialty } from '../data/services';
 import { STATES, STATE, type State, type City, type Hood } from './places';
 import { is247, type Week } from './hours';
 
@@ -36,7 +36,8 @@ export interface Business {
 
 export interface List {
   key: string; // "tx/austin/plumbers", "tx/austin/zilker/plumbers" or "tx/austin/plumbers/24-hour"
-  kind: 'city' | 'hood' | 'h24';
+  kind: 'city' | 'hood' | 'h24' | 'spec';
+  spec?: Specialty; // for kind 'spec'
   svc: Service;
   state: State;
   city: City;
@@ -110,9 +111,21 @@ function build() {
         published: SAMPLE_DATA ? checked || null : publish.lists[key] || null });
     }
   }
+  // Specialty lists: businesses of a service that list a matching Google category (drain cleaning, AC repair...)
+  for (const st of STATES) for (const city of st.cities) for (const svc of SERVICES) for (const sp of SPECIALTIES[svc.slug] || []) {
+    const key = `${st.slug}/${city.slug}/${svc.slug}/${sp.slug}`;
+    const all = (groups.get(`${st.slug}/${city.slug}/${svc.slug}`) || []).filter((b) => specialtiesFor(b.service, b.categories).includes(sp)).sort(byScore);
+    const items = all.slice(0, 10);
+    const checked = items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0]?.checked || '');
+    lists.push({ key, kind: 'spec', spec: sp, svc, state: st, city, hood: null, found: all.length, items, checked,
+      published: SAMPLE_DATA ? checked || null : publish.lists[key] || null });
+  }
   const listBy = Object.fromEntries(lists.map((l) => [l.key, l]));
   const eligible = (l: List) => l.items.length >= 10;
-  const live = lists.filter((l) => eligible(l) && l.published);
+  const live0 = lists.filter((l) => eligible(l) && l.published);
+  const live0Keys = new Set(live0.map((l) => l.key));
+  // A specialty list only shows while its city list is live
+  const live = live0.filter((l) => l.kind !== 'spec' || live0Keys.has(`${l.state.slug}/${l.city.slug}/${l.svc.slug}`));
 
   // Business pages: only businesses on at least one live list. One URL each.
   const ranksBy = new Map<string, { list: List; rank: number }[]>();
@@ -120,7 +133,8 @@ function build() {
     let r = ranksBy.get(b.id); if (!r) ranksBy.set(b.id, (r = []));
     r.push({ list: l, rank: i + 1 });
   });
-  for (const r of ranksBy.values()) r.sort((a, b) => (a.list.kind === 'hood' ? 0 : 1) - (b.list.kind === 'hood' ? 0 : 1));
+  const ord0 = { hood: 0, city: 1, h24: 2, spec: 3 } as const;
+  for (const r of ranksBy.values()) r.sort((a, b) => ord0[a.list.kind] - ord0[b.list.kind]);
   const pros = businesses.filter((b) => ranksBy.has(b.id));
 
   const liveSet = new Set(live.map((l) => l.key));
@@ -136,7 +150,7 @@ function build() {
   }
   for (const l of h24) listBy[l.key] = l;
   // Businesses on a 24-hour list also get a page (and that rank shows under "Where it ranks")
-  const order = { hood: 0, city: 1, h24: 2 } as const;
+  const order = { hood: 0, city: 1, h24: 2, spec: 3 } as const;
   for (const l of h24) l.items.forEach((b, i) => {
     let r = ranksBy.get(b.id); if (!r) ranksBy.set(b.id, (r = []));
     r.push({ list: l, rank: i + 1 });
@@ -196,3 +210,7 @@ export function rankChanges(l: List): Map<string, { label: string; cls: string }
   }
   return out;
 }
+
+// ---------- specialty lists ----------
+export const liveSpecs = (city: City, svc?: Service) =>
+  model().live.filter((l) => l.kind === 'spec' && l.city === city && (!svc || l.svc === svc));
