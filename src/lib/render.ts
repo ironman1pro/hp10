@@ -81,7 +81,11 @@ export function pHome(): Page {
   const tiles = SERVICES.map((s, i) =>
     `<button type="button" class="pic-tile" data-tile="${s.slug}" aria-pressed="false"><span class="pic">${slot(s.photo, s.alt, i)}<span class="tick" aria-hidden="true">${svg('check')}</span></span><span class="txt"><b>${esc(s.btn)}</b><small>${esc(s.hint)}</small></span></button>`).join('');
   const sts = liveStates();
-  const html = '<div class="wrap">' +
+  const m = model();
+  const checked = latest(m.live.map((l) => l.checked));
+  // Popular lists: city lists first (config order = biggest cities first), then neighborhoods
+  const popular = [...m.live.filter((l) => !l.hood), ...m.live.filter((l) => l.hood)].slice(0, 6);
+  const html = '<div class="wrap home">' +
     '<section class="hero">' +
       `<div class="hero-img">${slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:820px) 1100px, 100vw' })}</div>` +
       '<div class="hero-in">' +
@@ -99,15 +103,22 @@ export function pHome(): Page {
           `<button type="submit" class="sb-go">${svg('search')}<span>Search</span></button>` +
         '</form>' +
         '<p class="sb-msg" id="sb-msg" role="status" hidden></p>' +
+        `<ul class="hero-trust"><li>${svg('star')}Ranked by Google stars and reviews</li>${checked ? `<li>${svg('refresh')}Checked ${esc(monthYear(checked))}</li>` : ''}<li>${svg('check')}Free, no sign-up</li></ul>` +
       '</div>' +
     '</section>' +
-    `<section class="section"><h2>Or just tap a picture</h2><p class="hint">It fills in the search for you.</p><div class="pics">${tiles}</div></section>` +
-    '<section class="section"><h2>How it works</h2><ol class="steps">' +
+    `<section class="section home-sec"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to start your search.</p></div><div class="pics">${tiles}</div></section>` +
+    '<section class="section home-sec"><div class="sec-head"><h2>How it works</h2></div><ol class="steps">' +
       `<li><div class="s-top"><span class="s-ico">${svg('plumbers')}</span><span class="s-n" aria-hidden="true">1</span></div><b>Pick a service</b><span class="t">Plumber, roofer, cleaner and more.</span></li>` +
       `<li><div class="s-top"><span class="s-ico">${svg('pin')}</span><span class="s-n" aria-hidden="true">2</span></div><b>Pick your area</b><span class="t">Your city, neighborhood or ZIP code.</span></li>` +
       `<li><div class="s-top"><span class="s-ico">${svg('phone')}</span><span class="s-n" aria-hidden="true">3</span></div><b>Call one of the 10 best</b><span class="t">Ranked by Google stars and number of reviews.</span></li>` +
     '</ol></section>' +
-    (sts.length ? '<section class="section"><h2>Browse by city</h2>' + sts.map((st) => `<h3 class="sub-h">${esc(st.name)}</h3><ul class="chips">${liveCities(st).map((c) => chip(cSegs(c), c.name, 'city')).join('')}</ul>`).join('') + '</section>' : '') +
+    (popular.length ? `<section class="section home-sec"><div class="sec-head"><h2>Popular lists</h2><p class="hint">The 10 best, checked and ranked.</p></div><ul class="plists">${popular.map((l) => {
+      const top = l.items[0];
+      return `<li><a class="plist" href="${href(listSegs(l))}"><span class="pl-img">${slot(l.svc.photo, l.svc.alt, 0)}</span>` +
+        `<span class="pl-txt"><small>${esc(listWhere(l))}</small><b>10 Best ${esc(l.svc.title)}</b>` +
+        `<span class="pl-top">${medal(1)}<span>${esc(top.name)}</span><span class="pl-rt">${svg('star')}${top.rating.toFixed(1)}</span></span></span></a></li>`;
+    }).join('')}</ul></section>` : '') +
+    (sts.length ? '<section class="section home-sec"><div class="sec-head"><h2>Browse by city</h2></div>' + sts.map((st) => `<h3 class="sub-h">${esc(st.name)}</h3><ul class="chips">${liveCities(st).map((c) => chip(cSegs(c), c.name, 'city')).join('')}</ul>`).join('') + '</section>' : '') +
     '<div class="dock" id="dock" role="region" aria-label="Your search" hidden></div>' +
     '<div class="dock-space" id="dock-space" hidden></div>' +
   '</div>';
