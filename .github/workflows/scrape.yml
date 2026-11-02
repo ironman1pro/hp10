@@ -29,7 +29,7 @@ on:
       depth:
         description: 'How far to scroll each Google Maps search (more = more businesses, slower)'
         required: false
-        default: '5'
+        default: '10'
 
 permissions:
   contents: write
@@ -66,7 +66,7 @@ jobs:
             gosom/google-maps-scraper:v1.18.1 \
             -input /queries.txt \
             -results /out/results.json -json \
-            -depth "${{ inputs.depth || '5' }}" \
+            -depth "${{ inputs.depth || '10' }}" \
             -c 4 \
             -exit-on-inactivity 3m
           ls -la out
