@@ -4,16 +4,38 @@ import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '../../styles/site.css';
-import { BRAND, SAMPLE_DATA, LISTS_PER_DAY, INDEXABLE } from '../../config';
+import fs from 'node:fs';
+import { BRAND, SAMPLE_DATA, LISTS_PER_DAY, INDEXABLE, RULES } from '../../config';
 import { SERVICES } from '../../data/services';
 import { STATES } from '../../lib/places';
-import { model, cityList, liveHoods } from '../../lib/model';
+import { model, cityList, liveHoods, minFor } from '../../lib/model';
 import { allPages } from '../../lib/render';
 
 const m = model();
 const waiting = m.lists.filter((l) => m.eligible(l) && !l.published).length;
 const pages = allPages().length + 3;
 const builtAt = new Date().toISOString();
+// ---------- dashboard ----------
+let usage: Record<string, number> = {};
+try { usage = JSON.parse(fs.readFileSync('data/usage.json', 'utf8')); } catch { /* none yet */ }
+const minutes = usage[builtAt.slice(0, 7)] || 0;
+const q = m.quality;
+const accuracy = q.checked ? Math.round((1 - (q.wrongType + q.far) / q.checked) * 1000) / 10 : 100;
+const specWaiting = m.lists.filter((l) => l.kind === 'spec' && m.eligible(l) && !l.published).length;
+type Cell = { svc: string; found: number; min: number; state: 'live' | 'ready' | 'low'; href: string };
+const grid = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => {
+  const biz = m.businesses.filter((b) => b.st === st.slug && b.city === c.slug);
+  const last = biz.reduce((a, b) => (b.checked > a ? b.checked : a), '');
+  const cells: Cell[] = SERVICES.map((s) => {
+    const l = m.listBy[`${st.slug}/${c.slug}/${s.slug}`];
+    const live = !!cityList(st, c, s);
+    return { svc: s.title, found: l?.found || 0, min: l ? minFor(l) : RULES.bigCity, href: `/${st.slug}/${c.slug}/${s.slug}/`,
+      state: live ? 'live' : l && m.eligible(l) ? 'ready' : 'low' };
+  });
+  return { st, c, name: c.name, abbr: st.abbr, tier: c.tier!, biz: biz.length, last, cells, live: cells.filter((x) => x.state === 'live').length };
+}));
+const hidden = STATES.reduce((n, st) => n + st.cities.filter((c) => !c.tier).length, 0);
+const cityLive = grid.reduce((n, r) => n + r.live, 0);
 const cities = STATES.flatMap((st) => st.cities.map((c) => {
   const biz = m.businesses.filter((b) => b.st === st.slug && b.city === c.slug);
   const last = biz.reduce((a, b) => (b.checked > a ? b.checked : a), '');
@@ -68,6 +90,27 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
   .plan .acts button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:36px;min-width:36px;padding:4px 10px;cursor:pointer}
   .pill.pending{background:var(--soft)} .pill.done{background:var(--good-bg);color:var(--good)} .pill.failed{background:var(--warn-bg);color:var(--warn)}
   .tbl-wrap{overflow-x:auto}
+  .card b small{font-size:15px;color:var(--muted);font-family:var(--font-body)}
+  .card.warn{border-color:var(--warn);background:var(--warn-bg)}
+  .cov{border-collapse:separate;border-spacing:3px;font-size:14px;width:100%}
+  .cov th{font-size:12px;text-align:left;font-weight:600;color:var(--muted);padding:4px 6px;white-space:nowrap}
+  .cov thead th.svc{max-width:70px;overflow:hidden;text-overflow:ellipsis}
+  .cov tbody th{color:var(--ink);font:600 14px var(--font-body);text-transform:none;letter-spacing:0}
+  .cov tbody th small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+  .cov td{padding:6px;text-align:center;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cov td.num{text-align:right}
+  .cell.live{background:var(--good-bg);color:var(--good);font-weight:700}
+  .cell.live a{color:inherit}
+  .cell.ready{background:var(--accent-soft);color:var(--ink);font-weight:700}
+  .cell.low{background:var(--soft);color:var(--muted)}
+  .key{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;margin-right:4px}
+  .key.live{background:var(--good-bg);color:var(--good)} .key.ready{background:var(--accent-soft)} .key.low{background:var(--soft);color:var(--muted)}
+  .mini-btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:34px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  .mini-btn:hover{border-color:var(--edge)}
+  .acc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .acc li{background:var(--soft);border-radius:12px;padding:12px;display:grid;gap:4px}
+  .acc b{font-size:22px;font-family:var(--font-display)}
+  .acc span{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -82,11 +125,44 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
 
   {!SAMPLE_DATA && !INDEXABLE && <p class="notice" style="margin-bottom:16px"><span><b>Hidden from Google:</b> the site works for visitors, but search engines are blocked until your real domain is connected and indexing is turned on.</span></p>}
   <div class="cards">
-    <div class="card"><b>{m.live.length}</b><span>Live list pages</span></div>
-    <div class="card"><b>{waiting}</b><span>Lists waiting in the queue{!SAMPLE_DATA && waiting ? ` (~${Math.ceil(waiting / LISTS_PER_DAY)} days)` : ''}</span></div>
-    <div class="card"><b>{m.businesses.length.toLocaleString('en-US')}</b><span>Businesses in data</span></div>
+    <div class="card"><b>{cityLive} <small>of {grid.length * SERVICES.length}</small></b><span>City Top 10s live</span></div>
+    <div class="card"><b>{m.live.length - cityLive + m.h24.length}</b><span>Specialty + 24-hour lists live</span></div>
+    <div class="card"><b>{specWaiting}</b><span>Specialty lists waiting{!SAMPLE_DATA && specWaiting ? ` (~${Math.ceil(specWaiting / LISTS_PER_DAY)} days at ${LISTS_PER_DAY}/day)` : ''}</span></div>
     <div class="card"><b>{pages.toLocaleString('en-US')}</b><span>Pages on the site</span></div>
+    <div class="card"><b>{accuracy}%</b><span>Businesses passing the accuracy checks</span></div>
+    <div class={'card' + (minutes >= 1800 ? ' warn' : '')}><b>{minutes.toLocaleString('en-US')} <small>/ 2,000</small></b><span>GitHub minutes this month{minutes >= 1800 ? ' (refreshes paused)' : ''}</span></div>
   </div>
+
+  <section class="panel">
+    <h2>Coverage</h2>
+    <p class="hint">Each box is a city Top 10. The number is how many businesses we compared. <span class="key live">Live</span> <span class="key ready">Ready, goes live at the next publish</span> <span class="key low">Needs more data</span> &nbsp;Minimum: {RULES.bigCity} in big cities, {RULES.smallCity} in small ones ({RULES.strongMin}+ if all 10 are {RULES.strongRating}★ with {RULES.strongReviews}+ reviews).</p>
+    <div class="tbl-wrap"><table class="cov">
+      <thead><tr><th>City</th>{SERVICES.map((s) => <th class="svc" title={s.title}>{s.title.replace(' Companies', '').replace(' Contractors', '')}</th>)}<th>Live</th><th>Businesses</th><th>Last scraped</th><th></th></tr></thead>
+      <tbody>{grid.map((r) => (
+        <tr>
+          <th scope="row">{r.name}, {r.abbr}<small>{r.tier}</small></th>
+          {r.cells.map((x) => <td class={'cell ' + x.state} title={`${x.svc}: ${x.found} compared, needs ${x.min}`}>{x.state === 'live' ? <a href={x.href}>{x.found}</a> : x.found}</td>)}
+          <td class="num"><b>{r.live}</b>/10</td>
+          <td class="num">{r.biz.toLocaleString('en-US')}</td>
+          <td class="num">{r.last || 'never'}</td>
+          <td><button type="button" class="mini-btn" data-deep={r.name} data-st={r.abbr}>Deep scrape</button></td>
+        </tr>))}</tbody>
+    </table></div>
+    <p class="msg" id="deep-msg" role="status"></p>
+    {hidden > 0 && <p class="hint" style="margin:10px 0 0">{hidden} other towns are in the data but hidden (not deep-scraped). To launch a new city, deep-scrape it and give it a tier in data/config/places.json.</p>}
+  </section>
+
+  <section class="panel">
+    <h2>Accuracy checks</h2>
+    <p class="hint">Run on every build. These businesses are kept out of the Top 10s automatically.</p>
+    <ul class="acc">
+      <li><b>{q.checked.toLocaleString('en-US')}</b><span>businesses checked</span></li>
+      <li><b>{q.wrongType}</b><span>wrong kind of business (storage units, supply stores, restoration...)</span></li>
+      <li><b>{q.far}</b><span>too far from the city (over {RULES.maxMiles} miles)</span></li>
+      <li><b>{q.merged}</b><span>same business listed twice (merged into one spot)</span></li>
+      <li><b>{q.few}</b><span>fewer than {RULES.minReviews} reviews (compared, but can't make a Top 10)</span></li>
+    </ul>
+  </section>
 
   <section class="panel">
     <h2>Scrape a city</h2>

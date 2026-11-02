@@ -31,6 +31,18 @@ wire('scrape', 'scrape-msg', 'scrape', (f) => ({ state: val(f, 'state'), city: v
 wire('publish', 'publish-msg', 'publish', (f) => ({ count: Number(val(f, 'count')) }));
 wire('scrapeall', 'scrapeall-msg', 'scrape-all', (f) => ({ services: val(f, 'services'), depth: Number(val(f, 'depth')), neighborhoods: chk(f, 'neighborhoods'), specialties: chk(f, 'specialties') }));
 
+// Deep scrape one city from the Coverage table (city + neighborhood ZIPs + specialties, deep scroll)
+document.addEventListener('click', async (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-deep]');
+  if (!b) return;
+  b.disabled = true;
+  try {
+    const j = await api('scrape', { state: b.dataset.st, city: b.dataset.deep, services: 'all', depth: 10, neighborhoods: true, specialties: true });
+    say('deep-msg', j.message + ' Takes about an hour; the table updates after the next site build.', true); setTimeout(loadRuns, 4000);
+  } catch (err) { say('deep-msg', (err as Error).message, false); }
+  finally { b.disabled = false; }
+});
+
 // ---------- recent jobs ----------
 let timer: number | undefined;
 async function loadRuns() {

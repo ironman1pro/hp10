@@ -1,0 +1,32 @@
+// GitHub Actions minutes used this month (private repo: 2,000 free minutes a month).
+// Each workflow adds its own minutes when it finishes: GitHub bills every job rounded up to a whole minute.
+// The scheduled refresh and scrape plan skip when the month is close to the limit (see once-a-day.mjs).
+// Plain JavaScript on purpose: runs without `npm ci`.
+//   node scripts/usage.mjs add    -> adds this run's job minutes to data/usage.json (needs GITHUB_TOKEN)
+import fs from 'node:fs';
+const FILE = 'data/usage.json';
+export const LIMIT = 2000, STOP_AT = 1800;
+export const month = () => new Date().toISOString().slice(0, 7);
+export const readUsage = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } };
+
+if (process.argv[2] === 'add') {
+  const { GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_JOB } = process.env;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?per_page=100`, {
+      headers: { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
+    });
+    const { jobs = [] } = await r.json();
+    const now = Date.now();
+    let min = 0;
+    for (const j of jobs) {
+      if (!j.started_at) continue;
+      // the job running this script is still in progress: count it up to now, plus a minute for the rest
+      const end = j.completed_at ? Date.parse(j.completed_at) : now + 60000;
+      min += Math.max(1, Math.ceil((end - Date.parse(j.started_at)) / 60000));
+    }
+    const u = readUsage();
+    u[month()] = (u[month()] || 0) + min;
+    fs.writeFileSync(FILE, JSON.stringify(u, null, 1) + '\n');
+    console.log(`GitHub minutes: +${min} this run (${GITHUB_JOB}), ${u[month()]} of ${LIMIT} this month`);
+  } catch (e) { console.log('Could not record GitHub minutes:', e.message); }
+}

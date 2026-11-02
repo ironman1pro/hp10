@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # to count this run's GitHub minutes (scripts/usage.mjs)
 
 concurrency:
   group: data-writes
@@ -103,7 +104,8 @@ jobs:
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
           if [ -z "${{ inputs.city }}" ]; then node scripts/once-a-day.mjs mark refresh; fi
-          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json data/last-run.json
+          GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
+          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json data/last-run.json data/usage.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Scrape ${{ steps.q.outputs.NAME }}"
           git pull --rebase

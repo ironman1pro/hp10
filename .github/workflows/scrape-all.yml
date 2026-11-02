@@ -29,6 +29,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # to count this run's GitHub minutes (scripts/usage.mjs)
 
 concurrency:
   group: data-writes
@@ -107,6 +108,7 @@ jobs:
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
+          GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           git add data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Scrape all cities $(date -u +%Y-%m-%d)"

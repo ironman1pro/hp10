@@ -88,7 +88,8 @@ function oneEach(sorted: Business[], city: City): Business[] {
 /** Candidates (after the checks) -> the Top 10 (only businesses with enough reviews). */
 function top10(sorted: Business[], city: City) {
   const all = oneEach(sorted, city);
-  return { found: all.length, items: all.filter((b) => b.reviews >= RULES.minReviews).slice(0, 10) };
+  return { found: all.length, items: all.filter((b) => b.reviews >= RULES.minReviews).slice(0, 10),
+    merged: sorted.length - all.length, few: all.filter((b) => b.reviews < RULES.minReviews).length };
 }
 /** All 10 on the list are strong (quality exception for 30-39 candidates). */
 const strong = (items: Business[]) => items.length >= 10 && items.every((b) => b.rating >= RULES.strongRating && b.reviews >= RULES.strongReviews);
@@ -117,7 +118,7 @@ function build() {
   const rankHistory = readJson<RankHistory>('data/rank-history.json', {}); // from scripts/rank-history.ts
 
   const businesses: Business[] = [];
-  const quality = { checked: 0, wrongType: 0, far: 0 };
+  const quality = { checked: 0, wrongType: 0, far: 0, merged: 0, few: 0 };
   for (const b0 of raw) {
     const o = overrides[b0.id];
     if (o?.hide) continue;
@@ -147,7 +148,8 @@ function build() {
     const areas: (Hood | null)[] = [null, ...city.neighborhoods];
     for (const svc of SERVICES) for (const hood of areas) {
       const key = hood ? `${st.slug}/${city.slug}/${hood.slug}/${svc.slug}` : `${st.slug}/${city.slug}/${svc.slug}`;
-      const { found, items } = top10((groups.get(key) || []).sort(byScore), city);
+      const { found, items, merged, few } = top10((groups.get(key) || []).sort(byScore), city);
+      if (!hood && city.tier) { quality.merged += merged; quality.few += few; }
       const checked = items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0]?.checked || '');
       lists.push({ key, kind: hood ? 'hood' : 'city', svc, state: st, city, hood, found, items, checked,
         published: SAMPLE_DATA ? checked || null : publish.lists[key] || null });
