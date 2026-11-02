@@ -739,27 +739,7 @@ a.fchip{text-decoration:none}
 .smap-city ul{margin:0;padding-left:18px;columns:2 240px;column-gap:24px}
 .smap-city li{margin:3px 0;break-inside:avoid}
 
-/* ---------- buttons v2: tactile Call, lighter secondary buttons ---------- */
-.call{display:inline-grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:1px;align-items:center;align-content:center;justify-content:center;
-  min-height:54px;padding:8px 18px 8px 9px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);
-  box-shadow:inset 0 -3px 0 rgba(20,33,43,.16),0 1px 2px rgba(20,33,43,.14);font:700 16px var(--font-body);text-decoration:none;white-space:nowrap;cursor:pointer;
-  transition:transform .12s ease,box-shadow .12s ease,filter .12s}
-.call>svg{grid-row:1 / span 2;width:36px;height:36px;padding:9px;border-radius:50%;background:rgba(20,33,43,.1)}
-.call>span{line-height:1.15;text-align:left}
-.call>small{grid-column:2;font:500 13.5px/1.15 var(--font-body);font-variant-numeric:tabular-nums;letter-spacing:.01em;opacity:.78;text-align:left}
-.call:hover{filter:brightness(1.03);box-shadow:inset 0 -3px 0 rgba(20,33,43,.16),0 4px 12px rgba(20,33,43,.16)}
-.call:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 rgba(20,33,43,.16),0 1px 2px rgba(20,33,43,.1)}
-.call:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.call{transition:none}.call:active{transform:none}}
-.btn{border:1px solid var(--line);border-radius:12px;font-weight:600;box-shadow:0 1px 2px rgba(20,33,43,.06);min-height:48px;transition:border-color .12s,background .12s}
-.btn:hover{border-color:var(--edge);background:var(--surface)}
-.r-actions .call{min-height:52px;padding:7px 14px 7px 8px}
-.r-actions .call small{display:inline}
-.r-actions .call>svg{width:34px;height:34px;padding:8px}
-.r-more{min-height:44px;font-size:15px;color:var(--ink)}
-@media (min-width:700px){.r-actions .call{min-height:56px}.r-more{min-height:42px}}
-.pro-card .call{min-height:60px;justify-content:center}
-.pro-card .call>span{font-size:17px}
-.call>span{align-self:end}
-.call>small{align-self:start}
-.call>span:only-of-type:last-child{grid-row:1 / span 2;align-self:center}
+/* ---------- Call button: bolder text ---------- */
+.call small{font:600 14px var(--font-data);opacity:1}
+.call>span{font-weight:800}
+.owner-line{margin:28px 0 0;font-size:14.5px;color:var(--muted)}

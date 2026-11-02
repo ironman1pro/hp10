@@ -453,7 +453,7 @@ export function pPro(b: Business): Page {
         (nearby.length ? `<section class="section"><h2>Other top ${esc(s.low)} nearby</h2><ul class="mini-list">${nearby.map(({ x, rank, mi }) =>
           `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}</ul></section>` : '') +
         (alsoIn.length ? `<section class="section"><h2>Also in ${esc(city.name)}</h2><ul class="chips">${alsoIn.map((x) => chip([...cSegs(city), x.slug], '10 best ' + x.low, x.slug)).join('')}</ul></section>` : '') +
-        ownerBox(b, s, main, segs) +
+        `<p class="owner-line">Is this your business? <a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
       '</div>' +
     '</div>' +
     crumbs(trail) + '</div>';
@@ -472,20 +472,6 @@ export function pPro(b: Business): Page {
     h1: b.name, index: true, lastmod: b.checked, image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };
-}
-
-/** "Is this your business?": the Top 10 badge (a backlink to the list) and links to fix or remove the listing. */
-function ownerBox(b: Business, s: Service, main: List, segs: string[]) {
-  const listUrl = abs(listSegs(main)), where = listWhere(main);
-  const code = `<a href="${listUrl}" target="_blank" rel="noopener" title="10 Best ${s.title} in ${where}"><img src="${SITE_URL}/badges/top10.svg" alt="Top 10 ${s.title} in ${where} on ${BRAND}" width="200" height="72"></a>`;
-  const q = (topic: string) => '/contact/?topic=' + topic + '&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs));
-  return '<section class="section"><div class="owner">' +
-    '<h2>Is this your business?</h2>' +
-    `<p>You're on our list of the 10 best ${esc(s.low)} in ${esc(where)}. Show it on your website: copy this badge code and paste it into your site.</p>` +
-    `<div class="badge-row"><img src="/badges/top10.svg" alt="" width="200" height="72"><button class="btn" type="button" data-copy="${esc(code)}">${svg('copy')}Copy badge code</button></div>` +
-    `<textarea readonly aria-label="Badge code" rows="3">${esc(code)}</textarea>` +
-    `<div class="row2"><a class="btn" href="${esc(q('fix'))}">Fix my listing</a><a class="btn" href="${esc(q('remove'))}">Remove my business</a></div>` +
-  '</div></section>';
 }
 
 // =============================================================== ALL PAGES
