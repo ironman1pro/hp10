@@ -5,6 +5,7 @@ import { onRequestPost as __api_admin_override_ts_onRequestPost } from "/home/us
 import { onRequestPost as __api_admin_publish_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/publish.ts"
 import { onRequestGet as __api_admin_runs_ts_onRequestGet } from "/home/user/housepros10/functions/api/admin/runs.ts"
 import { onRequestPost as __api_admin_scrape_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/scrape.ts"
+import { onRequestPost as __api_admin_scrape_all_ts_onRequestPost } from "/home/user/housepros10/functions/api/admin/scrape-all.ts"
 import { onRequest as __api_admin_logout_ts_onRequest } from "/home/user/housepros10/functions/api/admin/logout.ts"
 import { onRequest as __api_admin__middleware_ts_onRequest } from "/home/user/housepros10/functions/api/admin/_middleware.ts"
 import { onRequest as __admin__middleware_ts_onRequest } from "/home/user/housepros10/functions/admin/_middleware.ts"
@@ -58,6 +59,13 @@ export const routes = [
       method: "POST",
       middlewares: [],
       modules: [__api_admin_scrape_ts_onRequestPost],
+    },
+  {
+      routePath: "/api/admin/scrape-all",
+      mountPath: "/api/admin",
+      method: "POST",
+      middlewares: [],
+      modules: [__api_admin_scrape_all_ts_onRequestPost],
     },
   {
       routePath: "/api/admin/logout",

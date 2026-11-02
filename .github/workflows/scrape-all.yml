@@ -1,0 +1,108 @@
+# Runs on GitHub Actions. Also startable from the site admin page (/admin/).
+# Scrapes every city in data/config/places.json (5 at a time), then imports everything once
+# and publishes every city list that has 10+ businesses right away.
+name: Scrape all cities
+
+on:
+  workflow_dispatch:
+    inputs:
+      services:
+        description: 'Services: "all", or slugs like plumbers,hvac'
+        required: false
+        default: 'all'
+      neighborhoods:
+        description: 'Also search each neighborhood ZIP (much longer; for neighborhood lists)'
+        type: boolean
+        default: false
+      depth:
+        description: 'How far to scroll each Google Maps search (more = more businesses, slower)'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cities: ${{ steps.c.outputs.cities }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          echo "cities=$(node -e 'const p=require("./data/config/places.json");console.log(JSON.stringify(p.states.flatMap(s=>s.cities.map(c=>({state:s.abbr,city:c.name,name:s.slug+"-"+c.slug})))))')" >> "$GITHUB_OUTPUT"
+
+  scrape:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.cities) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Build the search list
+        run: npx tsx scripts/queries.ts --state "${{ matrix.state }}" --city "${{ matrix.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == true && 'yes' || 'no' }}"
+      - name: Scrape Google Maps (gosom/google-maps-scraper)
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/queries.txt:/queries.txt:ro" -v "$PWD/out:/out" gosom/google-maps-scraper \
+            -input /queries.txt -results /out/results.json -json -depth "${{ inputs.depth || '5' }}" -c 4 -exit-on-inactivity 3m
+      - name: Keep only the fields we use
+        run: npx tsx scripts/ingest.ts out/results.json "${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ matrix.name }}
+          path: data/raw/*-${{ matrix.name }}.jsonl
+          retention-days: 3
+
+  finalize:
+    needs: scrape
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw-*
+          path: incoming
+          merge-multiple: true
+      - name: Import, rank and publish city lists
+        run: |
+          ls incoming || true
+          cp incoming/*.jsonl data/raw/ 2>/dev/null || echo "No new files"
+          npm run import
+          npm run publish-lists -- --count 0
+          npm run url-history
+          npm run rank-history
+          npm run report
+      - name: Commit
+        run: |
+          git config user.name "homepros10-bot"
+          git config user.email "homepros10-bot@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Scrape all cities $(date -u +%Y-%m-%d)"
+          git pull --rebase
+          git push
+      - name: Tell Bing about the new pages
+        run: |
+          sleep 300
+          npx tsx scripts/indexnow.ts

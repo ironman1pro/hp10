@@ -29,6 +29,7 @@ const chk = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLI
 
 wire('scrape', 'scrape-msg', 'scrape', (f) => ({ state: val(f, 'state'), city: val(f, 'city'), services: val(f, 'services'), depth: Number(val(f, 'depth')), neighborhoods: chk(f, 'neighborhoods') }));
 wire('publish', 'publish-msg', 'publish', (f) => ({ count: Number(val(f, 'count')) }));
+wire('scrapeall', 'scrapeall-msg', 'scrape-all', (f) => ({ services: val(f, 'services'), depth: Number(val(f, 'depth')), neighborhoods: chk(f, 'neighborhoods') }));
 
 // ---------- recent jobs ----------
 let timer: number | undefined;

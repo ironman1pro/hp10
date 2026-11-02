@@ -79,6 +79,7 @@ jobs:
         run: |
           npx tsx scripts/ingest.ts out/results.json "${{ steps.q.outputs.NAME }}"
           npm run import
+          npm run publish-lists -- --count 0
           npm run report
           npm run url-history
           npm run rank-history
@@ -87,7 +88,7 @@ jobs:
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
-          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json
+          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Scrape ${{ steps.q.outputs.NAME }}"
           git pull --rebase

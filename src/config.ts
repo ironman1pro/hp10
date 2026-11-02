@@ -36,7 +36,10 @@ export const INDEXABLE = !SAMPLE_DATA && ALLOW_INDEXING;
 /** Show up to 5 Google Maps photos on business pages. A single business can be excluded in the admin (Fix a business → Hide photos). */
 export const GOOGLE_PHOTOS = true;
 
-/** How many list pages the daily job publishes. */
+/** City lists (e.g. Plumbers in Austin) go live as soon as they have 10 businesses, without waiting in the queue. */
+export const CITY_LISTS_RIGHT_AWAY = true;
+
+/** How many list pages the daily job publishes (expansion: neighborhood lists). */
 export const LISTS_PER_DAY = 10;
 
 /** IndexNow key (tells Bing and others about new pages instantly). The matching file is public/<key>.txt. */

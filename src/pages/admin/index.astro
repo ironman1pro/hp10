@@ -104,6 +104,20 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
   </section>
 
   <section class="panel">
+    <h2>Scrape all cities</h2>
+    <p class="hint">Scrapes every city in the list (5 at a time), then publishes every city list with 10+ businesses right away. About 1–2 hours.</p>
+    <form id="scrapeall" class="grid">
+      <label class="f">Services
+        <select name="services"><option value="all">All 10 services</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
+      <label class="f">Depth (1–20)
+        <input name="depth" type="number" min="1" max="20" value="5"></label>
+      <label class="chk"><input name="neighborhoods" type="checkbox"> Also search neighborhood ZIPs (much longer)</label>
+      <button class="primary" type="submit">Scrape all cities</button>
+    </form>
+    <p class="msg" id="scrapeall-msg" role="status"></p>
+  </section>
+
+  <section class="panel">
     <h2>Publish now</h2>
     <p class="hint">The site publishes {LISTS_PER_DAY} list pages every day by itself. Use this to publish a batch right away.</p>
     <form id="publish" class="grid">

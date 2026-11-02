@@ -248,6 +248,25 @@ var onRequestPost4 = /* @__PURE__ */ __name2(async ({ request, env }) => {
     return fail(e);
   }
 }, "onRequestPost");
+var onRequestPost5 = /* @__PURE__ */ __name2(async ({ request, env }) => {
+  try {
+    const b = await request.json().catch(() => ({}));
+    const services = String(b.services || "all").trim().toLowerCase();
+    const depth = Math.round(Number(b.depth || 5));
+    if (!/^(all|[a-z-]+(,[a-z-]+)*)$/.test(services))
+      return json({ error: 'Services must be "all" or slugs like plumbers,hvac.' }, 400);
+    if (!(depth >= 1 && depth <= 20))
+      return json({ error: "Depth must be between 1 and 20." }, 400);
+    const g = gh(env);
+    await g.call("/actions/workflows/scrape-all.yml/dispatches", {
+      method: "POST",
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? "true" : "false", depth: String(depth) } })
+    });
+    return json({ ok: true, message: "Scraping every city started. It runs 5 cities at a time and publishes all city lists when done (about 1\u20132 hours)." });
+  } catch (e) {
+    return fail(e);
+  }
+}, "onRequestPost");
 var onRequest = /* @__PURE__ */ __name2(() => new Response(null, { status: 303, headers: { Location: "/admin/", "Set-Cookie": clearCookie, "Cache-Control": "no-store" } }), "onRequest");
 var onRequest2 = /* @__PURE__ */ __name2(async (ctx) => {
   const url = new URL(ctx.request.url);
@@ -323,6 +342,13 @@ var routes = [
     method: "POST",
     middlewares: [],
     modules: [onRequestPost4]
+  },
+  {
+    routePath: "/api/admin/scrape-all",
+    mountPath: "/api/admin",
+    method: "POST",
+    middlewares: [],
+    modules: [onRequestPost5]
   },
   {
     routePath: "/api/admin/logout",

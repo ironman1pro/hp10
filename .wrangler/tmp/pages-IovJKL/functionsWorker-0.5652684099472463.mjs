@@ -1,7 +1,7 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-// ../.wrangler/tmp/bundle-OW0BgJ/strip-cf-connecting-ip-header.js
+// ../.wrangler/tmp/bundle-IZUTXi/strip-cf-connecting-ip-header.js
 function stripCfConnectingIPHeader(input, init) {
   const request = new Request(input, init);
   request.headers.delete("CF-Connecting-IP");
@@ -238,6 +238,27 @@ var onRequestPost4 = /* @__PURE__ */ __name(async ({ request, env }) => {
   }
 }, "onRequestPost");
 
+// api/admin/scrape-all.ts
+var onRequestPost5 = /* @__PURE__ */ __name(async ({ request, env }) => {
+  try {
+    const b = await request.json().catch(() => ({}));
+    const services = String(b.services || "all").trim().toLowerCase();
+    const depth = Math.round(Number(b.depth || 5));
+    if (!/^(all|[a-z-]+(,[a-z-]+)*)$/.test(services))
+      return json({ error: 'Services must be "all" or slugs like plumbers,hvac.' }, 400);
+    if (!(depth >= 1 && depth <= 20))
+      return json({ error: "Depth must be between 1 and 20." }, 400);
+    const g = gh(env);
+    await g.call("/actions/workflows/scrape-all.yml/dispatches", {
+      method: "POST",
+      body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { services, neighborhoods: b.neighborhoods === true ? "true" : "false", depth: String(depth) } })
+    });
+    return json({ ok: true, message: "Scraping every city started. It runs 5 cities at a time and publishes all city lists when done (about 1\u20132 hours)." });
+  } catch (e) {
+    return fail(e);
+  }
+}, "onRequestPost");
+
 // api/admin/logout.ts
 var onRequest = /* @__PURE__ */ __name(() => new Response(null, { status: 303, headers: { Location: "/admin/", "Set-Cookie": clearCookie, "Cache-Control": "no-store" } }), "onRequest");
 
@@ -320,6 +341,13 @@ var routes = [
     method: "POST",
     middlewares: [],
     modules: [onRequestPost4]
+  },
+  {
+    routePath: "/api/admin/scrape-all",
+    mountPath: "/api/admin",
+    method: "POST",
+    middlewares: [],
+    modules: [onRequestPost5]
   },
   {
     routePath: "/api/admin/logout",
@@ -831,7 +859,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// ../.wrangler/tmp/bundle-OW0BgJ/middleware-insertion-facade.js
+// ../.wrangler/tmp/bundle-IZUTXi/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -863,7 +891,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// ../.wrangler/tmp/bundle-OW0BgJ/middleware-loader.entry.ts
+// ../.wrangler/tmp/bundle-IZUTXi/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;
