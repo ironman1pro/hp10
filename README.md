@@ -112,6 +112,17 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
 - **Bing Webmaster Tools:** import from Search Console (one click). Bing powers ChatGPT search.
 - Get a few real links to the site, for example social profiles and local business directories.
 
+## Indexing plan (agreed, to build after launch)
+
+- **Bing:** IndexNow sends every new page after each publish (already built; on when indexing is on).
+- **Google:** no per-page submit (the Indexing API is only for job and live-event pages, so we don't use it).
+  Instead, after every publish, resubmit the sitemap through the Search Console API.
+- **Every day:** URL Inspection API checks which pages Google has indexed (2,000 checks/day); pull clicks
+  and positions from Google and Bing.
+- **Admin dashboard:** per city, pages live vs. indexed, top searches, clicks, average position.
+- **Setup (once):** a Google Cloud service account added as a user in Search Console, and a Bing Webmaster
+  API key. Both stored as GitHub secrets.
+
 ## Useful commands
 
 | Command | What it does |
