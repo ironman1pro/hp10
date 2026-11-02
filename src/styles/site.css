@@ -916,3 +916,9 @@ a.fchip{text-decoration:none}
 .hero-badge svg{width:17px;height:17px;color:var(--good)}
 .hero-badge b{font-weight:800}
 @media (min-width:820px){.hero-badge{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:var(--on-hero);backdrop-filter:blur(6px)}.hero-badge svg{color:var(--accent)}}
+/* Phones: headline and search first, photo after the trust line */
+@media (max-width:819px){
+  .home .hero{display:flex;flex-direction:column}
+  .home .hero-in{order:1;padding-top:4px}
+  .home .hero-img{order:2;margin-top:20px}
+}
