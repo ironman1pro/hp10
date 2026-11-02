@@ -24,8 +24,9 @@ const seo = {
     <p class="lead">If your business is on one of our lists, add this free badge to your website. It links to your list, so customers can see where you rank.</p>
     {ex && (
       <div class="bp-show">
-        <img src={`${exSrc}/dark.svg`} width="280" height="100" alt="Example Top 10 badge, dark">
-        <img src={`${exSrc}/light.svg`} width="280" height="100" alt="Example Top 10 badge, light">
+        <img src={`${exSrc}/dark.svg`} width="300" height="104" alt="Example Top 10 badge, dark">
+        <img src={`${exSrc}/light.svg`} width="300" height="104" alt="Example Top 10 badge, light">
+        <img src={`${exSrc}/seal.svg`} width="140" height="140" alt="Example Top 10 badge, round seal">
       </div>
     )}
   </header>
@@ -41,8 +42,9 @@ const seo = {
     <h2>2. Pick a style and copy the code</h2>
     <p class="bp-for" id="bp-for"></p>
     <div class="bp-styles" role="radiogroup" aria-label="Badge style">
-      <label class="bp-style"><input type="radio" name="bp-theme" value="dark" checked><img id="bp-dark" width="280" height="100" alt="Dark badge"><span>Dark</span></label>
-      <label class="bp-style"><input type="radio" name="bp-theme" value="light"><img id="bp-light" width="280" height="100" alt="Light badge"><span>Light</span></label>
+      <label class="bp-style"><input type="radio" name="bp-theme" value="dark" checked><img id="bp-dark" width="300" height="104" alt="Dark badge"><span>Dark</span></label>
+      <label class="bp-style"><input type="radio" name="bp-theme" value="light"><img id="bp-light" width="300" height="104" alt="Light badge"><span>Light</span></label>
+      <label class="bp-style"><input type="radio" name="bp-theme" value="seal"><img id="bp-seal" width="140" height="140" alt="Round seal badge"><span>Seal</span></label>
     </div>
     <textarea id="bp-code" readonly rows="4" aria-label="Badge code"></textarea>
     <p><button class="call" type="button" id="bp-copy"><Fragment set:html={svg('copy')} /><span>Copy badge code</span></button></p>
@@ -68,13 +70,15 @@ const seo = {
     if (!cur) return;
     var listUrl = SITE + '/' + cur[3] + '/', img = SITE + '/badges/' + cur[3] + '/' + theme() + '.svg';
     var alt = 'Top 10 ' + cur[4] + ' in ' + cur[2] + ' on ' + BRAND;
-    code.value = '<a href="' + listUrl + '" target="_blank" rel="noopener" title="' + esc(alt) + '"><img src="' + img + '" alt="' + esc(alt) + '" width="280" height="100"></a>';
+    var size = theme() === 'seal' ? [160, 160] : [300, 104];
+    code.value = '<a href="' + listUrl + '" target="_blank" rel="noopener" title="' + esc(alt) + '"><img src="' + img + '" alt="' + esc(alt) + '" width="' + size[0] + '" height="' + size[1] + '"></a>';
   }
   function pick(slug) {
     cur = rows.find(function (r) { return r[0] === slug; }); if (!cur) return;
     document.getElementById('bp-for').innerHTML = '<b>' + esc(cur[1]) + '</b> is #' + cur[5] + ' of the 10 best ' + esc(cur[4].toLowerCase()) + ' in ' + esc(cur[2]) + '.';
     document.getElementById('bp-dark').src = '/badges/' + cur[3] + '/dark.svg';
     document.getElementById('bp-light').src = '/badges/' + cur[3] + '/light.svg';
+    document.getElementById('bp-seal').src = '/badges/' + cur[3] + '/seal.svg';
     get.hidden = false; draw(); get.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   q.addEventListener('focus', load, { once: true });
