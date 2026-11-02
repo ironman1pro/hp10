@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SAMPLE_DATA, GOOGLE_PHOTOS } from '../config';
-import { SERVICES, SERVICE, type Service } from '../data/services';
+import { SERVICES, SERVICE, serviceForCategory, type Service } from '../data/services';
 import { STATES, STATE, type State, type City, type Hood } from './places';
 import type { Week } from './hours';
 
@@ -48,7 +48,16 @@ export interface List {
 }
 
 export const score = (b: { rating: number; reviews: number }) => (b.rating * b.reviews + 4.3 * 60) / (b.reviews + 60);
-const byScore = (a: Business, b: Business) => score(b) - score(a) || b.reviews - a.reviews || a.name.localeCompare(b.name);
+
+/** Specialist rule: each other trade a business lists on Google (another of our 10 services) lowers its score a little. */
+export const TRADE_PENALTY = 0.03, TRADE_PENALTY_MAX = 0.09;
+/** Other services this business also offers, from its Google categories (e.g. a plumber that also lists HVAC). */
+export const otherTrades = (b: { service: string; categories: string[] }) =>
+  [...new Set(b.categories.map(serviceForCategory).filter((s): s is string => !!s && s !== b.service))];
+export const tradePenalty = (b: { service: string; categories: string[] }) => Math.min(TRADE_PENALTY_MAX, TRADE_PENALTY * otherTrades(b).length);
+/** The score lists are ranked by. */
+export const rankScore = (b: Business) => score(b) - tradePenalty(b);
+const byScore = (a: Business, b: Business) => rankScore(b) - rankScore(a) || b.reviews - a.reviews || a.name.localeCompare(b.name);
 
 const ROOT = process.cwd();
 const readJson = <T>(p: string, fallback: T): T => {

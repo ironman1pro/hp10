@@ -75,7 +75,7 @@ const hhmm = (min: number) => {
   return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
 };
 const daySig = (d: number[][]) => d.map((s) => s.join('-')).join(',');
-const slotText = (d: number[][]) => d.map(([o, c]) => clock(o) + ' – ' + clock(c)).join(', ');
+const slotText = (d: number[][]) => d.map(([o, c]) => (o === 0 && c >= 1440 ? 'open 24 hours' : clock(o) + ' – ' + clock(c))).join(', ');
 
 /** Groups of consecutive days (Mon..Sun order) with the same hours. */
 function groups(w: Week) {
@@ -126,7 +126,7 @@ export function openState(w: Week | null, tz: string, now = new Date()): { cls: 
     const prev = w[(day + 6) % 7];
     for (const [o, c] of prev) if (c > 1440 && t < c - 1440) return { cls: 'open', txt: 'Open now · until ' + clock(c) };
     for (const [o, c] of w[day]) {
-      if (t >= o && t < c) return { cls: 'open', txt: 'Open now · until ' + clock(c) };
+      if (t >= o && t < c) return { cls: 'open', txt: o === 0 && c >= 1440 ? 'Open 24 hours today' : 'Open now · until ' + clock(c) };
     }
     const later = w[day].find(([o]) => o > t);
     if (later) return { cls: 'closed', txt: 'Closed · opens ' + clock(later[0]) + ' today' };

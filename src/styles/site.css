@@ -566,6 +566,7 @@ h1.title{font-size:clamp(1.9rem,4.6vw,2.9rem)}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
 .tag svg{width:13px;height:13px}
 .tag-hot{background:var(--accent-soft);color:var(--ink)}
+.tag-spec{background:var(--good-bg);color:var(--good)}
 .r-actions{grid-area:act;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 .r-actions .call{min-height:50px;padding-inline:12px}
 .r-actions .call small{display:none}

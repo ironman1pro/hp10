@@ -4,7 +4,7 @@ import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
 import { STATES, type State, type City, type Hood } from './places';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
-  liveCitiesForService, latest, type Business, type List,
+  liveCitiesForService, latest, otherTrades, type Business, type List,
 } from './model';
 import { svg } from './icons';
 import { esc, cap, fmt, andList, hash, monthYear, longDate, telHref } from './format';
@@ -235,6 +235,14 @@ function listStats(items: Business[]) {
   return { avg, total, n24, weekend, most };
 }
 
+/** "Plumbing specialist", or "Also does: HVAC, Electrical" for multi-trade businesses. */
+function tradeTag(b: Business, svc: Service) {
+  const other = otherTrades(b).map((s) => SERVICE[s].trade);
+  return other.length
+    ? `<span class="tag" title="Lists other trades on Google, so it ranks a little lower than a specialist with the same reviews">Also does: ${esc(andList(other))}</span>`
+    : `<span class="tag tag-spec">${svg('check')}${esc(svc.trade)} specialist</span>`;
+}
+
 function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean) {
   const hood = b.hood ? STATES.find((x) => x.slug === b.st)!.cityBy[b.city].hoodBy[b.hood] : null;
   const url = href(pSegs(b));
@@ -251,6 +259,7 @@ function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Serv
       '<div class="r-tags">' +
         `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${tz}">${esc(hoursLines(b.hours)[0])}</span>` +
         (mostReviewed ? '<span class="tag tag-hot">Most reviewed</span>' : '') +
+        tradeTag(b, svc) +
         (where ? `<span class="tag">${svg('pin')}${esc(where)}</span>` : '') +
       '</div>' +
     '</div>' +
@@ -279,7 +288,7 @@ export function pList(l: List): Page {
       ? [`Which ${s.low} in ${short} are open 24 hours?`, n24 ? `${andList(S.n24.map((b) => b.name))} ${n24 === 1 ? 'is' : 'are'} open 24 hours, 7 days a week.` : 'None of these 10 are open 24 hours. Check each listing for its hours.']
       : [`Which ${s.low} in ${short} are open on weekends?`, nw === 10 ? 'All 10 are open on Saturday or Sunday.' : nw ? `${andList(S.weekend.map((b) => b.name))} ${nw === 1 ? 'is' : 'are'} open on Saturday or Sunday.` : 'None of these 10 list weekend hours. Call to ask.'],
     [`Which ${s.one} in ${short} has the most reviews?`, `${S.most.name} has the most, with ${fmt(S.most.reviews)} Google reviews and a ${S.most.rating.toFixed(1)} rating.`],
-    ['How is this list ranked?', `We rank by Google star rating weighted by review count, so a 4.9 with 400 reviews beats a 5.0 with 8. Details were last checked ${longDate(checked)}.`],
+    ['How is this list ranked?', `We rank by Google star rating weighted by review count, so a 4.9 with 400 reviews beats a 5.0 with 8. ${s.trade} specialists get a small edge over companies that also list other trades. Details were last checked ${longDate(checked)}.`],
   ];
   const table = '<details class="fold"><summary>Compare all 10 side by side</summary><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Business</th><th>Rating</th><th>Reviews</th>' + (s.emerg ? '<th>24/7</th>' : '<th>Weekends</th>') + '</tr></thead><tbody>' +
     items.map((b, i) => `<tr><td class="num">${i + 1}</td><td><a href="${href(pSegs(b))}">${esc(b.name)}</a></td><td class="num">${b.rating.toFixed(1)}</td><td class="num">${fmt(b.reviews)}</td><td>${(s.emerg ? is247(b.hours) : opensWeekend(b.hours)) ? 'Yes' : 'No'}</td></tr>`).join('') +
@@ -385,6 +394,7 @@ export function pPro(b: Business): Page {
       `<header class="biz pro-head"><p class="pro-kicker">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(s.low)} in ${esc(topRank.list.hood ? topRank.list.hood.name : city.name)}</span></p>` +
         `<h1>${esc(b.name)}</h1>` +
         `<div class="meta">${stars(b.rating)}<b>${rt}</b><span>(${rv} Google reviews)</span><span>${esc(cap(s.one))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
+        `<div class="r-tags">${tradeTag(b, s)}</div>` +
       '</header>' +
       card +
       `<div class="pro-media">${media}</div>` +

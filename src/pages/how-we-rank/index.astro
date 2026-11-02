@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, SITE_URL } from '../../config';
 import { crumbs } from '../../lib/render';
-import { model, score, latest } from '../../lib/model';
+import { model, score, rankScore, latest, TRADE_PENALTY, TRADE_PENALTY_MAX } from '../../lib/model';
 import { svg } from '../../lib/icons';
 import { longDate } from '../../lib/format';
 
@@ -22,6 +22,7 @@ const faq: [string, string][] = [
   ['How is the score calculated?', 'Score = (rating × reviews + 4.3 × 60) ÷ (reviews + 60). Businesses with few reviews are pulled toward an average of 4.3 stars; the more reviews a business has, the more its own rating counts.'],
   ['Why does a 4.9 beat a 5.0?', 'A 5.0 from 8 reviews could change with the next review. A 4.9 from 400 reviews is proven by many customers, so it scores higher.'],
   ['Which businesses can be listed?', 'Businesses with an address in that city (or neighborhood), a phone number and at least one Google review. Closed businesses are left out. A list only appears once at least 10 businesses qualify.'],
+  ['Why do specialists rank a little higher?', `People looking for a plumber usually want a plumbing company, not a company that does everything. So each other trade a business lists on Google (for example HVAC or electrical work) lowers its score by ${TRADE_PENALTY}, up to ${TRADE_PENALTY_MAX} in total. Related work like drain cleaning counts as the same trade.`],
   ['How often are lists updated?', 'Ratings, review counts, phone numbers and hours are re-checked regularly. Every list shows the date it was last checked.'],
 ];
 const seo = {
@@ -37,6 +38,7 @@ const steps = [
   ['search', 'Find', 'We search Google Maps for each service in each city and neighborhood we cover.'],
   ['check', 'Check', 'We keep businesses with an address in the area, a phone number and real reviews. Closed ones are left out.'],
   ['star', 'Score', 'Every business gets one score from its star rating and number of reviews.'],
+  ['check', 'Favor specialists', `Companies that also list other trades lose a little: ${TRADE_PENALTY} per extra trade, at most ${TRADE_PENALTY_MAX}.`],
   ['ten', 'Publish', 'The 10 highest scores make the list. A list only goes live once 10 businesses qualify.'],
   ['refresh', 'Re-check', 'Lists are re-checked regularly, and each one shows the date it was last checked.'],
 ];
@@ -58,7 +60,7 @@ const steps = [
         <span class="rk-den"><i>reviews</i> + 60</span>
       </span>
     </div>
-    <p>In plain words: a business with only a few reviews starts near an average of <b>4.3 stars</b>. The more reviews it has, the more its own rating counts. Highest score wins.</p>
+    <p>In plain words: a business with only a few reviews starts near an average of <b>4.3 stars</b>. The more reviews it has, the more its own rating counts. Specialists get a small edge: <b>−{TRADE_PENALTY}</b> for each other trade a business lists, up to −{TRADE_PENALTY_MAX}. Highest score wins.</p>
   </section>
 
   <section class="rk-sec" aria-labelledby="c-h">
@@ -93,7 +95,7 @@ const steps = [
         <p>Score</p>
         <p class="rk-big" id="rk-s">4.63</p>
         <div class="rk-bar"><i id="rk-bar" style="width:75%"></i></div>
-        {exTop && <p class="rk-cmp" id="rk-cmp" aria-live="polite" data-top={score(exTop).toFixed(4)} data-name={exTop.name} data-where={exWhere}></p>}
+        {exTop && <p class="rk-cmp" id="rk-cmp" aria-live="polite" data-top={rankScore(exTop).toFixed(4)} data-name={exTop.name} data-where={exWhere}></p>}
       </div>
     </div>
   </section>
@@ -111,7 +113,7 @@ const steps = [
     <section class="rk-sec" aria-labelledby="l-h">
       <h2 id="l-h">See it on a real list</h2>
       <a class="rk-livecard" href={`/${ex.key}/`}>
-        <span class="rk-lc-txt"><small>{exWhere}</small><b>10 Best {ex.svc.title}</b><span>#1 today: {exTop.name}, {exTop.rating.toFixed(1)} ★ from {exTop.reviews.toLocaleString('en-US')} reviews (score {score(exTop).toFixed(2)})</span></span>
+        <span class="rk-lc-txt"><small>{exWhere}</small><b>10 Best {ex.svc.title}</b><span>#1 today: {exTop.name}, {exTop.rating.toFixed(1)} ★ from {exTop.reviews.toLocaleString('en-US')} reviews (score {rankScore(exTop).toFixed(2)})</span></span>
         <span class="rk-go" set:html={svg('arrow')}></span>
       </a>
     </section>
