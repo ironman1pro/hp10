@@ -40,6 +40,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14212B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script is:inline>try{var t=localStorage.getItem('hp10-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 {seo.segs.length === 0 && GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION}>}
 {seo.segs.length === 0 && BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION}>}
 {seo.lastmod && <meta property="article:modified_time" content={seo.lastmod}>}
@@ -54,6 +55,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
   <a class="logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
   <div class="head-right">
     <a class="head-saved" href="/saved/" id="head-saved" hidden aria-label="Saved pros"><Fragment set:html={svg('heart')} /><span>Saved</span><b id="saved-n">0</b></a>
+    <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch to dark mode"><Fragment set:html={svg('moon', 'i-moon')} /><Fragment set:html={svg('sun', 'i-sun')} /></button>
     {seo.segs.length === 0 && <a class="head-link" href="/how-we-rank/">How we rank</a>}
     {seo.segs.length > 0 && seo.segs[0] !== 'saved' && <button class="find-btn" type="button" data-sheet="place" id="head-find"><Fragment set:html={svg('search')} />{seo.ctx.place ? 'Change area' : 'Pick your area'}</button>}
   </div>

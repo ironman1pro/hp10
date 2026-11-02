@@ -98,5 +98,18 @@ function render() {
   app.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((im) => im.addEventListener('error', () => { im.src = im.dataset.fallback!; im.removeAttribute('data-fallback'); }, { once: true }));
 }
 
+
+// ---------- light / dark switch (remembers the choice in this browser) ----------
+const themeBtn = document.getElementById('theme-btn');
+const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const labelTheme = () => themeBtn?.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+themeBtn?.addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('hp10-theme', next); } catch { /* private mode */ }
+  labelTheme();
+});
+labelTheme();
+
 refresh();
 sync();

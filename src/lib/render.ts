@@ -302,7 +302,7 @@ function saveBtn(b: Business, svc: Service, cls: string, label = '') {
     t: other.length ? 'Also does: ' + andList(other) : svc.trade + ' specialist',
     i: b.gphotos?.length && !b.photo ? gsize(b.gphotos[0], 320, 240) : b.photo || svc.photo.replace('.webp', '-480w.webp'),
     f: svc.photo.replace('.webp', '-480w.webp') };
-  return `<button type="button" class="${cls}" data-save='${esc(JSON.stringify(data))}' aria-pressed="false" aria-label="Save ${esc(b.name)}">${svg('heart')}${label ? `<span>${label}</span>` : ''}</button>`;
+  return `<button type="button" class="${cls}" data-save="${esc(JSON.stringify(data))}" aria-pressed="false" aria-label="Save ${esc(b.name)}">${svg('heart')}${label ? `<span>${label}</span>` : ''}</button>`;
 }
 
 function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean, chg?: { label: string; cls: string }) {

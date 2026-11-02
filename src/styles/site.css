@@ -857,6 +857,7 @@ a.fchip{text-decoration:none}
 .city-page .sc-top{background:color-mix(in srgb,var(--accent-city) 7%,var(--soft))}
 @media (max-width:640px){.svc-card .pic .photo-slot{aspect-ratio:21/9}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .city-page .sc-go{color:color-mix(in srgb,var(--accent-city) 45%,#fff)}}
+:root[data-theme="dark"] .city-page .sc-go{color:color-mix(in srgb,var(--accent-city) 45%,#fff)}
 /* footer: quiet links everywhere, underline only on hover */
 .site-foot .foot-list{margin:0 0 4px}
 .site-foot .foot-list a,.site-foot .foot-places a{color:var(--foot-fg);text-decoration:none}
@@ -881,3 +882,14 @@ a.fchip{text-decoration:none}
 .saved-empty p{margin:0;color:var(--muted);max-width:44ch}
 .saved-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .saved-tools p{margin:0;color:var(--muted)}
+
+/* Light / dark switch: shows the moon in light mode, the sun in dark mode */
+.theme-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.theme-btn:hover{border-color:var(--edge)}
+.theme-btn:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .i-sun{display:none}
+:root[data-theme="dark"] .theme-btn .i-sun{display:block}
+:root[data-theme="dark"] .theme-btn .i-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme-btn .i-sun{display:block}:root:not([data-theme="light"]) .theme-btn .i-moon{display:none}}
+@media (max-width:480px){.head-saved span{display:none}.head-saved{padding-inline:6px}.head{gap:6px}.head-right{gap:4px}.find-btn{white-space:nowrap;padding:8px 10px;gap:6px;font-size:14px}.theme-btn{width:40px;height:40px}}
