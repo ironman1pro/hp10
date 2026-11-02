@@ -4312,6 +4312,26 @@
      "lng": -82.471,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "athens",
+     "name": "Athens",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.966,
+     "lng": -83.374,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "brunswick",
+     "name": "Brunswick",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 31.207,
+     "lng": -81.5,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   }
