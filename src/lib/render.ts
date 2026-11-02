@@ -138,12 +138,35 @@ export function pHome(): Page {
   } };
 }
 
+// =============================================================== PLACE ACCENTS
+// Each state has its own color; each city a slightly shifted shade (stable per city). Dark enough for white text.
+const STATE_HUE: Record<string, [number, number, number]> = { tx: [20, 78, 33], fl: [190, 80, 28], az: [12, 62, 36], nc: [222, 62, 32], ga: [335, 50, 33] };
+function accent(st: State, city?: City) {
+  const [h0, sat, l0] = STATE_HUE[st.slug] || [205, 40, 26];
+  const shift = city ? (hash(city.slug) % 17) - 8 : 0;
+  const h = (h0 + shift + 360) % 360;
+  return `--c1:hsl(${h} ${sat}% ${l0}%);--c2:hsl(${(h + 18) % 360} ${Math.min(90, sat + 6)}% ${l0 + 9}%);--accent-city:hsl(${h} ${sat}% ${Math.max(28, l0)}%)`;
+}
+// A simple skyline silhouette for the hero background
+const SKYLINE = '<svg class="ph-sky" viewBox="0 0 600 140" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path fill="currentColor" d="M0 140V96h22V70h18v26h14V58h26v38h12V40h10V24h6v16h10v56h16V78h22v18h10V52h30v44h12V64h16v32h18V30h8V14h4v16h8v66h14V86h20V60h14V40h22v56h12V74h26v22h16V48h12V30h16v18h12v48h18V82h20v14h14V58h28v38h12V70h16v26h22V44h10V28h6v16h10v52h14V88h20v52z"/></svg>';
+function placeHero(o: { style: string; eyebrow: string; h1: string; lead: string; stats: string[] }) {
+  return `<header class="place-hero" style="${o.style}">` +
+    '<div class="ph-dots" aria-hidden="true"></div>' + SKYLINE +
+    `<p class="ph-eyebrow">${svg('pin')}${esc(o.eyebrow)}</p>` +
+    `<h1 class="title">${esc(o.h1)}</h1>` +
+    `<p class="ph-lead">${esc(o.lead)}</p>` +
+    (o.stats.length ? `<ul class="ph-stats">${o.stats.map((x) => `<li>${x}</li>`).join('')}</ul>` : '') +
+  '</header>';
+}
+
 // =============================================================== STATE HUB
 export function pState(st: State): Page {
   const trail = tState(st), cities = liveCities(st);
   const svcs = SERVICES.filter((s) => liveCitiesForService(st, s).length);
-  const html = '<div class="wrap">' + back([], 'Home') +
-    `<header class="page-head"><h1 class="title">Find a pro in ${esc(st.name)}</h1></header>` +
+  const html = `<div class="wrap city-page" style="${accent(st)}">` + back([], 'Home') +
+    placeHero({ style: accent(st), eyebrow: 'Home services', h1: `Find a pro in ${st.name}`,
+      lead: `The 10 best-rated home service pros in ${andList(cities.slice(0, 4).map((c) => c.name))}${cities.length > 4 ? ' and more' : ''}.`,
+      stats: [`<b>${cities.length}</b> ${cities.length === 1 ? 'city' : 'cities'}`, `<b>${svcs.length}</b> services`] }) +
     `<section class="section" style="padding-top:6px"><h2>Pick your city</h2><div class="place-grid">${cities.map((c) => {
       const n = liveHoods(c).length;
       return placeLink(cSegs(c), c.name, n ? plural(n, 'neighborhood', 'neighborhoods') : plural(liveServicesInCity(c).length, 'service', 'services'), 'city');
@@ -163,16 +186,25 @@ export function pCity(city: City): Page {
   const st = city.state, trail = tCity(city), where = city.name + ', ' + st.abbr;
   const svcs = liveServicesInCity(city), hoods = liveHoods(city), others = liveCities(st).filter((c) => c !== city);
   const specsAll = liveSpecs(city), h24s = svcs.map((x) => h24List(city, x)).filter((x): x is List => !!x);
-  const html = '<div class="wrap">' + back(sSegs(st), st.name) +
-    `<header class="page-head"><h1 class="title">Find a pro in ${esc(where)}</h1></header>` +
-    `<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">${svcs.map((s, i) => picTile(s, i, [...cSegs(city), s.slug])).join('')}</div></section>` +
-    (svcs.length ? `<section class="section"><h2>Top picks in ${esc(city.name)}</h2><p class="hint">The #1 rated pro for each service.</p><ul class="mini-list picks">${svcs.map((x) => {
-      const l = cityList(st, city, x)!, t = l.items[0];
-      return `<li><a href="${href(listSegs(l))}">${medal(1)}<span><small>Best ${esc(x.one)} in ${esc(city.name)}</small><b>${esc(t.name)}</b><small>${t.rating.toFixed(1)} \u2605 \u00b7 ${fmt(t.reviews)} reviews \u00b7 see all 10</small></span></a></li>`;
-    }).join('')}</ul></section>` : '') +
-    (specsAll.length ? `<section class="section"><h2>Find a specialist</h2><ul class="chips">${specsAll.map((x) => chip(listSegs(x), x.spec!.title, x.svc.slug)).join('')}${h24s.map((x) => chip(listSegs(x), '24-hour ' + x.svc.low, 'clock')).join('')}</ul></section>` : '') +
-    (hoods.length ? `<section class="section"><h2>Want someone closer to home?</h2><p class="hint">Pick your neighborhood.</p><ul class="chips">${hoods.map((h) => chip(hSegs(h), h.name, 'pin')).join('')}</ul></section>` : '') +
-    (others.length ? `<section class="section"><h2>Other cities in ${esc(st.name)}</h2><ul class="chips">${others.map((c) => chip(cSegs(c), c.name, 'city')).join('')}</ul></section>` : '') +
+  const nBiz = model().businesses.filter((b) => b.st === st.slug && b.city === city.slug).length;
+  const checkedC = latest(svcs.map((x) => cityList(st, city, x)!.checked));
+  const others2 = others.slice().sort((a, b) => (a.lat && city.lat ? miles([city.lat, city.lng], [a.lat, a.lng]) - miles([city.lat, city.lng], [b.lat, b.lng]) : 0)).slice(0, 10);
+  // Service cards: photo, service, and the #1 pick (one quotable line per service), linking to the Top 10
+  const cards = svcs.map((x, i) => {
+    const l = cityList(st, city, x)!, t = l.items[0];
+    return `<a class="svc-card" href="${href(listSegs(l))}"><span class="pic">${slot(x.photo, x.alt, i)}</span>` +
+      `<span class="sc-body"><b class="sc-t">${esc(x.title)}</b><small>${esc(x.hint)}</small>` +
+      `<span class="sc-top">${medal(1)}<span class="sc-name"><span class="sc-lab">Best ${esc(x.one)}<span class="sc-rt">${svg('star')}${t.rating.toFixed(1)} <small>(${fmt(t.reviews)})</small></span></span><span class="sc-biz">${esc(t.name)}</span></span></span>` +
+      `<span class="sc-go">See the 10 best${svg('next')}</span></span></a>`;
+  }).join('');
+  const html = `<div class="wrap city-page" style="${accent(st, city)}">` + back(sSegs(st), st.name) +
+    placeHero({ style: accent(st, city), eyebrow: `${st.name} \u00b7 Home services`, h1: `Find a pro in ${where}`,
+      lead: `The 10 best-rated pros for every home service in ${city.name}, ranked by Google rating and number of reviews.`,
+      stats: [`<b>${svcs.length}</b> services`, ...(hoods.length ? [`<b>${hoods.length}</b> neighborhoods`] : []), `<b>${fmt(nBiz)}</b> pros checked`, ...(checkedC ? [`${svg('refresh')}Checked ${esc(monthYear(checkedC))}`] : [])] }) +
+    `<section class="section home-sec ch-first"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to see the 10 best in ${esc(city.name)}.</p></div><div class="svc-cards">${cards}</div></section>` +
+    (specsAll.length || h24s.length ? `<section class="section home-sec"><div class="sec-head"><h2>Find a specialist</h2><p class="hint">Narrower lists for specific jobs.</p></div><ul class="chips">${h24s.map((x) => chip(listSegs(x), '24-hour ' + x.svc.low, 'clock')).join('')}${specsAll.map((x) => chip(listSegs(x), x.spec!.title, x.svc.slug)).join('')}</ul></section>` : '') +
+    (hoods.length ? `<section class="section home-sec"><div class="sec-head"><h2>Want someone closer to home?</h2><p class="hint">Pick your neighborhood.</p></div><ul class="chips">${hoods.map((h) => chip(hSegs(h), h.name, 'pin')).join('')}</ul></section>` : '') +
+    (others2.length ? `<section class="section home-sec"><div class="sec-head"><h2>Nearby cities</h2></div><ul class="chips">${others2.map((c) => chip(cSegs(c), c.name, 'city')).join('')}</ul></section>` : '') +
     crumbs(trail) + '</div>';
   const top = svcs.slice(0, 3).map((s) => s.low);
   return { html, seo: {
@@ -187,8 +219,10 @@ export function pCity(city: City): Page {
 export function pHood(h: Hood): Page {
   const city = h.city, st = city.state, trail = tHood(h), where = h.name + ', ' + city.name;
   const svcs = liveServicesInHood(h), near = liveHoods(city).filter((x) => x !== h);
-  const html = '<div class="wrap">' + back(cSegs(city), 'All of ' + city.name) +
-    `<header class="page-head"><h1 class="title">Find a pro in ${esc(where)}</h1></header>` +
+  const html = `<div class="wrap city-page" style="${accent(st, city)}">` + back(cSegs(city), 'All of ' + city.name) +
+    placeHero({ style: accent(st, city), eyebrow: `${city.name}, ${st.abbr} \u00b7 Neighborhood`, h1: `Find a pro in ${where}`,
+      lead: `The 10 best-rated pros located in ${h.name}, for every service with enough local businesses.`,
+      stats: [`<b>${svcs.length}</b> ${svcs.length === 1 ? 'service' : 'services'}`, `ZIP ${esc(h.zips.join(', '))}`] }) +
     `<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">${svcs.map((s, i) => picTile(s, i, [...hSegs(h), s.slug])).join('')}</div></section>` +
     `<section class="section"><h2>Nearby neighborhoods</h2><ul class="chips">${near.map((x) => chip(hSegs(x), x.name, 'pin')).join('')}${chip(cSegs(city), 'All of ' + city.name, 'city')}</ul></section>` +
     crumbs(trail) + '</div>';
