@@ -457,7 +457,7 @@ function gallery(b: Business, s: Service) {
   return `<div class="gal${ph.length > 1 ? ' has-thumbs' : ' gal-one'}" data-gallery data-title="${esc(b.name)}">${main}` +
     (ph.length > 1 ? `<div class="gal-thumbs" style="--n:${ph.length - 1}">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
     // Shown instead if every photo turns out to be broken
-    `<template class="gal-fallback"><div class="biz-photo">${slot(fallbackPhoto(s, hash(b.id)).src, fallbackPhoto(s, hash(b.id)).alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p></template>` +
+    `<template class="gal-fallback"><div class="biz-photo">${slot(fallbackPhoto(s, hash(b.id)).src, fallbackPhoto(s, hash(b.id)).alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div></template>` +
     `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} from ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}. Tap a photo to enlarge.</p>`;
 }
 
@@ -490,7 +490,7 @@ export function pPro(b: Business): Page {
     ? `<div class="gal gal-one"><span class="gal-main photo-slot v0"><img src="${esc(b.photo)}" alt="${esc(b.name)}" fetchpriority="high"></span></div>`
     : b.gphotos?.length
       ? gallery(b, s)
-      : `<div class="biz-photo">${slot(fallbackPhoto(s, hash(b.id)).src, fallbackPhoto(s, hash(b.id)).alt, 0, { eager: true, sizes: '(min-width:960px) 600px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p>`;
+      : `<div class="biz-photo">${slot(fallbackPhoto(s, hash(b.id)).src, fallbackPhoto(s, hash(b.id)).alt, 0, { eager: true, sizes: '(min-width:960px) 600px, 100vw' })}</div>`;
   // Contact card: first thing after the name on phones, a sticky right column on desktop.
   const card = '<aside class="pro-card" aria-label="Contact">' +
     `<div class="pc-status">${status}</div>` +
