@@ -52,8 +52,11 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 )}
 <header class="wrap head">
   <a class="logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
-  {seo.segs.length === 0 && <a class="head-link" href="/how-we-rank/">How we rank</a>}
-  {seo.segs.length > 0 && <button class="find-btn" type="button" data-sheet="place" id="head-find"><Fragment set:html={svg('search')} />{seo.ctx.place ? 'Change area' : 'Pick your area'}</button>}
+  <div class="head-right">
+    <a class="head-saved" href="/saved/" id="head-saved" hidden aria-label="Saved pros"><Fragment set:html={svg('heart')} /><span>Saved</span><b id="saved-n">0</b></a>
+    {seo.segs.length === 0 && <a class="head-link" href="/how-we-rank/">How we rank</a>}
+    {seo.segs.length > 0 && seo.segs[0] !== 'saved' && <button class="find-btn" type="button" data-sheet="place" id="head-find"><Fragment set:html={svg('search')} />{seo.ctx.place ? 'Change area' : 'Pick your area'}</button>}
+  </div>
 </header>
 
 <main id="app"><slot /></main>
@@ -102,6 +105,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 </footer>
 <script>
   import '../client/finder';
+  import '../client/saved';
 </script>
 </body>
 </html>

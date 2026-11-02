@@ -136,17 +136,23 @@ const prevBy = new Map(prev.map((b) => [b.id, b]));
 }
 
 const byId = new Map<string, Omit<Business, 'slug' | 'firstSeen'>>();
+// A business is removed only when Google itself says it is closed (in its newest scrape), never because a search missed it.
+const closedOn = new Map<string, string>();
 let total = 0;
 for (const f of files) {
   const checked = (f.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || today;
   for (const e of readEntries(path.join(RAW, f))) {
     total++;
+    const cid = e.place_id || e.data_id || e.cid;
+    if (cid && /permanently|closed/i.test(e.status || '') && !/open/i.test(e.status || '') && (closedOn.get(cid) || '') < checked) closedOn.set(cid, checked);
     const b = normalize(e, checked);
     if (!b) continue;
     const old = byId.get(b.id);
     if (!old || old.checked <= b.checked) byId.set(b.id, b);
   }
 }
+
+for (const [id, d] of closedOn) { const b = byId.get(id); if (b && b.checked <= d) byId.delete(id); }
 
 // Stable slugs: a business keeps its URL forever once it has one.
 const used = new Set<string>();

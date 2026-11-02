@@ -1,6 +1,7 @@
 // Page HTML + SEO data for every page type. Markup and copy follow homepros10-prototype/index.html.
 import { BRAND, SITE_URL, SOCIAL_PROFILES } from '../config';
 import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
+import { licenseFor, FMCSA } from '../data/licenses';
 import { STATES, miles, type State, type City, type Hood } from './places';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
@@ -290,6 +291,13 @@ function tradeTag(b: Business, svc: Service) {
     : `<span class="tag tag-spec">${svg('check')}${esc(svc.trade)} specialist</span>`;
 }
 
+/** ♡ Save button: the visitor's shortlist lives in their browser (localStorage), so the button carries what the Saved page shows. */
+function saveBtn(b: Business, svc: Service, cls: string, label = '') {
+  const st = STATES.find((x) => x.slug === b.st)!, city = st.cityBy[b.city];
+  const data = { id: b.id, n: b.name, u: href(pSegs(b)), r: b.rating, v: b.reviews, p: b.phone, w: b.website, s: svc.title, c: `${city.name}, ${st.abbr}` };
+  return `<button type="button" class="${cls}" data-save='${esc(JSON.stringify(data))}' aria-pressed="false" aria-label="Save ${esc(b.name)}">${svg('heart')}${label ? `<span>${label}</span>` : ''}</button>`;
+}
+
 function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean, chg?: { label: string; cls: string }) {
   const hood = b.hood ? STATES.find((x) => x.slug === b.st)!.cityBy[b.city].hoodBy[b.hood] : null;
   const url = href(pSegs(b));
@@ -299,7 +307,7 @@ function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Serv
     : `<img src="${esc(b.photo || svc.photo.replace('.webp', '-480w.webp'))}" width="320" height="240" alt="${esc(b.photo ? b.name : svc.alt)}"${eager ? '' : ' loading="lazy" decoding="async"'}>`;
   const where = [showHood && hood ? hood.name : '', b.zip].filter(Boolean).join(' \u00b7 ');
   return `<li class="r${rank === 1 ? ' r1' : ''}" data-open="0" data-247="${is247(b.hours) ? 1 : 0}">` +
-    `<a class="r-photo" href="${url}" tabindex="-1" aria-hidden="true">${photo}${medal(rank)}</a>` +
+    `<div class="r-ph"><a class="r-photo" href="${url}" tabindex="-1" aria-hidden="true">${photo}${medal(rank)}</a>${saveBtn(b, svc, 'save')}</div>` +
     '<div class="r-body">' +
       `<h2><a href="${url}">${esc(b.name)}</a></h2>` +
       `<div class="meta">${stars(b.rating)}<b>${b.rating.toFixed(1)}</b><span>${fmt(b.reviews)} reviews</span></div>` +
@@ -362,6 +370,17 @@ export function pList(l: List): Page {
     [`Which ${s.one} in ${short} has the most reviews?`, `${S.most.name} has the most, with ${fmt(S.most.reviews)} Google reviews and a ${S.most.rating.toFixed(1)} rating.`],
     ['How is this list ranked?', `We rank by Google star rating weighted by review count, so a 4.9 with 400 reviews beats a 5.0 with 8. ${s.trade} specialists get a small edge over companies that also list other trades. Details were last checked ${longDate(checked)}.`],
   ];
+  // Before you hire: official license lookup for this trade and state, plus plain advice.
+  const lic = licenseFor(st.slug, s.slug);
+  const ext = (a: { name: string; url: string }) => `<a href="${a.url}" target="_blank" rel="noopener">${esc(a.name)}</a>`;
+  const hire = `<h2>Before you hire ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}</h2><ol class="hire">` +
+    `<li><b>Check the license.</b> ${lic ? `In ${esc(st.name)}, look them up with the ${ext(lic)}.` : `Ask which licenses and permits they hold for work in ${esc(city.name)}, and check with the city if the job needs a permit.`}</li>` +
+    (s.slug === 'movers' ? `<li><b>Moving to another state?</b> The mover needs a USDOT number. Check it at ${ext(FMCSA)}.</li>` : '') +
+    '<li><b>Ask for proof of insurance.</b> Liability insurance covers damage to your home if something goes wrong.</li>' +
+    '<li><b>Get 2 or 3 written quotes.</b> Compare what each one includes, not just the price.</li>' +
+    "<li><b>Don't pay everything upfront.</b> A deposit is normal. Pay the rest when the work is done.</li>" +
+    '<li><b>Read the newest reviews.</b> Recent reviews say more about the business today than old ones.</li></ol>';
+  if (lic) faq.splice(3, 0, [`How do I check if ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + s.one} in ${short} is licensed?`, `Look them up with the ${lic.name} at ${lic.url}. Also ask for proof of insurance before work starts.`]);
   const table = '<details class="fold"><summary>Compare all 10 side by side</summary><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Business</th><th>Rating</th><th>Reviews</th>' + (s.emerg ? '<th>24/7</th>' : '<th>Weekends</th>') + '</tr></thead><tbody>' +
     items.map((b, i) => `<tr><td class="num">${i + 1}</td><td><a href="${href(pSegs(b))}">${esc(b.name)}</a></td><td class="num">${b.rating.toFixed(1)}</td><td class="num">${fmt(b.reviews)}</td><td>${(s.emerg ? is247(b.hours) : opensWeekend(b.hours)) ? 'Yes' : 'No'}</td></tr>`).join('') +
     '</tbody></table></div></details>';
@@ -395,7 +414,7 @@ export function pList(l: List): Page {
     `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
     '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
     '<div class="more">' +
-      `<h2>About this list</h2><p>${esc(intro)}</p><p style="color:var(--muted)">Last checked <time datetime="${checked}">${longDate(checked)}</time>.</p>${table}` +
+      `<h2>About this list</h2><p>${esc(intro)}</p><p style="color:var(--muted)">Last checked <time datetime="${checked}">${longDate(checked)}</time>.</p>${table}` + hire +
       `<h2>Questions people ask</h2><div class="faq">${faq.map((q) => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>` +
       (specs.length ? `<h2>${esc(s.title)} by specialty in ${esc(city.name)}</h2><ul class="chips">${specs.map((x) => chip(listSegs(x), x.spec!.title, 'check')).join('')}</ul>` : '') +
       (otherSvcs ? `<h2>Other services in ${esc(short)}</h2><ul class="chips">${otherSvcs}</ul>` : '') +
@@ -460,6 +479,7 @@ export function pPro(b: Business): Page {
     `<a class="call" href="${telHref(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
     '<div class="pc-actions">' +
       `<button class="btn" type="button" data-copy="${esc(b.phone)}">${svg('copy')}Copy</button>` +
+      saveBtn(b, s, 'btn save-btn', 'Save') +
       `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}Directions</a>` +
       (b.website ? `<a class="btn" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('arrow')}Website</a>` : '') +
     '</div>' +

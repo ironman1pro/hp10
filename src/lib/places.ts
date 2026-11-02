@@ -4,7 +4,7 @@ import placesJson from '../../data/config/places.json';
 import { SERVICES } from '../data/services';
 
 export interface Hood { slug: string; name: string; zips: string[]; lat: number; lng: number; city: City }
-export interface City { auto?: boolean; slug: string; name: string; areaCode: string; aliases: string[]; lat: number; lng: number; neighborhoods: Hood[]; state: State; hoodBy: Record<string, Hood> }
+export interface City { auto?: boolean; tier?: 'big' | 'small'; slug: string; name: string; areaCode: string; aliases: string[]; lat: number; lng: number; neighborhoods: Hood[]; state: State; hoodBy: Record<string, Hood> }
 export interface State { slug: string; name: string; abbr: string; tz: string; cities: City[]; cityBy: Record<string, City> }
 
 type RawHood = Omit<Hood, 'city'>;
@@ -54,7 +54,7 @@ export function hoodFor(city: City, zip: string, lat: number, lng: number, radiu
 }
 
 // Slugs share URL levels with services and fixed pages, so they must never collide.
-const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', 'admin', 'badges', 'api', 'images', 'search-index.json', '_astro', 'fonts', ...SERVICES.map((s) => s.slug)]);
+const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', 'admin', 'badges', 'saved', 'api', 'images', 'search-index.json', '_astro', 'fonts', ...SERVICES.map((s) => s.slug)]);
 for (const st of STATES) {
   if (RESERVED.has(st.slug)) throw new Error(`State slug "${st.slug}" collides with a reserved or service slug`);
   for (const c of st.cities) {

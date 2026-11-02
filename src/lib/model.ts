@@ -2,9 +2,9 @@
 // Used by the Astro pages and by the scripts (publish, report), so both always agree.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SAMPLE_DATA, GOOGLE_PHOTOS } from '../config';
+import { SAMPLE_DATA, GOOGLE_PHOTOS, HOODS_LIVE, RULES } from '../config';
 import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, type Service, type Specialty } from '../data/services';
-import { STATES, STATE, type State, type City, type Hood } from './places';
+import { STATES, STATE, miles, type State, type City, type Hood } from './places';
 import { is247, type Week } from './hours';
 
 export interface Business {
@@ -61,6 +61,44 @@ export const tradePenalty = (b: { service: string; categories: string[] }) => Ma
 export const rankScore = (b: Business) => score(b) - tradePenalty(b);
 const byScore = (a: Business, b: Business) => rankScore(b) - rankScore(a) || b.reviews - a.reviews || a.name.localeCompare(b.name);
 
+// ---------- accuracy checks ----------
+/** The business's main Google category must be the trade itself (no storage units as movers, no supply stores as electricians). */
+export const rightType = (b: { service: string; category: string }) => serviceForCategory(b.category) === b.service;
+/** Close enough to the city it is listed in (businesses without a map point are kept). */
+export const nearCity = (b: { lat: number; lng: number }, city: City) =>
+  !b.lat || !b.lng || !city.lat || !city.lng || miles([b.lat, b.lng], [city.lat, city.lng]) <= RULES.maxMiles;
+const GENERIC_SITES = /(^|\.)(facebook|instagram|google|business\.site|yelp|linktr\.ee|wixsite|square\.site|godaddysites|nextdoor|angi|homeadvisor|thumbtack|bbb|yellowpages|sites\.google)\b/;
+const STOP = new Set(['llc', 'inc', 'co', 'company', 'corp', 'corporation', 'ltd', 'the', 'and', 'tx', 'fl', 'az', 'nc', 'ga']);
+/** Keys that identify the same business across locations: phone, website, brand name (without "of Dallas", "- North" ...). */
+function sameKeys(b: Business, city: City): string[] {
+  const keys = ['p:' + b.phone.replace(/\D/g, '')];
+  try { const h = new URL(b.website).hostname.replace(/^www\./, ''); if (h && !GENERIC_SITES.test(h)) keys.push('w:' + h); } catch { /* no website */ }
+  const cityWords = new Set(city.name.toLowerCase().split(/\s+/));
+  const brand = b.name.toLowerCase().split(/\s[-\u2013|]\s|\s\(|,|\sof\s/)[0].replace(/[^a-z0-9 ]/g, ' ')
+    .split(/\s+/).filter((w) => w && !STOP.has(w) && !cityWords.has(w)).join(' ');
+  if (brand.length >= 5) keys.push('n:' + brand);
+  return keys;
+}
+/** One spot per business: drop later entries that share a phone, website or brand with a better-ranked one. */
+function oneEach(sorted: Business[], city: City): Business[] {
+  const seen = new Set<string>(), out: Business[] = [];
+  for (const b of sorted) { const k = sameKeys(b, city); if (k.some((x) => seen.has(x))) continue; k.forEach((x) => seen.add(x)); out.push(b); }
+  return out;
+}
+/** Candidates (after the checks) -> the Top 10 (only businesses with enough reviews). */
+function top10(sorted: Business[], city: City) {
+  const all = oneEach(sorted, city);
+  return { found: all.length, items: all.filter((b) => b.reviews >= RULES.minReviews).slice(0, 10) };
+}
+/** All 10 on the list are strong (quality exception for 30-39 candidates). */
+const strong = (items: Business[]) => items.length >= 10 && items.every((b) => b.rating >= RULES.strongRating && b.reviews >= RULES.strongReviews);
+/** Minimum candidates for a list to go live. */
+export function minFor(l: { kind: List['kind']; city: City }): number {
+  if (l.kind === 'spec') return RULES.spec;
+  if (l.kind === 'h24') return RULES.h24;
+  return l.city.tier === 'small' ? RULES.smallCity : RULES.bigCity;
+}
+
 const ROOT = process.cwd();
 const readJson = <T>(p: string, fallback: T): T => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')) as T; } catch { return fallback; }
@@ -79,6 +117,7 @@ function build() {
   const rankHistory = readJson<RankHistory>('data/rank-history.json', {}); // from scripts/rank-history.ts
 
   const businesses: Business[] = [];
+  const quality = { checked: 0, wrongType: 0, far: 0 };
   for (const b0 of raw) {
     const o = overrides[b0.id];
     if (o?.hide) continue;
@@ -89,6 +128,9 @@ function build() {
     if (b.gphotos) b.gphotos = b.gphotos.filter((u) => !broken.has(u));
     if (o?.noPhotos || !GOOGLE_PHOTOS || !b.gphotos?.length) delete b.gphotos;
     if (!STATE[b.st]?.cityBy[b.city] || !SERVICE[b.service]) continue;
+    quality.checked++;
+    if (!rightType(b)) { quality.wrongType++; continue; }
+    if (!nearCity(b, STATE[b.st].cityBy[b.city])) { quality.far++; continue; }
     businesses.push(b);
   }
 
@@ -105,25 +147,27 @@ function build() {
     const areas: (Hood | null)[] = [null, ...city.neighborhoods];
     for (const svc of SERVICES) for (const hood of areas) {
       const key = hood ? `${st.slug}/${city.slug}/${hood.slug}/${svc.slug}` : `${st.slug}/${city.slug}/${svc.slug}`;
-      const all = (groups.get(key) || []).sort(byScore);
-      const items = all.slice(0, 10);
+      const { found, items } = top10((groups.get(key) || []).sort(byScore), city);
       const checked = items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0]?.checked || '');
-      lists.push({ key, kind: hood ? 'hood' : 'city', svc, state: st, city, hood, found: all.length, items, checked,
+      lists.push({ key, kind: hood ? 'hood' : 'city', svc, state: st, city, hood, found, items, checked,
         published: SAMPLE_DATA ? checked || null : publish.lists[key] || null });
     }
   }
   // Specialty lists: businesses of a service that list a matching Google category (drain cleaning, AC repair...)
   for (const st of STATES) for (const city of st.cities) for (const svc of SERVICES) for (const sp of SPECIALTIES[svc.slug] || []) {
     const key = `${st.slug}/${city.slug}/${svc.slug}/${sp.slug}`;
-    const all = (groups.get(`${st.slug}/${city.slug}/${svc.slug}`) || []).filter((b) => specialtiesFor(b.service, b.categories).includes(sp)).sort(byScore);
-    const items = all.slice(0, 10);
+    const { found, items } = top10((groups.get(`${st.slug}/${city.slug}/${svc.slug}`) || []).filter((b) => specialtiesFor(b.service, b.categories).includes(sp)).sort(byScore), city);
     const checked = items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0]?.checked || '');
-    lists.push({ key, kind: 'spec', spec: sp, svc, state: st, city, hood: null, found: all.length, items, checked,
+    lists.push({ key, kind: 'spec', spec: sp, svc, state: st, city, hood: null, found, items, checked,
       published: SAMPLE_DATA ? checked || null : publish.lists[key] || null });
   }
   const listBy = Object.fromEntries(lists.map((l) => [l.key, l]));
-  const eligible = (l: List) => l.items.length >= 10;
-  const live0 = lists.filter((l) => eligible(l) && l.published);
+  // Can go live: a deep-scraped city (has a tier), 10 on the list, enough candidates (or the quality exception for city lists).
+  const allowed = (l: List) => !!l.city.tier && l.items.length >= 10 && (l.kind !== 'hood' || HOODS_LIVE);
+  const eligible = (l: List) => allowed(l) && (l.found >= minFor(l) || (l.kind === 'city' && l.found >= RULES.strongMin && strong(l.items)));
+  // Once live, a list stays live while it keeps the floor, so pages don't come and go.
+  const stays = (l: List) => allowed(l) && l.found >= RULES.floor;
+  const live0 = lists.filter((l) => l.published && (SAMPLE_DATA ? l.items.length >= 10 : stays(l)));
   const live0Keys = new Set(live0.map((l) => l.key));
   // A specialty list only shows while its city list is live
   const live = live0.filter((l) => l.kind !== 'spec' || live0Keys.has(`${l.state.slug}/${l.city.slug}/${l.svc.slug}`));
@@ -144,10 +188,9 @@ function build() {
   const h24: List[] = [];
   for (const l of live) {
     if (l.kind !== 'city' || !l.svc.emerg) continue;
-    const all = (groups.get(l.key) || []).filter((b) => is247(b.hours)).sort(byScore);
-    if (all.length < 10) continue;
-    const items = all.slice(0, 10);
-    h24.push({ ...l, key: l.key + '/24-hour', kind: 'h24', found: all.length, items, checked: items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0].checked) });
+    const { found, items } = top10((groups.get(l.key) || []).filter((b) => is247(b.hours)).sort(byScore), l.city);
+    if (items.length < 10 || found < RULES.h24) continue;
+    h24.push({ ...l, key: l.key + '/24-hour', kind: 'h24', found, items, checked: items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0].checked) });
   }
   for (const l of h24) listBy[l.key] = l;
   // Businesses on a 24-hour list also get a page (and that rank shows under "Where it ranks")
@@ -158,7 +201,7 @@ function build() {
     r.sort((a, c) => order[a.list.kind] - order[c.list.kind]);
   });
   const pros2 = businesses.filter((b) => ranksBy.has(b.id));
-  return { businesses, lists, listBy, live, liveSet, eligible, ranksBy, pros: pros2, publish, h24, rankHistory };
+  return { businesses, lists, listBy, live, liveSet, eligible, stays, ranksBy, pros: pros2, publish, h24, rankHistory, quality };
 }
 
 let M: ReturnType<typeof build> | null = null;

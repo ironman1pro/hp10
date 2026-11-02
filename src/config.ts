@@ -47,3 +47,23 @@ export const INDEXNOW_KEY = 'df07e4ec98fa4a4f986a923dec3aef0f';
 
 /** A business counts toward a neighborhood if its ZIP matches, or if it is this close (miles) to the neighborhood center. */
 export const HOOD_RADIUS_MILES = 1.5;
+
+/** Neighborhood lists. Off at launch: neighborhood ZIPs are still searched (more businesses for city lists), but no neighborhood pages. */
+export const HOODS_LIVE = false;
+
+/**
+ * When a list may go live ("candidates" = businesses we compared, after the accuracy checks).
+ * Only cities with a "tier" in data/config/places.json can go live ("big" or "small", set once the city is deep-scraped).
+ */
+export const RULES = {
+  bigCity: 40, // city list in a big city
+  smallCity: 25, // city list in a small city
+  spec: 25, // specialty list (drain cleaning, AC repair...)
+  h24: 25, // 24-hour list: businesses open 24/7
+  strongMin: 30, // quality exception: 30-39 candidates is enough when all 10 on the list are strong
+  strongRating: 4.5,
+  strongReviews: 25,
+  floor: 20, // a live list stays live while it has at least this many candidates
+  minReviews: 10, // a business needs this many Google reviews to make a Top 10
+  maxMiles: 25, // a business must be this close to the city center
+};
