@@ -112,7 +112,7 @@ export function pHome(): Page {
           `<button type="submit" class="sb-go">${svg('search')}<span>Search</span></button>` +
         '</form>' +
         '<p class="sb-msg" id="sb-msg" role="status" hidden></p>' +
-        `<ul class="hero-trust"><li>${svg('star')}Fair rankings, never paid</li><li>${svg('refresh')}Fresh Google Maps data</li><li>${svg('check')}Free, no sign-up</li></ul>` +
+        `<ul class="hero-trust"><li>${svg('star')}Top 10 picked from dozens of pros</li><li>${svg('refresh')}Fresh Google Maps data</li><li>${svg('check')}Free, no sign-up</li></ul>` +
       '</div>' +
     '</section>' +
     `<section class="section home-sec"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to start your search.</p></div><div class="pics">${tiles}</div></section>` +
