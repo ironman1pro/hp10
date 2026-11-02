@@ -50,16 +50,9 @@ jobs:
         if: steps.gate.outputs.RUN == 'yes'
         id: commit
         run: |
-          git config user.name "homepros10-bot"
-          git config user.email "homepros10-bot@users.noreply.github.com"
           node scripts/once-a-day.mjs mark publish
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          git add data/publish-state.json data/url-history.json data/rank-history.json data/last-run.json data/usage.json
-          if git diff --cached --quiet; then echo "Nothing changed"; echo "pushed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -m "Daily publish $(date -u +%Y-%m-%d)"
-          git pull --rebase
-          git push
-          echo "pushed=yes" >> "$GITHUB_OUTPUT"
+          bash scripts/save-data.sh "Daily publish $(date -u +%Y-%m-%d)" "npm run -s publish-lists -- --count ${{ inputs.count || '10' }} && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark publish && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
 
       - name: Tell Bing about the new pages (waits for Cloudflare to deploy; skipped while indexing is off)
         if: steps.gate.outputs.RUN == 'yes' && steps.commit.outputs.pushed == 'yes'

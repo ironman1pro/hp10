@@ -106,13 +106,7 @@ jobs:
           npm run report
       - name: Commit
         run: |
-          git config user.name "homepros10-bot"
-          git config user.email "homepros10-bot@users.noreply.github.com"
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          git add data
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Scrape all cities $(date -u +%Y-%m-%d)"
-          git pull --rebase
-          git push
+          bash scripts/save-data.sh "Scrape all cities $(date -u +%Y-%m-%d)" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
       - name: Tell Bing about the new pages (waits for Cloudflare to deploy; skipped while indexing is off)
         run: npx tsx scripts/indexnow.ts --wait

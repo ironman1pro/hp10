@@ -82,11 +82,5 @@ jobs:
 
       - name: Commit the new data
         run: |
-          git config user.name "homepros10-bot"
-          git config user.email "homepros10-bot@users.noreply.github.com"
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json data/usage.json
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Scrape ${{ steps.q.outputs.NAME }}"
-          git pull --rebase
-          git push
+          bash scripts/save-data.sh "Scrape ${{ steps.q.outputs.NAME }}" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"

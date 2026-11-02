@@ -69,12 +69,6 @@ jobs:
       - name: Commit
         if: steps.t.outputs.HAS_TASK == 'yes'
         run: |
-          git config user.name "homepros10-bot"
-          git config user.email "homepros10-bot@users.noreply.github.com"
           node scripts/once-a-day.mjs mark plan
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          git add data
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Scrape plan: ${{ steps.t.outputs.CITY }}, ${{ steps.t.outputs.STATE }}"
-          git pull --rebase
-          git push
+          bash scripts/save-data.sh "Scrape plan: ${{ steps.t.outputs.CITY }}, ${{ steps.t.outputs.STATE }}" "npm run -s import && npx tsx scripts/plan.ts finish ${{ steps.t.outputs.ID }} done && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark plan && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
