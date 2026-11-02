@@ -56,28 +56,24 @@ Then commit and push the `data/` folder.
 
 ## Admin page (`/admin/`)
 
-Scrape a city, publish now, see recent jobs, and fix a business, all from the site. It's protected by Cloudflare Access, so only your email can open it.
+Scrape a city, publish now, see recent jobs, and fix a business, all from the site. It's protected by a password that only lives in Cloudflare.
 
 **One-time setup:**
 
 1. **GitHub token.** Go to GitHub → Settings → Developer settings → Fine-grained tokens → **Generate new token**.
    - Repository access: **Only select repositories** → `housepros10`.
-   - Permissions: **Actions: Read and write**, **Contents: Read and write**. Leave everything else as "No access".
+   - Permissions: **Actions: Read and write**, **Contents: Read and write**.
    - Copy the token.
-2. **Cloudflare Access.** In Cloudflare, open **Zero Trust**. The free plan covers up to 50 users; pick a team name if asked.
-   - Go to **Access → Applications → Add an application → Self-hosted**.
-   - Add two destinations: `housepros10.pages.dev` with path `admin`, and `housepros10.pages.dev` with path `api/admin`. Add the same two for your own domain once you have one.
-   - Policy: **Allow**, Include → **Emails** → your email.
-   - Save. Then open the application and copy its **Application Audience (AUD) Tag**. Your team domain is shown under Settings, e.g. `yourteam.cloudflareaccess.com`.
-3. **Cloudflare Pages settings.** Go to your project → **Settings → Variables and Secrets** (Production) and add:
-   - `GITHUB_TOKEN`: the token from step 1. Use **Encrypt**.
-   - `ACCESS_TEAM_DOMAIN`: e.g. `yourteam.cloudflareaccess.com`
-   - `ACCESS_AUD`: the AUD tag from step 2
-4. Redeploy once (Deployments → latest → **Retry deployment**) so the settings take effect.
+2. **Pick an admin password** of at least 16 characters. A password manager can generate one.
+3. **Cloudflare Pages settings.** Go to your project → **Settings → Variables and Secrets** (Production) and add both as type **Secret**:
+   - `GITHUB_TOKEN`: the token from step 1
+   - `ADMIN_PASSWORD`: your password
+4. Redeploy once (Deployments → latest → ⋯ → **Retry deployment**).
+5. Open `/admin/` and log in. You stay logged in for 7 days on that browser. **Log out** is at the top of the admin page.
 
-If any of these are missing, the admin buttons refuse every request. They never run unprotected.
+If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays locked. Changing the password signs out every browser.
 
-**Cloudflare usage stays tiny.** Only `/api/admin/*` runs code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day, and the admin page uses a few per click. Job status refreshes every 30 seconds only while a job is running and the tab is open. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the daily publish uses about 30. So group several fixes together if you're making many changes in one day.
+**Cloudflare usage stays tiny.** Only `/admin/*` and `/api/admin/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day, and the admin page uses a few per click. Job status refreshes every 30 seconds only while a job is running and the tab is open. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the daily publish uses about 30. So group several fixes together if you're making many changes in one day.
 
 ## Going live with real data (one time)
 

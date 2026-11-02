@@ -1,5 +1,5 @@
 // POST {count} -> starts the "Daily publish" GitHub workflow now.
-import type { Env } from '../../../functions-lib/access';
+import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {

@@ -1,7 +1,7 @@
 // GET  -> current data/overrides.json from GitHub (always fresh, not the last build).
 // POST {id, hide?, phone?, description?, remove?} -> updates data/overrides.json with a commit.
 // The commit triggers a Cloudflare rebuild, so the change is live a few minutes later.
-import type { Env } from '../../../functions-lib/access';
+import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
 
 type Override = { hide?: boolean; phone?: string; description?: string };

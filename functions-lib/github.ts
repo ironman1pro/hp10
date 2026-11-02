@@ -1,5 +1,5 @@
 // Small GitHub API helper for the admin functions.
-import type { Env } from './access';
+import type { Env } from './auth';
 
 export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

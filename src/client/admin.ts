@@ -1,4 +1,4 @@
-// Admin page script. Talks to /api/admin/* (Cloudflare Pages Functions behind Cloudflare Access).
+// Admin page script. Talks to /api/admin/* (Cloudflare Pages Functions, password login).
 // Kept light on purpose: jobs only auto-refresh while one is running and the tab is open.
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

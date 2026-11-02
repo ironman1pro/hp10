@@ -1,5 +1,5 @@
 ---
-// Admin page. Protected by Cloudflare Access (see README → Admin page). Not indexed, not in sitemaps.
+// Admin page. Only served after password login (functions/admin/_middleware.ts). Not indexed, not in sitemaps.
 import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
@@ -68,7 +68,7 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
 <body>
 <header class="wrap head">
   <a class="logo" href="/">HomePros<span class="ten">10</span></a>
-  <a class="find-btn" href="/">View site</a>
+  <span style="display:flex;gap:8px"><a class="find-btn" href="/">View site</a><a class="find-btn" href="/api/admin/logout">Log out</a></span>
 </header>
 <main class="wrap adm">
   <h1>Admin</h1>

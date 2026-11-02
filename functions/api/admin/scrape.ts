@@ -1,5 +1,5 @@
 // POST {state, city, services, neighborhoods, depth} -> starts the "Scrape a city" GitHub workflow.
-import type { Env } from '../../../functions-lib/access';
+import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {

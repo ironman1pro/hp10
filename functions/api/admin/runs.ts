@@ -1,5 +1,5 @@
 // GET -> the 15 most recent GitHub workflow runs (scrapes and publishes).
-import type { Env } from '../../../functions-lib/access';
+import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
 
 type Run = { name: string; display_title: string; status: string; conclusion: string | null; created_at: string; updated_at: string; html_url: string; event: string };

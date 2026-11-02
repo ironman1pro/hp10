@@ -5,7 +5,7 @@ import { STATE } from '../../lib/places';
 import { SERVICE } from '../../data/services';
 
 // Compact list for the admin "Fix a business" search, including hidden businesses (so they can be un-hidden).
-// Served under /admin/, which Cloudflare Access protects.
+// Served under /admin/, which needs the admin login.
 export const GET: APIRoute = () => {
   const all: Business[] = JSON.parse(fs.readFileSync('data/businesses.json', 'utf8'));
   const pros = new Set(model().pros.map((b) => b.id));
