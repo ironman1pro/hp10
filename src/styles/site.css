@@ -529,8 +529,10 @@ dialog.sheet::backdrop{background:var(--scrim)}
 .pro-media .biz-photo{aspect-ratio:16/10;margin:0}
 @media (min-width:640px){
   .gal.has-thumbs{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
-  .gal.has-thumbs .gal-thumbs{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
-  .gal.has-thumbs .gal-th{aspect-ratio:auto}
+  /* thumbnails take exactly the main photo's height, split evenly */
+  .gal.has-thumbs .gal-thumbs{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n,4),minmax(0,1fr));height:0;min-height:100%}
+  .gal.has-thumbs .gal-th{aspect-ratio:auto;position:relative;height:100%}
+  .gal.has-thumbs .gal-th img{position:absolute;inset:0}
   .gal.has-thumbs .gal-main{aspect-ratio:4/3}
 }
 dialog.lightbox{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(5,10,13,.97);color:#fff}
