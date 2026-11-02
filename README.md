@@ -125,7 +125,9 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
 ## Launch rules (what goes live)
 
 - **Only deep-scraped cities** go live: they have `"tier": "big"` or `"small"` in `data/config/places.json`.
-  Other towns stay in the data but hidden. Neighborhood pages are off (`HOODS_LIVE` in `src/config.ts`).
+  Other towns stay in the data but hidden.
+- **Neighborhood lists** ("near Zilker"): every business of the trade within 5 miles, closer ones ranked a little
+  higher; live when 30+ are compared and at least 5 of the 10 differ from the city list (`RULES` in `src/config.ts`).
 - **Minimum businesses compared** (`RULES` in `src/config.ts`): 40 for big cities, 20 for small cities, 25 for
   specialty lists and 24-hour lists. 30-39 is enough when all 10 have 4.5+ stars and 25+ reviews.
   A live list stays live while it keeps 20, so pages don't come and go.

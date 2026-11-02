@@ -1,5 +1,5 @@
 // Page HTML + SEO data for every page type. Markup and copy follow homepros10-prototype/index.html.
-import { BRAND, SITE_URL, SOCIAL_PROFILES } from '../config';
+import { BRAND, SITE_URL, SOCIAL_PROFILES, RULES } from '../config';
 import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
 import { licenseFor, FMCSA } from '../data/licenses';
 import { fallbackPhoto, fallbackCount, small, type Photo } from '../data/fallbacks';
@@ -223,7 +223,7 @@ export function pHood(h: Hood): Page {
   const svcs = liveServicesInHood(h), near = liveHoods(city).filter((x) => x !== h);
   const html = `<div class="wrap city-page" style="${accent(st, city)}">` + back(cSegs(city), 'All of ' + city.name) +
     placeHero({ style: accent(st, city), eyebrow: `${city.name}, ${st.abbr} \u00b7 Neighborhood`, h1: `Find a pro in ${where}`,
-      lead: `The 10 best-rated pros located in ${h.name}, for every service with enough local businesses.`,
+      lead: `The 10 best-rated pros near ${h.name}, for every service with enough businesses nearby.`,
       stats: [`<b>${svcs.length}</b> ${svcs.length === 1 ? 'service' : 'services'}`, `ZIP ${esc(h.zips.join(', '))}`] }) +
     `<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">${svcs.map((s, i) => picTile(s, i, [...hSegs(h), s.slug])).join('')}</div></section>` +
     `<section class="section"><h2>Nearby neighborhoods</h2><ul class="chips">${near.map((x) => chip(hSegs(x), x.name, 'pin')).join('')}${chip(cSegs(city), 'All of ' + city.name, 'city')}</ul></section>` +
@@ -368,15 +368,16 @@ export function pList(l: List): Page {
   const specs = !isH && !sp ? liveSpecs(city, s) : [];
   const items = l.items, S = listStats(items), lead = items[0], n24 = S.n24.length, nw = S.weekend.length;
   const checked = l.checked, month = monthYear(checked);
-  const h1Text = `10 Best ${label} in ${where}`;
+  const prep = h ? 'near' : 'in'; // neighborhood lists cover pros within a few miles
+  const h1Text = `10 Best ${label} ${prep} ${where}`;
   const intro = sp
     ? `These are the 10 best-rated ${sp.low} in ${city.name}. We found ${l.found} ${s.low} in ${city.name} that list this specialty on Google, and ranked them by star rating and number of reviews. Together these 10 have ${fmt(S.total)} reviews and average ${S.avg} stars; ${lead.name} ranks first with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`
     : isH
     ? `These are the 10 highest-rated ${s.low} in ${city.name} that are open 24 hours a day, 7 days a week. Out of ${l.found} ${s.low} in ${city.name} with round-the-clock hours, these average ${S.avg} stars across ${fmt(S.total)} Google reviews. ${lead.name} ranks first with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`
     : [
-    `We compared ${s.low} ${h ? 'located in ' + h.name : 'across ' + city.name} by star rating and review volume. These 10 average ${S.avg} stars across ${fmt(S.total)} Google reviews${s.emerg && n24 ? `, and ${n24} of them ${n24 === 1 ? 'is' : 'are'} open 24 hours` : ''}. ${nw === 10 ? 'All 10' : nw} of them are open on weekends.`,
-    `These are the 10 highest-rated ${s.low} ${h ? 'based in ' + h.name + ', ' + city.name : 'in ' + city.name}. Together they have ${fmt(S.total)} reviews and an average rating of ${S.avg}. ${lead.name} ranks first with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`,
-    `Looking for ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + s.one} in ${short}? Start with these 10. Ratings average ${S.avg} stars over ${fmt(S.total)} reviews, and the most-reviewed, ${S.most.name}, has ${fmt(S.most.reviews)} reviews.`,
+    `We compared ${s.low} ${h ? 'within ' + RULES.hoodMiles + ' miles of ' + h.name : 'across ' + city.name} by star rating and review volume${h ? ', with a small edge for the ones closest to ' + h.name : ''}. These 10 average ${S.avg} stars across ${fmt(S.total)} Google reviews${s.emerg && n24 ? `, and ${n24} of them ${n24 === 1 ? 'is' : 'are'} open 24 hours` : ''}. ${nw === 10 ? 'All 10' : nw} of them are open on weekends.`,
+    `These are the 10 highest-rated ${s.low} ${h ? 'near ' + h.name + ', ' + city.name : 'in ' + city.name}. Together they have ${fmt(S.total)} reviews and an average rating of ${S.avg}. ${lead.name} ranks first with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`,
+    `Looking for ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + s.one} ${prep} ${short}? Start with these 10. Ratings average ${S.avg} stars over ${fmt(S.total)} reviews, and the most-reviewed, ${S.most.name}, has ${fmt(S.most.reviews)} reviews.`,
   ][hash(where + s.slug) % 3];
   // Quick answer: the top 3 in one plain sentence (what AI answers quote), plus the list's key numbers.
   const top3 = items.slice(0, 3).map((b) => `<b>${esc(b.name)}</b> (${b.rating.toFixed(1)}\u2605, ${fmt(b.reviews)} reviews)`);
@@ -384,7 +385,7 @@ export function pList(l: List): Page {
   // Collapsed by default: the closed line already answers "who is #1"; the text inside stays readable for Google and AI.
   const quick = '<details class="qa">' +
     `<summary><span class="qa-t"><span class="qa-h">Quick answer</span> <span class="qa-s">#1 is <b>${esc(lead.name)}</b> (${lead.rating.toFixed(1)}\u2605, ${fmt(lead.reviews)} reviews)</span></span>${svg('chev', 'qa-chev')}</summary>` +
-    `<p class="qa-a">The best-rated ${esc(lowL)} in ${esc(where)} are ${top3.slice(0, 2).join(', ')} and ${top3[2]}.</p>` +
+    `<p class="qa-a">The best-rated ${esc(lowL)} ${prep} ${esc(where)} are ${top3.slice(0, 2).join(', ')} and ${top3[2]}.</p>` +
     '<ul class="qa-stats">' +
       `<li><b>${S.avg}\u2605</b><span>average rating</span></li>` +
       `<li><b>${fmt(S.total)}</b><span>Google reviews</span></li>` +
@@ -393,13 +394,13 @@ export function pList(l: List): Page {
     '</ul>' +
     `<p class="qa-fine">Checked <time datetime="${checked}">${longDate(checked)}</time> \u00b7 <a href="/how-we-rank/">How we rank</a></p></details>`;
   const faq: [string, string][] = [
-    [`Who is the best-rated ${sp ? sp.one : (isH ? '24-hour ' : '') + s.one} in ${short}?`, `${lead.name} ranks #1 with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`],
+    [`Who is the best-rated ${sp ? sp.one : (isH ? '24-hour ' : '') + s.one} ${prep} ${short}?`, `${lead.name} ranks #1 with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`],
     sp ? [`How many ${s.low} in ${short} offer this?`, `We found ${l.found} ${s.low} in ${city.name} that list ${sp.low.replace(/ (services|companies|plumbers|electricians|installers|contractors|cleaners)$/, '')} on Google. These are the 10 with the best ratings.`]
     : isH ? [`How many ${s.low} in ${short} are open 24 hours?`, `We found ${l.found} ${s.low} in ${city.name} open 24 hours, 7 days a week. These are the 10 with the best ratings.`]
     : s.emerg
-      ? [`Which ${s.low} in ${short} are open 24 hours?`, n24 ? `${andList(S.n24.map((b) => b.name))} ${n24 === 1 ? 'is' : 'are'} open 24 hours, 7 days a week.` : 'None of these 10 are open 24 hours. Check each listing for its hours.']
-      : [`Which ${s.low} in ${short} are open on weekends?`, nw === 10 ? 'All 10 are open on Saturday or Sunday.' : nw ? `${andList(S.weekend.map((b) => b.name))} ${nw === 1 ? 'is' : 'are'} open on Saturday or Sunday.` : 'None of these 10 list weekend hours. Call to ask.'],
-    [`Which ${s.one} in ${short} has the most reviews?`, `${S.most.name} has the most, with ${fmt(S.most.reviews)} Google reviews and a ${S.most.rating.toFixed(1)} rating.`],
+      ? [`Which ${s.low} ${prep} ${short} are open 24 hours?`, n24 ? `${andList(S.n24.map((b) => b.name))} ${n24 === 1 ? 'is' : 'are'} open 24 hours, 7 days a week.` : 'None of these 10 are open 24 hours. Check each listing for its hours.']
+      : [`Which ${s.low} ${prep} ${short} are open on weekends?`, nw === 10 ? 'All 10 are open on Saturday or Sunday.' : nw ? `${andList(S.weekend.map((b) => b.name))} ${nw === 1 ? 'is' : 'are'} open on Saturday or Sunday.` : 'None of these 10 list weekend hours. Call to ask.'],
+    [`Which ${s.one} ${prep} ${short} has the most reviews?`, `${S.most.name} has the most, with ${fmt(S.most.reviews)} Google reviews and a ${S.most.rating.toFixed(1)} rating.`],
     ['How is this list ranked?', `We rank by Google star rating weighted by review count, so a 4.9 with 400 reviews beats a 5.0 with 8. ${s.trade} specialists get a small edge over companies that also list other trades. Details were last checked ${longDate(checked)}.`],
   ];
   // Before you hire: official license lookup for this trade and state, plus plain advice.
@@ -438,7 +439,7 @@ export function pList(l: List): Page {
   const backLink = isH || sp ? back([...cSegs(city), s.slug], `All ${s.low} in ${city.name}`) : h && hoodLive(h) ? back(hSegs(h), 'Other services in ' + h.name) : back(cSegs(city), 'Other services in ' + city.name);
 
   const html = '<div class="wrap narrow">' + backLink +
-    `<header class="page-head"><h1 class="title">10 Best ${sp ? esc(sp.title) : (isH ? '24-Hour ' : '') + blank('cat', s.title)} in ${blank('place', where)}</h1>` +
+    `<header class="page-head"><h1 class="title">10 Best ${sp ? esc(sp.title) : (isH ? '24-Hour ' : '') + blank('cat', s.title)} ${prep} ${blank('place', where)}</h1>` +
       `<p class="tiphint">Tap a yellow word to change it. Tap <b>Call</b> to talk to a pro.</p></header>` +
     quick +
     narrow +
@@ -461,7 +462,7 @@ export function pList(l: List): Page {
     '</div>' + crumbs(trail) + '</div>';
   return { html, seo: {
     segs, title: `${h1Text} (${month})`,
-    desc: `${isH ? 'Open 24/7: c' : 'C'}ompare the 10 top-rated ${lowL} in ${where}. Average ${S.avg} stars from ${fmt(S.total)} reviews. See phone numbers and hours.`,
+    desc: `${isH ? 'Open 24/7: c' : 'C'}ompare the 10 top-rated ${lowL} ${prep} ${where}. Average ${S.avg} stars from ${fmt(S.total)} reviews. See phone numbers and hours.`,
     h1: h1Text, index: true, lastmod: checked, image: s.photo, ctx: ctx(s.slug, h ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), collLD(h1Text, segs, checked), listLD(h1Text, items), faqLD(faq)],
   } };
@@ -494,7 +495,7 @@ export function pPro(b: Business): Page {
   const firstRank = ranks[0];
   const about = b.description || [
     `${b.name} is a ${s.one} based in ${where}, ${st.abbr}. Across ${rv} Google reviews it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
-    `${b.name} ${h ? `serves ${city.name} from ${h.name}` : `is based in ${city.name}`}. It has ${rv} reviews averaging ${rt} stars and ranks #${firstRank.rank} of the 10 best ${s.low} in ${firstRank.list.hood ? firstRank.list.hood.name : 'all of ' + city.name}.`,
+    `${b.name} is based in ${city.name}. It has ${rv} reviews averaging ${rt} stars and ranks #${firstRank.rank} of the 10 best ${s.low} in ${firstRank.list.hood ? firstRank.list.hood.name : 'all of ' + city.name}.`,
     `${b.name} earns its place with a ${rt} average from ${rv} reviews. The business is located in ${where}${opensWeekend(b.hours) ? ' and is open on weekends' : ''}.`,
   ][hash(b.id) % 3];
   const isSample = b.id.startsWith('sample-');

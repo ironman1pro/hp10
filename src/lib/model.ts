@@ -95,6 +95,7 @@ function top10(sorted: Business[], city: City) {
 const strong = (items: Business[]) => items.length >= 10 && items.every((b) => b.rating >= RULES.strongRating && b.reviews >= RULES.strongReviews);
 /** Minimum candidates for a list to go live. */
 export function minFor(l: { kind: List['kind']; city: City }): number {
+  if (l.kind === 'hood') return RULES.hood;
   if (l.kind === 'spec') return RULES.spec;
   if (l.kind === 'h24') return RULES.h24;
   return l.city.tier === 'small' ? RULES.smallCity : RULES.bigCity;
@@ -142,11 +143,19 @@ function build() {
   }
 
   const lists: List[] = [];
+  // Neighborhood lists use every business of the trade in the state within RULES.hoodMiles (pros travel to customers)
+  const byTrade = new Map<string, Business[]>();
+  for (const b of businesses) if (b.lat && b.lng) { const k = b.st + '|' + b.service; let g = byTrade.get(k); if (!g) byTrade.set(k, (g = [])); g.push(b); }
+  const nearHood = (st: State, svc: Service, h: Hood) => {
+    const near: [Business, number][] = [];
+    for (const b of byTrade.get(st.slug + '|' + svc.slug) || []) { const mi = miles([b.lat, b.lng], [h.lat, h.lng]); if (mi <= RULES.hoodMiles) near.push([b, rankScore(b) + RULES.hoodNearBonus * (RULES.hoodMiles - mi)]); }
+    return near.sort((x, y) => y[1] - x[1] || y[0].reviews - x[0].reviews).map((x) => x[0]);
+  };
   for (const st of STATES) for (const city of st.cities) {
-    const areas: (Hood | null)[] = [null, ...city.neighborhoods];
+    const areas: (Hood | null)[] = [null, ...(city.tier ? city.neighborhoods : [])];
     for (const svc of SERVICES) for (const hood of areas) {
       const key = hood ? `${st.slug}/${city.slug}/${hood.slug}/${svc.slug}` : `${st.slug}/${city.slug}/${svc.slug}`;
-      const { found, items, merged, few } = top10((groups.get(key) || []).sort(byScore), city);
+      const { found, items, merged, few } = top10(hood ? nearHood(st, svc, hood) : (groups.get(key) || []).sort(byScore), city);
       if (!hood && city.tier) { quality.merged += merged; quality.few += few; }
       const checked = items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0]?.checked || '');
       lists.push({ key, kind: hood ? 'hood' : 'city', svc, state: st, city, hood, found, items, checked,
@@ -162,9 +171,16 @@ function build() {
       published: SAMPLE_DATA ? checked || null : publish.lists[key] || null });
   }
   const listBy = Object.fromEntries(lists.map((l) => [l.key, l]));
+  const listBy0 = listBy;
   // Can go live: a deep-scraped city (has a tier), 10 on the list, enough candidates (or the quality exception for city lists).
   const allowed = (l: List) => !!l.city.tier && l.items.length >= 10 && (l.kind !== 'hood' || HOODS_LIVE);
-  const eligible = (l: List) => allowed(l) && (l.found >= minFor(l) || (l.kind === 'city' && l.found >= RULES.strongMin && strong(l.items)));
+  // A neighborhood list must also be its own list: enough businesses that aren't on the city's Top 10
+  const ownList = (l: List) => {
+    if (l.kind !== 'hood') return true;
+    const city = new Set((listBy0[`${l.state.slug}/${l.city.slug}/${l.svc.slug}`]?.items || []).map((b) => b.id));
+    return l.items.filter((b) => !city.has(b.id)).length >= RULES.hoodDifferent;
+  };
+  const eligible = (l: List) => allowed(l) && ownList(l) && (l.found >= minFor(l) || (l.kind === 'city' && l.found >= RULES.strongMin && strong(l.items)));
   // Once live, a list stays live while it keeps the floor, so pages don't come and go.
   const stays = (l: List) => allowed(l) && l.found >= RULES.floor;
   const live0 = lists.filter((l) => l.published && (SAMPLE_DATA ? l.items.length >= 10 : stays(l)));

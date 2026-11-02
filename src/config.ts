@@ -48,8 +48,8 @@ export const INDEXNOW_KEY = 'df07e4ec98fa4a4f986a923dec3aef0f';
 /** A business counts toward a neighborhood if its ZIP matches, or if it is this close (miles) to the neighborhood center. */
 export const HOOD_RADIUS_MILES = 1.5;
 
-/** Neighborhood lists. Off at launch: neighborhood ZIPs are still searched (more businesses for city lists), but no neighborhood pages. */
-export const HOODS_LIVE = false;
+/** Neighborhood lists ("Best plumbers near Zilker"): businesses within RULES.hoodMiles of the neighborhood, closer ones ranked a little higher. */
+export const HOODS_LIVE = true;
 
 /**
  * When a list may go live ("candidates" = businesses we compared, after the accuracy checks).
@@ -66,4 +66,8 @@ export const RULES = {
   floor: 20, // a live list stays live while it has at least this many candidates
   minReviews: 10, // a business needs this many Google reviews to make a Top 10
   maxMiles: 25, // a business must be this close to the city center
+  hood: 30, // neighborhood list: businesses compared within hoodMiles
+  hoodMiles: 5,
+  hoodNearBonus: 0.04, // score bonus per mile closer, so each neighborhood gets its own Top 10
+  hoodDifferent: 5, // at least this many of the 10 must differ from the city's Top 10 (no near-copies)
 };
