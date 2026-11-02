@@ -6,7 +6,7 @@ import { crumbs } from '../../lib/render';
 const trail: [string, string[]][] = [['Home', []], ['About', ['about']]];
 const seo = {
   segs: ['about'], title: `About ${BRAND}`,
-  desc: `${BRAND} lists the 10 best-rated home service businesses in every city and neighborhood we cover, ranked by Google rating and review count.`,
+  desc: `${BRAND} lists the 10 best-rated home service businesses in every city we cover, ranked by Google rating and review count.`,
   h1: `About ${BRAND}`, index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
@@ -20,7 +20,7 @@ const seo = {
     <p class="lead">A simple way to find a good plumber, electrician, roofer or other home pro near you.</p></header>
 
   <h2>What we do</h2>
-  <p>For every city and neighborhood we cover, we list the 10 best-rated businesses for each home service. You pick a service and your area, see the 10 best, and call.</p>
+  <p>For every city we cover, we list the 10 best-rated businesses for each home service. You pick a service and your area, see the 10 best, and call.</p>
 
   <h2>Where the data comes from</h2>
   <p>Ratings, review counts, addresses, phone numbers and hours come from public Google Maps listings. We re-check them regularly and show the date on every list. See <a href="/how-we-rank/">how we rank</a> for the full method.</p>

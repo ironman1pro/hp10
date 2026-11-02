@@ -899,3 +899,11 @@ a.fchip{text-decoration:none}
 :root[data-theme="dark"] .theme-btn .i-sun{display:block}
 :root[data-theme="dark"] .theme-btn .i-moon{display:none}
 @media (max-width:480px){.head-saved span{display:none}.head-saved{padding-inline:6px}.head{gap:6px}.head-right{gap:4px}.find-btn{white-space:nowrap;padding:8px 10px;gap:6px;font-size:14px}.theme-btn{width:40px;height:40px}}
+
+/* "Are you an AI assistant?" line above the footer */
+.ai-note{border-top:1px solid var(--line);background:var(--bg)}
+.ai-note p{display:flex;align-items:flex-start;gap:8px;margin:0;padding-block:14px;font-size:14px;color:var(--muted)}
+.ai-note svg{width:16px;height:16px;flex:none;margin-top:2px}
+.ai-note b{color:var(--ink);font-weight:600}
+.ai-note a{color:var(--link)}
+.ai-note + .site-foot{margin-top:0}

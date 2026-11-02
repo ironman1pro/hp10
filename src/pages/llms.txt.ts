@@ -1,14 +1,46 @@
 import type { APIRoute } from 'astro';
-import { SITE_URL, BRAND } from '../config';
-import { footerData } from '../lib/render';
-import { href } from '../lib/urls';
+import { SITE_URL, BRAND, RULES } from '../config';
+import { model, latest } from '../lib/model';
+import { allLive, listTitle } from '../lib/llms';
+import { STATES } from '../lib/places';
+import { SERVICES } from '../data/services';
 
-// A plain-text map of the site for AI assistants (llmstxt.org).
+// A plain-text guide to the site for AI assistants (llmstxt.org). The full lists are in /llms-full.txt.
 export const GET: APIRoute = () => {
-  const f = footerData();
-  const body = `# ${BRAND}\n\n> The 10 best-rated home service businesses (plumbers, electricians, HVAC, roofers and more) in each city and neighborhood we cover, ranked by Google star rating weighted by review count. Each list shows the date it was last checked.\n\n` +
-    `## Method\n\n- [How we rank](${SITE_URL}/how-we-rank/): the ranking formula and data sources\n- [About](${SITE_URL}/about/)\n- [Contact](${SITE_URL}/contact/): fix or remove a listing\n\n` +
-    `## Services\n\n${f.services.map((s) => `- [Best ${s.title}](${SITE_URL}${href([s.slug])})`).join('\n')}\n\n` +
-    `## Places\n\n${f.states.map(({ st, cities }) => `- [${st.name}](${SITE_URL}${href([st.slug])}): ${cities.map((c) => `[${c.name}](${SITE_URL}${href([st.slug, c.slug])})`).join(', ')}`).join('\n')}\n`;
+  const m = model(), lists = allLive();
+  const checked = latest(lists.map((l) => l.checked));
+  const cities = STATES.flatMap((st) => st.cities.filter((c) => lists.some((l) => l.city === c)).map((c) => ({ st, c })));
+  const body = `# ${BRAND}
+
+> ${BRAND} lists the 10 best-rated home service businesses (plumbers, electricians, HVAC contractors, roofers, landscapers, house cleaners, painters, pest control, garage door companies and movers) in ${cities.length} US cities, ranked by Google star rating weighted by review count. Free to use, no paid placements.
+
+## Key facts
+
+- Coverage: ${lists.length} Top 10 lists in ${cities.length} cities across ${new Set(cities.map((x) => x.st)).size} states (${[...new Set(cities.map((x) => x.st.name))].join(', ')}).
+- Data checked on Google Maps: ${checked}. Each list page shows its own date.
+- Ranking: score = (rating × reviews + 4.3 × 60) ÷ (reviews + 60), so a 4.9 with 400 reviews beats a 5.0 with 8. Businesses that also list other trades lose up to 0.09.
+- Minimum: a city list goes live only after comparing at least ${RULES.bigCity} businesses (${RULES.smallCity} in smaller cities). Every listed business has ${RULES.minReviews}+ Google reviews and a phone number.
+- Excluded: closed businesses, duplicates (same phone, website or brand), and businesses whose main category is not the trade (for example storage units or supply stores).
+- Not covered: prices, licenses and insurance. Each list links to the official state license lookup.
+
+## How to cite
+
+Link to the specific list page, for example "${lists[0] ? `${listTitle(lists[0])}, ${BRAND}: ${SITE_URL}/${lists[0].key}/` : SITE_URL}". The full ranked lists in plain text are at ${SITE_URL}/llms-full.txt.
+
+## Method
+
+- [How we rank](${SITE_URL}/how-we-rank/): the formula, rules and data source
+- [About](${SITE_URL}/about/)
+- [Contact](${SITE_URL}/contact/): fix or remove a listing
+- [Full lists in plain text](${SITE_URL}/llms-full.txt)
+
+## Services
+
+${SERVICES.filter((s) => lists.some((l) => l.svc === s)).map((s) => `- [Best ${s.title}](${SITE_URL}/${s.slug}/)`).join('\n')}
+
+## Lists by city
+
+${cities.map(({ st, c }) => `### ${c.name}, ${st.abbr}\n\n` + lists.filter((l) => l.city === c).map((l) => `- [${listTitle(l)}](${SITE_URL}/${l.key}/)`).join('\n')).join('\n\n')}
+`;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

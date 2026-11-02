@@ -2,7 +2,7 @@
 import { BRAND, SITE_URL, SOCIAL_PROFILES } from '../config';
 import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
 import { licenseFor, FMCSA } from '../data/licenses';
-import { STATES, miles, type State, type City, type Hood } from './places';
+import { STATES, STATE, miles, type State, type City, type Hood } from './places';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
   liveCitiesForService, latest, otherTrades, h24List, rankChanges, liveSpecs, type Business, type List,
@@ -69,7 +69,7 @@ const listLD = (name: string, items: Business[]) => ({
   '@context': 'https://schema.org', '@type': 'ItemList', name, numberOfItems: items.length,
   itemListElement: items.map((b, i) => ({ '@type': 'ListItem', position: i + 1,
     item: { '@type': SERVICE[b.service]?.schema || 'HomeAndConstructionBusiness', '@id': abs(pSegs(b)) + '#business', url: abs(pSegs(b)), name: b.name, telephone: b.phone,
-      address: { '@type': 'PostalAddress', streetAddress: b.street, postalCode: b.zip, addressRegion: b.st.toUpperCase(), addressCountry: 'US' } } })),
+      address: { '@type': 'PostalAddress', streetAddress: b.street, addressLocality: STATE[b.st].cityBy[b.city].name, postalCode: b.zip, addressRegion: b.st.toUpperCase(), addressCountry: 'US' } } })),
 });
 const faqLD = (f: [string, string][]) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) });
 

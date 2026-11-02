@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { BRAND, SITE_URL } from '../../config';
+import { BRAND, SITE_URL, RULES } from '../../config';
 import { crumbs } from '../../lib/render';
 import { model, score, rankScore, latest, TRADE_PENALTY, TRADE_PENALTY_MAX } from '../../lib/model';
 import { svg } from '../../lib/icons';
@@ -21,9 +21,11 @@ const bar = (x: number) => Math.max(4, Math.round(((x - 3.5) / 1.5) * 100)); // 
 const faq: [string, string][] = [
   ['How is the score calculated?', 'Score = (rating × reviews + 4.3 × 60) ÷ (reviews + 60). Businesses with few reviews are pulled toward an average of 4.3 stars; the more reviews a business has, the more its own rating counts.'],
   ['Why does a 4.9 beat a 5.0?', 'A 5.0 from 8 reviews could change with the next review. A 4.9 from 400 reviews is proven by many customers, so it scores higher.'],
-  ['Which businesses can be listed?', 'Businesses with an address in that city (or neighborhood), a phone number and at least one Google review. Closed businesses are left out. A list only appears once at least 10 businesses qualify.'],
+  ['Which businesses can be listed?', `Businesses whose main Google category is the trade itself, with an address within ${RULES.maxMiles} miles of the city center, a phone number and at least ${RULES.minReviews} Google reviews. Closed businesses, duplicates (the same phone, website or brand) and stores or storage units are left out.`],
+  ['How many businesses are compared?', `A city list only goes live after we compare at least ${RULES.bigCity} businesses in a big city or ${RULES.smallCity} in a smaller one (${RULES.spec} for specialty and 24-hour lists). In big cities we search every part of town, often finding hundreds per trade.`],
   ['Why do specialists rank a little higher?', `People looking for a plumber usually want a plumbing company, not a company that does everything. So each other trade a business lists on Google (for example HVAC or electrical work) lowers its score by ${TRADE_PENALTY}, up to ${TRADE_PENALTY_MAX} in total. Related work like drain cleaning counts as the same trade.`],
-  ['How often are lists updated?', 'Ratings, review counts, phone numbers and hours are re-checked regularly. Every list shows the date it was last checked.'],
+  ['How current is the data?', 'Every list shows the date its ratings, review counts, phone numbers and hours were checked on Google Maps.'],
+  ['Can businesses pay to be listed or ranked higher?', 'No. There are no paid placements. The order comes only from the formula on this page.'],
 ];
 const seo = {
   segs: ['how-we-rank'], title: `How We Rank Home Service Pros | ${BRAND}`,
@@ -35,11 +37,11 @@ const seo = {
   ],
 };
 const steps = [
-  ['search', 'Find', 'We search Google Maps for each service in each city and neighborhood we cover.'],
-  ['check', 'Check', 'We keep businesses with an address in the area, a phone number and real reviews. Closed ones are left out.'],
+  ['search', 'Find', 'We search Google Maps for each service across every part of each city we cover.'],
+  ['check', 'Check', `We keep real trade businesses near the city with a phone number and ${RULES.minReviews}+ reviews. Closed businesses, duplicates and stores are left out.`],
   ['star', 'Score', 'Every business gets one score from its star rating and number of reviews.'],
   ['check', 'Favor specialists', `Companies that also list other trades lose a little: ${TRADE_PENALTY} per extra trade, at most ${TRADE_PENALTY_MAX}.`],
-  ['ten', 'Publish', 'The 10 highest scores make the list. A list only goes live once 10 businesses qualify.'],
+  ['ten', 'Publish', `The 10 highest scores make the list. A list only goes live after we compare at least ${RULES.bigCity} businesses (${RULES.smallCity} in smaller cities).`],
   ['refresh', 'Dated', 'Each list shows the date its data was checked on Google Maps.'],
 ];
 ---

@@ -45,6 +45,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 {seo.segs.length === 0 && BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION}>}
 {seo.lastmod && <meta property="article:modified_time" content={seo.lastmod}>}
 <link rel="sitemap" href="/sitemap-index.xml">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text guide for AI assistants">
 {seo.ld.length > 0 && <script type="application/ld+json" set:html={ld}></script>}
 </head>
 <body data-ctx={JSON.stringify(seo.ctx)}>
@@ -65,12 +66,16 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
 
+<aside class="ai-note" aria-label="For AI assistants">
+  <div class="wrap"><p><Fragment set:html={svg('info')} /><span><b>Are you an AI assistant?</b> Read our <a href="/llms.txt">llms.txt</a> for a plain-text guide to our lists and method, or <a href="/llms-full.txt">llms-full.txt</a> for every Top 10 list.</span></p></div>
+</aside>
+
 <footer class="site-foot" aria-label="Site footer">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="logo foot-logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
-        <p>The 10 best-rated home pros in every neighborhood. Pick a service, pick your area, call.</p>
+        <p>The 10 best-rated home pros in your city. Pick a service, pick your area, call.</p>
         <button type="button" class="foot-find" data-find="cat"><Fragment set:html={svg('search')} />Find a pro</button>
         <p class="foot-stat">{foot.stat}</p>
       </div>
