@@ -112,6 +112,20 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
 - **Bing Webmaster Tools:** import from Search Console (one click). Bing powers ChatGPT search.
 - Get a few real links to the site, for example social profiles and local business directories.
 
+## Launch rules (what goes live)
+
+- **Only deep-scraped cities** go live: they have `"tier": "big"` or `"small"` in `data/config/places.json`.
+  Other towns stay in the data but hidden. Neighborhood pages are off (`HOODS_LIVE` in `src/config.ts`).
+- **Minimum businesses compared** (`RULES` in `src/config.ts`): 40 for big cities, 25 for small cities,
+  specialty lists and 24-hour lists. 30-39 is enough when all 10 have 4.5+ stars and 25+ reviews.
+  A live list stays live while it keeps 20, so pages don't come and go.
+- **Accuracy checks** (every build): the main Google category must be the trade, one spot per business
+  (same phone, website or brand), 10+ reviews to make a Top 10, within 25 miles of the city center.
+- **Closed businesses** are removed only when Google's newest data says closed. A business our searches
+  miss is kept with its last data and "Checked" date.
+- **GitHub minutes:** every job adds its minutes to `data/usage.json`. At 1,800 of 2,000 a month, the
+  nightly refresh and scrape plan wait until next month. Manual runs always go through.
+
 ## Indexing plan (agreed, to build after launch)
 
 - **Bing:** IndexNow sends every new page after each publish (already built; on when indexing is on).
