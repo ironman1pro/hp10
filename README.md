@@ -51,6 +51,10 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 |---|---|
 | **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. Leave the city empty to refresh the city with the oldest data. |
 | **Daily publish** | Runs every day by itself and publishes the next 10 lists. **Run workflow** publishes a batch right away. Afterwards it sends the new URLs to Bing via IndexNow. |
+| **Scrape plan** | Runs every night by itself: deep-scrapes the next city added from the admin page. |
+
+**Automatic jobs right now:** daily publish and the nightly scrape plan. The nightly refresh of existing cities and the
+daily photo check are **off** until the update engine is designed (broken photos still fall back in the browser).
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.

@@ -1,6 +1,7 @@
 # Runs on GitHub Actions. Also startable from the site admin page (/admin/).
 # The "one button": Actions tab -> "Scrape a city" -> Run workflow.
 # Scrapes Google Maps for one city, saves the results, ranks them and adds new lists to the publishing queue.
+# Manual only for now (the nightly refresh is off until the update engine is designed).
 # Running it again for a city that is already live refreshes its ratings, phones and hours.
 name: Scrape a city
 
@@ -31,11 +32,6 @@ on:
         description: 'How far to scroll each Google Maps search (more = more businesses, slower)'
         required: false
         default: '5'
-  # Every day: re-check the city with the oldest data (only the services it already has),
-  # so ratings, phones, hours, photos and the "Checked" dates stay current.
-  # Several start times: GitHub sometimes drops scheduled runs; the guard refreshes once per day
-  schedule:
-    - cron: '41 7,12,19 * * *'
 
 permissions:
   contents: write

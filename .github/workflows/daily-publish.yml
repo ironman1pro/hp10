@@ -1,5 +1,6 @@
 # Runs on GitHub Actions. Also startable from the site admin page (/admin/).
-# Every day: drop broken business photos, publish the next 10 list pages, commit, and let Cloudflare Pages rebuild the site from the new commit.
+# Every day: publish the next 10 list pages, commit, and let Cloudflare Pages rebuild the site from the new commit.
+# (The daily photo check is off until the update engine is designed; broken photos still fall back in the browser.)
 # Then tell Bing (IndexNow) about the new pages.
 name: Daily publish
 
@@ -37,10 +38,6 @@ jobs:
 
       - run: npm ci
         if: steps.gate.outputs.RUN == 'yes'
-
-      - name: Check business photos (broken links are dropped from the site)
-        if: steps.gate.outputs.RUN == 'yes'
-        run: npx tsx scripts/check-photos.ts
 
       - name: Publish the next batch
         if: steps.gate.outputs.RUN == 'yes'
