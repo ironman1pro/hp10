@@ -5,7 +5,7 @@ import path from 'node:path';
 import { SAMPLE_DATA, GOOGLE_PHOTOS } from '../config';
 import { SERVICES, SERVICE, serviceForCategory, type Service } from '../data/services';
 import { STATES, STATE, type State, type City, type Hood } from './places';
-import type { Week } from './hours';
+import { is247, type Week } from './hours';
 
 export interface Business {
   id: string; // Google place_id
@@ -35,8 +35,8 @@ export interface Business {
 }
 
 export interface List {
-  key: string; // "tx/austin/plumbers" or "tx/austin/zilker/plumbers"
-  kind: 'city' | 'hood';
+  key: string; // "tx/austin/plumbers", "tx/austin/zilker/plumbers" or "tx/austin/plumbers/24-hour"
+  kind: 'city' | 'hood' | 'h24';
   svc: Service;
   state: State;
   city: City;
@@ -64,6 +64,8 @@ const readJson = <T>(p: string, fallback: T): T => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')) as T; } catch { return fallback; }
 };
 
+export type RankHistory = Record<string, { d: string; ids: string[] }[]>;
+
 export interface Override { hide?: boolean; phone?: string; description?: string; photo?: string; noPhotos?: boolean }
 export interface PublishState { lists: Record<string, string> }
 
@@ -72,6 +74,7 @@ function build() {
   const overrides = readJson<Record<string, Override>>('data/overrides.json', {});
   const publish = readJson<PublishState>('data/publish-state.json', { lists: {} });
   const broken = new Set(readJson<string[]>('data/broken-photos.json', [])); // from scripts/check-photos.ts
+  const rankHistory = readJson<RankHistory>('data/rank-history.json', {}); // from scripts/rank-history.ts
 
   const businesses: Business[] = [];
   for (const b0 of raw) {
@@ -121,7 +124,26 @@ function build() {
   const pros = businesses.filter((b) => ranksBy.has(b.id));
 
   const liveSet = new Set(live.map((l) => l.key));
-  return { businesses, lists, listBy, live, liveSet, eligible, ranksBy, pros, publish };
+
+  // 24-hour lists: the best businesses open 24/7 in a city, for emergency services. Live with their city list, once 10 qualify.
+  const h24: List[] = [];
+  for (const l of live) {
+    if (l.kind !== 'city' || !l.svc.emerg) continue;
+    const all = (groups.get(l.key) || []).filter((b) => is247(b.hours)).sort(byScore);
+    if (all.length < 10) continue;
+    const items = all.slice(0, 10);
+    h24.push({ ...l, key: l.key + '/24-hour', kind: 'h24', found: all.length, items, checked: items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0].checked) });
+  }
+  for (const l of h24) listBy[l.key] = l;
+  // Businesses on a 24-hour list also get a page (and that rank shows under "Where it ranks")
+  const order = { hood: 0, city: 1, h24: 2 } as const;
+  for (const l of h24) l.items.forEach((b, i) => {
+    let r = ranksBy.get(b.id); if (!r) ranksBy.set(b.id, (r = []));
+    r.push({ list: l, rank: i + 1 });
+    r.sort((a, c) => order[a.list.kind] - order[c.list.kind]);
+  });
+  const pros2 = businesses.filter((b) => ranksBy.has(b.id));
+  return { businesses, lists, listBy, live, liveSet, eligible, ranksBy, pros: pros2, publish, h24, rankHistory };
 }
 
 let M: ReturnType<typeof build> | null = null;
@@ -142,3 +164,35 @@ export const liveCitiesForService = (st: State, svc: Service) => st.cities.filte
 export const liveServices = () => SERVICES.filter((s) => STATES.some((st) => liveCitiesForService(st, s).length));
 
 export const latest = (dates: string[]) => dates.filter(Boolean).sort().pop() || '';
+
+// ---------- 24-hour lists ----------
+export const h24List = (city: City, svc: Service) => model().h24.find((l) => l.city === city && l.svc === svc) || null;
+
+// ---------- rank history ("New", "↑2", "#1 since Oct 2026") ----------
+const DAY = 86400000;
+/** Compare a list with how it looked about a month ago. Empty until there is a month of history. */
+export function rankChanges(l: List): Map<string, { label: string; cls: string }> {
+  const out = new Map<string, { label: string; cls: string }>();
+  const snaps = model().rankHistory[l.key] || [];
+  if (!snaps.length || !l.checked) return out;
+  const now = Date.parse(l.checked);
+  const base = [...snaps].reverse().find((s) => Date.parse(s.d) <= now - 28 * DAY);
+  if (base) {
+    l.items.forEach((b, i) => {
+      const before = base.ids.indexOf(b.id);
+      if (before < 0) out.set(b.id, { label: 'New this month', cls: 'tag-new' });
+      else if (before > i) out.set(b.id, { label: `\u2191 ${before - i} this month`, cls: 'tag-up' });
+    });
+  }
+  // How long the current #1 has held the top spot (only shown after 30+ days)
+  const top = l.items[0]?.id;
+  if (top) {
+    let since = '';
+    for (let i = snaps.length - 1; i >= 0 && snaps[i].ids[0] === top; i--) since = snaps[i].d;
+    if (since && now - Date.parse(since) >= 30 * DAY) {
+      const [y, m] = since.split('-').map(Number);
+      out.set(top, { label: `#1 since ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${y}`, cls: 'tag-crown' });
+    }
+  }
+  return out;
+}

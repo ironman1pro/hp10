@@ -33,6 +33,7 @@ const proBefore = new Set(m.pros.map((b) => b.id));
 for (const l of batch) {
   urls.add(`${SITE_URL}/${l.key}/`);
   for (const b of l.items) if (!proBefore.has(b.id)) urls.add(`${SITE_URL}/pro/${b.slug}/`);
+  if (l.kind === 'city' && l.svc.emerg) urls.add(`${SITE_URL}/${l.key}/24-hour/`); // live if 10+ are open 24/7
 }
 fs.writeFileSync('data/new-urls.txt', [...urls].join('\n') + (urls.size ? '\n' : ''));
 

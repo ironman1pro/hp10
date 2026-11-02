@@ -176,6 +176,42 @@
        "lng": -96.804
       }
      ]
+    },
+    {
+     "slug": "pflugerville",
+     "name": "Pflugerville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.451,
+     "lng": -97.657,
+     "neighborhoods": []
+    },
+    {
+     "slug": "round-rock",
+     "name": "Round Rock",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.519,
+     "lng": -97.656,
+     "neighborhoods": []
+    },
+    {
+     "slug": "cedar-park",
+     "name": "Cedar Park",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.483,
+     "lng": -97.824,
+     "neighborhoods": []
+    },
+    {
+     "slug": "lakeway",
+     "name": "Lakeway",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.356,
+     "lng": -97.959,
+     "neighborhoods": []
     }
    ]
   },

@@ -5,6 +5,14 @@ Static site built with Astro and hosted on Cloudflare Pages (free plan).
 
 ## How it works
 
+**Page types that appear on their own when the data supports them:**
+- City and neighborhood Top 10s (10+ businesses).
+- **24-hour Top 10** (`/tx/austin/plumbers/24-hour/`) for plumbers, electricians, HVAC and garage doors, once 10+ in the city are open 24/7.
+- **Suburbs:** when a scrape finds businesses in a town we don't cover yet (Round Rock, Cedar Park...), the town is added to `data/config/places.json` automatically. Its lists go live once it has 10 per service. Scrape it by name to fill it.
+- **Rank history:** `data/rank-history.json` stores each list's order whenever it changes. After a month, rows show "New this month", "↑ 2 this month" and "#1 since …".
+- **Retired URLs** (a business that drops off, a list that falls below 10) are 301-redirected to the closest live page (`data/url-history.json`).
+
+
 ```
 Scrape a city (button)  ->  data/raw/  ->  import (clean, rank)  ->  queue  ->  Daily publish (10 lists a day)  ->  Cloudflare rebuilds the site
 ```

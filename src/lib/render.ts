@@ -4,7 +4,7 @@ import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
 import { STATES, miles, type State, type City, type Hood } from './places';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
-  liveCitiesForService, latest, otherTrades, type Business, type List,
+  liveCitiesForService, latest, otherTrades, h24List, rankChanges, type Business, type List,
 } from './model';
 import { svg } from './icons';
 import { esc, cap, fmt, andList, hash, monthYear, longDate, telHref } from './format';
@@ -71,7 +71,7 @@ const listLD = (name: string, items: Business[]) => ({
 const faqLD = (f: [string, string][]) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) });
 
 // ---------- helpers ----------
-const listSegs = (l: List) => (l.hood ? [...hSegs(l.hood), l.svc.slug] : [...cSegs(l.city), l.svc.slug]);
+const listSegs = (l: List) => (l.kind === 'h24' ? [...cSegs(l.city), l.svc.slug, '24-hour'] : l.hood ? [...hSegs(l.hood), l.svc.slug] : [...cSegs(l.city), l.svc.slug]);
 const listWhere = (l: List) => (l.hood ? l.hood.name + ', ' : '') + l.city.name + ', ' + l.state.abbr;
 const hoodLive = (h: Hood) => liveServicesInHood(h).length > 0;
 const placeKey = (segs: string[]) => segs.join('/');
@@ -245,7 +245,7 @@ function tradeTag(b: Business, svc: Service) {
     : `<span class="tag tag-spec">${svg('check')}${esc(svc.trade)} specialist</span>`;
 }
 
-function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean) {
+function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean, chg?: { label: string; cls: string }) {
   const hood = b.hood ? STATES.find((x) => x.slug === b.st)!.cityBy[b.city].hoodBy[b.hood] : null;
   const url = href(pSegs(b));
   const eager = rank <= 2;
@@ -260,6 +260,7 @@ function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Serv
       `<div class="meta">${stars(b.rating)}<b>${b.rating.toFixed(1)}</b><span>${fmt(b.reviews)} reviews</span></div>` +
       '<div class="r-tags">' +
         `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${tz}">${esc(hoursLines(b.hours)[0])}</span>` +
+        (chg ? `<span class="tag ${chg.cls}">${esc(chg.label)}</span>` : '') +
         (mostReviewed ? '<span class="tag tag-hot">Most reviewed</span>' : '') +
         tradeTag(b, svc) +
         (where ? `<span class="tag">${svg('pin')}${esc(where)}</span>` : '') +
@@ -272,21 +273,39 @@ function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Serv
 }
 
 export function pList(l: List): Page {
-  const s = l.svc, city = l.city, st = l.state, h = l.hood;
+  const s = l.svc, city = l.city, st = l.state, h = l.hood, isH = l.kind === 'h24';
   const where = listWhere(l), short = h ? h.name : city.name;
-  const segs = listSegs(l), trail: Trail = [...(h ? tHood(h) : tCity(city)), [s.title, segs]];
+  const label = isH ? '24-Hour ' + s.title : s.title, lowL = isH ? '24-hour ' + s.low : s.low;
+  const segs = listSegs(l);
+  const trail: Trail = isH ? [...tCity(city), [s.title, [...cSegs(city), s.slug]], ['Open 24 hours', segs]] : [...(h ? tHood(h) : tCity(city)), [s.title, segs]];
+  const changes = rankChanges(l);
+  const h24 = !isH && !h ? h24List(city, s) : null;
   const items = l.items, S = listStats(items), lead = items[0], n24 = S.n24.length, nw = S.weekend.length;
   const checked = l.checked, month = monthYear(checked);
-  const h1Text = `10 Best ${s.title} in ${where}`;
-  const intro = [
+  const h1Text = `10 Best ${label} in ${where}`;
+  const intro = isH
+    ? `These are the 10 highest-rated ${s.low} in ${city.name} that are open 24 hours a day, 7 days a week. Out of ${l.found} ${s.low} in ${city.name} with round-the-clock hours, these average ${S.avg} stars across ${fmt(S.total)} Google reviews. ${lead.name} ranks first with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`
+    : [
     `We compared ${s.low} ${h ? 'located in ' + h.name : 'across ' + city.name} by star rating and review volume. These 10 average ${S.avg} stars across ${fmt(S.total)} Google reviews${s.emerg && n24 ? `, and ${n24} of them ${n24 === 1 ? 'is' : 'are'} open 24 hours` : ''}. ${nw === 10 ? 'All 10' : nw} of them are open on weekends.`,
     `These are the 10 highest-rated ${s.low} ${h ? 'based in ' + h.name + ', ' + city.name : 'in ' + city.name}. Together they have ${fmt(S.total)} reviews and an average rating of ${S.avg}. ${lead.name} ranks first with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`,
     `Looking for ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + s.one} in ${short}? Start with these 10. Ratings average ${S.avg} stars over ${fmt(S.total)} reviews, and the most-reviewed, ${S.most.name}, has ${fmt(S.most.reviews)} reviews.`,
   ][hash(where + s.slug) % 3];
-  const answer = `The best-rated ${s.one} in ${where} is ${lead.name}, with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} Google reviews (checked ${month}).`;
+  // Quick answer: the top 3 in one plain sentence (what AI answers quote), plus the list's key numbers.
+  const top3 = items.slice(0, 3).map((b) => `<b>${esc(b.name)}</b> (${b.rating.toFixed(1)}\u2605, ${fmt(b.reviews)} reviews)`);
+  const nSpec = items.filter((b) => !otherTrades(b).length).length;
+  const quick = '<section class="qa" aria-label="Quick answer"><p class="qa-h">Quick answer</p>' +
+    `<p class="qa-a">The best-rated ${esc(lowL)} in ${esc(where)} are ${top3.slice(0, 2).join(', ')} and ${top3[2]}.</p>` +
+    '<ul class="qa-stats">' +
+      `<li><b>${S.avg}\u2605</b><span>average rating</span></li>` +
+      `<li><b>${fmt(S.total)}</b><span>Google reviews</span></li>` +
+      (s.emerg ? `<li><b>${n24}</b><span>open 24/7</span></li>` : `<li><b>${nw}</b><span>open weekends</span></li>`) +
+      `<li><b>${nSpec}</b><span>${esc(s.trade.toLowerCase())} specialists</span></li>` +
+    '</ul>' +
+    `<p class="qa-fine">Checked <time datetime="${checked}">${longDate(checked)}</time> \u00b7 <a href="/how-we-rank/">How we rank</a></p></section>`;
   const faq: [string, string][] = [
-    [`Who is the best-rated ${s.one} in ${short}?`, `${lead.name} ranks #1 with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`],
-    s.emerg
+    [`Who is the best-rated ${isH ? '24-hour ' : ''}${s.one} in ${short}?`, `${lead.name} ranks #1 with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`],
+    isH ? [`How many ${s.low} in ${short} are open 24 hours?`, `We found ${l.found} ${s.low} in ${city.name} open 24 hours, 7 days a week. These are the 10 with the best ratings.`]
+    : s.emerg
       ? [`Which ${s.low} in ${short} are open 24 hours?`, n24 ? `${andList(S.n24.map((b) => b.name))} ${n24 === 1 ? 'is' : 'are'} open 24 hours, 7 days a week.` : 'None of these 10 are open 24 hours. Check each listing for its hours.']
       : [`Which ${s.low} in ${short} are open on weekends?`, nw === 10 ? 'All 10 are open on Saturday or Sunday.' : nw ? `${andList(S.weekend.map((b) => b.name))} ${nw === 1 ? 'is' : 'are'} open on Saturday or Sunday.` : 'None of these 10 list weekend hours. Call to ask.'],
     [`Which ${s.one} in ${short} has the most reviews?`, `${S.most.name} has the most, with ${fmt(S.most.reviews)} Google reviews and a ${S.most.rating.toFixed(1)} rating.`],
@@ -299,7 +318,7 @@ export function pList(l: List): Page {
   const hoods = liveHoods(city, s);
   const narrowChip = (sg: string[], label: string, icon: string, on: boolean) =>
     `<li><a class="chip${on ? ' on' : ''}" href="${href(sg)}"${on ? ' aria-current="page"' : ''}>${svg(on ? 'check' : icon)}${esc(label)}</a></li>`;
-  const narrow = hoods.length
+  const narrow = hoods.length && !isH
     ? '<nav class="narrow-row" aria-label="Narrow by neighborhood"><span class="narrow-lbl">Narrow it down:</span><ul class="chips">' +
       narrowChip([...cSegs(city), s.slug], 'All of ' + city.name, 'city', !h) +
       hoods.map((x) => narrowChip([...hSegs(x), s.slug], x.name, 'pin', x === h)).join('') + '</ul></nav>'
@@ -309,17 +328,20 @@ export function pList(l: List): Page {
     .map((c) => chip([...cSegs(c), s.slug], c.name + ', ' + st.abbr, 'city')).join('') + chip([st.slug, s.slug], 'All of ' + st.name, 'flag');
   const otherSvcs = (h ? liveServicesInHood(h) : liveServicesInCity(city)).filter((x) => x !== s)
     .map((x) => chip([...(h ? hSegs(h) : cSegs(city)), x.slug], x.title, x.slug)).join('');
-  const backLink = h && hoodLive(h) ? back(hSegs(h), 'Other services in ' + h.name) : back(cSegs(city), 'Other services in ' + city.name);
+  const backLink = isH ? back([...cSegs(city), s.slug], `All ${s.low} in ${city.name}`) : h && hoodLive(h) ? back(hSegs(h), 'Other services in ' + h.name) : back(cSegs(city), 'Other services in ' + city.name);
 
   const html = '<div class="wrap narrow">' + backLink +
-    `<header class="page-head"><h1 class="title">10 Best ${blank('cat', s.title)} in ${blank('place', where)}</h1>` +
-      `<p class="lead">${esc(answer)}</p><p class="tiphint">Tap a yellow word to change it. Tap <b>Call</b> to talk to a pro.</p></header>` +
+    `<header class="page-head"><h1 class="title">10 Best ${isH ? '24-Hour ' : ''}${blank('cat', s.title)} in ${blank('place', where)}</h1>` +
+      `<p class="tiphint">Tap a yellow word to change it. Tap <b>Call</b> to talk to a pro.</p></header>` +
+    quick +
     narrow +
     '<div class="toolbar" role="group" aria-label="Filter the list">' +
       `<button type="button" class="fchip" id="open-only" aria-pressed="false">${svg('clock')}Open now</button>` +
-      (s.emerg && n24 ? `<button type="button" class="fchip" id="only-247" aria-pressed="false">${svg('star')}Open 24/7</button>` : '') +
+      (s.emerg && n24 && !isH ? `<button type="button" class="fchip" id="only-247" aria-pressed="false">${svg('star')}Open 24/7</button>` : '') +
+      (h24 ? `<a class="fchip" href="${href(listSegs(h24))}">${svg('clock')}10 best open 24 hours${svg('next')}</a>` : '') +
+      (isH ? `<a class="fchip" href="${href([...cSegs(city), s.slug])}">${svg('back')}All ${esc(s.low)} in ${esc(city.name)}</a>` : '') +
       '<span class="count" id="open-count" aria-live="polite"></span></div>' +
-    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(s.low)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0)).join('')}</ol>` +
+    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
     '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
     '<div class="more">' +
       `<h2>About this list</h2><p>${esc(intro)}</p><p style="color:var(--muted)">Last checked <time datetime="${checked}">${longDate(checked)}</time>.</p>${table}` +
@@ -329,7 +351,7 @@ export function pList(l: List): Page {
     '</div>' + crumbs(trail) + '</div>';
   return { html, seo: {
     segs, title: `${h1Text} (${month})`,
-    desc: `Compare the 10 top-rated ${s.low} in ${where}. Average ${S.avg} stars from ${fmt(S.total)} reviews. See phone numbers and hours.`,
+    desc: `${isH ? 'Open 24/7: c' : 'C'}ompare the 10 top-rated ${lowL} in ${where}. Average ${S.avg} stars from ${fmt(S.total)} reviews. See phone numbers and hours.`,
     h1: h1Text, index: true, lastmod: checked, image: s.photo, ctx: ctx(s.slug, h ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), collLD(h1Text, segs, checked), listLD(h1Text, items), faqLD(faq)],
   } };
@@ -372,7 +394,7 @@ export function pPro(b: Business): Page {
       ? encodeURIComponent(b.lat && b.lng ? `${b.lat},${b.lng}` : `${b.street}, ${city.name}, ${st.abbr} ${b.zip}`)
       : encodeURIComponent(`${b.name}, ${b.street}, ${city.name}, ${st.abbr} ${b.zip}`) + '&destination_place_id=' + encodeURIComponent(b.id));
   const rankHtml = ranks.map((r) =>
-    `<li><a href="${href(listSegs(r.list))}">${medal(r.rank)}<span>#${r.rank} of the 10 best ${esc(s.low)} in ${esc(r.list.hood ? r.list.hood.name : 'all of ' + city.name)}</span></a></li>`).join('');
+    `<li><a href="${href(listSegs(r.list))}">${medal(r.rank)}<span>#${r.rank} of the 10 best ${r.list.kind === 'h24' ? '24-hour ' : ''}${esc(s.low)} in ${esc(r.list.hood ? r.list.hood.name : r.list.kind === 'h24' ? city.name : 'all of ' + city.name)}</span></a></li>`).join('');
   const cats = b.categories.filter((c) => c && c !== b.category);
   const status = `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${st.tz}">${esc(hoursLines(b.hours)[0])}</span>`;
   const media = b.photo
@@ -399,7 +421,7 @@ export function pPro(b: Business): Page {
   const alsoIn = liveServicesInCity(city).filter((x) => x !== s);
   const html = '<div class="wrap pro">' + back(listSegs(main), 'Back to the list') +
     '<div class="pro-grid">' +
-      `<header class="biz pro-head"><p class="pro-kicker">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(s.low)} in ${esc(topRank.list.hood ? topRank.list.hood.name : city.name)}</span></p>` +
+      `<header class="biz pro-head"><p class="pro-kicker">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${topRank.list.kind === 'h24' ? '24-hour ' : ''}${esc(s.low)} in ${esc(topRank.list.hood ? topRank.list.hood.name : city.name)}</span></p>` +
         `<h1>${esc(b.name)}</h1>` +
         `<div class="meta">${stars(b.rating)}<b>${rt}</b><span>(${rv} Google reviews)</span><span>${esc(cap(s.one))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
         `<div class="r-tags">${tradeTag(b, s)}</div>` +
@@ -468,6 +490,7 @@ export function allPages(): PageRef[] {
     }
   }
   for (const l of m.live) out.push({ segs: listSegs(l), kind: l.hood ? 'Neighborhood Top 10' : 'City Top 10', render: () => pList(l), sitemap: l.state.slug, lastmod: l.checked });
+  for (const l of m.h24) out.push({ segs: listSegs(l), kind: '24-hour Top 10', render: () => pList(l), sitemap: l.state.slug, lastmod: l.checked });
   for (const b of m.pros) out.push({ segs: pSegs(b), kind: 'Business page', render: () => pPro(b), sitemap: b.st + '-pros', lastmod: b.checked });
   return out;
 }

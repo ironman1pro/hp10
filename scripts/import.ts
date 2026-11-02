@@ -6,8 +6,8 @@
 // -> keep existing URL slugs stable -> write.
 import fs from 'node:fs';
 import path from 'node:path';
-import { serviceForCategory } from '../src/data/services';
-import { stateByAbbr, STATES, cityByName, hoodFor } from '../src/lib/places';
+import { serviceForCategory, SERVICES } from '../src/data/services';
+import { stateByAbbr, STATES, cityByName, hoodFor, type State, type City } from '../src/lib/places';
 import { parseWeek } from '../src/lib/hours';
 import { photosFrom } from '../src/lib/photos';
 import { HOOD_RADIUS_MILES } from '../src/config';
@@ -42,6 +42,25 @@ function cleanUrl(u: string): string {
   } catch { return ''; }
 }
 
+// Suburbs and nearby towns: when a scrape finds businesses in a city of a state we cover that isn't set up yet,
+// the city is added automatically (no neighborhoods). Its lists only go live once it has 10 businesses per service,
+// usually after you scrape it by name.
+const ADD_CITIES = true;
+const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'admin', 'badges', 'images', 'api', ...SERVICES.map((s) => s.slug)]);
+const newCities: string[] = [];
+function addCity(st: State, name: string): City | null {
+  const slug = slugify(name);
+  if (!slug || RESERVED.has(slug) || st.cityBy[slug]) return st.cityBy[slug] || null;
+  const raw = JSON.parse(fs.readFileSync('data/config/places.json', 'utf8'));
+  const rs = raw.states.find((x: any) => x.slug === st.slug);
+  rs.cities.push({ slug, name, areaCode: '', aliases: [], lat: 0, lng: 0, neighborhoods: [] });
+  fs.writeFileSync('data/config/places.json', JSON.stringify(raw, null, 1) + '\n');
+  const city = { slug, name, areaCode: '', aliases: [], lat: 0, lng: 0, neighborhoods: [], hoodBy: {}, state: st } as unknown as City;
+  st.cities.push(city); st.cityBy[slug] = city;
+  newCities.push(`${name}, ${st.abbr}`);
+  return city;
+}
+
 const skipped: Record<string, number> = {};
 const unmapped: Record<string, number> = {};
 const skip = (why: string) => { skipped[why] = (skipped[why] || 0) + 1; return null; };
@@ -60,7 +79,8 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
     stateByAbbr((addr.match(/,\s*([A-Z]{2})\s+\d{5}/) || [])[1] || '');
   if (!st) return skip('state not covered');
   const cityName = ca.city || (addr.split(',').slice(-2, -1)[0] || '').trim();
-  const city = cityByName(st, cityName);
+  let city = cityByName(st, cityName);
+  if (!city && cityName && ADD_CITIES) city = addCity(st, cityName);
   if (!city) return skip('city not covered');
   const zip = String(ca.postal_code || (addr.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\d{5})/) || [])[1] || '').slice(0, 5);
   const lat = Number(e.latitude) || 0, lng = Number(e.longitude ?? e.longtitude) || 0;
@@ -137,6 +157,7 @@ if (filled) { fs.writeFileSync(PLACES, JSON.stringify(placesJson, null, 1) + '\n
 
 console.log(`Read ${total} records from ${files.length} file(s). Kept ${out.length} businesses.`);
 for (const [k, v] of Object.entries(skipped)) console.log(`  skipped ${v}: ${k}`);
+if (newCities.length) console.log(`  added ${newCities.length} new city(ies): ${newCities.join(', ')}`);
 const top = Object.entries(unmapped).sort((a, b) => b[1] - a[1]).slice(0, 15);
 if (top.length) {
   console.log('  Categories we could not map (add words to `match` in src/data/services.ts if they belong):');

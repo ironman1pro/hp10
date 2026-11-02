@@ -20,6 +20,7 @@ function chain(segs: string[]): string[] {
   }
   if (segs.length === 1) return []; // state hub or service hub -> home
   const svc = SERVICE[segs[segs.length - 1]];
+  if (segs.length === 4 && segs[3] === '24-hour') return [u(segs.slice(0, 3)), u(segs.slice(0, 2)), u([segs[0]])]; // 24-hour list
   if (segs.length === 4) return [u([segs[0], segs[1], segs[3]]), u(segs.slice(0, 3)), u(segs.slice(0, 2)), u([segs[0]])]; // neighborhood list
   if (segs.length === 3 && svc) return [u(segs.slice(0, 2)), u([segs[0], segs[2]]), u([segs[0]])]; // city list
   if (segs.length === 3) return [u(segs.slice(0, 2)), u([segs[0]])]; // neighborhood hub

@@ -16,7 +16,10 @@ if (process.argv.includes('--oldest') || !cityIn) {
   const newest: Record<string, string> = {};
   for (const b of biz) { const k = b.st + '/' + b.city; if (!newest[k] || b.checked > newest[k]) newest[k] = b.checked; }
   let all = places.states.flatMap((s: any) => s.cities.map((c: any) => ({ s, c, k: s.slug + '/' + c.slug })));
-  if (process.argv.includes('--existing')) all = all.filter((x: any) => newest[x.k]); // refresh = only cities we already have
+  if (process.argv.includes('--existing')) { // refresh = only cities with a published list
+    const pub = Object.keys((fs.existsSync('data/publish-state.json') ? JSON.parse(fs.readFileSync('data/publish-state.json', 'utf8')) : { lists: {} }).lists || {});
+    all = all.filter((x: any) => newest[x.k] && pub.some((k) => k.startsWith(x.k + '/')));
+  }
   all.sort((a: any, b: any) => (newest[a.k] || '').localeCompare(newest[b.k] || ''));
   if (!all.length) throw new Error('No cities to refresh yet. Scrape a city first.');
   stIn = all[0].s.abbr; cityIn = all[0].c.name;
