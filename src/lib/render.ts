@@ -307,7 +307,9 @@ export function pList(l: List): Page {
   // Quick answer: the top 3 in one plain sentence (what AI answers quote), plus the list's key numbers.
   const top3 = items.slice(0, 3).map((b) => `<b>${esc(b.name)}</b> (${b.rating.toFixed(1)}\u2605, ${fmt(b.reviews)} reviews)`);
   const nSpec = items.filter((b) => !otherTrades(b).length).length;
-  const quick = '<section class="qa" aria-label="Quick answer"><p class="qa-h">Quick answer</p>' +
+  // Collapsed by default: the closed line already answers "who is #1"; the text inside stays readable for Google and AI.
+  const quick = '<details class="qa">' +
+    `<summary><span class="qa-t"><span class="qa-h">Quick answer</span> <span class="qa-s">#1 is <b>${esc(lead.name)}</b> (${lead.rating.toFixed(1)}\u2605, ${fmt(lead.reviews)} reviews)</span></span>${svg('chev', 'qa-chev')}</summary>` +
     `<p class="qa-a">The best-rated ${esc(lowL)} in ${esc(where)} are ${top3.slice(0, 2).join(', ')} and ${top3[2]}.</p>` +
     '<ul class="qa-stats">' +
       `<li><b>${S.avg}\u2605</b><span>average rating</span></li>` +
@@ -315,7 +317,7 @@ export function pList(l: List): Page {
       (s.emerg ? `<li><b>${n24}</b><span>open 24/7</span></li>` : `<li><b>${nw}</b><span>open weekends</span></li>`) +
       `<li><b>${nSpec}</b><span>${esc(s.trade.toLowerCase())} specialists</span></li>` +
     '</ul>' +
-    `<p class="qa-fine">Checked <time datetime="${checked}">${longDate(checked)}</time> \u00b7 <a href="/how-we-rank/">How we rank</a></p></section>`;
+    `<p class="qa-fine">Checked <time datetime="${checked}">${longDate(checked)}</time> \u00b7 <a href="/how-we-rank/">How we rank</a></p></details>`;
   const faq: [string, string][] = [
     [`Who is the best-rated ${sp ? sp.one : (isH ? '24-hour ' : '') + s.one} in ${short}?`, `${lead.name} ranks #1 with ${lead.rating.toFixed(1)} stars from ${fmt(lead.reviews)} reviews.`],
     sp ? [`How many ${s.low} in ${short} offer this?`, `We found ${l.found} ${s.low} in ${city.name} that list ${sp.low.replace(/ (services|companies|plumbers|electricians|installers|contractors|cleaners)$/, '')} on Google. These are the 10 with the best ratings.`]
