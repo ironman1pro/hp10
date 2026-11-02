@@ -91,6 +91,15 @@ h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretc
   .hero h1,.hero .hero-sub{color:var(--on-hero)}
   .hero .hero-sub{opacity:.9}
 }
+/* Short laptop screens: keep the whole hero (headline, search, trust line) in the first screen */
+@media (min-width:820px) and (max-height:820px){
+  .hero{min-height:min(540px,calc(100vh - 120px))}
+  .hero-in{padding:28px 36px}
+  .hero h1{font-size:clamp(2.3rem,min(6.4vw,9vh),4.4rem);margin-bottom:12px}
+  .hero-sub{margin-bottom:18px}
+  .hero-trust{margin-top:10px}
+  .sb-field{min-height:56px}
+}
 .searchbar{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,1.3fr) auto;align-items:stretch;background:var(--surface);color:var(--ink);border:2px solid var(--edge);border-radius:18px;box-shadow:5px 5px 0 var(--edge);padding:6px;gap:6px}
 .sb-field{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border-radius:12px;background:transparent;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;width:100%}
 .sb-field:hover,.sb-field:focus-within{background:var(--soft)}
