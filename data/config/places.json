@@ -442,6 +442,76 @@
      "lng": -95.62,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "jersey-village",
+     "name": "Jersey Village",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.887,
+     "lng": -95.57,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "missouri-city",
+     "name": "Missouri City",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.607,
+     "lng": -95.544,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "stafford",
+     "name": "Stafford",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.634,
+     "lng": -95.571,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "tomball",
+     "name": "Tomball",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.066,
+     "lng": -95.61,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "pasadena",
+     "name": "Pasadena",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.675,
+     "lng": -95.183,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "richmond",
+     "name": "Richmond",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.675,
+     "lng": -95.743,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "bellaire",
+     "name": "Bellaire",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.707,
+     "lng": -95.462,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },

@@ -6,8 +6,9 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
-  "added": "2026-11-02"
+  "status": "done",
+  "added": "2026-11-02",
+  "ran": "2026-11-02"
  },
  {
   "id": "p002",
