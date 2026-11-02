@@ -82,7 +82,7 @@ h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretc
 .hero-img{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;max-width:100%}
 .hero-in{padding-top:18px}
 .hero h1{font-size:clamp(2.3rem,6.4vw,4.4rem);line-height:1.02;margin:0 0 22px;text-wrap:balance}
-.hero-sub{font-size:1.1rem;color:var(--muted);margin:0 0 26px;max-width:46ch}
+.hero-sub{font-size:1.1rem;color:var(--muted);margin:0 0 26px;max-width:52ch}
 @media (min-width:820px){
   .hero{min-height:540px;display:flex;align-items:flex-end;border-radius:22px}
   .hero-img{position:absolute;inset:0;aspect-ratio:auto;border-radius:22px}

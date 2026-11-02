@@ -96,7 +96,7 @@ export function pHome(): Page {
       `<div class="hero-img">${slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:820px) 1100px, 100vw' })}</div>` +
       '<div class="hero-in">' +
         '<h1>Find a great pro near&nbsp;you.</h1>' +
-        '<p class="hero-sub">The 10 best-rated pros in your neighborhood. Pick a service and your area.</p>' +
+        '<p class="hero-sub">The 10 best-rated home pros in your neighborhood.<br>Pick a service and your area.</p>' +
         '<form class="searchbar" id="hero-search" role="search" novalidate>' +
           '<div class="sb-field sb-svcwrap" id="sb-svc-field">' +
             `<button type="button" class="sb-trigger" id="sb-svc" data-find="cat" aria-haspopup="dialog"><span class="sb-ico" id="sb-svc-ico">${svg('search')}</span><span class="sb-txt"><small>What do you need?</small><b id="sb-svc-label" class="ph">Pick a service</b></span>${svg('chev', 'chev')}</button>` +
