@@ -2320,6 +2320,213 @@
      "lat": 35.476,
      "lng": -78.611,
      "neighborhoods": []
+    },
+    {
+     "slug": "matthews",
+     "name": "Matthews",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.105,
+     "lng": -80.706,
+     "neighborhoods": []
+    },
+    {
+     "slug": "mint-hill",
+     "name": "Mint Hill",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.185,
+     "lng": -80.648,
+     "neighborhoods": []
+    },
+    {
+     "slug": "indian-trail",
+     "name": "Indian Trail",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.081,
+     "lng": -80.65,
+     "neighborhoods": []
+    },
+    {
+     "slug": "pineville",
+     "name": "Pineville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.108,
+     "lng": -80.896,
+     "neighborhoods": []
+    },
+    {
+     "slug": "paw-creek",
+     "name": "Paw Creek",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.279,
+     "lng": -80.93,
+     "neighborhoods": []
+    },
+    {
+     "slug": "belmont",
+     "name": "Belmont",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.245,
+     "lng": -81.033,
+     "neighborhoods": []
+    },
+    {
+     "slug": "concord",
+     "name": "Concord",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.387,
+     "lng": -80.632,
+     "neighborhoods": []
+    },
+    {
+     "slug": "mooresville",
+     "name": "Mooresville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.558,
+     "lng": -80.867,
+     "neighborhoods": []
+    },
+    {
+     "slug": "huntersville",
+     "name": "Huntersville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.421,
+     "lng": -80.876,
+     "neighborhoods": []
+    },
+    {
+     "slug": "monroe",
+     "name": "Monroe",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.009,
+     "lng": -80.588,
+     "neighborhoods": []
+    },
+    {
+     "slug": "gastonia",
+     "name": "Gastonia",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.244,
+     "lng": -81.157,
+     "neighborhoods": []
+    },
+    {
+     "slug": "maiden",
+     "name": "Maiden",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.606,
+     "lng": -81.176,
+     "neighborhoods": []
+    },
+    {
+     "slug": "denver",
+     "name": "Denver",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.513,
+     "lng": -81.019,
+     "neighborhoods": []
+    },
+    {
+     "slug": "harrisburg",
+     "name": "Harrisburg",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.289,
+     "lng": -80.629,
+     "neighborhoods": []
+    },
+    {
+     "slug": "midland",
+     "name": "Midland",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.249,
+     "lng": -80.562,
+     "neighborhoods": []
+    },
+    {
+     "slug": "weddington",
+     "name": "Weddington",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.024,
+     "lng": -80.729,
+     "neighborhoods": []
+    },
+    {
+     "slug": "waxhaw",
+     "name": "Waxhaw",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 34.984,
+     "lng": -80.689,
+     "neighborhoods": []
+    },
+    {
+     "slug": "marvin",
+     "name": "Marvin",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.021,
+     "lng": -80.808,
+     "neighborhoods": []
+    },
+    {
+     "slug": "cornelius",
+     "name": "Cornelius",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.481,
+     "lng": -80.886,
+     "neighborhoods": []
+    },
+    {
+     "slug": "salisbury",
+     "name": "Salisbury",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.712,
+     "lng": -80.406,
+     "neighborhoods": []
+    },
+    {
+     "slug": "locust",
+     "name": "Locust",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.254,
+     "lng": -80.437,
+     "neighborhoods": []
+    },
+    {
+     "slug": "kannapolis",
+     "name": "Kannapolis",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.503,
+     "lng": -80.584,
+     "neighborhoods": []
+    },
+    {
+     "slug": "high-point",
+     "name": "High Point",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.991,
+     "lng": -79.996,
+     "neighborhoods": []
     }
    ]
   },
