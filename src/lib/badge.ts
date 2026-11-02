@@ -65,51 +65,49 @@ export function badgeSvg(o: { title: string; place: string; year: string | numbe
 }
 
 function bar(o: { title: string; place: string; year: string | number; theme: BadgeTheme }) {
+  // Award plaque: a gold ribbon tab on the left (TOP / 10 / stars), the list on the right.
   const dark = o.theme === 'dark';
-  const fg = dark ? '#FFFFFF' : '#14212B', mut = dark ? '#B9C6CC' : '#56646C', accent = dark ? '#FFC400' : '#9A6F00';
-  const leaf = dark ? '#FFC400' : '#D99A00';
+  const fg = dark ? '#FFFFFF' : '#14212B', mut = dark ? '#AEBCC3' : '#56646C', accent = dark ? '#FFC400' : '#9A6F00';
   const id = `hp10${o.theme}`;
   const label = `${o.title} in ${o.place}, ${o.year}`;
-  // Text column: estimate widths (Helvetica-ish), cap at 168 and squeeze longer names to fit
-  const MAXW = 168;
-  // Long names get a smaller size (not squeezed letters)
+  const tx = 106, MAXW = 300 - tx - 16;
   const tFs = r1(Math.min(19, MAXW / (o.title.length * 0.56))), pFs = r1(Math.min(12.5, MAXW / (('in ' + o.place).length * 0.5)));
-  const tW = o.title.length * tFs * 0.56, pW = ('in ' + o.place).length * pFs * 0.5, eW = 50 + `BEST OF ${o.year}`.length * 9 * 0.68;
-  const textW = Math.min(MAXW, Math.max(tW, pW, eW, 120));
-  // Medal + laurel take 92 wide; center the whole group in the 300-wide badge
-  const groupW = 92 + 14 + textW, x0 = r1((300 - groupW) / 2);
-  const mx = x0 + 46, tx = r1(x0 + 92 + 14), cy = 54;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="104" viewBox="0 0 300 104" role="img" aria-label="Top 10 ${esc(label)}, HomePros10">
-<defs>${gold(id + 'g')}<linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1">${dark ? '<stop offset="0" stop-color="#1E3140"/><stop offset="1" stop-color="#0E181E"/>' : '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F4F5F2"/>'}</linearGradient></defs>
-<rect x=".5" y=".5" width="299" height="103" rx="16" fill="url(#${id}bg)" stroke="${dark ? '#0A1217' : '#D3D9D5'}"/>
-<rect x="4" y="4" width="292" height="96" rx="13" fill="none" stroke="${dark ? '#FFC400' : '#D99A00'}" stroke-opacity="${dark ? '.25' : '.32'}"/>
-${branch(mx, cy, 35, 104, 218, 6, leaf, 0.95)}${branch(mx, cy, 35, 76, -38, 6, leaf, 0.95)}
-${medal(mx, cy - 1, 25, id + 'g')}
-${stars(tx, 22.5, 4, accent)}<text x="${r1(tx + 50)}" y="26" font-family="${F}" font-weight="700" font-size="9" letter-spacing=".9" fill="${accent}">BEST OF ${o.year}</text>
-<text x="${tx}" y="48" font-family="${F}" font-weight="700" font-size="${tFs}" letter-spacing="-.2" fill="${fg}">${esc(o.title)}</text>
-<text x="${tx}" y="65" font-family="${F}" font-size="${pFs}" fill="${mut}">in ${esc(o.place)}</text>
-<line x1="${tx}" y1="74.5" x2="${r1(tx + textW)}" y2="74.5" stroke="${fg}" stroke-opacity=".14"/>
-<text x="${tx}" y="88" font-family="${F}" font-size="9.5" fill="${mut}">Ranked by <tspan font-weight="800" font-size="10.5" fill="${fg}">HomePros</tspan><tspan font-weight="800" font-size="10.5" fill="${accent}">10</tspan></text>
+<defs>${gold(id + 'g')}<clipPath id="${id}c"><rect width="300" height="104" rx="14"/></clipPath></defs>
+<g clip-path="url(#${id}c)">
+<rect width="300" height="104" fill="${dark ? '#14212B' : '#FFFFFF'}"/>
+<path d="M0 0H82L94 52L82 104H0Z" fill="url(#${id}g)"/>
+<path d="M82 0L94 52L82 104" fill="none" stroke="#14212B" stroke-opacity=".18"/>
+<text x="44" y="33" text-anchor="middle" font-family="${F}" font-weight="800" font-size="10" letter-spacing="2.4" fill="#14212B">TOP</text>
+<text x="44" y="70" text-anchor="middle" font-family="${F}" font-weight="800" font-size="40" letter-spacing="-2" fill="#14212B">10</text>
+${stars(23.5, 84, 3.4, '#14212B')}
+</g>
+<rect x=".5" y=".5" width="299" height="103" rx="13.5" fill="none" stroke="${dark ? '#000' : '#D3D9D5'}" stroke-opacity="${dark ? '.5' : '1'}"/>
+<text x="${tx}" y="28" font-family="${F}" font-weight="700" font-size="9" letter-spacing="1.2" fill="${accent}">BEST OF ${o.year}</text>
+<text x="${tx}" y="51" font-family="${F}" font-weight="700" font-size="${tFs}" letter-spacing="-.2" fill="${fg}">${esc(o.title)}</text>
+<text x="${tx}" y="68" font-family="${F}" font-size="${pFs}" fill="${mut}">in ${esc(o.place)}</text>
+<line x1="${tx}" y1="77" x2="284" y2="77" stroke="${fg}" stroke-opacity=".12"/>
+<text x="${tx}" y="91" font-family="${F}" font-size="9.5" fill="${mut}">Ranked by <tspan font-weight="800" font-size="10.5" fill="${fg}">HomePros</tspan><tspan font-weight="800" font-size="10.5" fill="${accent}">10</tspan></text>
 </svg>`;
 }
 
 function seal(o: { title: string; place: string; year: string | number }) {
+  // Stamp: wide gold ring with the service on top and city + year below; big gold 10 in the dark center.
   const top = o.title.toUpperCase();
-  const bottom = `${o.place} · ${o.year}`.toUpperCase();
+  const bottom = `${o.place} \u00b7 ${o.year}`.toUpperCase();
   const id = 'hp10seal';
-  // Arc text: smaller letters when the words are long, so they stay on the top and bottom of the ring
-  const topFs = r1(Math.min(11, 118 / (top.length * 0.8))), botFs = r1(Math.min(9, 112 / (bottom.length * 0.78)));
+  const topFs = r1(Math.min(11, 130 / (top.length * 0.8))), botFs = r1(Math.min(10, 128 / (bottom.length * 0.78)));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Top 10 ${esc(o.title)} in ${esc(o.place)}, ${o.year}, HomePros10">
-<defs>${gold(id + 'g')}${gold(id + 'g2')}<radialGradient id="${id}ink" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#22394A"/><stop offset="1" stop-color="#0E181E"/></radialGradient>
-<path id="${id}T" d="M 27 90 A 63 63 0 0 1 153 90"/><path id="${id}B" d="M 20 90 A 70 70 0 0 0 160 90"/></defs>
+<defs>${gold(id + 'g')}<path id="${id}T" d="M 17 90 A 73 73 0 0 1 163 90"/><path id="${id}B" d="M 10 90 A 80 80 0 0 0 170 90"/></defs>
 <circle cx="90" cy="90" r="89" fill="url(#${id}g)"/>
-<circle cx="90" cy="90" r="84" fill="none" stroke="#14212B" stroke-opacity=".3" stroke-width="1"/>
-<circle cx="90" cy="90" r="79" fill="url(#${id}ink)"/>
-<text font-family="${F}" font-weight="700" font-size="${topFs}" letter-spacing="${r1(topFs * 0.14)}" fill="#FFC400"><textPath href="#${id}T" startOffset="50%" text-anchor="middle">${esc(top)}</textPath></text>
-<text font-family="${F}" font-weight="700" font-size="${botFs}" letter-spacing="${r1(botFs * 0.12)}" fill="#C9D3D8"><textPath href="#${id}B" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
-<circle cx="31" cy="92" r="2" fill="#FFC400"/><circle cx="149" cy="92" r="2" fill="#FFC400"/>
-${branch(90, 86, 33, 115, 222, 5, '#FFC400', 0.85)}${branch(90, 86, 33, 65, -42, 5, '#FFC400', 0.85)}
-${medal(90, 84, 23, id + 'g2')}
-<text x="90" y="130" text-anchor="middle" font-family="${FB}" font-weight="800" font-size="11" fill="#FFFFFF">HomePros<tspan fill="#FFC400">10</tspan></text>
+<circle cx="90" cy="90" r="86" fill="none" stroke="#14212B" stroke-opacity=".25"/>
+<circle cx="90" cy="90" r="64" fill="#14212B"/>
+<text font-family="${F}" font-weight="800" font-size="${topFs}" letter-spacing="${r1(topFs * 0.16)}" fill="#14212B"><textPath href="#${id}T" startOffset="50%" text-anchor="middle">${esc(top)}</textPath></text>
+<text font-family="${F}" font-weight="700" font-size="${botFs}" letter-spacing="${r1(botFs * 0.14)}" fill="#14212B"><textPath href="#${id}B" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
+<circle cx="15" cy="91" r="2.2" fill="#14212B"/><circle cx="165" cy="91" r="2.2" fill="#14212B"/>
+<text x="90" y="64" text-anchor="middle" font-family="${F}" font-weight="800" font-size="9" letter-spacing="2.6" fill="#FFC400">TOP</text>
+<text x="90" y="100" text-anchor="middle" font-family="${F}" font-weight="800" font-size="40" letter-spacing="-2" fill="url(#${id}g)">10</text>
+${stars(67, 111, 3.2, '#FFC400')}
+<text x="90" y="129" text-anchor="middle" font-family="${F}" font-weight="800" font-size="10" fill="#FFFFFF">HomePros<tspan fill="#FFC400">10</tspan></text>
 </svg>`;
 }
