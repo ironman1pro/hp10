@@ -3421,6 +3421,56 @@
      "lng": -79.351,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "wilson",
+     "name": "Wilson",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.72,
+     "lng": -77.95,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "smithfield",
+     "name": "Smithfield",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.513,
+     "lng": -78.37,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "zebulon",
+     "name": "Zebulon",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.874,
+     "lng": -78.31,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "angier",
+     "name": "Angier",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.496,
+     "lng": -78.677,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "goldsboro",
+     "name": "Goldsboro",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.395,
+     "lng": -77.989,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
