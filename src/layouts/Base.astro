@@ -57,7 +57,6 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
   <div class="head-right">
     <a class="head-saved" href="/saved/" id="head-saved" hidden aria-label="Saved pros"><Fragment set:html={svg('heart')} /><span>Saved</span><b id="saved-n">0</b></a>
     <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch to dark mode"><Fragment set:html={svg('moon', 'i-moon')} /><Fragment set:html={svg('sun', 'i-sun')} /></button>
-    {seo.segs.length === 0 && <a class="head-link" href="/how-we-rank/">How we rank</a>}
     {seo.segs.length > 0 && seo.segs[0] !== 'saved' && <button class="find-btn" type="button" data-sheet="place" id="head-find"><Fragment set:html={svg('search')} />{seo.ctx.place ? 'Change area' : 'Pick your area'}</button>}
   </div>
 </header>
