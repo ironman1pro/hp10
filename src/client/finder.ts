@@ -346,10 +346,13 @@ function runSearch() {
 }
 function mountHome() {
   const f = $('hero-search'); if (!f) return;
-  const last = store.get<{ cat: string; p: Place } | null>('hp10-last', null);
-  if (last && SERVICE[last.cat] && last.p?.u) SEL = { cat: last.cat, place: last.p };
-  $('sb-svc-x')!.addEventListener('click', () => { SEL.cat = null; syncHome(); $('sb-svc')!.focus(); });
-  $('sb-place-x')!.addEventListener('click', () => { SEL.place = null; syncHome(); $('sb-place')!.focus(); });
+  // Restore the last search, including a half-cleared one (just the service or just the place)
+  const last = store.get<{ cat: string | null; p: Place | null } | null>('hp10-last', null);
+  if (last) SEL = { cat: last.cat && SERVICE[last.cat] ? last.cat : null, place: last.p?.u ? last.p : null };
+  // Clearing a field is remembered, so it stays clear after a refresh
+  const keep = () => store.set('hp10-last', { cat: SEL.cat, p: SEL.place });
+  $('sb-svc-x')!.addEventListener('click', () => { SEL.cat = null; keep(); syncHome(); $('sb-svc')!.focus(); });
+  $('sb-place-x')!.addEventListener('click', () => { SEL.place = null; keep(); syncHome(); $('sb-place')!.focus(); });
   f.addEventListener('submit', (ev) => { ev.preventDefault(); runSearch(); });
   if ('IntersectionObserver' in window) new IntersectionObserver((es) => { HERO_SEEN = es[0].isIntersecting; drawDock(); }, { threshold: 0 }).observe(f);
   syncHome();
