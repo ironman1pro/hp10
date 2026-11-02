@@ -166,6 +166,8 @@ var onRequestPost2 = /* @__PURE__ */ __name2(async ({ request, env, data }) => {
     const o = {};
     if (b.hide === true)
       o.hide = true;
+    if (b.noPhotos === true)
+      o.noPhotos = true;
     const digits = String(b.phone || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
     if (b.phone && digits.length !== 10)
       return json({ error: "Phone must be a 10-digit US number." }, 400);

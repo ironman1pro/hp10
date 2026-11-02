@@ -121,7 +121,7 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
 
   <section class="panel">
     <h2>Fix a business</h2>
-    <p class="hint">Hide a business, correct its phone number, or add your own description. Each save rebuilds the site (a few minutes).</p>
+    <p class="hint">Hide a business or just its photos, correct its phone number, or add your own description. Each save rebuilds the site (a few minutes).</p>
     <label class="f">Search by name, city or phone
       <input id="biz-q" type="search" placeholder="e.g. Hartwell Plumbing" autocomplete="off"></label>
     <ul class="res" id="biz-res"></ul>
@@ -130,6 +130,7 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
       <input type="hidden" name="id">
       <div class="grid">
         <label class="chk"><input type="checkbox" name="hide"> Hide from the site</label>
+        <label class="chk"><input type="checkbox" name="noPhotos"> Hide photos</label>
         <label class="f">Correct phone (optional)<input name="phone" inputmode="tel" placeholder="(512) 555-0100"></label>
       </div>
       <label class="f" style="margin-top:12px">Description, in your own words (optional)<textarea name="description" maxlength="600"></textarea></label>

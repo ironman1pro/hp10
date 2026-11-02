@@ -417,6 +417,80 @@ document.addEventListener('keydown', (ev) => {
   if ((ev.target as HTMLElement).closest?.('[data-sheet],[data-find],[data-search],#hero-search')) loadIndex();
 }, { passive: true }));
 
+// ---------- business photos: drop broken ones on the spot ----------
+function fixGallery(gal: HTMLElement) {
+  const btns = [...gal.querySelectorAll<HTMLElement>('[data-gi]')];
+  if (!btns.length) {
+    const tpl = gal.querySelector('template.gal-fallback') as HTMLTemplateElement | null;
+    const note = gal.nextElementSibling?.matches('[data-gal-note]') ? gal.nextElementSibling : null;
+    if (tpl) gal.replaceWith(tpl.content.cloneNode(true));
+    note?.remove();
+    return;
+  }
+  if (!gal.querySelector('.gal-main')) { // main photo broke: the next one takes its place
+    const first = btns[0], img = first.querySelector('img')!;
+    first.className = 'gal-main';
+    img.setAttribute('width', '800'); img.setAttribute('height', '600');
+    img.removeAttribute('loading'); img.src = first.dataset.main!;
+    gal.insertBefore(first, gal.firstChild);
+  }
+  const thumbs = gal.querySelector('.gal-thumbs');
+  if (thumbs && !thumbs.children.length) thumbs.remove();
+  btns.forEach((b, i) => { b.dataset.gi = String(i); b.setAttribute('aria-label', 'Open photo ' + (i + 1) + ' of ' + btns.length); });
+  const note = gal.nextElementSibling;
+  if (note?.matches('[data-gal-note]')) note.innerHTML = note.innerHTML.replace(/^(Photo|\d+ photos)/, btns.length === 1 ? 'Photo' : btns.length + ' photos');
+}
+function photoBroke(img: HTMLImageElement) {
+  const btn = img.closest('[data-gallery] [data-gi]') as HTMLElement | null;
+  if (!btn) return;
+  const gal = btn.closest('[data-gallery]') as HTMLElement;
+  btn.remove();
+  fixGallery(gal);
+}
+document.addEventListener('error', (ev) => { const t = ev.target as HTMLElement; if (t.tagName === 'IMG') photoBroke(t as HTMLImageElement); }, true);
+document.querySelectorAll<HTMLImageElement>('[data-gallery] img').forEach((img) => { if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) photoBroke(img); });
+
+// ---------- business photos: lightbox ----------
+function lightbox(gal: HTMLElement, start: number) {
+  const items = [...gal.querySelectorAll<HTMLElement>('[data-full]')].map((b) => b.dataset.full!);
+  let i = start;
+  const d = document.createElement('dialog');
+  d.className = 'lightbox';
+  d.setAttribute('aria-label', 'Photos of ' + (gal.dataset.title || 'this business'));
+  const draw = () => {
+    d.innerHTML = '<div class="lb-in"><img src="' + esc(items[i]) + '" alt="' + esc((gal.dataset.title || '') + ', photo ' + (i + 1)) + '" referrerpolicy="no-referrer">' +
+      (items.length > 1 ? '<button type="button" class="lb-btn lb-prev" data-lb="-1" aria-label="Previous photo">' + svg('back') + '</button><button type="button" class="lb-btn lb-next" data-lb="1" aria-label="Next photo">' + svg('next') + '</button>' : '') +
+      '<button type="button" class="lb-btn lb-close" data-lb="x" aria-label="Close">' + svg('x') + '</button>' +
+      '<p class="lb-count">' + (i + 1) + ' / ' + items.length + '</p></div>';
+  };
+  d.addEventListener('error', (ev) => { // photo gone: drop it from the lightbox too
+    if ((ev.target as HTMLElement).tagName !== 'IMG') return;
+    items.splice(i, 1);
+    if (!items.length) { d.close(); d.remove(); return; }
+    i = i % items.length; draw();
+  }, true);
+  const go = (n: number) => { i = (i + n + items.length) % items.length; draw(); (d.querySelector('[data-lb="' + (n > 0 ? 1 : -1) + '"]') as HTMLElement | null)?.focus(); };
+  const close = () => { d.close(); d.remove(); (gal.querySelector('[data-gi="' + start + '"]') as HTMLElement | null)?.focus(); };
+  d.addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest('[data-lb]') as HTMLElement | null;
+    if (b) { if (b.dataset.lb === 'x') close(); else go(+b.dataset.lb!); return; }
+    if ((ev.target as HTMLElement).tagName !== 'IMG') close();
+  });
+  d.addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight') go(1); else if (ev.key === 'ArrowLeft') go(-1); });
+  d.addEventListener('cancel', (ev) => { ev.preventDefault(); close(); });
+  let x0: number | null = null;
+  d.addEventListener('touchstart', (ev) => { x0 = ev.touches[0].clientX; }, { passive: true });
+  d.addEventListener('touchend', (ev) => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null; });
+  draw();
+  document.body.appendChild(d);
+  d.showModal();
+  (d.querySelector('.lb-close') as HTMLElement).focus();
+}
+document.addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest?.('[data-gallery] [data-gi]') as HTMLElement | null;
+  if (b) lightbox(b.closest('[data-gallery]') as HTMLElement, +b.dataset.gi!);
+});
+
 // Remember list pages as the last search
 if (CTX.cat && SEL.place && document.getElementById('rows')) { saveLast(CTX.cat, SEL.place); }
 mountHome();

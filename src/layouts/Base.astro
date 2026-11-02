@@ -15,7 +15,8 @@ interface Props { seo: Seo }
 const { seo } = Astro.props;
 const canonical = SITE_URL + href(seo.segs);
 const index = seo.index && INDEXABLE;
-const image = SITE_URL + (seo.image || '/images/home-service-pro-greeting-homeowner.webp');
+const img = seo.image || '/images/home-service-pro-greeting-homeowner.webp';
+const image = /^https?:/.test(img) ? img : SITE_URL + img;
 const foot = footerData();
 const year = new Date().getFullYear();
 const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g, '\\u003c');

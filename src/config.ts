@@ -27,6 +27,9 @@ export const BING_SITE_VERIFICATION = '';
 /** true once the site may be indexed: real data and indexing allowed. */
 export const INDEXABLE = !SAMPLE_DATA && ALLOW_INDEXING;
 
+/** Show up to 5 Google Maps photos on business pages. A single business can be excluded in the admin (Fix a business → Hide photos). */
+export const GOOGLE_PHOTOS = true;
+
 /** How many list pages the daily job publishes. */
 export const LISTS_PER_DAY = 10;
 

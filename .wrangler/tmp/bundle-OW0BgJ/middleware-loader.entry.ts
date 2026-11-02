@@ -3,12 +3,12 @@
 // export dynamically through wrangler, or we can potentially let users directly
 // add them as a sort of "plugin" system.
 
-import ENTRY, { __INTERNAL_WRANGLER_MIDDLEWARE__ } from "/home/user/housepros10/.wrangler/tmp/bundle-L0VYYg/middleware-insertion-facade.js";
+import ENTRY, { __INTERNAL_WRANGLER_MIDDLEWARE__ } from "/home/user/housepros10/.wrangler/tmp/bundle-OW0BgJ/middleware-insertion-facade.js";
 import { __facade_invoke__, __facade_register__, Dispatcher } from "/root/.npm/_npx/0eedb5afd4158ff3/node_modules/wrangler/templates/middleware/common.ts";
-import type { WorkerEntrypointConstructor } from "/home/user/housepros10/.wrangler/tmp/bundle-L0VYYg/middleware-insertion-facade.js";
+import type { WorkerEntrypointConstructor } from "/home/user/housepros10/.wrangler/tmp/bundle-OW0BgJ/middleware-insertion-facade.js";
 
 // Preserve all the exports from the worker
-export * from "/home/user/housepros10/.wrangler/tmp/bundle-L0VYYg/middleware-insertion-facade.js";
+export * from "/home/user/housepros10/.wrangler/tmp/bundle-OW0BgJ/middleware-insertion-facade.js";
 
 class __Facade_ScheduledController__ implements ScheduledController {
 	readonly #noRetry: ScheduledController["noRetry"];

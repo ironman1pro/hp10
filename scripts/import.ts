@@ -9,6 +9,7 @@ import path from 'node:path';
 import { serviceForCategory } from '../src/data/services';
 import { stateByAbbr, STATES, cityByName, hoodFor } from '../src/lib/places';
 import { parseWeek } from '../src/lib/hours';
+import { photosFrom } from '../src/lib/photos';
 import { HOOD_RADIUS_MILES } from '../src/config';
 import type { Business } from '../src/lib/model';
 
@@ -75,6 +76,7 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
     street: (ca.street || addr.split(',')[0] || '').trim(), zip, lat, lng, phone,
     website: cleanUrl(e.web_site || e.website || ''), rating: Math.round(rating * 10) / 10, reviews,
     hours: parseWeek(e.open_hours), mapsUrl: e.link || '', checked,
+    ...(photosFrom(e).length ? { gphotos: photosFrom(e) } : {}),
   };
 }
 
@@ -105,7 +107,11 @@ for (const b of sorted) {
   let slug = p?.slug;
   if (!slug || used.has(slug)) {
     const st = STATES.find((s) => s.slug === b.st)!;
-    const base = slugify(`${b.name} ${st.cityBy[b.city].name} ${st.abbr}`);
+    // name + city + state, without repeating them when the name already ends with them ("Rooter-Man Plumbing Austin TX")
+    const cityS = slugify(st.cityBy[b.city].name), stS = st.abbr.toLowerCase();
+    let nameS = slugify(b.name).replace(new RegExp(`(-${stS})$`), '');
+    nameS = nameS.replace(new RegExp(`(-${cityS})$`), '');
+    const base = `${nameS}-${cityS}-${stS}`;
     slug = base;
     for (let i = 2; used.has(slug); i++) slug = `${base}-${i}`;
   }

@@ -1,7 +1,7 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-// ../.wrangler/tmp/bundle-L0VYYg/strip-cf-connecting-ip-header.js
+// ../.wrangler/tmp/bundle-OW0BgJ/strip-cf-connecting-ip-header.js
 function stripCfConnectingIPHeader(input, init) {
   const request = new Request(input, init);
   request.headers.delete("CF-Connecting-IP");
@@ -149,6 +149,8 @@ var onRequestPost2 = /* @__PURE__ */ __name(async ({ request, env, data }) => {
     const o = {};
     if (b.hide === true)
       o.hide = true;
+    if (b.noPhotos === true)
+      o.noPhotos = true;
     const digits = String(b.phone || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
     if (b.phone && digits.length !== 10)
       return json({ error: "Phone must be a 10-digit US number." }, 400);
@@ -829,7 +831,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// ../.wrangler/tmp/bundle-L0VYYg/middleware-insertion-facade.js
+// ../.wrangler/tmp/bundle-OW0BgJ/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -861,7 +863,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// ../.wrangler/tmp/bundle-L0VYYg/middleware-loader.entry.ts
+// ../.wrangler/tmp/bundle-OW0BgJ/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;

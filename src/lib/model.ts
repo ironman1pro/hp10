@@ -2,7 +2,7 @@
 // Used by the Astro pages and by the scripts (publish, report), so both always agree.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SAMPLE_DATA } from '../config';
+import { SAMPLE_DATA, GOOGLE_PHOTOS } from '../config';
 import { SERVICES, SERVICE, type Service } from '../data/services';
 import { STATES, STATE, type State, type City, type Hood } from './places';
 import type { Week } from './hours';
@@ -31,6 +31,7 @@ export interface Business {
   firstSeen: string;
   description?: string; // only from overrides (our own words)
   photo?: string; // only from overrides (the business's own photo)
+  gphotos?: string[]; // Google Maps photo links (base URL, size added when shown), owner photos first, max 5
 }
 
 export interface List {
@@ -54,13 +55,14 @@ const readJson = <T>(p: string, fallback: T): T => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')) as T; } catch { return fallback; }
 };
 
-export interface Override { hide?: boolean; phone?: string; description?: string; photo?: string }
+export interface Override { hide?: boolean; phone?: string; description?: string; photo?: string; noPhotos?: boolean }
 export interface PublishState { lists: Record<string, string> }
 
 function build() {
   const raw = readJson<Business[]>('data/businesses.json', []);
   const overrides = readJson<Record<string, Override>>('data/overrides.json', {});
   const publish = readJson<PublishState>('data/publish-state.json', { lists: {} });
+  const broken = new Set(readJson<string[]>('data/broken-photos.json', [])); // from scripts/check-photos.ts
 
   const businesses: Business[] = [];
   for (const b0 of raw) {
@@ -70,6 +72,8 @@ function build() {
     if (o?.phone) b.phone = o.phone;
     if (o?.description) b.description = o.description;
     if (o?.photo) b.photo = o.photo;
+    if (b.gphotos) b.gphotos = b.gphotos.filter((u) => !broken.has(u));
+    if (o?.noPhotos || !GOOGLE_PHOTOS || !b.gphotos?.length) delete b.gphotos;
     if (!STATE[b.st]?.cityBy[b.city] || !SERVICE[b.service]) continue;
     businesses.push(b);
   }

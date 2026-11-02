@@ -1,5 +1,5 @@
 # Runs on GitHub Actions. Also startable from the site admin page (/admin/).
-# Every day: publish the next 10 list pages, commit, and let Cloudflare Pages rebuild the site from the new commit.
+# Every day: drop broken business photos, publish the next 10 list pages, commit, and let Cloudflare Pages rebuild the site from the new commit.
 # Then tell Bing (IndexNow) about the new pages.
 name: Daily publish
 
@@ -31,6 +31,9 @@ jobs:
           cache: npm
       - run: npm ci
 
+      - name: Check business photos (broken links are dropped from the site)
+        run: npx tsx scripts/check-photos.ts
+
       - name: Publish the next batch
         run: npm run publish-lists -- --count "${{ inputs.count || '10' }}"
 
@@ -39,9 +42,9 @@ jobs:
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
-          git add data/publish-state.json
-          if git diff --cached --quiet; then echo "Nothing new to publish"; echo "pushed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -m "Publish lists $(date -u +%Y-%m-%d)"
+          git add data/publish-state.json data/broken-photos.json
+          if git diff --cached --quiet; then echo "Nothing changed"; echo "pushed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Daily publish $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push
           echo "pushed=yes" >> "$GITHUB_OUTPUT"

@@ -1,10 +1,10 @@
 // GET  -> current data/overrides.json from GitHub (always fresh, not the last build).
-// POST {id, hide?, phone?, description?, remove?} -> updates data/overrides.json with a commit.
+// POST {id, hide?, noPhotos?, phone?, description?, remove?} -> updates data/overrides.json with a commit.
 // The commit triggers a Cloudflare rebuild, so the change is live a few minutes later.
 import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
 
-type Override = { hide?: boolean; phone?: string; description?: string };
+type Override = { hide?: boolean; noPhotos?: boolean; phone?: string; description?: string };
 const PATH = '/contents/data/overrides.json';
 const decode = (b64: string) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
 const encode = (s: string) => { let bin = ''; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
@@ -26,6 +26,7 @@ export const onRequestPost = async ({ request, env, data }: { request: Request; 
     if (!/^[A-Za-z0-9_:.-]{3,200}$/.test(id)) return json({ error: 'Missing or invalid business id.' }, 400);
     const o: Override = {};
     if (b.hide === true) o.hide = true;
+    if (b.noPhotos === true) o.noPhotos = true;
     const digits = String(b.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
     if (b.phone && digits.length !== 10) return json({ error: 'Phone must be a 10-digit US number.' }, 400);
     if (digits) o.phone = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;

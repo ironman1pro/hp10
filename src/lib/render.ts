@@ -9,6 +9,7 @@ import {
 import { svg } from './icons';
 import { esc, cap, fmt, andList, hash, monthYear, longDate, telHref } from './format';
 import { hoursLines, hoursLD, is247, opensWeekend } from './hours';
+import { gsize } from './photos';
 import { href, abs, sSegs, cSegs, hSegs, pSegs, tHome, tState, tCity, tHood, type Trail } from './urls';
 
 export interface Seo {
@@ -293,6 +294,19 @@ export function pList(l: List): Page {
 }
 
 // =============================================================== BUSINESS
+/** Up to 5 Google Maps photos: one big, the rest as thumbnails. Tapping any opens the lightbox. */
+function gallery(b: Business, s: Service) {
+  const ph = b.gphotos!;
+  const btn = (i: number, w: number, h: number, cls: string) =>
+    `<button type="button" class="${cls}" data-gi="${i}" data-main="${esc(gsize(ph[i], 800, 600))}" data-full="${esc(gsize(ph[i], 1600, 1200))}" aria-label="Open photo ${i + 1} of ${ph.length}">` +
+    `<img src="${esc(gsize(ph[i], w, h))}" width="${w}" height="${h}" alt="${esc(b.name)}, photo ${i + 1}" referrerpolicy="no-referrer"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></button>`;
+  return `<div class="gal" data-gallery data-title="${esc(b.name)}">${btn(0, 800, 600, 'gal-main')}` +
+    (ph.length > 1 ? `<div class="gal-thumbs">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
+    // Shown instead if every photo turns out to be broken
+    `<template class="gal-fallback"><div class="biz-photo">${slot(s.photo, s.alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p></template>` +
+    `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} from ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}. Tap a photo to enlarge.</p>`;
+}
+
 export function pPro(b: Business): Page {
   const s = SERVICE[b.service], st = STATES.find((x) => x.slug === b.st)!, city = st.cityBy[b.city];
   const h = b.hood ? city.hoodBy[b.hood] : null;
@@ -327,7 +341,9 @@ export function pPro(b: Business): Page {
     '</header>' +
     (b.photo
       ? `<div class="biz-photo"><span class="photo-slot v0"><img src="${esc(b.photo)}" alt="${esc(b.name)}" loading="lazy"></span></div><div style="height:16px"></div>`
-      : `<div class="biz-photo">${slot(s.photo, s.alt, 0, { eager: true, sizes: '(min-width:700px) 660px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p>`) +
+      : b.gphotos?.length
+        ? gallery(b, s)
+        : `<div class="biz-photo">${slot(s.photo, s.alt, 0, { eager: true, sizes: '(min-width:700px) 660px, 100vw' })}</div><p class="photo-note">Example photo of ${esc(s.low)} at work. Business photos are added when available.</p>`) +
     '<ul class="info">' +
       `<li><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l, i) => (i ? '<span>' : '<b>') + esc(l) + (i ? '</span>' : '</b>')).join('')}</li>` +
       `<li><span class="lbl">${svg('pin')}Address</span><b>${esc(b.street)}</b><span>${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></li>` +
@@ -343,11 +359,12 @@ export function pPro(b: Business): Page {
     ...(b.lat && b.lng ? { geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng } } : {}),
     ...(hoursLD(b.hours) ? { openingHours: hoursLD(b.hours) } : {}),
     areaServed: { '@type': 'City', name: city.name + ', ' + st.abbr },
+    ...(b.gphotos?.length && !b.photo ? { image: b.gphotos.map((u) => gsize(u, 1200, 900)) } : b.photo ? { image: SITE_URL + b.photo } : {}),
   };
   return { html, seo: {
     segs, title: `${b.name} | ${cap(s.one)} in ${area}`,
     desc: `${b.name} is a ${s.one} in ${where}. ${rt} stars from ${rv} reviews. Phone, hours and directions.`,
-    h1: b.name, index: true, lastmod: b.checked, image: b.photo || s.photo, ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
+    h1: b.name, index: true, lastmod: b.checked, image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };
 }

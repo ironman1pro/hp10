@@ -52,7 +52,7 @@ loadRuns();
 // ---------- fix a business ----------
 type Row = [id: string, name: string, place: string, service: string, phone: string, slug: string];
 let BIZ: Row[] | null = null;
-let FIXES: Record<string, { hide?: boolean; phone?: string; description?: string }> = {};
+let FIXES: Record<string, { hide?: boolean; noPhotos?: boolean; phone?: string; description?: string }> = {};
 const loadBiz = async (): Promise<Row[]> => (BIZ ??= (await fetch('/admin/businesses.json').then((r) => r.json())) as Row[]);
 const q = $<HTMLInputElement>('biz-q'), res = $('biz-res'), form = $<HTMLFormElement>('fix');
 
@@ -71,6 +71,7 @@ async function pick(ev: Event) {
   ($('fix-sub')).innerHTML = `${esc(r[3])} · ${esc(r[2])} · ${esc(r[4])}` + (r[5] ? ` · <a href="/pro/${esc(r[5])}/" target="_blank">View page</a>` : '');
   (form.elements.namedItem('id') as HTMLInputElement).value = r[0];
   (form.elements.namedItem('hide') as HTMLInputElement).checked = !!cur.hide;
+  (form.elements.namedItem('noPhotos') as HTMLInputElement).checked = !!cur.noPhotos;
   (form.elements.namedItem('phone') as HTMLInputElement).value = cur.phone || '';
   (form.elements.namedItem('description') as HTMLTextAreaElement).value = cur.description || '';
   form.hidden = false; $('fix-msg').textContent = '';
@@ -86,7 +87,7 @@ async function saveFix(body: Record<string, unknown>) {
 }
 form.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  saveFix({ id: val(form, 'id'), hide: chk(form, 'hide'), phone: val(form, 'phone'), description: (form.elements.namedItem('description') as HTMLTextAreaElement).value });
+  saveFix({ id: val(form, 'id'), hide: chk(form, 'hide'), noPhotos: chk(form, 'noPhotos'), phone: val(form, 'phone'), description: (form.elements.namedItem('description') as HTMLTextAreaElement).value });
 });
 $('fix-clear').addEventListener('click', () => saveFix({ id: val(form, 'id'), remove: true }));
 
@@ -96,7 +97,7 @@ async function drawFixes() {
   const rows = await loadBiz().catch(() => [] as Row[]);
   ul.innerHTML = ids.map((id) => {
     const r = rows.find((x) => x[0] === id), f = FIXES[id];
-    const what = [f.hide ? 'hidden' : '', f.phone ? 'phone ' + f.phone : '', f.description ? 'description' : ''].filter(Boolean).join(', ');
+    const what = [f.hide ? 'hidden' : '', f.noPhotos ? 'no photos' : '', f.phone ? 'phone ' + f.phone : '', f.description ? 'description' : ''].filter(Boolean).join(', ');
     return `<li><span><b>${esc(r ? r[1] : id)}</b> <span class="muted">${esc(r ? r[2] : '')}</span></span><span><span class="pill">${esc(what)}</span> <button class="btn" type="button" data-id="${esc(id)}">Edit</button></span></li>`;
   }).join('');
 }
