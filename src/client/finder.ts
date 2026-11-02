@@ -356,24 +356,29 @@ function mountHome() {
 }
 
 // ---------- list + business pages: open now ----------
-let OPEN_ONLY = false;
+let OPEN_ONLY = false, ONLY_247 = false;
 function paintOpen() {
   document.querySelectorAll<HTMLElement>('.status[data-hours]').forEach((el) => {
     let w: Week | null = null; try { w = JSON.parse(el.dataset.hours || 'null'); } catch {}
     const os = openState(w, el.dataset.tz || 'America/New_York');
     el.className = 'status ' + os.cls; el.textContent = os.txt;
-    const row = el.closest('.row') as HTMLElement | null;
+    const row = el.closest('#rows > li') as HTMLElement | null;
     if (row) row.dataset.open = os.cls === 'open' || os.cls === 'always' ? '1' : '0';
   });
   applyOpenOnly();
 }
 function applyOpenOnly() {
-  const rows = [...document.querySelectorAll<HTMLElement>('#rows .row')]; if (!rows.length) return;
-  let n = 0, open = 0;
-  rows.forEach((li) => { const ok = li.dataset.open === '1'; if (ok) open++; li.hidden = OPEN_ONLY && !ok; if (!li.hidden) n++; });
-  $('open-only')!.setAttribute('aria-checked', String(OPEN_ONLY));
-  $('open-count')!.textContent = open + ' of ' + rows.length + ' open now';
-  $('rows-empty')!.hidden = n > 0;
+  const rows = [...document.querySelectorAll<HTMLElement>('#rows > li')]; if (!rows.length) return;
+  let shown = 0, open = 0;
+  rows.forEach((li) => {
+    if (li.dataset.open === '1') open++;
+    li.hidden = (OPEN_ONLY && li.dataset.open !== '1') || (ONLY_247 && li.dataset['247'] !== '1');
+    if (!li.hidden) shown++;
+  });
+  $('open-only')?.setAttribute('aria-pressed', String(OPEN_ONLY));
+  $('only-247')?.setAttribute('aria-pressed', String(ONLY_247));
+  $('open-count')!.textContent = OPEN_ONLY || ONLY_247 ? 'Showing ' + shown + ' of ' + rows.length : open + ' of ' + rows.length + ' open now';
+  $('rows-empty')!.hidden = shown > 0;
 }
 
 // ---------- one click handler ----------
@@ -395,7 +400,8 @@ document.addEventListener('click', (ev) => {
     return;
   }
   if (t.closest('#open-only')) { OPEN_ONLY = !OPEN_ONLY; applyOpenOnly(); return; }
-  if (t.closest('[data-showall]')) { OPEN_ONLY = false; applyOpenOnly(); return; }
+  if (t.closest('#only-247')) { ONLY_247 = !ONLY_247; applyOpenOnly(); return; }
+  if (t.closest('[data-showall]')) { OPEN_ONLY = false; ONLY_247 = false; applyOpenOnly(); return; }
   if ((el = t.closest('[data-copy]'))) {
     const b = el, text = b.getAttribute('data-copy')!, orig = b.innerHTML;
     const done = () => { b.innerHTML = svg('check') + 'Copied'; setTimeout(() => { b.innerHTML = orig; }, 1500); };
@@ -451,7 +457,12 @@ function photoBroke(img: HTMLImageElement) {
   btn.remove();
   fixGallery(gal);
 }
-document.addEventListener('error', (ev) => { const t = ev.target as HTMLElement; if (t.tagName === 'IMG') photoBroke(t as HTMLImageElement); }, true);
+function rowPhotoBroke(img: HTMLImageElement) { // list rows: swap a broken photo for the service's example photo
+  const fb = img.dataset.fallback; if (!fb) return false;
+  delete img.dataset.fallback; img.removeAttribute('referrerpolicy'); img.src = fb; return true;
+}
+document.addEventListener('error', (ev) => { const t = ev.target as HTMLElement; if (t.tagName === 'IMG' && !rowPhotoBroke(t as HTMLImageElement)) photoBroke(t as HTMLImageElement); }, true);
+document.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((img) => { if (img.complete && img.naturalWidth === 0) rowPhotoBroke(img); });
 document.querySelectorAll<HTMLImageElement>('[data-gallery] img').forEach((img) => { if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) photoBroke(img); });
 
 // ---------- business photos: lightbox ----------

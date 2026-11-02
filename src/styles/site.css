@@ -544,3 +544,40 @@ dialog.lightbox::backdrop{background:rgba(5,10,13,.97)}
 .lb-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lb-close{top:16px;right:16px}.lb-prev{left:12px;top:50%;transform:translateY(-50%)}.lb-next{right:12px;top:50%;transform:translateY(-50%)}
 .lb-count{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-family:var(--font-data);font-size:14px;color:#cfd8dc}
+
+/* ---------- list rows (v2): photo, name, tags, actions ---------- */
+h1.title{font-size:clamp(1.9rem,4.6vw,2.9rem)}
+.fchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--font-body);cursor:pointer}
+.fchip svg{width:18px;height:18px}
+.fchip:hover{border-color:var(--edge)}
+.fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.r{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-areas:"photo body" "act act";gap:12px 14px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px;transition:border-color .15s}
+.r:hover{border-color:var(--edge)}
+.r.r1{border-color:var(--edge);box-shadow:4px 4px 0 var(--edge)}
+.r-photo{grid-area:photo;position:relative;display:block;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--soft)}
+.r-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.r-photo .medal{position:absolute;top:6px;left:6px;width:34px;height:34px;font-size:1.1rem;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.r-body{grid-area:body;min-width:0;display:grid;gap:6px;align-content:center}
+.r-body h2{font-size:1.2rem;line-height:1.15;margin:0;overflow-wrap:anywhere}
+.r-body h2 a{color:var(--ink);text-decoration:none}
+.r-body h2 a:hover{text-decoration:underline}
+.r-body .meta{font-size:14.5px}
+.r-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.tag svg{width:13px;height:13px}
+.tag-hot{background:var(--accent-soft);color:var(--ink)}
+.r-actions{grid-area:act;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.r-actions .call{min-height:50px;padding-inline:12px}
+.r-actions .call small{display:none}
+.r-more{justify-content:center;min-height:50px;white-space:nowrap}
+.r-more svg{width:16px;height:16px;margin-left:2px}
+@media (min-width:500px){.r-actions .call small{display:inline}}
+@media (min-width:700px){
+  .r{grid-template-columns:132px minmax(0,1fr) 210px;grid-template-areas:"photo body act";padding:14px;gap:16px;align-items:center}
+  .r-photo{aspect-ratio:4/3}
+  .r-photo .medal{width:40px;height:40px;font-size:1.3rem}
+  .r-body h2{font-size:1.35rem}
+  .r-actions{grid-template-columns:1fr;gap:8px}
+  .r-actions .call small{display:inline}
+  .r-more{min-height:44px}
+}

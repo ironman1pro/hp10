@@ -224,14 +224,29 @@ function listStats(items: Business[]) {
   return { avg, total, n24, weekend, most };
 }
 
-function row(b: Business, rank: number, showHood: boolean, tz: string) {
-  const hoodName = showHood && b.hood ? STATES.find((x) => x.slug === b.st)!.cityBy[b.city].hoodBy[b.hood]?.name : null;
-  return `<li class="row${rank === 1 ? ' r1' : ''}" data-open="0">${medal(rank)}` +
-    `<div><h2><a href="${href(pSegs(b))}">${esc(b.name)}</a></h2>` +
-    `<div class="meta">${stars(b.rating)}<b>${b.rating.toFixed(1)}</b><span>(${fmt(b.reviews)})</span>` +
-    `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${tz}">${esc(hoursLines(b.hours)[0])}</span>` +
-    (hoodName ? `<span>${esc(hoodName)}</span>` : '') + `<a class="details" href="${href(pSegs(b))}">Details</a></div></div>` +
-    `<a class="call" href="${telHref(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a></li>`;
+function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Service, mostReviewed: boolean) {
+  const hood = b.hood ? STATES.find((x) => x.slug === b.st)!.cityBy[b.city].hoodBy[b.hood] : null;
+  const url = href(pSegs(b));
+  const eager = rank <= 2;
+  const photo = b.gphotos?.length && !b.photo
+    ? `<img src="${esc(gsize(b.gphotos[0], 320, 240))}" data-fallback="${esc(svc.photo.replace('.webp', '-480w.webp'))}" width="320" height="240" alt="${esc(b.name)}" referrerpolicy="no-referrer"${eager ? '' : ' loading="lazy" decoding="async"'}>`
+    : `<img src="${esc(b.photo || svc.photo.replace('.webp', '-480w.webp'))}" width="320" height="240" alt="${esc(b.photo ? b.name : svc.alt)}"${eager ? '' : ' loading="lazy" decoding="async"'}>`;
+  const where = [showHood && hood ? hood.name : '', b.zip].filter(Boolean).join(' \u00b7 ');
+  return `<li class="r${rank === 1 ? ' r1' : ''}" data-open="0" data-247="${is247(b.hours) ? 1 : 0}">` +
+    `<a class="r-photo" href="${url}" tabindex="-1" aria-hidden="true">${photo}${medal(rank)}</a>` +
+    '<div class="r-body">' +
+      `<h2><a href="${url}">${esc(b.name)}</a></h2>` +
+      `<div class="meta">${stars(b.rating)}<b>${b.rating.toFixed(1)}</b><span>${fmt(b.reviews)} reviews</span></div>` +
+      '<div class="r-tags">' +
+        `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${tz}">${esc(hoursLines(b.hours)[0])}</span>` +
+        (mostReviewed ? '<span class="tag tag-hot">Most reviewed</span>' : '') +
+        (where ? `<span class="tag">${svg('pin')}${esc(where)}</span>` : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="r-actions">' +
+      `<a class="call" href="${telHref(b.phone)}" aria-label="Call ${esc(b.name)}, ${esc(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
+      `<a class="btn r-more" href="${url}">View details${svg('next')}</a>` +
+    '</div></li>';
 }
 
 export function pList(l: List): Page {
@@ -276,9 +291,12 @@ export function pList(l: List): Page {
     `<header class="page-head"><h1 class="title">10 Best ${blank('cat', s.title)} in ${blank('place', where)}</h1>` +
       `<p class="lead">${esc(answer)}</p><p class="tiphint">Tap a yellow word to change it. Tap <b>Call</b> to talk to a pro.</p></header>` +
     narrow +
-    '<div class="toolbar"><button type="button" class="switch" role="switch" id="open-only" aria-checked="false"><span class="track" aria-hidden="true"></span>Open now only</button><span class="count" id="open-count" aria-live="polite"></span></div>' +
-    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(s.low)}">${items.map((b, i) => row(b, i + 1, !h, st.tz)).join('')}</ol>` +
-    '<div class="no-open" id="rows-empty" hidden><b>Nobody on this list is open right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
+    '<div class="toolbar" role="group" aria-label="Filter the list">' +
+      `<button type="button" class="fchip" id="open-only" aria-pressed="false">${svg('clock')}Open now</button>` +
+      (s.emerg && n24 ? `<button type="button" class="fchip" id="only-247" aria-pressed="false">${svg('star')}Open 24/7</button>` : '') +
+      '<span class="count" id="open-count" aria-live="polite"></span></div>' +
+    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(s.low)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0)).join('')}</ol>` +
+    '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
     '<div class="more">' +
       `<h2>About this list</h2><p>${esc(intro)}</p><p style="color:var(--muted)">Last checked <time datetime="${checked}">${longDate(checked)}</time>.</p>${table}` +
       `<h2>Questions people ask</h2><div class="faq">${faq.map((q) => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>` +
