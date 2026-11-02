@@ -302,17 +302,29 @@ function tradeTag(b: Business, svc: Service) {
 let FB: Map<string, number> | null = null;
 function fbIndex(b: Business, svc: Service): number {
   if (!FB) {
+    // Graph coloring: businesses that share a live list should get different photos.
+    // A clash on a city list costs far more than one on a neighborhood list, so city lists never repeat.
+    // Each business prefers its own ID-based photo; a few passes then remove clashes where possible.
     FB = new Map();
-    const m = model(), ord = { city: 0, h24: 1, spec: 2, hood: 3 } as const;
-    for (const l of [...m.live, ...m.h24].sort((a, c) => ord[a.kind] - ord[c.kind])) {
-      const n = fallbackCount(l.svc), used = new Set(l.items.filter((x) => FB!.has(x.id)).map((x) => FB!.get(x.id)!));
+    const m = model(), nb = new Map<string, Map<string, number>>(), trade = new Map<string, Service>();
+    for (const l of [...m.live, ...m.h24]) {
+      const w = l.kind === 'city' ? 1000 : l.kind === 'hood' ? 1 : 10; // city lists must never repeat
       for (const x of l.items) {
-        if (FB.has(x.id)) continue;
-        let k = hash(x.id) % n;
-        if (n > 1) while (used.has(k) && used.size < n) k = (k + 1) % n;
-        used.add(k); FB.set(x.id, k);
+        trade.set(x.id, l.svc);
+        let s = nb.get(x.id); if (!s) nb.set(x.id, (s = new Map()));
+        for (const y of l.items) if (y.id !== x.id) s.set(y.id, Math.max(s.get(y.id) || 0, w));
       }
     }
+    const ids = [...nb.keys()].sort((p, q) => nb.get(q)!.size - nb.get(p)!.size || p.localeCompare(q));
+    const pick = (id: string) => {
+      const n = fallbackCount(trade.get(id)!), cost = new Array(n).fill(0);
+      for (const [o, w] of nb.get(id)!) { const k = FB!.get(o); if (k !== undefined) cost[k] += w; }
+      const pref = hash(id) % n;
+      let best = pref;
+      for (let j = 1; j < n; j++) { const k = (pref + j) % n; if (cost[k] < cost[best]) best = k; }
+      FB!.set(id, best);
+    };
+    for (let pass = 0; pass < 8; pass++) for (const id of ids) pick(id);
   }
   return FB.get(b.id) ?? hash(b.id) % fallbackCount(svc);
 }

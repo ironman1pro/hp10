@@ -116,8 +116,15 @@ export const FALLBACKS: Record<string, Photo[]> = {
   ]),
   'hvac': set([
     ['hvac-technician-servicing-outdoor-ac-unit', 'HVAC technician servicing an outdoor AC unit'],
-    ['hvac-technician-replacing-furnace-filter', 'HVAC technician replacing a furnace filter'],
+    ['hvac-technician-replacing-furnace-filter', 'HVAC technician replacing a furnace air filter'],
     ['hvac-technician-checking-refrigerant-gauges', 'HVAC technician checking refrigerant gauges'],
+    ['hvac-technician-adjusting-thermostat', 'HVAC technician adjusting a thermostat'],
+    ['hvac-technician-cleaning-ceiling-vent', 'HVAC technician cleaning a ceiling air vent'],
+    ['hvac-technician-inspecting-furnace', 'HVAC technician inspecting a furnace in a basement'],
+    ['hvac-technician-installing-mini-split', 'HVAC technician installing a ductless mini-split'],
+    ['hvac-technician-explaining-repair-to-homeowner', 'HVAC technician explaining a repair to a homeowner'],
+    ['hvac-technician-cleaning-ac-coils', 'HVAC technician cleaning AC unit coils'],
+    ['hvac-technician-carrying-equipment', 'HVAC technician carrying equipment along a side yard'],
   ]),
 };
 
