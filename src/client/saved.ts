@@ -99,9 +99,9 @@ function render() {
 }
 
 
-// ---------- light / dark switch (remembers the choice in this browser) ----------
+// ---------- light / dark switch: light by default, remembers the choice in this browser ----------
 const themeBtn = document.getElementById('theme-btn');
-const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const isDark = () => document.documentElement.dataset.theme === 'dark'; // light is the default
 const labelTheme = () => themeBtn?.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
 themeBtn?.addEventListener('click', () => {
   const next = isDark() ? 'light' : 'dark';

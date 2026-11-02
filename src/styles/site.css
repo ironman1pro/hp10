@@ -25,18 +25,7 @@
   --font-body:"Public Sans","Segoe UI",system-ui,-apple-system,sans-serif;
   --font-data:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0D1418; --surface:#152026; --soft:#1C2A31; --ink:#EAF0F1; --muted:#9DADB4;
-    --line:#2A3A43; --edge:#4D6470; --accent:#FFC92E; --accent-soft:#3A3214; --accent-ink:#14212B; --link:#74C7D8;
-    --star:#FFC92E; --silver:#A9B8C0; --bronze:#D29560;
-    --good:#7FD6A0; --good-bg:#183526; --warn:#F2A877; --warn-bg:#3A2416; --heart:#FF6B81;
-    --ph1:#1B2C33; --ph2:#1E2E2B; --ph3:#252A3A; --ph4:#2C2A22;
-    --scrim:rgba(0,0,0,.65);
-    --foot-bg:#080D10; --foot-fg:#B9C6CC; --foot-head:#FFFFFF; --foot-mute:#7E909A; --foot-line:#1E2B33;
-    color-scheme:dark;
-  }
-}
+/* Dark mode only when the visitor picks it with the header switch (light is the default). */
 :root[data-theme="dark"]{
   --bg:#0D1418; --surface:#152026; --soft:#1C2A31; --ink:#EAF0F1; --muted:#9DADB4;
   --line:#2A3A43; --edge:#4D6470; --accent:#FFC92E; --accent-soft:#3A3214; --accent-ink:#14212B; --link:#74C7D8;
@@ -856,7 +845,6 @@ a.fchip{text-decoration:none}
 .city-page .chip:hover,.city-page .place-btn:hover{border-color:var(--accent-city)}
 .city-page .sc-top{background:color-mix(in srgb,var(--accent-city) 7%,var(--soft))}
 @media (max-width:640px){.svc-card .pic .photo-slot{aspect-ratio:21/9}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .city-page .sc-go{color:color-mix(in srgb,var(--accent-city) 45%,#fff)}}
 :root[data-theme="dark"] .city-page .sc-go{color:color-mix(in srgb,var(--accent-city) 45%,#fff)}
 /* footer: quiet links everywhere, underline only on hover */
 .site-foot .foot-list{margin:0 0 4px}
@@ -883,7 +871,7 @@ a.fchip{text-decoration:none}
 .saved-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .saved-tools p{margin:0;color:var(--muted)}
 
-/* Light / dark switch: shows the moon in light mode, the sun in dark mode */
+/* Light / dark switch: shows the moon in light mode (default), the sun in dark mode */
 .theme-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
 .theme-btn:hover{border-color:var(--edge)}
 .theme-btn:focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -891,5 +879,4 @@ a.fchip{text-decoration:none}
 .theme-btn .i-sun{display:none}
 :root[data-theme="dark"] .theme-btn .i-sun{display:block}
 :root[data-theme="dark"] .theme-btn .i-moon{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme-btn .i-sun{display:block}:root:not([data-theme="light"]) .theme-btn .i-moon{display:none}}
 @media (max-width:480px){.head-saved span{display:none}.head-saved{padding-inline:6px}.head{gap:6px}.head-right{gap:4px}.find-btn{white-space:nowrap;padding:8px 10px;gap:6px;font-size:14px}.theme-btn{width:40px;height:40px}}
