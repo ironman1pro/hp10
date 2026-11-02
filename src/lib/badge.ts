@@ -1,7 +1,8 @@
 // "Top 10" badges as SVG. Business owners put them on their website, linking back to their list.
 // Three styles: dark and light (horizontal, 300x104) and seal (round, 180x180). System fonts only, so they render anywhere.
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const F = 'Arial,Helvetica,sans-serif', FB = "'Arial Black',Arial,Helvetica,sans-serif";
+// One family everywhere (system fonts only: a badge is an <img>, so it can't load web fonts)
+const F = "'Helvetica Neue',Helvetica,'Segoe UI',Roboto,Arial,sans-serif", FB = F;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const rad = (d: number) => (d * Math.PI) / 180;
 
@@ -37,8 +38,8 @@ function medal(cx: number, cy: number, r: number, gid: string) {
   const k = r / 30;
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${gid})" stroke="#B07D00" stroke-width="${r1(1.2 * k)}"/>` +
     `<circle cx="${cx}" cy="${cy}" r="${r1(r - 4 * k)}" fill="none" stroke="#14212B" stroke-opacity=".2" stroke-width="${r1(1 * k)}"/>` +
-    `<text x="${cx}" y="${r1(cy - 9.5 * k)}" text-anchor="middle" font-family="${FB}" font-weight="900" font-size="${r1(7.5 * k)}" letter-spacing="${r1(1.8 * k)}" fill="#14212B">TOP</text>` +
-    `<text x="${cx}" y="${r1(cy + 15 * k)}" text-anchor="middle" font-family="${FB}" font-weight="900" font-size="${r1(27 * k)}" letter-spacing="${r1(-1 * k)}" fill="#14212B">10</text>`;
+    `<text x="${cx}" y="${r1(cy - 9.5 * k)}" text-anchor="middle" font-family="${FB}" font-weight="800" font-size="${r1(7.5 * k)}" letter-spacing="${r1(1.6 * k)}" fill="#14212B">TOP</text>` +
+    `<text x="${cx}" y="${r1(cy + 15 * k)}" text-anchor="middle" font-family="${FB}" font-weight="800" font-size="${r1(28 * k)}" letter-spacing="${r1(-1.2 * k)}" fill="#14212B">10</text>`;
 }
 
 /** Five small stars in a row starting at x (left edge). */
@@ -69,20 +70,26 @@ function bar(o: { title: string; place: string; year: string | number; theme: Ba
   const leaf = dark ? '#FFC400' : '#D99A00';
   const id = `hp10${o.theme}`;
   const label = `${o.title} in ${o.place}, ${o.year}`;
-  const TW = 170; // text column width
-  const long = o.title.length * 18 * 0.56 > TW, longPlace = ('in ' + o.place).length * 12.5 * 0.5 > TW;
+  // Text column: estimate widths (Helvetica-ish), cap at 168 and squeeze longer names to fit
+  const MAXW = 168;
+  // Long names get a smaller size (not squeezed letters)
+  const tFs = r1(Math.min(19, MAXW / (o.title.length * 0.56))), pFs = r1(Math.min(12.5, MAXW / (('in ' + o.place).length * 0.5)));
+  const tW = o.title.length * tFs * 0.56, pW = ('in ' + o.place).length * pFs * 0.5, eW = 50 + `BEST OF ${o.year}`.length * 9 * 0.68;
+  const textW = Math.min(MAXW, Math.max(tW, pW, eW, 120));
+  // Medal + laurel take 92 wide; center the whole group in the 300-wide badge
+  const groupW = 92 + 14 + textW, x0 = r1((300 - groupW) / 2);
+  const mx = x0 + 46, tx = r1(x0 + 92 + 14), cy = 54;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="104" viewBox="0 0 300 104" role="img" aria-label="Top 10 ${esc(label)}, HomePros10">
 <defs>${gold(id + 'g')}<linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1">${dark ? '<stop offset="0" stop-color="#1E3140"/><stop offset="1" stop-color="#0E181E"/>' : '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F4F5F2"/>'}</linearGradient></defs>
 <rect x=".5" y=".5" width="299" height="103" rx="16" fill="url(#${id}bg)" stroke="${dark ? '#0A1217' : '#D3D9D5'}"/>
-<rect x="4" y="4" width="292" height="96" rx="13" fill="none" stroke="${dark ? '#FFC400' : '#D99A00'}" stroke-opacity="${dark ? '.28' : '.35'}"/>
-${branch(58, 54, 37, 112, 222, 6, leaf)}${branch(58, 54, 37, 68, -42, 6, leaf)}
-${medal(58, 52, 26, id + 'g')}
-${stars(114, 25, 4.2, accent)}
-<text x="166" y="29" font-family="${F}" font-weight="700" font-size="9.5" letter-spacing="1.3" fill="${accent}">BEST OF ${o.year}</text>
-<text x="114" y="52" font-family="${F}" font-weight="700" font-size="18" fill="${fg}"${long ? ` textLength="${TW}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(o.title)}</text>
-<text x="114" y="69" font-family="${F}" font-size="12.5" fill="${mut}"${longPlace ? ` textLength="${TW}" lengthAdjust="spacingAndGlyphs"` : ''}>in ${esc(o.place)}</text>
-<line x1="114" y1="78.5" x2="${114 + TW}" y2="78.5" stroke="${fg}" stroke-opacity=".14"/>
-<text x="114" y="92" font-family="${F}" font-size="9.5" fill="${mut}">Ranked by <tspan font-family="${FB}" font-weight="900" font-size="10.5" fill="${fg}">HomePros</tspan><tspan font-family="${FB}" font-weight="900" font-size="10.5" fill="${accent}">10</tspan></text>
+<rect x="4" y="4" width="292" height="96" rx="13" fill="none" stroke="${dark ? '#FFC400' : '#D99A00'}" stroke-opacity="${dark ? '.25' : '.32'}"/>
+${branch(mx, cy, 35, 104, 218, 6, leaf, 0.95)}${branch(mx, cy, 35, 76, -38, 6, leaf, 0.95)}
+${medal(mx, cy - 1, 25, id + 'g')}
+${stars(tx, 22.5, 4, accent)}<text x="${r1(tx + 50)}" y="26" font-family="${F}" font-weight="700" font-size="9" letter-spacing=".9" fill="${accent}">BEST OF ${o.year}</text>
+<text x="${tx}" y="48" font-family="${F}" font-weight="700" font-size="${tFs}" letter-spacing="-.2" fill="${fg}">${esc(o.title)}</text>
+<text x="${tx}" y="65" font-family="${F}" font-size="${pFs}" fill="${mut}">in ${esc(o.place)}</text>
+<line x1="${tx}" y1="74.5" x2="${r1(tx + textW)}" y2="74.5" stroke="${fg}" stroke-opacity=".14"/>
+<text x="${tx}" y="88" font-family="${F}" font-size="9.5" fill="${mut}">Ranked by <tspan font-weight="800" font-size="10.5" fill="${fg}">HomePros</tspan><tspan font-weight="800" font-size="10.5" fill="${accent}">10</tspan></text>
 </svg>`;
 }
 
@@ -103,6 +110,6 @@ function seal(o: { title: string; place: string; year: string | number }) {
 <circle cx="31" cy="92" r="2" fill="#FFC400"/><circle cx="149" cy="92" r="2" fill="#FFC400"/>
 ${branch(90, 86, 33, 115, 222, 5, '#FFC400', 0.85)}${branch(90, 86, 33, 65, -42, 5, '#FFC400', 0.85)}
 ${medal(90, 84, 23, id + 'g2')}
-<text x="90" y="130" text-anchor="middle" font-family="${FB}" font-weight="900" font-size="10.5" fill="#FFFFFF">HomePros<tspan fill="#FFC400">10</tspan></text>
+<text x="90" y="130" text-anchor="middle" font-family="${FB}" font-weight="800" font-size="11" fill="#FFFFFF">HomePros<tspan fill="#FFC400">10</tspan></text>
 </svg>`;
 }
