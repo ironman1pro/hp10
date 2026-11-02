@@ -1,0 +1,101 @@
+---
+// "Get your Top 10 badge": business owners find their business and copy their personalized badge code.
+import Base from '../../layouts/Base.astro';
+import { BRAND, SITE_URL } from '../../config';
+import { crumbs } from '../../lib/render';
+import { model } from '../../lib/model';
+import { svg } from '../../lib/icons';
+
+const trail: [string, string[]][] = [['Home', []], ['Top 10 badge', ['badges']]];
+const ex = model().live.find((l) => l.kind === 'city') || model().live[0];
+const exSrc = ex ? `/badges/${ex.key}` : '';
+const seo = {
+  segs: ['badges'], title: `Get Your Top 10 Badge | ${BRAND}`,
+  desc: `Is your business on a ${BRAND} Top 10 list? Add a free badge to your website and show customers you're one of the best-rated in your area.`,
+  h1: 'Get your Top 10 badge', index: true, ctx: { cat: null, place: null },
+  ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
+};
+---
+<Base seo={seo}>
+<div class="wrap narrow badge-page">
+  <header class="bp-hero">
+    <p class="rk-eyebrow"><Fragment set:html={svg('star')} />For business owners</p>
+    <h1 class="title">Show customers you're one of the 10 best.</h1>
+    <p class="lead">If your business is on one of our lists, add this free badge to your website. It links to your list, so customers can see where you rank.</p>
+    {ex && (
+      <div class="bp-show">
+        <img src={`${exSrc}/dark.svg`} width="280" height="100" alt="Example Top 10 badge, dark">
+        <img src={`${exSrc}/light.svg`} width="280" height="100" alt="Example Top 10 badge, light">
+      </div>
+    )}
+  </header>
+
+  <section class="bp-card">
+    <h2>1. Find your business</h2>
+    <label class="f" for="bp-q">Business name
+      <input id="bp-q" type="search" placeholder="e.g. Austin's Greatest Plumbing" autocomplete="off"></label>
+    <ul class="res" id="bp-res" aria-live="polite"></ul>
+  </section>
+
+  <section class="bp-card" id="bp-get" hidden>
+    <h2>2. Pick a style and copy the code</h2>
+    <p class="bp-for" id="bp-for"></p>
+    <div class="bp-styles" role="radiogroup" aria-label="Badge style">
+      <label class="bp-style"><input type="radio" name="bp-theme" value="dark" checked><img id="bp-dark" width="280" height="100" alt="Dark badge"><span>Dark</span></label>
+      <label class="bp-style"><input type="radio" name="bp-theme" value="light"><img id="bp-light" width="280" height="100" alt="Light badge"><span>Light</span></label>
+    </div>
+    <textarea id="bp-code" readonly rows="4" aria-label="Badge code"></textarea>
+    <p><button class="call" type="button" id="bp-copy"><Fragment set:html={svg('copy')} /><span>Copy badge code</span></button></p>
+    <h3 class="sub-h">How to add it</h3>
+    <ol class="bp-how">
+      <li><b>WordPress:</b> add a <i>Custom HTML</i> block and paste the code.</li>
+      <li><b>Wix:</b> Add → Embed code → Embed HTML, and paste it.</li>
+      <li><b>Squarespace:</b> add a <i>Code</i> block and paste it.</li>
+      <li><b>Anything else:</b> send the code to whoever manages your website.</li>
+    </ol>
+  </section>
+
+  <p class="owner-line">Not on a list yet, or something to fix? <a href="/contact/?topic=fix">Contact us</a>.</p>
+  <Fragment set:html={crumbs(trail)} />
+</div>
+<script is:inline define:vars={{ SITE: SITE_URL, BRAND }}>
+(function () {
+  var rows = null, q = document.getElementById('bp-q'), res = document.getElementById('bp-res'), get = document.getElementById('bp-get'), code = document.getElementById('bp-code'), cur = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() { return rows ? Promise.resolve(rows) : fetch('/badges/businesses.json').then(function (r) { return r.json(); }).then(function (j) { rows = j; return j; }); }
+  function theme() { return document.querySelector('input[name=bp-theme]:checked').value; }
+  function draw() {
+    if (!cur) return;
+    var listUrl = SITE + '/' + cur[3] + '/', img = SITE + '/badges/' + cur[3] + '/' + theme() + '.svg';
+    var alt = 'Top 10 ' + cur[4] + ' in ' + cur[2] + ' on ' + BRAND;
+    code.value = '<a href="' + listUrl + '" target="_blank" rel="noopener" title="' + esc(alt) + '"><img src="' + img + '" alt="' + esc(alt) + '" width="280" height="100"></a>';
+  }
+  function pick(slug) {
+    cur = rows.find(function (r) { return r[0] === slug; }); if (!cur) return;
+    document.getElementById('bp-for').innerHTML = '<b>' + esc(cur[1]) + '</b> is #' + cur[5] + ' of the 10 best ' + esc(cur[4].toLowerCase()) + ' in ' + esc(cur[2]) + '.';
+    document.getElementById('bp-dark').src = '/badges/' + cur[3] + '/dark.svg';
+    document.getElementById('bp-light').src = '/badges/' + cur[3] + '/light.svg';
+    get.hidden = false; draw(); get.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  q.addEventListener('focus', load, { once: true });
+  q.addEventListener('input', function () {
+    var s = q.value.trim().toLowerCase();
+    if (s.length < 2) { res.innerHTML = ''; return; }
+    load().then(function (all) {
+      var hit = all.filter(function (r) { return (r[1] + ' ' + r[2]).toLowerCase().indexOf(s) >= 0; }).slice(0, 12);
+      res.innerHTML = hit.length ? hit.map(function (r) { return '<li><button type="button" data-slug="' + esc(r[0]) + '">' + esc(r[1]) + '<small>#' + r[5] + ' · ' + esc(r[4]) + ' · ' + esc(r[2]) + '</small></button></li>'; }).join('')
+        : '<li class="muted" style="padding:10px 4px">No match. Only businesses on a live list can get a badge.</li>';
+    });
+  });
+  res.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-slug]'); if (b) pick(b.dataset.slug); });
+  document.querySelectorAll('input[name=bp-theme]').forEach(function (r) { r.addEventListener('change', draw); });
+  document.getElementById('bp-copy').addEventListener('click', function () {
+    var btn = this, label = btn.querySelector('span');
+    (navigator.clipboard ? navigator.clipboard.writeText(code.value) : Promise.reject()).then(function () { label.textContent = 'Copied!'; }, function () { code.select(); label.textContent = 'Press Ctrl+C to copy'; })
+      .finally(function () { setTimeout(function () { label.textContent = 'Copy badge code'; }, 2000); });
+  });
+  var pre = new URLSearchParams(location.search).get('b');
+  if (pre) load().then(function () { pick(pre); });
+})();
+</script>
+</Base>

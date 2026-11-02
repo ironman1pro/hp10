@@ -61,6 +61,21 @@ function addCity(st: State, name: string): City | null {
   return city;
 }
 
+// Google "About" details worth showing ("Onsite services", "Online estimates", "Veteran-owned"...)
+const ABOUT_GROUPS = /service options|highlights|from the business|offerings|payments|planning|crowd/i;
+function featuresFrom(e: any): string[] {
+  const out: string[] = [];
+  for (const g of Array.isArray(e.about) ? e.about : []) {
+    if (!ABOUT_GROUPS.test(String(g?.name || g?.id || ''))) continue;
+    for (const o of Array.isArray(g.options) ? g.options : []) {
+      if (!o?.enabled || !o.name) continue;
+      const name = String(o.name).replace(/^Identifies as /i, '').replace(/^\w/, (c) => c.toUpperCase());
+      if (!out.includes(name)) out.push(name);
+    }
+  }
+  return out.slice(0, 10);
+}
+
 const skipped: Record<string, number> = {};
 const unmapped: Record<string, number> = {};
 const skip = (why: string) => { skipped[why] = (skipped[why] || 0) + 1; return null; };
@@ -97,6 +112,7 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
     website: cleanUrl(e.web_site || e.website || ''), rating: Math.round(rating * 10) / 10, reviews,
     hours: parseWeek(e.open_hours), mapsUrl: e.link || '', checked,
     ...(photosFrom(e).length ? { gphotos: photosFrom(e) } : {}),
+    ...(featuresFrom(e).length ? { features: featuresFrom(e) } : {}),
   };
 }
 

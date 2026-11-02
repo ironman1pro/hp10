@@ -31,6 +31,7 @@ export interface Business {
   firstSeen: string;
   description?: string; // only from overrides (our own words)
   photo?: string; // only from overrides (the business's own photo)
+  features?: string[]; // Google "About" details that are switched on: "Onsite services", "Veteran-owned"...
   gphotos?: string[]; // Google Maps photo links (base URL, size added when shown), owner photos first, max 5
 }
 
