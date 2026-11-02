@@ -6,7 +6,7 @@ import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/site.css';
-import { BRAND, SITE_URL, SAMPLE_DATA } from '../config';
+import { BRAND, SITE_URL, SAMPLE_DATA, INDEXABLE } from '../config';
 import { footerData, type Seo } from '../lib/render';
 import { href } from '../lib/urls';
 import { svg } from '../lib/icons';
@@ -14,7 +14,7 @@ import { svg } from '../lib/icons';
 interface Props { seo: Seo }
 const { seo } = Astro.props;
 const canonical = SITE_URL + href(seo.segs);
-const index = seo.index && !SAMPLE_DATA;
+const index = seo.index && INDEXABLE;
 const image = SITE_URL + (seo.image || '/images/home-service-pro-greeting-homeowner.webp');
 const foot = footerData();
 const year = new Date().getFullYear();

@@ -4,7 +4,7 @@ import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '../../styles/site.css';
-import { BRAND, SAMPLE_DATA, LISTS_PER_DAY } from '../../config';
+import { BRAND, SAMPLE_DATA, LISTS_PER_DAY, INDEXABLE } from '../../config';
 import { SERVICES } from '../../data/services';
 import { STATES } from '../../lib/places';
 import { model, cityList, liveHoods } from '../../lib/model';
@@ -75,6 +75,7 @@ const cities = STATES.flatMap((st) => st.cities.map((c) => {
   <p class="sub">Numbers below are from the last site build ({new Date(builtAt).toUTCString()}). Buttons work right away.</p>
   {SAMPLE_DATA && <p class="notice" style="margin-bottom:16px"><span>The site is in <b>sample mode</b>: every list with 10+ businesses is shown, and Publish does nothing until sample mode is turned off.</span></p>}
 
+  {!SAMPLE_DATA && !INDEXABLE && <p class="notice" style="margin-bottom:16px"><span><b>Hidden from Google:</b> the site works for visitors, but search engines are blocked until your real domain is connected and indexing is turned on.</span></p>}
   <div class="cards">
     <div class="card"><b>{m.live.length}</b><span>Live list pages</span></div>
     <div class="card"><b>{waiting}</b><span>Lists waiting in the queue{!SAMPLE_DATA && waiting ? ` (~${Math.ceil(waiting / LISTS_PER_DAY)} days)` : ''}</span></div>

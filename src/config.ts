@@ -12,6 +12,15 @@ export const BRAND = 'HomePros10';
  */
 export const SAMPLE_DATA = true;
 
+/**
+ * false = every page is noindex and robots.txt blocks crawlers (the site still works for visitors).
+ * Turn on once SITE_URL is your real domain and that domain is connected in Cloudflare.
+ */
+export const ALLOW_INDEXING = false;
+
+/** true once the site may be indexed: real data and indexing allowed. */
+export const INDEXABLE = !SAMPLE_DATA && ALLOW_INDEXING;
+
 /** How many list pages the daily job publishes. */
 export const LISTS_PER_DAY = 10;
 

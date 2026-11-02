@@ -1,9 +1,9 @@
 // Sends the URLs in data/new-urls.txt to IndexNow (Bing, Yandex and others; Bing feeds ChatGPT search).
 import fs from 'node:fs';
-import { SITE_URL, INDEXNOW_KEY, SAMPLE_DATA } from '../src/config';
+import { SITE_URL, INDEXNOW_KEY, INDEXABLE } from '../src/config';
 
 const urls = fs.existsSync('data/new-urls.txt') ? fs.readFileSync('data/new-urls.txt', 'utf8').split('\n').filter(Boolean) : [];
-if (SAMPLE_DATA || !urls.length) { console.log(SAMPLE_DATA ? 'Sample data: not pinging IndexNow.' : 'No new URLs.'); process.exit(0); }
+if (!INDEXABLE || !urls.length) { console.log(!INDEXABLE ? 'Indexing is off: not pinging IndexNow.' : 'No new URLs.'); process.exit(0); }
 const host = new URL(SITE_URL).host;
 const res = await fetch('https://api.indexnow.org/indexnow', {
   method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
