@@ -1,6 +1,5 @@
 # Runs on GitHub Actions. Also startable from the site admin page (/admin/).
 # Every day: publish the next 10 list pages, commit, and let Cloudflare Pages rebuild the site from the new commit.
-# (The daily photo check is off until the update engine is designed; broken photos still fall back in the browser.)
 # Then tell Bing (IndexNow) about the new pages.
 name: Daily publish
 
@@ -55,7 +54,7 @@ jobs:
           git config user.email "homepros10-bot@users.noreply.github.com"
           node scripts/once-a-day.mjs mark publish
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          git add data/publish-state.json data/broken-photos.json data/url-history.json data/rank-history.json data/last-run.json data/usage.json
+          git add data/publish-state.json data/url-history.json data/rank-history.json data/last-run.json data/usage.json
           if git diff --cached --quiet; then echo "Nothing changed"; echo "pushed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Daily publish $(date -u +%Y-%m-%d)"
           git pull --rebase

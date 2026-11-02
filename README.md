@@ -49,12 +49,12 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 
 | Button | What it does |
 |---|---|
-| **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. Leave the city empty to refresh the city with the oldest data. |
+| **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. |
 | **Daily publish** | Runs every day by itself and publishes the next 10 lists. **Run workflow** publishes a batch right away. Afterwards it sends the new URLs to Bing via IndexNow. |
 | **Scrape plan** | Runs every night by itself: deep-scrapes the next city added from the admin page. |
 
-**Automatic jobs right now:** daily publish and the nightly scrape plan. The nightly refresh of existing cities and the
-daily photo check are **off** until the update engine is designed (broken photos still fall back in the browser).
+**Automatic jobs:** daily publish and the nightly scrape plan. The tool scrapes, cleans and publishes; there is no
+re-check of existing businesses yet (an update engine will be built separately). Broken photos fall back in the browser.
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.
@@ -80,7 +80,7 @@ A simple admin page, protected by a password that only lives in Cloudflare. Thre
 - **Add a city:** pick the state, city and size. It's deep-scraped on an upcoming night and its lists go live by themselves.
 - **Edit or remove a business:** remove it from the site, hide its photos, fix its phone, or add a description.
 
-Everything else (scrapes, publishing, refreshes) runs by itself from GitHub → Actions.
+Everything else (scrapes and publishing) runs by itself from GitHub → Actions.
 
 **One-time setup:**
 
@@ -134,7 +134,7 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
 - **Closed businesses** are removed only when Google's newest data says closed. A business our searches
   miss is kept with its last data and "Checked" date.
 - **GitHub minutes:** every job adds its minutes to `data/usage.json`. At 1,800 of 2,000 a month, the
-  nightly refresh and scrape plan wait until next month. Manual runs always go through.
+  nightly scrape plan waits until next month. Manual runs always go through.
 
 ## Indexing plan (agreed, to build after launch)
 

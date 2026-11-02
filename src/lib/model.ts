@@ -114,7 +114,6 @@ function build() {
   const raw = readJson<Business[]>('data/businesses.json', []);
   const overrides = readJson<Record<string, Override>>('data/overrides.json', {});
   const publish = readJson<PublishState>('data/publish-state.json', { lists: {} });
-  const broken = new Set(readJson<string[]>('data/broken-photos.json', [])); // from scripts/check-photos.ts
   const rankHistory = readJson<RankHistory>('data/rank-history.json', {}); // from scripts/rank-history.ts
 
   const businesses: Business[] = [];
@@ -126,7 +125,6 @@ function build() {
     if (o?.phone) b.phone = o.phone;
     if (o?.description) b.description = o.description;
     if (o?.photo) b.photo = o.photo;
-    if (b.gphotos) b.gphotos = b.gphotos.filter((u) => !broken.has(u));
     if (o?.noPhotos || !GOOGLE_PHOTOS || !b.gphotos?.length) delete b.gphotos;
     if (!STATE[b.st]?.cityBy[b.city] || !SERVICE[b.service]) continue;
     quality.checked++;

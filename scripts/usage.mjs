@@ -1,6 +1,6 @@
 // GitHub Actions minutes used this month (private repo: 2,000 free minutes a month).
 // Each workflow adds its own minutes when it finishes: GitHub bills every job rounded up to a whole minute.
-// The scheduled refresh and scrape plan skip when the month is close to the limit (see once-a-day.mjs).
+// The nightly scrape plan waits when the month is close to the limit (see once-a-day.mjs).
 // Plain JavaScript on purpose: runs without `npm ci`.
 //   node scripts/usage.mjs add    -> adds this run's job minutes to data/usage.json (needs GITHUB_TOKEN)
 import fs from 'node:fs';

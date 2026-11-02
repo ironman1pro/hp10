@@ -1,8 +1,6 @@
 # Runs on GitHub Actions. Also startable from the site admin page (/admin/).
 # The "one button": Actions tab -> "Scrape a city" -> Run workflow.
 # Scrapes Google Maps for one city, saves the results, ranks them and adds new lists to the publishing queue.
-# Manual only for now (the nightly refresh is off until the update engine is designed).
-# Running it again for a city that is already live refreshes its ratings, phones and hours.
 name: Scrape a city
 
 on:
@@ -13,8 +11,8 @@ on:
         required: false
         default: 'TX'
       city:
-        description: 'City name, e.g. San Antonio. Leave empty to refresh the city with the oldest data.'
-        required: false
+        description: 'City name, e.g. San Antonio'
+        required: true
         default: ''
       services:
         description: 'Services: "all", or slugs like plumbers,hvac'
@@ -51,26 +49,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Once a day (scheduled refresh only)
-        id: gate
-        run: node scripts/once-a-day.mjs check refresh >> "$GITHUB_OUTPUT"
-
       - run: npm ci
-        if: steps.gate.outputs.RUN == 'yes'
 
       - name: Build the search list
-        if: steps.gate.outputs.RUN == 'yes'
         id: q
         run: |
-          if [ -n "${{ inputs.city }}" ]; then
-            npx tsx scripts/queries.ts --state "${{ inputs.state }}" --city "${{ inputs.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == false && 'no' || 'yes' }}" --specialties "${{ inputs.specialties == false && 'no' || 'yes' }}" >> "$GITHUB_OUTPUT"
-          else
-            npx tsx scripts/queries.ts --oldest --existing --hoods no >> "$GITHUB_OUTPUT"
-          fi
+          npx tsx scripts/queries.ts --state "${{ inputs.state }}" --city "${{ inputs.city }}" --services "${{ inputs.services || 'all' }}" --hoods "${{ inputs.neighborhoods == false && 'no' || 'yes' }}" --specialties "${{ inputs.specialties == false && 'no' || 'yes' }}" >> "$GITHUB_OUTPUT"
           cat queries.txt
 
       - name: Scrape Google Maps (gosom/google-maps-scraper)
-        if: steps.gate.outputs.RUN == 'yes'
         run: |
           mkdir -p out
           docker run --rm \
@@ -85,7 +72,6 @@ jobs:
           ls -la out
 
       - name: Save, import and rank
-        if: steps.gate.outputs.RUN == 'yes'
         run: |
           npx tsx scripts/ingest.ts out/results.json "${{ steps.q.outputs.NAME }}"
           npm run import
@@ -95,13 +81,11 @@ jobs:
           npm run rank-history
 
       - name: Commit the new data
-        if: steps.gate.outputs.RUN == 'yes'
         run: |
           git config user.name "homepros10-bot"
           git config user.email "homepros10-bot@users.noreply.github.com"
-          if [ -z "${{ inputs.city }}" ]; then node scripts/once-a-day.mjs mark refresh; fi
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json data/last-run.json data/usage.json
+          git add data/raw data/businesses.json data/config/places.json data/url-history.json data/rank-history.json data/publish-state.json data/usage.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Scrape ${{ steps.q.outputs.NAME }}"
           git pull --rebase
