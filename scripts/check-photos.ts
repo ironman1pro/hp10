@@ -17,7 +17,7 @@ async function status(u: string): Promise<'ok' | 'broken' | 'unknown'> {
       const r = await fetch(gsize(u, 240, 180), { method: 'GET', signal: AbortSignal.timeout(10000), redirect: 'follow' });
       await r.body?.cancel();
       if (r.ok) return 'ok';
-      if ([400, 403, 404, 410].includes(r.status)) return 'broken';
+      if ([404, 410].includes(r.status)) return 'broken'; // 403/429 = rate limiting, not a missing photo
     } catch {}
   }
   return 'unknown'; // network trouble: don't change anything
@@ -34,5 +34,10 @@ await Promise.all(Array.from({ length: 8 }, async () => {
     if (s === 'ok' && broken.delete(u)) fixed++;
   }
 }));
+// Safety: if a big share of photos "broke" in one run, it's more likely Google limiting us than photos vanishing.
+if (urls.length >= 20 && nowBroken > urls.length * 0.3) {
+  console.log(`Skipped: ${nowBroken} of ${urls.length} photos looked broken at once, which usually means rate limiting. Nothing changed.`);
+  process.exit(0);
+}
 fs.writeFileSync(FILE, JSON.stringify([...broken].sort(), null, 1) + '\n');
 console.log(`Checked ${checked} photo link(s): ${nowBroken} newly broken, ${fixed} working again, ${broken.size} broken in total.`);

@@ -4,6 +4,7 @@ import { SITE_URL, INDEXNOW_KEY, INDEXABLE } from '../src/config';
 
 const urls = fs.existsSync('data/new-urls.txt') ? fs.readFileSync('data/new-urls.txt', 'utf8').split('\n').filter(Boolean) : [];
 if (!INDEXABLE || !urls.length) { console.log(!INDEXABLE ? 'Indexing is off: not pinging IndexNow.' : 'No new URLs.'); process.exit(0); }
+if (process.argv.includes('--wait')) await new Promise((r) => setTimeout(r, 300000)); // give Cloudflare time to deploy
 const host = new URL(SITE_URL).host;
 const res = await fetch('https://api.indexnow.org/indexnow', {
   method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },

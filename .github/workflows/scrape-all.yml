@@ -62,7 +62,7 @@ jobs:
       - name: Scrape Google Maps (gosom/google-maps-scraper)
         run: |
           mkdir -p out
-          docker run --rm -v "$PWD/queries.txt:/queries.txt:ro" -v "$PWD/out:/out" gosom/google-maps-scraper \
+          docker run --rm -v "$PWD/queries.txt:/queries.txt:ro" -v "$PWD/out:/out" gosom/google-maps-scraper:v1.18.1 \
             -input /queries.txt -results /out/results.json -json -depth "${{ inputs.depth || '5' }}" -c 4 -exit-on-inactivity 3m
       - name: Keep only the fields we use
         run: npx tsx scripts/ingest.ts out/results.json "${{ matrix.name }}"
@@ -106,7 +106,5 @@ jobs:
           git commit -m "Scrape all cities $(date -u +%Y-%m-%d)"
           git pull --rebase
           git push
-      - name: Tell Bing about the new pages
-        run: |
-          sleep 300
-          npx tsx scripts/indexnow.ts
+      - name: Tell Bing about the new pages (waits for Cloudflare to deploy; skipped while indexing is off)
+        run: npx tsx scripts/indexnow.ts --wait

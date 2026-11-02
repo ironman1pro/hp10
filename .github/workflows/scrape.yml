@@ -71,7 +71,7 @@ jobs:
           docker run --rm \
             -v "$PWD/queries.txt:/queries.txt:ro" \
             -v "$PWD/out:/out" \
-            gosom/google-maps-scraper \
+            gosom/google-maps-scraper:v1.18.1 \
             -input /queries.txt \
             -results /out/results.json -json \
             -depth "${{ inputs.depth || '5' }}" \

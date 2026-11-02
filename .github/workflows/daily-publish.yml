@@ -52,8 +52,6 @@ jobs:
           git push
           echo "pushed=yes" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for Cloudflare to deploy, then ping IndexNow
+      - name: Tell Bing about the new pages (waits for Cloudflare to deploy; skipped while indexing is off)
         if: steps.commit.outputs.pushed == 'yes'
-        run: |
-          sleep 300
-          npx tsx scripts/indexnow.ts
+        run: npx tsx scripts/indexnow.ts --wait

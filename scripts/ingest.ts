@@ -20,8 +20,8 @@ const out = rows.map((r) => {
   if (rp.length) o.review_photos = rp;
   return JSON.stringify(o);
 });
+if (!out.length) { console.error('The scraper returned 0 businesses (blocked or no results). Nothing saved.'); process.exit(1); }
 const file = `data/raw/${new Date().toISOString().slice(0, 10)}-${name}.jsonl`;
 fs.mkdirSync('data/raw', { recursive: true });
 fs.writeFileSync(file, out.join('\n') + (out.length ? '\n' : ''));
 console.log(`Saved ${out.length} records to ${file}`);
-if (!out.length) process.exitCode = 1;
