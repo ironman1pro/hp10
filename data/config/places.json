@@ -1090,6 +1090,26 @@
      "lng": -95.471,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "elgin",
+     "name": "Elgin",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.32,
+     "lng": -97.391,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "north-richland-hills",
+     "name": "North Richland Hills",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.866,
+     "lng": -97.198,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -2154,6 +2174,26 @@
      "aliases": [],
      "lat": 28.145,
      "lng": -82.754,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "deerfield-beach",
+     "name": "Deerfield Beach",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 26.309,
+     "lng": -80.136,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "north-bay-village",
+     "name": "North Bay Village",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 25.848,
+     "lng": -80.154,
      "neighborhoods": [],
      "auto": true
     }

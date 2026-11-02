@@ -19,9 +19,10 @@
   "neighborhoods": true,
   "specialties": true,
   "depth": 10,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "note": "deep re-run"
+  "note": "deep scrape before launch (Scrape all cities)",
+  "ran": "2026-11-02"
  },
  {
   "id": "p002",
@@ -30,9 +31,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p003",
@@ -41,9 +44,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p004",
@@ -52,9 +57,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p005",
@@ -63,9 +70,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p006",
@@ -74,9 +83,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p007",
@@ -85,9 +96,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p008",
@@ -96,9 +109,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p009",
@@ -107,9 +122,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p010",
@@ -118,9 +135,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 10
+  "depth": 10,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p011",
@@ -129,9 +148,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 6
+  "depth": 6,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p012",
@@ -140,9 +161,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 6
+  "depth": 6,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p013",
@@ -151,9 +174,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 6
+  "depth": 6,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p014",
@@ -162,9 +187,11 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 6
+  "depth": 6,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  },
  {
   "id": "p015",
@@ -173,8 +200,10 @@
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
-  "status": "pending",
+  "status": "done",
   "added": "2026-11-02",
-  "depth": 6
+  "depth": 6,
+  "ran": "2026-11-02",
+  "note": "deep scrape before launch (Scrape all cities)"
  }
 ]
