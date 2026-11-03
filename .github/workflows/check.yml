@@ -1,13 +1,19 @@
-# Runs on GitHub Actions once a week (Tuesday): checks every business on the site on its own Google Maps listing and
-# updates rating, reviews, phone, hours, name and category, re-ranks the lists and drops businesses closed for good.
-# It never adds lists or pages (only a new city does). Then tells Google and Bing about the pages that really changed.
-# Safe by design: a failed check changes nothing, and a bad night (Google blocking) is thrown away. See scripts/check.ts.
+# Weekly update: every Tuesday, every business on the site is looked up on its own Google Maps listing.
+# Ratings, reviews, phone, hours, name and category are updated, lists re-rank, closed businesses drop out.
+# It never adds lists or pages (only a new city does). Then Google and Bing hear about the pages that really changed.
+#
+#   plan   -> picks every business (oldest check first) and splits them into 10 parts
+#   look   -> 10 machines look up their part at the same time; anything that failed is tried again on the same machine
+#   finish -> collects the results, tries anything still missing once more on a fresh machine, applies only verified
+#             results (same Google place ID, complete data), rebuilds the lists, saves once, tells search engines once
+# Nothing is lost if one machine fails: its businesses are retried in finish, and whatever still can't be reached keeps
+# its current data and goes first next week. See scripts/check.ts for the rules.
 name: Weekly update (Tuesday)
 
 on:
   schedule:
-    # Several start times: GitHub sometimes drops scheduled runs; the guard runs once per day
-    - cron: '41 8,14,20 * * 2' # Tuesday (CHECK_DAYS in src/config.ts); later times are backups, it runs once
+    # Several start times: GitHub sometimes drops scheduled runs; the guard runs it once
+    - cron: '41 8,14,20 * * 2' # Tuesday (CHECK_DAYS in src/config.ts)
   workflow_dispatch:
     inputs:
       count: { description: 'How many businesses (empty = all of them, the full weekly update)', required: false }
@@ -21,12 +27,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  run:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 15
+    outputs:
+      run: ${{ steps.gate.outputs.RUN }}
+      count: ${{ steps.pick.outputs.COUNT }}
+      parts: ${{ steps.split.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
-      - name: Once a day
+      - name: Once a week
         id: gate
         run: node scripts/once-a-day.mjs check check >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
@@ -36,34 +46,79 @@ jobs:
           cache: npm
       - if: steps.gate.outputs.RUN == 'yes'
         run: npm ci
-      - name: Note pages already changed today (each change is sent to search engines once)
-        if: steps.gate.outputs.RUN == 'yes'
-        run: npx tsx scripts/ping.ts snapshot
-
       - name: Pick the businesses (all of them, oldest check first)
         if: steps.gate.outputs.RUN == 'yes'
         id: pick
         run: npx tsx scripts/check.ts pick ${{ inputs.count && format('--count {0}', inputs.count) || '' }}
+      - name: Split into 10 parts
+        if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
+        id: split
+        run: echo "parts=$(node scripts/check-parts.mjs split 10)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
+        with: { name: plan, path: "queries.txt\nout/asked.json\nout/parts/", retention-days: 3 }
 
+  look:
+    needs: plan
+    if: needs.plan.outputs.run == 'yes' && needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false # one part failing never stops the others
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts }
+      - uses: actions/download-artifact@v4
+        with: { name: plan }
       - name: Look them up on Google Maps
-        if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
-        run: bash scripts/run-scraper.sh 120 -depth 1 -c 16 -exit-on-inactivity 2m
-
-      - name: Apply (safety rules in scripts/check.ts)
-        if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
-        id: apply
+        env: { QUERIES: "out/parts/part-${{ matrix.part }}.txt", RESULTS: out/res/first.json }
+        run: bash scripts/run-scraper.sh 50 -depth 1 -c 10 -exit-on-inactivity 2m
+      - name: Try the ones that failed again
         run: |
-          npx tsx scripts/check.ts apply
+          node scripts/check-parts.mjs missing "out/parts/part-${{ matrix.part }}.txt" out/res/first.json > out/retry.txt
+          if [ -s out/retry.txt ]; then sleep 20; QUERIES=out/retry.txt RESULTS=out/res/retry.json bash scripts/run-scraper.sh 15 -depth 1 -c 6 -exit-on-inactivity 1m; fi
+          node scripts/check-parts.mjs merge "out/part-${{ matrix.part }}.json" out/res/first.json out/res/retry.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "results-${{ matrix.part }}", path: "out/part-${{ matrix.part }}.json", if-no-files-found: ignore, retention-days: 3 }
 
-      - name: Rebuild the data
+  finish:
+    needs: [plan, look]
+    # Runs even if some parts failed: their businesses are retried here
+    if: always() && needs.plan.outputs.run == 'yes' && needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Note pages already changed today (each change is sent to search engines once)
+        run: npx tsx scripts/ping.ts snapshot
+      - uses: actions/download-artifact@v4
+        with: { name: plan }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "results-*", path: out/got, merge-multiple: true }
+      - name: Try anything still missing once more (fresh machine)
+        run: |
+          mkdir -p out/got
+          node scripts/check-parts.mjs missing queries.txt out/got/*.json > out/retry.txt
+          if [ -s out/retry.txt ]; then QUERIES=out/retry.txt RESULTS=out/got-retry.json bash scripts/run-scraper.sh 30 -depth 1 -c 10 -exit-on-inactivity 1m; fi
+          node scripts/check-parts.mjs merge out/results.json out/got/*.json out/got-retry.json
+      - name: Apply (only verified results, see scripts/check.ts)
+        id: apply
+        run: npx tsx scripts/check.ts apply
+      - name: Rebuild the lists
         if: steps.apply.outputs.CHANGED == 'yes'
         run: |
           npm run -s import
           npm run -s url-history
           npm run -s rank-history
-
       - name: Save
-        if: steps.gate.outputs.RUN == 'yes'
         id: save
         env:
           CARRY: data/checks.json
@@ -73,8 +128,7 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ] || [ -z "${{ inputs.count }}" ]; then export MARK=1; node scripts/once-a-day.mjs mark check; fi
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Weekly update: ${{ steps.apply.outputs.SUMMARY || 'nothing changed' }}" "npm run -s import && npm run -s url-history && npm run -s rank-history && { [ -z \"\${MARK:-}\" ] || node scripts/once-a-day.mjs mark check; } && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
-
-      - name: Tell search engines about today's changes (Bing via IndexNow; Google sitemap if set up)
+      - name: Tell search engines about the pages that changed (Bing via IndexNow; Google sitemap)
         if: steps.save.outputs.pushed == 'yes'
         env:
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}

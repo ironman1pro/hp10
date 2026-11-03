@@ -5,8 +5,8 @@
 // Safety rules (a check can only change a business when it clearly found that exact business):
 // - Only results whose Google place ID matches the business are used. Anything else counts as a failed check.
 // - A failed or odd check (no rating, reviews dropping by half, no phone...) changes nothing for that business.
-// - Circuit breaker: if fewer than 80% come back, or "closed" shows up on more than 2%, the whole run changes nothing
-//   (that means Google blocked us or the page changed, not that businesses closed).
+// - Businesses that couldn't be reached (after the retries in the workflow) keep their data and go first next week.
+// - If "closed" shows up on more than 2%, it's a Google glitch, not closures: closures are ignored that week.
 // - "Permanently closed" must be seen twice, at least 5 days apart, before a business is removed.
 //   "Temporarily closed" never removes anyone.
 import fs from 'node:fs';
@@ -57,11 +57,13 @@ if (process.argv[2] === 'pick') {
 
   const permClosed = (s: unknown) => /^(permanently closed|closed( permanently)?|closed_permanently)$/i.test(String(s || '').trim());
   const closedNow = [...got.values()].filter((r) => permClosed(r.status)).length;
-  const found = got.size, need = Math.ceil(asked.length * 0.8);
+  const found = got.size;
   console.log(`Asked ${asked.length} · found the right business for ${found} · said closed: ${closedNow}`);
-  if (!asked.length) { console.log('Nothing to check.'); out('CHANGED', 'no'); process.exit(0); }
-  if (found < need) { console.log(`Circuit breaker: fewer than 80% found (${found}/${asked.length}). Nothing changed.`); out('CHANGED', 'no'); process.exit(0); }
-  if (closedNow > Math.max(3, Math.floor(found * 0.02))) { console.log(`Circuit breaker: too many "closed" (${closedNow}). Nothing changed.`); out('CHANGED', 'no'); process.exit(0); }
+  if (!asked.length || !found) { console.log('Nothing to apply.'); out('CHANGED', 'no'); process.exit(0); }
+  // Every result was verified (same place ID). Businesses we couldn't reach keep their data and go first next week.
+  // Many "closed" at once means a Google glitch, not real closures: then closures are ignored this week.
+  const ignoreClosed = closedNow > Math.max(3, Math.floor(found * 0.02));
+  if (ignoreClosed) console.log(`Unusually many "closed" (${closedNow}): ignoring closures this week, everything else is applied.`);
 
   const n = { same: 0, updated: 0, rating: 0, reviews: 0, phone: 0, hours: 0, name: 0, category: 0, website: 0, odd: 0, missing: 0, strike: 0, removed: 0 };
   const phoneFmt = (p: unknown) => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : ''; };
@@ -70,6 +72,7 @@ if (process.argv[2] === 'pick') {
     if (!b) continue;
     if (!r) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.missing++; continue; }
     // Closed for good: first sighting is only noted; removed when seen again 5+ days later
+    if (permClosed(r.status) && ignoreClosed) { n.odd++; continue; } // keep as is this week
     if (permClosed(r.status)) {
       if (prev?.closedSeen && daysBetween(prev.closedSeen, today) >= 5) { checks[id] = { d: today, gone: true, closedSeen: prev.closedSeen }; n.removed++; }
       else { checks[id] = { ...(prev || { d: '' }), closedSeen: prev?.closedSeen || today, miss: 0 }; n.strike++; }
@@ -98,8 +101,8 @@ if (process.argv[2] === 'pick') {
   // Forget businesses that are no longer in the data at all
   for (const id of Object.keys(checks)) if (!byId.has(id)) delete checks[id];
   fs.writeFileSync(FILE, JSON.stringify(Object.fromEntries(Object.entries(checks).sort(([a], [b]) => a.localeCompare(b)))) + '\n');
-  const summary = `Checked ${found}: ${n.same} unchanged, ${n.updated} updated (rating ${n.rating}, reviews ${n.reviews}, phone ${n.phone}, hours ${n.hours}, website ${n.website}, name ${n.name}, category ${n.category}) · ` +
-    `${n.missing} not found, ${n.odd} odd (kept as is) · closed: ${n.strike} noted, ${n.removed} removed`;
+  const summary = `Checked ${found} of ${asked.length}: ${n.same} unchanged, ${n.updated} updated (rating ${n.rating}, reviews ${n.reviews}, phone ${n.phone}, hours ${n.hours}, website ${n.website}, name ${n.name}, category ${n.category}) · ` +
+    `${n.missing} couldn't be reached and ${n.odd} unclear (kept as is, first next week) · closed: ${n.strike} noted, ${n.removed} removed`;
   console.log(summary);
   out('CHANGED', 'yes'); out('SUMMARY', summary);
 } else console.log('Usage: check.ts pick [--count N] | apply');

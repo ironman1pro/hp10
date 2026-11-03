@@ -56,7 +56,7 @@ function drawPlan() {
   // The nightly run takes the first waiting city, so that's the one being scraped
   const cur = running && running.name.startsWith('Scrape plan') ? waiting[0] : null;
   $('now').hidden = !running;
-  if (running) $('now-txt').innerHTML = `<b>${running.name.startsWith('Weekly') ? 'Weekly update running' : 'Scraping now' + (cur ? ': ' + esc(cur.city) + ', ' + esc(cur.state) : '')}</b> <span class="muted">· started ${esc(when(running.started))} · ${running.name.startsWith('Weekly') ? 'usually about an hour' : 'usually 1–3 hours'}</span>`;
+  if (running) $('now-txt').innerHTML = `<b>${running.name.startsWith('Weekly') ? 'Weekly update running' : 'Scraping now' + (cur ? ': ' + esc(cur.city) + ', ' + esc(cur.state) : '')}</b> <span class="muted">· started ${esc(when(running.started))} · ${running.name.startsWith('Weekly') ? 'usually about 20 minutes' : 'usually 1–3 hours'}</span>`;
   const next = cur ? waiting.slice(1) : waiting;
   $('plan').innerHTML = (next.map((t, i) =>
     `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b><small>${dayLabel(cur ? i + 1 : i)}</small></span><span class="acts">` +

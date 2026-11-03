@@ -55,17 +55,21 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 
 **Automatic jobs:** the weekly update (Tuesday) and the nightly scrape plan (only does work when a city is waiting). Broken photos fall back in the browser.
 
-**Weekly update** (`.github/workflows/check.yml`, `scripts/check.ts`): every Tuesday (UTC) it looks up every business on
-the site on its own Google Maps listing (by place ID, no searching). It updates rating, reviews, phone, hours, name and
-category in `data/checks.json`, which the import applies: lists re-rank, closed businesses drop out and the next one moves
-up, and "Last checked" dates are real. **It never adds lists or pages**; only a new city does. Safety rules:
-- only a result with the same Google place ID counts; a failed or odd result changes nothing for that business;
-- if fewer than 80% come back, or more than 2% say closed, the whole run is thrown away (Google blocking, not closures);
-- "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never removes;
+**Weekly update** (`.github/workflows/check.yml`, `scripts/check.ts`): every Tuesday (UTC) every business on the site is
+looked up on its own Google Maps listing (by place ID, no searching). The businesses are split into 10 parts that run
+on 10 machines at the same time (about 20 minutes); anything that fails is tried again on the same machine, and anything
+still missing once more on a fresh machine. It updates rating, reviews, phone, hours, name and category in
+`data/checks.json`, which the import applies: lists re-rank, closed businesses drop out and the next one moves up, and
+"Last checked" dates are real. **It never adds lists or pages**; only a new city does. Accuracy rules:
+- a result counts only if it's the same Google listing (same place ID) and its data is complete; otherwise the business
+  keeps its current data and goes first next week;
+- "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never
+  removes; if an unusual number say "closed" at once (a Google glitch), closures are ignored that week;
 - a live list stays live while it keeps 20+ businesses compared (24-hour lists: 10 open 24/7); otherwise its URL
   redirects to the closest live page.
-Afterwards Google and Bing hear about the pages that really changed. Cost: about an hour, roughly 60 GitHub minutes a
-week (about 260 a month). If a month's minutes run short it checks fewer (oldest first) and catches up the next week.
+Afterwards Google and Bing hear about the pages that really changed. Each part's log shows a progress line every
+minute. Cost: roughly 300-400 GitHub minutes a month; if a month's minutes run short it checks fewer (oldest first)
+and catches up the next week.
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.
