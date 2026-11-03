@@ -441,7 +441,7 @@ export function pList(l: List): Page {
   const hoods = liveHoods(city, s);
   const SHOW = 4; // neighborhoods shown before "+N more" (the current one always shows)
   const narrowChip = (sg: string[], label: string, icon: string, on: boolean, more = false) =>
-    `<li${more ? ' class="more"' : ''}><a class="chip${on ? ' on' : ''}" href="${href(sg)}"${on ? ' aria-current="page"' : ''}>${svg(on ? 'check' : icon)}${esc(label)}</a></li>`;
+    `<li${more ? ' class="chip-hide"' : ''}><a class="chip${on ? ' on' : ''}" href="${href(sg)}"${on ? ' aria-current="page"' : ''}>${svg(on ? 'check' : icon)}${esc(label)}</a></li>`;
   const narrow = hoods.length && !isH && !sp
     ? '<nav class="narrow-row" aria-label="Narrow by neighborhood"><span class="narrow-lbl">Narrow it down:</span><ul class="chips">' +
       (cityList(st, city, s) ? narrowChip([...cSegs(city), s.slug], 'All of ' + city.name, 'city', !h) : '') +

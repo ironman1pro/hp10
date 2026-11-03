@@ -921,9 +921,9 @@ a.fchip{text-decoration:none}
 /* Phones: Call and View details share the row equally */
 @media (max-width:699px){.r-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r-more{padding-inline:10px}}
 /* Narrow it down: the first neighborhoods, the rest behind "+N more" */
-.narrow-row .more{display:none}
-.narrow-row.open .more{display:list-item}
-.narrow-row.open .chip-more{display:none}
+.narrow-row .chip-hide{display:none}
+.narrow-row.open .chip-hide{display:block}
+.narrow-row.open li:has(> .chip-more){display:none}
 .chip-more{min-height:42px;padding:6px 14px;font:600 14.5px var(--font-body);border-radius:999px;border:2px dashed var(--line);background:none;color:var(--ink);cursor:pointer}
 .chip-more:hover{border-color:var(--edge)}
 /* Phones: smaller rank number and heart on the row photo */
@@ -936,3 +936,7 @@ a.fchip{text-decoration:none}
 .ranks-more{list-style:none}
 .ranks-more summary{cursor:pointer;font-weight:700;padding:10px 4px;color:var(--link)}
 .ranks-more .ranks{margin-top:8px}
+/* Phones: status and tags a touch smaller so "Closed · opens tomorrow 8 AM" fits on one line */
+@media (max-width:499px){.r-tags .status,.r-tags .tag{font-size:12.5px;padding-inline:8px}.r-tags{gap:5px}}
+.narrow-row .chips{align-content:flex-start;align-items:center}
+@media (max-width:374px){.r-tags .status,.r-tags .tag{font-size:11.5px;padding-inline:7px}}
