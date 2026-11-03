@@ -80,7 +80,13 @@ function drawWeekly(w: Weekly) {
   const btn = $<HTMLButtonElement>('wk-run'), running = !!w && w.status !== 'completed';
   const state = !w ? 'No run yet.' : running ? '<b>Running now</b> (about 20 minutes)'
     : w.conclusion === 'success' ? '✅ Done' : w.conclusion === 'cancelled' ? 'Stopped' : '❌ Failed';
-  $('wk-status').innerHTML = `Runs by itself every Tuesday. Last run: ${w ? esc(when(w.started)) + ' · ' : ''}${state}${w ? ` · <a href="${esc(w.url)}" target="_blank" rel="noopener">Log</a>` : ''}`;
+  // Next scheduled run: Tuesday 08:41 UTC (see .github/workflows/check.yml). If today's run already happened, next week.
+  const now = new Date(), next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 8, 41));
+  next.setUTCDate(next.getUTCDate() + ((2 - next.getUTCDay() + 7) % 7));
+  const ranToday = !!w && w.started.slice(0, 10) === now.toISOString().slice(0, 10) && now.getUTCDay() === 2;
+  if (ranToday || (next < now && !(now.getUTCDay() === 2 && !ranToday))) next.setUTCDate(next.getUTCDate() + 7);
+  const nextTxt = next < now ? 'today (any moment, GitHub sometimes starts late)' : next.toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT';
+  $('wk-status').innerHTML = `Next run: <b>${esc(nextTxt)}</b><br>Last run: ${w ? esc(when(w.started)) + ' · ' : ''}${state}${w ? ` · <a href="${esc(w.url)}" target="_blank" rel="noopener">Log</a>` : ''}`;
   btn.disabled = running; btn.textContent = running ? 'Running…' : 'Run weekly update now'; delete btn.dataset.sure;
 }
 $('wk-run').addEventListener('click', (ev) => {
