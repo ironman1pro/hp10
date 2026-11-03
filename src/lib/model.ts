@@ -210,13 +210,18 @@ function build() {
 
   const liveSet = new Set(live.map((l) => l.key));
 
-  // 24-hour lists: the best businesses open 24/7 in a city, for emergency services. Live with their city list, once 10 qualify.
-  const h24: List[] = [];
+  // 24-hour lists: the best businesses open 24/7 in a city, for emergency services.
+  // h24All = every one that qualifies (10 open 24/7, RULES.h24 compared). Only published ones are live (publish-state),
+  // so the weekly check never adds new pages; new ones are published with a new city (scripts/publish.ts --city).
+  // A published one stays while it still has 10 businesses open 24/7.
+  const h24All: List[] = [], h24: List[] = [];
   for (const l of live) {
     if (l.kind !== 'city' || !l.svc.emerg) continue;
     const { found, items } = top10((groups.get(l.key) || []).filter((b) => is247(b.hours) && !specialtyOnly(b.category)).sort(byScore), l.city);
-    if (items.length < 10 || found < RULES.h24) continue;
-    h24.push({ ...l, key: l.key + '/24-hour', kind: 'h24', found, items, checked: items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0].checked) });
+    if (items.length < 10) continue;
+    const h = { ...l, key: l.key + '/24-hour', kind: 'h24' as const, found, items, checked: items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0].checked) };
+    if (found >= RULES.h24) h24All.push(h);
+    if (SAMPLE_DATA ? found >= RULES.h24 : !!publish.lists[h.key]) h24.push(h);
   }
   for (const l of h24) listBy[l.key] = l;
   // Businesses on a 24-hour list also get a page (and that rank shows under "Where it ranks")
@@ -227,7 +232,7 @@ function build() {
     r.sort((a, c) => order[a.list.kind] - order[c.list.kind] || a.rank - c.rank);
   });
   const pros2 = businesses.filter((b) => ranksBy.has(b.id));
-  return { businesses, lists, listBy, live, liveSet, eligible, stays, ranksBy, pros: pros2, publish, h24, rankHistory, quality };
+  return { businesses, lists, listBy, live, liveSet, eligible, stays, ranksBy, pros: pros2, publish, h24, h24All, rankHistory, quality };
 }
 
 let M: ReturnType<typeof build> | null = null;

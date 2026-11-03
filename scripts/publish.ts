@@ -1,16 +1,18 @@
-// Daily queue: publishes the next N list pages (default LISTS_PER_DAY from src/config.ts).
-// A list can be published once it passes the launch rules (RULES in src/config.ts, see README). City lists publish right away
-// (CITY_LISTS_RIGHT_AWAY); the daily batch is for expansion: specialty lists first, then neighborhood lists (when HOODS_LIVE).
-//   npm run publish-lists -- --count 0   -> only city lists (used right after a scrape)
-// Writes data/publish-state.json and data/new-urls.txt (for IndexNow).
-//   npm run publish-lists            -> publish today's batch
-//   npm run publish-lists -- --count 25
+// Publishes list pages. Lists only go live in two ways:
+//   npm run publish-lists -- --city "TX/San Antonio"   -> every list of a newly scraped city that passes the launch rules
+//                                                         (city, neighborhood, specialty and 24-hour lists). Used by the
+//                                                         city scrape jobs. Run it twice: the second run picks up the
+//                                                         24-hour lists of city lists the first run made live.
+//   npm run publish-lists -- --count 25                -> by hand: the next 25 waiting lists, any city ("Publish lists" job)
+//   npm run publish-lists -- --count 0                 -> only city lists that pass (used by "Scrape all cities")
+// The weekly check never publishes: it only keeps the live lists up to date.
+// A list passes the launch rules in RULES (src/config.ts, see README). Writes data/publish-state.json and data/new-urls.txt.
 import fs from 'node:fs';
 import { LISTS_PER_DAY, SAMPLE_DATA, SITE_URL, CITY_LISTS_RIGHT_AWAY } from '../src/config';
 import { model, type List } from '../src/lib/model';
+import { stateByAbbr, STATES, cityByName } from '../src/lib/places';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
-const count = Number(arg('--count') || LISTS_PER_DAY);
 const today = new Date().toISOString().slice(0, 10);
 
 if (SAMPLE_DATA) {
@@ -23,12 +25,25 @@ const m = model();
 const state = m.publish;
 const parentOk = (l: List) => l.kind !== 'spec' || !!state.lists[`${l.state.slug}/${l.city.slug}/${l.svc.slug}`] || CITY_LISTS_RIGHT_AWAY;
 const waiting: List[] = m.lists.filter((l) => m.eligible(l) && !state.lists[l.key] && parentOk(l));
-// City lists go live as soon as they pass. The daily queue (count) is for expansion: specialty lists.
-const cityNow = CITY_LISTS_RIGHT_AWAY ? waiting.filter((l) => l.kind === 'city') : [];
-const queue = waiting.filter((l) => !cityNow.includes(l));
-const pri: Record<string, number> = { city: 0, spec: 1, hood: 2 }; // specialties before neighborhoods: more searches
-queue.sort((a, b) => pri[a.kind] - pri[b.kind]); // stable: keeps config order inside each kind
-const batch = [...cityNow, ...queue.slice(0, count)];
+let batch: List[];
+
+const cityArg = arg('--city');
+if (cityArg) {
+  // One city: everything that passes, right away
+  const [stPart, cityPart] = cityArg.split('/');
+  const st = stateByAbbr(stPart) || STATES.find((s) => s.slug === stPart.toLowerCase());
+  const city = st && (cityByName(st, cityPart) || st.cityBy[cityPart]);
+  if (!st || !city) { console.log(`Unknown city "${cityArg}". Nothing published.`); process.exit(0); }
+  batch = [...waiting, ...m.h24All.filter((l) => !state.lists[l.key])].filter((l) => l.city === city);
+} else {
+  const count = Number(arg('--count') ?? LISTS_PER_DAY);
+  // City lists go live as soon as they pass; then the next `count` waiting lists (specialties before neighborhoods)
+  const cityNow = CITY_LISTS_RIGHT_AWAY ? waiting.filter((l) => l.kind === 'city') : [];
+  const pri: Record<string, number> = { city: 0, spec: 1, hood: 2 };
+  const queue = waiting.filter((l) => !cityNow.includes(l)).sort((a, b) => pri[a.kind] - pri[b.kind]);
+  batch = [...cityNow, ...queue.slice(0, count)];
+  if (count > 0) batch.push(...m.h24All.filter((l) => !state.lists[l.key]).slice(0, Math.max(0, count - queue.length)));
+}
 
 for (const l of batch) state.lists[l.key] = today;
 fs.writeFileSync('data/publish-state.json', JSON.stringify({ lists: Object.fromEntries(Object.entries(state.lists).sort()) }, null, 1) + '\n');
@@ -39,10 +54,8 @@ const proBefore = new Set(m.pros.map((b) => b.id));
 for (const l of batch) {
   urls.add(`${SITE_URL}/${l.key}/`);
   for (const b of l.items) if (!proBefore.has(b.id)) urls.add(`${SITE_URL}/pro/${b.slug}/`);
-  if (l.kind === 'city' && l.svc.emerg) urls.add(`${SITE_URL}/${l.key}/24-hour/`); // live if 10+ are open 24/7
 }
 fs.writeFileSync('data/new-urls.txt', [...urls].join('\n') + (urls.size ? '\n' : ''));
 
-console.log(`Published ${batch.length} list(s) today (${today}): ${cityNow.length} city list(s) right away, ${batch.length - cityNow.length} from the queue. ${waiting.length - batch.length} still waiting.`);
+console.log(`Published ${batch.length} list(s) today (${today})${cityArg ? ` for ${cityArg}` : ''}.`);
 for (const l of batch) console.log('  + /' + l.key + '/');
-if (!batch.length && !waiting.length) console.log('Queue is empty. Scrape more cities to add lists.');
