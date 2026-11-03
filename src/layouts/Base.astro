@@ -11,6 +11,8 @@ import { BRAND, SITE_URL, SAMPLE_DATA, INDEXABLE, GOOGLE_SITE_VERIFICATION, BING
 import { footerData, type Seo } from '../lib/render';
 import { href } from '../lib/urls';
 import { svg } from '../lib/icons';
+import fs from 'node:fs';
+import { SERVICE } from '../data/services';
 
 interface Props { seo: Seo }
 const { seo } = Astro.props;
@@ -20,8 +22,14 @@ const index = seo.index && INDEXABLE;
 // Every title carries the brand (awareness); pages that don't already name it get " | HomePros10"
 const title = seo.title.includes(BRAND) ? seo.title : `${seo.title} | ${BRAND}`;
 const desc = seo.desc && seo.desc.length > 160 ? seo.desc.slice(0, 157).replace(/\s+\S*$/, '') + '…' : seo.desc;
-const img = seo.image || '/images/home-service-pro-greeting-homeowner.webp';
-const image = /^https?:/.test(img) ? img : SITE_URL + img;
+// Share image: the branded card for this list, city or trade (public/share/, made by scripts/share-cards.ts)
+const sg = seo.share || seo.segs, svcIdx = sg.findIndex((x) => SERVICE[x]);
+const cards = [
+  svcIdx >= 2 ? `${sg[0]}-${sg[1]}-${sg[svcIdx]}` : '', svcIdx >= 0 ? `svc-${sg[svcIdx]}` : '',
+  sg.length >= 2 && sg[0] !== 'pro' ? `${sg[0]}-${sg[1]}` : '', 'home',
+].filter(Boolean);
+const card = cards.find((c) => fs.existsSync(`public/share/${c}.jpg`));
+const image = card ? `${SITE_URL}/share/${card}.jpg` : SITE_URL + '/images/home-service-pro-greeting-homeowner.webp';
 const foot = footerData();
 const year = new Date().getFullYear();
 const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g, '\\u003c');
@@ -41,6 +49,10 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 {desc && <meta property="og:description" content={desc}>}
 <meta property="og:url" content={canonical}>
 <meta property="og:image" content={image}>
+{card && <meta property="og:image:width" content="1200">}
+{card && <meta property="og:image:height" content="630">}
+<meta property="og:image:alt" content={title}>
+<meta name="twitter:image" content={image}>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14212B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

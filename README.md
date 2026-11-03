@@ -140,6 +140,12 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
 - **GitHub minutes:** every job adds its minutes to `data/usage.json`. At 1,800 of 2,000 a month, the
   nightly scrape plan waits until next month. Manual runs always go through.
 
+## Share images
+
+Branded 1200x630 cards for social links live in `public/share/` (city lists, cities, trades, home). Each page picks
+its card automatically; a list without its own card uses its trade card. After adding cities, make the new ones with
+`npx tsx scripts/share-cards.ts` (only missing cards are made) and commit `public/share/`.
+
 ## Indexing plan (agreed, to build after launch)
 
 - **Bing:** IndexNow sends every new page after each publish (already built; on when indexing is on).

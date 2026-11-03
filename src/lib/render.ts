@@ -23,6 +23,7 @@ export interface Seo {
   ld: object[];
   lastmod?: string;
   image?: string;
+  share?: string[]; // address segments whose share card to use (business pages: their main list)
   ctx: Ctx; // what the search popup starts with
 }
 export interface Page { html: string; seo: Seo }
@@ -594,7 +595,7 @@ export function pPro(b: Business): Page {
   return { html, seo: {
     segs, title: `${b.name} | ${cap(s.one)} in ${area}${sameName(b) ? ' ' + b.zip : ''}`,
     desc: `${b.name} is a ${s.one} in ${where}. ${rt} stars from ${rv} reviews. Phone, hours and directions.`,
-    h1: b.name, index: true, lastmod: b.checked, image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
+    h1: b.name, index: true, lastmod: b.checked, share: listSegs(main), image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };
 }
