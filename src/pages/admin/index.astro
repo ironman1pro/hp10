@@ -95,6 +95,15 @@ const cityLive = grid.reduce((n, r) => n + r.live, 0);
   .mini-h{font-size:15px;margin:18px 0 6px}
   .row-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .fine{color:var(--muted);font-size:13px;margin:12px 0 0}
+  .ls-link{margin:10px 0 0;font-size:14px}
+  .ls-rows{list-style:none;margin:12px 0 0;padding:0}
+  .ls-rows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+  .ls-rows .n{font-weight:800;text-align:center}
+  .ls-rows small{display:block;color:var(--muted)}
+  .ls-rows .acts{display:flex;gap:6px}
+  .ls-search{margin-top:14px}
+  .ls-search summary{cursor:pointer;font-weight:600;color:var(--link)}
+  .ls-search input{width:100%;margin-top:10px;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
   .live-list{list-style:none;margin:0;padding:0}
   .live-list li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
   .ll-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -134,20 +143,64 @@ const cityLive = grid.reduce((n, r) => n + r.live, 0);
 </header>
 <main class="wrap adm">
   <h1>Admin</h1>
-  <p class="sub">{cityLive} city lists live in {cityView.filter((r) => r.live).length} cities · {pages.toLocaleString('en-US')} pages · updated {new Date(builtAt).toUTCString().slice(5, 22)} UTC</p>
+  <p class="sub">{cityLive} city lists and {m.live.filter((l) => l.kind === 'hood').length} neighborhood lists live in {cityView.filter((r) => r.live).length} cities · {pages.toLocaleString('en-US')} pages · updated {new Date(builtAt).toUTCString().slice(5, 22)} UTC</p>
 
   <section class="panel">
-    <h2>What's live</h2>
-    <p class="hint">Top 10 lists on the site, by city. Lists that don't have enough businesses yet go live by themselves once they do.</p>
-    <ul class="live-list">{cityView.map((r) => (
-      <li>
-        <div class="ll-head"><b>{r.name}, {r.abbr}</b><span class="muted">{r.live} of 10{r.specs ? ` · +${r.specs} specialty lists` : ''}</span></div>
-        <div class="chips-a">
-          {r.liveSvcs.map((sv) => <a class="chip-a" href={`/${r.st.slug}/${r.c.slug}/${sv.slug}/`} target="_blank">{sv.title}</a>)}
-          {r.waitSvcs.map((sv) => <span class="chip-a off" title="Not enough businesses yet">{sv.title}</span>)}
-        </div>
-      </li>))}
-    </ul>
+    <h2>Listings</h2>
+    <p class="hint">Pick a city and a list to see its 10 businesses. Edit or remove any of them.</p>
+    <div class="grid">
+      <label class="f">City
+        <select id="ls-city">{cityView.filter((r) => r.live).map((r) => <option value={`${r.st.slug}/${r.c.slug}`}>{r.name}, {r.abbr}</option>)}</select></label>
+      <label class="f">List
+        <select id="ls-list"><option>Loading…</option></select></label>
+    </div>
+    <p class="ls-link"><a id="ls-open" target="_blank">Open this list on the site</a></p>
+    <ol class="ls-rows" id="ls-rows"></ol>
+    <details class="ls-search"><summary>Or search any business by name or phone</summary>
+      <input id="biz-q" type="search" placeholder="e.g. Hartwell Plumbing" autocomplete="off" aria-label="Search businesses">
+      <ul class="res" id="biz-res"></ul>
+    </details>
+  </section>
+
+  <section class="panel" id="fix-panel" hidden>
+    <h2>Edit business</h2>
+    <form id="fix">
+      <p style="margin:0 0 10px"><b id="fix-name"></b><br><span class="muted" id="fix-sub"></span></p>
+      <input type="hidden" name="id">
+      <label class="chk"><input name="hide" type="checkbox"> Remove from the site</label>
+      <label class="chk"><input name="noPhotos" type="checkbox"> Hide its photos</label>
+      <label class="f">Phone (leave empty to use Google's)
+        <input name="phone" type="tel" placeholder="(512) 555-0100"></label>
+      <label class="f">Description (optional, our own words)
+        <textarea name="description" maxlength="600"></textarea></label>
+      <div class="row2"><button class="primary" type="submit">Save</button><button class="btn" type="button" id="fix-clear">Undo all changes</button><button class="btn" type="button" id="fix-close">Close</button></div>
+    </form>
+    <p class="msg" id="fix-msg" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Add a business</h2>
+    <p class="hint">For a business our scrape missed. Copy its rating and number of reviews from Google Maps. It joins the lists it ranks on after the rebuild (a few minutes).</p>
+    <form id="add-biz" class="grid">
+      <label class="f">Business name<input name="name" required maxlength="120"></label>
+      <label class="f">Service
+        <select name="service">{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
+      <label class="f">City
+        <select name="city">{cityView.map((r) => <option value={`${r.st.slug}/${r.c.slug}`}>{r.name}, {r.abbr}</option>)}</select></label>
+      <label class="f">Phone<input name="phone" type="tel" required placeholder="(512) 555-0100"></label>
+      <label class="f">Google rating<input name="rating" type="number" step="0.1" min="1" max="5" required placeholder="4.8"></label>
+      <label class="f">Google reviews<input name="reviews" type="number" min="1" required placeholder="250"></label>
+      <label class="f">Street address<input name="street" maxlength="120" placeholder="123 Main St"></label>
+      <label class="f">ZIP<input name="zip" inputmode="numeric" maxlength="5" placeholder="78704"></label>
+      <label class="f">Website<input name="website" type="url" placeholder="https://"></label>
+      <label class="f">Google Maps link<input name="mapsUrl" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+      <button class="primary" type="submit">Add business</button>
+    </form>
+    <p class="msg" id="add-msg" role="status"></p>
+    <h3 class="mini-h">Added by hand</h3>
+    <ul class="runs" id="manual"><li class="muted">Loading…</li></ul>
+    <h3 class="mini-h">Businesses you changed</h3>
+    <ul class="runs" id="fixes"><li class="muted">Loading…</li></ul>
   </section>
 
   <section class="panel">
@@ -165,28 +218,6 @@ const cityLive = grid.reduce((n, r) => n + r.live, 0);
     <p class="msg" id="plan-msg" role="status"></p>
     <h3 class="mini-h">Waiting to be added</h3>
     <ol class="plan" id="plan"><li class="muted">Loading…</li></ol>
-  </section>
-
-  <section class="panel">
-    <h2>Edit or remove a business</h2>
-    <p class="hint">Find a business, then remove it, hide its photos, fix its phone, or add a description. Changes show on the site in about 3 minutes.</p>
-    <label class="f">Search by name or phone
-      <input id="biz-q" type="search" placeholder="e.g. Hartwell Plumbing" autocomplete="off"></label>
-    <ul class="res" id="biz-res"></ul>
-    <form id="fix" hidden>
-      <p style="margin:14px 0 6px"><b id="fix-name"></b><br><span class="muted" id="fix-sub"></span></p>
-      <input type="hidden" name="id">
-      <label class="chk"><input name="hide" type="checkbox"> Remove from the site</label>
-      <label class="chk"><input name="noPhotos" type="checkbox"> Hide its photos</label>
-      <label class="f">Phone (leave empty to use Google's)
-        <input name="phone" type="tel" placeholder="(512) 555-0100"></label>
-      <label class="f">Description (optional, our own words)
-        <textarea name="description" maxlength="600"></textarea></label>
-      <div class="row2"><button class="primary" type="submit">Save</button><button class="btn" type="button" id="fix-clear">Undo all changes for this business</button></div>
-    </form>
-    <p class="msg" id="fix-msg" role="status"></p>
-    <h3 class="mini-h">Businesses you changed</h3>
-    <ul class="runs" id="fixes"><li class="muted">Loading…</li></ul>
   </section>
 </main>
 <script>

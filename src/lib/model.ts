@@ -113,6 +113,15 @@ export interface PublishState { lists: Record<string, string> }
 
 function build() {
   const raw = readJson<Business[]>('data/businesses.json', []);
+  // Businesses added by hand in the admin join like scraped ones (rating and reviews as entered from Google)
+  const SV: Record<string, string> = { plumbers: 'Plumber', electricians: 'Electrician', hvac: 'HVAC contractor', roofers: 'Roofing contractor', landscapers: 'Landscaper',
+    'house-cleaners': 'House cleaning service', painters: 'Painter', 'pest-control': 'Pest control service', 'garage-doors': 'Garage door supplier', movers: 'Moving company' };
+  for (const x of readJson<{ id: string; name: string; service: string; st: string; city: string; street: string; zip: string; phone: string; website?: string; rating: number; reviews: number; mapsUrl?: string; added: string }[]>('data/manual-businesses.json', [])) {
+    if (raw.some((r) => r.id === x.id)) continue;
+    raw.push({ id: x.id, slug: x.id.replace(/^manual-/, ''), name: x.name, service: x.service, category: SV[x.service] || '', categories: [SV[x.service] || ''],
+      st: x.st, city: x.city, hood: null, street: x.street, zip: x.zip, lat: 0, lng: 0, phone: x.phone, website: x.website || '',
+      rating: x.rating, reviews: x.reviews, hours: null, mapsUrl: x.mapsUrl || '', checked: x.added, firstSeen: x.added });
+  }
   const overrides = readJson<Record<string, Override>>('data/overrides.json', {});
   const publish = readJson<PublishState>('data/publish-state.json', { lists: {} });
   const rankHistory = readJson<RankHistory>('data/rank-history.json', {}); // from scripts/rank-history.ts
