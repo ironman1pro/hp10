@@ -57,12 +57,12 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 
 **Nightly check** (`.github/workflows/check.yml`, `scripts/check.ts`): every night it looks up a slice of the businesses
 on the site on their own Google Maps listing (by place ID, no searching), so each one is re-checked every
-`CHECK_EVERY_DAYS` days (3, in `src/config.ts`; 7 costs less than half). It updates rating, reviews, phone, hours, name
+`CHECK_EVERY_DAYS` days (7, in `src/config.ts`; 3 is fresher but costs about twice as much). It updates rating, reviews, phone, hours, name
 and category in `data/checks.json`, which the import applies, so the "Last checked" dates are real. Safety rules:
 - only a result with the same Google place ID counts; a failed or odd result changes nothing for that business;
 - if fewer than 80% come back, or more than 2% say closed, the whole night is thrown away (Google blocking, not closures);
 - "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never removes.
-Cost: about 1,000 lookups a night (every 3 days), roughly 25 GitHub minutes (about 750 a month). It waits when the month nears the limit.
+Cost: about 440 lookups a night (every 7 days), roughly 12 GitHub minutes (about 350 a month). If a month's minutes run short it checks fewer per night, and it pauses near the limit.
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.
