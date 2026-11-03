@@ -7,16 +7,27 @@
 // 4. Google: resubmits the sitemap through the Search Console API, if the GSC_SERVICE_ACCOUNT secret is set
 //    (a Google Cloud service account JSON key, added as a user on the Search Console property). Skipped otherwise.
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { SITE_URL, INDEXNOW_KEY, INDEXABLE } from '../src/config';
 import { allPages } from '../src/lib/render';
 import { href } from '../src/lib/urls';
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = allPages().filter((p) => p.lastmod === today).map((p) => SITE_URL + href(p.segs));
+const changedToday = () => allPages().filter((p) => p.lastmod === today).map((p) => SITE_URL + href(p.segs));
+// "snapshot" runs at the start of a job: the pages already changed today were sent by an earlier job, so this job
+// only sends what it changed itself (each change goes out once).
+const BEFORE = 'out/ping-before.txt';
+if (process.argv[2] === 'snapshot') {
+  fs.mkdirSync('out', { recursive: true });
+  fs.writeFileSync(BEFORE, changedToday().join('\n'));
+  process.exit(0);
+}
+const sent = new Set(fs.existsSync(BEFORE) ? fs.readFileSync(BEFORE, 'utf8').split('\n').filter(Boolean) : []);
+const urls = changedToday().filter((u) => !sent.has(u));
 if (!INDEXABLE) { console.log('Indexing is off: not telling search engines.'); process.exit(0); }
-if (!urls.length) { console.log('No pages changed today.'); process.exit(0); }
-console.log(`${urls.length} page(s) changed today.`);
+if (!urls.length) { console.log('No new page changes in this run.'); process.exit(0); }
+console.log(`${urls.length} page(s) changed in this run${sent.size ? ` (${sent.size} earlier today were already sent)` : ''}.`);
 
 // Wait for the deploy: /build.txt on the live site shows the commit it was built from
 const sha = execSync('git rev-parse HEAD').toString().trim();

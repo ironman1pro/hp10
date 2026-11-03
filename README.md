@@ -138,6 +138,8 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
   Other towns stay in the data but hidden.
 - **Neighborhood lists** ("near Zilker"): every business of the trade within 5 miles, closer ones ranked a little
   higher; live when 30+ are compared and at least 5 of the 10 differ from the city list (`RULES` in `src/config.ts`).
+- **Specialty lists** (drain cleaning, AC repair...): need 4+ of their 10 businesses that aren't on the city's main
+  Top 10, so they're never near-copies of it.
 - **Minimum businesses compared** (`RULES` in `src/config.ts`): 40 for big cities, 20 for small cities, 25 for
   specialty lists and 24-hour lists. 30-39 is enough when all 10 have 4.5+ stars and 25+ reviews.
   A live list stays live while it keeps 20, so pages don't come and go.

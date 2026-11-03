@@ -186,9 +186,9 @@ function build() {
   const allowed = (l: List) => !!l.city.tier && l.items.length >= 10 && (l.kind !== 'hood' || HOODS_LIVE);
   // A neighborhood list must also be its own list: enough businesses that aren't on the city's Top 10
   const ownList = (l: List) => {
-    if (l.kind !== 'hood') return true;
+    if (l.kind !== 'hood' && l.kind !== 'spec') return true;
     const city = new Set((listBy0[`${l.state.slug}/${l.city.slug}/${l.svc.slug}`]?.items || []).map((b) => b.id));
-    return l.items.filter((b) => !city.has(b.id)).length >= RULES.hoodDifferent;
+    return l.items.filter((b) => !city.has(b.id)).length >= (l.kind === 'hood' ? RULES.hoodDifferent : RULES.specDifferent);
   };
   const eligible = (l: List) => allowed(l) && ownList(l) && (l.found >= minFor(l) || (l.kind === 'city' && l.found >= RULES.strongMin && strong(l.items)));
   // Once live, a list stays live while it keeps the floor, so pages don't come and go.

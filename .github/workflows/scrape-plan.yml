@@ -31,6 +31,8 @@ jobs:
         id: gate
         run: node scripts/once-a-day.mjs check plan >> "$GITHUB_OUTPUT"
       - run: npm ci
+      - name: Note pages already changed today (each change is sent to search engines once)
+        run: npx tsx scripts/ping.ts snapshot
 
       - name: Pick the next task
         id: t

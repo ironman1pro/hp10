@@ -73,6 +73,7 @@ export const RULES = {
   hoodMiles: 5,
   hoodNearBonus: 0.04, // score bonus per mile closer, so each neighborhood gets its own Top 10
   hoodDifferent: 5, // at least this many of the 10 must differ from the city's Top 10 (no near-copies)
+  specDifferent: 4, // a specialty list (drain cleaning...) needs 4+ businesses not on the city's Top 10, or it's a near-copy
 };
 
 /** Year shown in page titles ("10 Best Plumbers in Dallas, TX (2027)"). From November on it's next year, like most "best of" lists. */

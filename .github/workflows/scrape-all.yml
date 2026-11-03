@@ -90,6 +90,8 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - name: Note pages already changed today (each change is sent to search engines once)
+        run: npx tsx scripts/ping.ts snapshot
       - uses: actions/download-artifact@v4
         with:
           pattern: raw-*
