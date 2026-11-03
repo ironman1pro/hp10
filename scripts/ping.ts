@@ -2,11 +2,12 @@
 // (daily publish, nightly scrape plan, nightly check), so nothing has to be done by hand.
 //   npx tsx scripts/ping.ts
 // 1. Finds every page whose "changed" date is today (new lists, new top 10s, businesses with new details).
-// 2. Waits until Cloudflare has deployed them (watches the live sitemap; at most 10 minutes).
+// 2. Waits until Cloudflare has deployed them (the live /build.txt shows the pushed commit; at most 10 minutes).
 // 3. Bing and others: sends those URLs through IndexNow (Bing feeds ChatGPT search).
 // 4. Google: resubmits the sitemap through the Search Console API, if the GSC_SERVICE_ACCOUNT secret is set
 //    (a Google Cloud service account JSON key, added as a user on the Search Console property). Skipped otherwise.
 import crypto from 'node:crypto';
+import { execSync } from 'node:child_process';
 import { SITE_URL, INDEXNOW_KEY, INDEXABLE } from '../src/config';
 import { allPages } from '../src/lib/render';
 import { href } from '../src/lib/urls';
@@ -17,18 +18,19 @@ if (!INDEXABLE) { console.log('Indexing is off: not telling search engines.'); p
 if (!urls.length) { console.log('No pages changed today.'); process.exit(0); }
 console.log(`${urls.length} page(s) changed today.`);
 
-// Wait for the deploy: the live sitemap index shows today's date once the new build is out
+// Wait for the deploy: /build.txt on the live site shows the commit it was built from
+const sha = execSync('git rev-parse HEAD').toString().trim();
 async function deployed() {
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 40; i++) {
     try {
-      const r = await fetch(`${SITE_URL}/sitemap-index.xml`, { headers: { 'Cache-Control': 'no-cache' } });
-      if (r.ok && (await r.text()).includes(`<lastmod>${today}</lastmod>`)) return true;
+      const r = await fetch(`${SITE_URL}/build.txt?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
+      if (r.ok && (await r.text()).trim() === sha) return true;
     } catch { /* not up yet */ }
-    await new Promise((r) => setTimeout(r, 20000));
+    await new Promise((r) => setTimeout(r, 15000));
   }
   return false;
 }
-console.log((await deployed()) ? 'The new build is live.' : 'Could not confirm the deploy after 10 minutes; sending anyway.');
+console.log((await deployed()) ? `The new build (${sha.slice(0, 7)}) is live.` : 'Could not confirm the deploy after 10 minutes; sending anyway.');
 
 // IndexNow (Bing, Yandex, Seznam, Naver): up to 10,000 URLs per request
 const host = new URL(SITE_URL).host;
@@ -38,7 +40,12 @@ try {
     method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`, urlList: urls.slice(i, i + 10000) }),
   });
-  console.log(`IndexNow: sent ${Math.min(10000, urls.length - i)} URL(s), response ${res.status}`);
+  console.log(`IndexNow: sent ${Math.min(10000, urls.length - i)} URL(s), response ${res.status}${res.status === 200 || res.status === 202 ? ' (accepted)' : ''}`);
+  if (res.status === 403 || res.status === 422) {
+    // 403 = the key file couldn't be verified. Show what a crawler gets for it (Cloudflare bot protection can block it).
+    const k = await fetch(`${SITE_URL}/${INDEXNOW_KEY}.txt`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)' } }).catch(() => null);
+    console.log(`  Key file check: ${k ? k.status : 'no answer'} ${k ? JSON.stringify((await k.text()).slice(0, 60)) : ''} ${(await res.text()).slice(0, 200)}`);
+  }
   }
 } catch (e) { console.log('IndexNow: could not send:', (e as Error).message); }
 
@@ -55,7 +62,7 @@ try {
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) }).then((r) => r.json()) as { access_token?: string; error_description?: string };
   if (!tok.access_token) throw new Error(tok.error_description || 'no access token');
   const site = process.env.GSC_SITE || `sc-domain:${host}`;
-  const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps/${encodeURIComponent(`${SITE_URL}/sitemap-index.xml`)}`,
+  const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps/${encodeURIComponent(`${SITE_URL}/sitemap.xml`)}`,
     { method: 'PUT', headers: { Authorization: `Bearer ${tok.access_token}` } });
   console.log(`Google: sitemap resubmitted, response ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
 } catch (e) { console.log('Google: could not resubmit the sitemap:', (e as Error).message); }

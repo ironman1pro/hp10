@@ -128,7 +128,7 @@ The site uses `SITE_URL = 'https://homepros10.com'` in `src/config.ts` for canon
 
 ## After launch
 
-- **Google Search Console:** add the domain and submit `https://yourdomain.com/sitemap-index.xml`.
+- **Google Search Console:** add the domain and submit `https://homepros10.com/sitemap.xml`.
 - **Bing Webmaster Tools:** import from Search Console (one click). Bing powers ChatGPT search.
 - Get a few real links to the site, for example social profiles and local business directories.
 
@@ -158,7 +158,7 @@ its card automatically; a list without its own card uses its trade card. After a
 
 Nothing to do by hand once Search Console and Bing are set up.
 
-- **Sitemaps** (`/sitemap-index.xml`, one file per state plus one per state for business pages) list only live pages.
+- **Sitemaps** (`/sitemap.xml` (same as `/sitemap-index.xml`), one file per state plus one per state for business pages) list only live pages.
   Each `<lastmod>` is the page's last **real** change: a list changes when it goes live, when its top 10 or their order
   changes, or when one of its businesses gets a new name, phone, hours, website or category. New ratings and review
   counts alone don't move it, so Google keeps trusting our dates. Business pages change when their details or their own
