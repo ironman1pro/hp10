@@ -443,7 +443,7 @@ export function pList(l: List): Page {
     `<li${more ? ' class="more"' : ''}><a class="chip${on ? ' on' : ''}" href="${href(sg)}"${on ? ' aria-current="page"' : ''}>${svg(on ? 'check' : icon)}${esc(label)}</a></li>`;
   const narrow = hoods.length && !isH && !sp
     ? '<nav class="narrow-row" aria-label="Narrow by neighborhood"><span class="narrow-lbl">Narrow it down:</span><ul class="chips">' +
-      narrowChip([...cSegs(city), s.slug], 'All of ' + city.name, 'city', !h) +
+      (cityList(st, city, s) ? narrowChip([...cSegs(city), s.slug], 'All of ' + city.name, 'city', !h) : '') +
       hoods.map((x, i) => narrowChip([...hSegs(x), s.slug], x.name, 'pin', x === h, i >= SHOW && x !== h)).join('') +
       (hoods.length > SHOW ? `<li><button type="button" class="chip-more" data-more-hoods>+${hoods.length - SHOW} more</button></li>` : '') + '</ul></nav>'
     : '';
@@ -499,12 +499,23 @@ function gallery(b: Business, s: Service) {
     `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} from ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}. Tap a photo to enlarge.</p>`;
 }
 
+// Two live businesses with the same name in the same city (branches): add the ZIP to the title so each is unique
+let SAME: Set<string> | null = null;
+const sameName = (b: Business) => {
+  if (!SAME) {
+    const c = new Map<string, number>(); for (const x of model().pros) { const k = x.name.toLowerCase() + '|' + x.st + '|' + x.city; c.set(k, (c.get(k) || 0) + 1); }
+    SAME = new Set([...c].filter(([, n]) => n > 1).map(([k]) => k));
+  }
+  return SAME.has(b.name.toLowerCase() + '|' + b.st + '|' + b.city);
+};
+
 export function pPro(b: Business): Page {
   const s = SERVICE[b.service], st = STATES.find((x) => x.slug === b.st)!, city = st.cityBy[b.city];
   const h = b.hood ? city.hoodBy[b.hood] : null;
   const ranks = model().ranksBy.get(b.id) || [];
   const main = ranks[0].list, segs = pSegs(b);
-  const trail: Trail = [...(h && hoodLive(h) ? tHood(h) : tCity(city)), [b.name, segs]];
+  // Breadcrumb: its own area when that has pages; otherwise the city of the list it ranks on (e.g. Tempe -> Phoenix)
+  const trail: Trail = [...(h && hoodLive(h) ? tHood(h) : liveServicesInCity(city).length ? tCity(city) : tCity(main.city)), [b.name, segs]];
   const area = (h ? h.name + ', ' : '') + city.name + ', ' + st.abbr;
   const where = h ? `${h.name} in ${city.name}` : city.name;
   const rv = fmt(b.reviews), rt = b.rating.toFixed(1);
@@ -581,7 +592,7 @@ export function pPro(b: Business): Page {
     ...(b.gphotos?.length && !b.photo ? { image: b.gphotos.map((u) => gsize(u, 1200, 900)) } : b.photo ? { image: SITE_URL + b.photo } : {}),
   };
   return { html, seo: {
-    segs, title: `${b.name} | ${cap(s.one)} in ${area}`,
+    segs, title: `${b.name} | ${cap(s.one)} in ${area}${sameName(b) ? ' ' + b.zip : ''}`,
     desc: `${b.name} is a ${s.one} in ${where}. ${rt} stars from ${rv} reviews. Phone, hours and directions.`,
     h1: b.name, index: true, lastmod: b.checked, image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],

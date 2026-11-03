@@ -16,6 +16,9 @@ interface Props { seo: Seo }
 const { seo } = Astro.props;
 const canonical = SITE_URL + href(seo.segs);
 const index = seo.index && INDEXABLE;
+// Keep titles and descriptions to what Google shows: drop the brand suffix from long titles, trim long descriptions
+const title = seo.title.length > 65 && seo.title.endsWith(` | ${BRAND}`) ? seo.title.slice(0, -(` | ${BRAND}`).length) : seo.title;
+const desc = seo.desc && seo.desc.length > 160 ? seo.desc.slice(0, 157).replace(/\s+\S*$/, '') + '…' : seo.desc;
 const img = seo.image || '/images/home-service-pro-greeting-homeowner.webp';
 const image = /^https?:/.test(img) ? img : SITE_URL + img;
 const foot = footerData();
@@ -27,14 +30,14 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{seo.title}</title>
-{seo.desc && <meta name="description" content={seo.desc}>}
+<title>{title}</title>
+{desc && <meta name="description" content={desc}>}
 <link rel="canonical" href={canonical}>
 <meta name="robots" content={index ? 'index, follow, max-image-preview:large' : 'noindex, follow'}>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content={BRAND}>
-<meta property="og:title" content={seo.title}>
-{seo.desc && <meta property="og:description" content={seo.desc}>}
+<meta property="og:title" content={title}>
+{desc && <meta property="og:description" content={desc}>}
 <meta property="og:url" content={canonical}>
 <meta property="og:image" content={image}>
 <meta name="twitter:card" content="summary_large_image">
