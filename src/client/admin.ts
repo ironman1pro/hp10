@@ -74,8 +74,26 @@ function drawRuns() {
     return `<li><span><b>${esc(r.name.replace(/ \(.*\)$/, ''))}</b><small>${esc(when(r.started))}</small></span><span class="acts">${pill}<a class="mini-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Log</a></span></li>`;
   }).join('') : '<li class="muted">No scrapes yet.</li>';
 }
+// ---------- weekly update: last run + "Run now" ----------
+type Weekly = { status: string; conclusion: string | null; started: string; url: string } | null;
+function drawWeekly(w: Weekly) {
+  const btn = $<HTMLButtonElement>('wk-run'), running = !!w && w.status !== 'completed';
+  const state = !w ? 'No run yet.' : running ? '<b>Running now</b> (about 20 minutes)'
+    : w.conclusion === 'success' ? '✅ Done' : w.conclusion === 'cancelled' ? 'Stopped' : '❌ Failed';
+  $('wk-status').innerHTML = `Runs by itself every Tuesday. Last run: ${w ? esc(when(w.started)) + ' · ' : ''}${state}${w ? ` · <a href="${esc(w.url)}" target="_blank" rel="noopener">Log</a>` : ''}`;
+  btn.disabled = running; btn.textContent = running ? 'Running…' : 'Run weekly update now'; delete btn.dataset.sure;
+}
+$('wk-run').addEventListener('click', (ev) => {
+  const b = ev.currentTarget as HTMLButtonElement;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Start it'; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Run weekly update now'; } }, 4000); return; }
+  busy(b, async () => {
+    try { const j = await api('update', {}); toast(j.message); return true; }
+    catch (e) { toast((e as Error).message, false); delete b.dataset.sure; b.textContent = 'Run weekly update now'; return false; }
+  }).then((ok) => { if (ok) drawWeekly({ status: 'queued', conclusion: null, started: new Date().toISOString(), url: 'https://github.com/ironman1pro/housepros10/actions/workflows/check.yml' }); });
+});
+
 Promise.allSettled([api('plan'), api('runs')]).then(([p, r]) => {
-  if (r.status === 'fulfilled') { RUNS = r.value.runs || []; drawRuns(); } else $('runs').innerHTML = `<li class="msg err">${esc(r.reason.message)}</li>`;
+  if (r.status === 'fulfilled') { RUNS = r.value.runs || []; drawRuns(); drawWeekly(r.value.weekly || null); } else $('runs').innerHTML = `<li class="msg err">${esc(r.reason.message)}</li>`;
   if (p.status === 'fulfilled') { PLAN = p.value.plan || []; drawPlan(); } else $('plan').innerHTML = `<li class="msg err">${esc(p.reason.message)}</li>`;
 });
 $('plan').addEventListener('click', (ev) => {

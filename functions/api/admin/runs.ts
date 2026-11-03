@@ -13,6 +13,10 @@ export const onRequestGet = async ({ env }: { env: Env }) => {
       // Runs that finished within 2 minutes found nothing to do (the nightly guard), so the page hides them
       quick: x.status === 'completed' && Date.parse(x.updated_at) - Date.parse(x.run_started_at) < 120000,
     }));
-    return json({ runs });
+    // The latest weekly update, for the "Weekly update" box (shown even when it isn't among the latest scrapes)
+    const w = (await gh(env).call('/actions/workflows/check.yml/runs?per_page=1')) as { workflow_runs: Run[] };
+    const x = w.workflow_runs[0];
+    const weekly = x ? { status: x.status, conclusion: x.conclusion, started: x.run_started_at, url: x.html_url } : null;
+    return json({ runs, weekly });
   } catch (e) { return fail(e); }
 };
