@@ -80,7 +80,8 @@ const listSegs = (l: List) => (l.kind === 'spec' ? [...cSegs(l.city), l.svc.slug
 /** "drain cleaning services in Austin", "24-hour plumbers in Austin", "plumbers in Zilker", "plumbers in all of Austin" */
 const rankPhrase = (l: List) =>
   l.kind === 'spec' ? `${l.spec!.low} in ${l.city.name}` : l.kind === 'h24' ? `24-hour ${l.svc.low} in ${l.city.name}` : l.hood ? `${l.svc.low} near ${l.hood.name}` : `${l.svc.low} in all of ${l.city.name}`;
-const listWhere = (l: List) => (l.hood ? l.hood.name + ', ' : '') + l.city.name + ', ' + l.state.abbr;
+// "Midtown Savannah, GA" rather than "Midtown Savannah, Savannah, GA" when the neighborhood already names the city
+const listWhere = (l: List) => (l.hood ? l.hood.name + ', ' : '') + (l.hood && l.hood.name.toLowerCase().includes(l.city.name.toLowerCase()) ? '' : l.city.name + ', ') + l.state.abbr;
 const hoodLive = (h: Hood) => liveServicesInHood(h).length > 0;
 const placeKey = (segs: string[]) => segs.join('/');
 
@@ -270,7 +271,7 @@ export function pStateService(st: State, s: Service): Page {
     `<div class="citycards">${cards}</div>` + crumbs(trail) + '</div>';
   return { html, seo: {
     segs, title: `Best ${s.title} in ${st.name} by City (${titleYear()}) | ${BRAND}`,
-    desc: `Top-rated ${s.low} in ${andList(lists.map((l) => l.city.name))}. See each city’s top 10.`,
+    desc: `Top-rated ${s.low} in ${andList(lists.map((l) => l.city.name))}, ${st.name}: the 10 best in each city, ranked by Google rating and reviews, with phone numbers and hours.`,
     h1: `Best ${s.title} in ${st.name}`, index: true, lastmod: changed, image: s.photo, ctx: ctx(s.slug, sSegs(st)),
     ld: [bcLD(trail), collLD(`Best ${s.title} in ${st.name}`, segs, changed)],
   } };
