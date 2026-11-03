@@ -48,6 +48,9 @@ export const INDEXNOW_KEY = 'df07e4ec98fa4a4f986a923dec3aef0f';
 /** A business counts toward a neighborhood if its ZIP matches, or if it is this close (miles) to the neighborhood center. */
 export const HOOD_RADIUS_MILES = 1.5;
 
+/** The nightly checker re-checks every business on the site once every this many days (a slice each night). */
+export const CHECK_EVERY_DAYS = 7;
+
 /** Neighborhood lists ("Best plumbers near Zilker"): businesses within RULES.hoodMiles of the neighborhood, closer ones ranked a little higher. */
 export const HOODS_LIVE = true;
 

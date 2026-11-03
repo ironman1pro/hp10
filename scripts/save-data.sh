@@ -5,6 +5,7 @@
 # nothing is lost: this resets to the latest version, puts this run's raw scrape files back,
 # re-runs the rebuild commands on top, and tries again (up to 4 times).
 # Writes pushed=yes|no to $GITHUB_OUTPUT when it is set.
+# CARRY="data/checks.json ..." (optional): extra files from this run to put back after a clash.
 set -u
 MSG="$1"; REBUILD="${2:-true}"
 BRANCH="${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
@@ -19,8 +20,10 @@ for i in 1 2 3 4; do
   echo "Save clashed with a newer version (attempt $i). Rebuilding on top of it."
   git rebase --abort 2>/dev/null || true
   cp -r data/raw "$KEEP/" 2>/dev/null || true   # this run's scrape results
+  for f in ${CARRY:-}; do [ -f "$f" ] && cp "$f" "$KEEP/$(basename "$f")"; done
   git fetch -q origin "$BRANCH" && git reset -q --hard "origin/$BRANCH"
   cp -r "$KEEP/raw/." data/raw/ 2>/dev/null || true
+  for f in ${CARRY:-}; do [ -f "$KEEP/$(basename "$f")" ] && cp "$KEEP/$(basename "$f")" "$f"; done
   bash -c "$REBUILD" || { echo "Rebuild failed"; exit 1; }
   if ! commit; then echo "Nothing left to save"; out no; exit 0; fi
   sleep $((i * 5))

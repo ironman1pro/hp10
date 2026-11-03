@@ -53,8 +53,16 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 | **Daily publish** | Runs every day by itself and publishes the next 10 lists. **Run workflow** publishes a batch right away. Afterwards it sends the new URLs to Bing via IndexNow. |
 | **Scrape plan** | Runs every night by itself: deep-scrapes the next city added from the admin page. |
 
-**Automatic jobs:** daily publish and the nightly scrape plan. The tool scrapes, cleans and publishes; there is no
-re-check of existing businesses yet (an update engine will be built separately). Broken photos fall back in the browser.
+**Automatic jobs:** daily publish, the nightly scrape plan and the nightly check. Broken photos fall back in the browser.
+
+**Nightly check** (`.github/workflows/check.yml`, `scripts/check.ts`): every night it looks up a slice of the businesses
+on the site on their own Google Maps listing (by place ID, no searching), so each one is re-checked every
+`CHECK_EVERY_DAYS` days (7, in `src/config.ts`; set 14 to halve the cost). It updates rating, reviews, phone, hours, name
+and category in `data/checks.json`, which the import applies, so the "Last checked" dates are real. Safety rules:
+- only a result with the same Google place ID counts; a failed or odd result changes nothing for that business;
+- if fewer than 80% come back, or more than 2% say closed, the whole night is thrown away (Google blocking, not closures);
+- "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never removes.
+Cost: about 440 lookups a night, roughly 10 GitHub minutes (about 300 a month). It waits when the month nears the limit.
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.

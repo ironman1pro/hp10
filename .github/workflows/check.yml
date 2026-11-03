@@ -1,0 +1,69 @@
+# Runs on GitHub Actions every night: checks a slice of the businesses on the site on their own Google Maps listing
+# (each one every CHECK_EVERY_DAYS days) and updates rating, reviews, phone, hours, name and category.
+# Safe by design: a failed check changes nothing, and a bad night (Google blocking) is thrown away. See scripts/check.ts.
+name: Check businesses (nightly)
+
+on:
+  schedule:
+    # Several start times: GitHub sometimes drops scheduled runs; the guard runs once per day
+    - cron: '41 8,14,20 * * *'
+  workflow_dispatch:
+    inputs:
+      count: { description: 'How many businesses (empty = tonight''s share)', required: false }
+
+permissions:
+  contents: write
+  actions: read # to count this run's GitHub minutes (scripts/usage.mjs)
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Once a day
+        id: gate
+        run: node scripts/once-a-day.mjs check check >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.RUN == 'yes'
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - if: steps.gate.outputs.RUN == 'yes'
+        run: npm ci
+
+      - name: Pick tonight's businesses
+        if: steps.gate.outputs.RUN == 'yes'
+        id: pick
+        run: npx tsx scripts/check.ts pick ${{ inputs.count && format('--count {0}', inputs.count) || '' }}
+
+      - name: Look them up on Google Maps
+        if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
+        run: bash scripts/run-scraper.sh 40 -depth 1 -c 12 -exit-on-inactivity 2m
+
+      - name: Apply (safety rules in scripts/check.ts)
+        if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
+        id: apply
+        run: |
+          npx tsx scripts/check.ts apply
+
+      - name: Rebuild the data
+        if: steps.apply.outputs.CHANGED == 'yes'
+        run: |
+          npm run -s import
+          npm run -s publish-lists -- --count 0
+          npm run -s url-history
+          npm run -s rank-history
+
+      - name: Save
+        if: steps.gate.outputs.RUN == 'yes'
+        env:
+          CARRY: data/checks.json
+        run: |
+          node scripts/once-a-day.mjs mark check
+          GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
+          bash scripts/save-data.sh "Nightly check: ${{ steps.apply.outputs.SUMMARY || 'nothing changed' }}" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark check && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"

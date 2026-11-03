@@ -13,7 +13,7 @@ if (cmd === 'check') {
   const manual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
   // Near the monthly GitHub minutes limit: the scrape plan waits (it picks up where it left off next month)
   const used = readUsage()[month()] || 0;
-  const tight = !manual && job === 'plan' && used >= STOP_AT;
+  const tight = !manual && (job === 'plan' || job === 'check') && used >= STOP_AT;
   const run = !tight && (manual || last[job] !== today);
   console.error(tight ? `${job}: ${used} GitHub minutes used this month, waiting until next month` : run ? `${job}: running${manual ? ' (manual)' : ''}` : `${job}: already ran today (${today}), skipping`);
   console.log(`RUN=${run ? 'yes' : 'no'}`);

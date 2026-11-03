@@ -154,6 +154,35 @@ for (const f of files) {
 
 for (const [id, d] of closedOn) { const b = byId.get(id); if (b && b.checked <= d) byId.delete(id); }
 
+// The nightly checker's results (data/checks.json, written by scripts/check.ts): fresher details from each business's
+// own Google Maps listing. Applied only when newer than the scrape. A business is removed only after two checks
+// at least 5 days apart both saw "permanently closed" (the checker sets gone).
+{
+  type Check = { d: string; gone?: boolean; title?: string; category?: string; categories?: string[]; phone?: string; website?: string;
+    rating?: number; reviews?: number; hours?: unknown };
+  const checks: Record<string, Check> = fs.existsSync('data/checks.json') ? JSON.parse(fs.readFileSync('data/checks.json', 'utf8')) : {};
+  let applied = 0, gone = 0;
+  for (const [id, c] of Object.entries(checks)) {
+    const b = byId.get(id);
+    if (!b || !c.d || c.d < b.checked) continue;
+    if (c.gone) { byId.delete(id); gone++; continue; }
+    if (c.title) b.name = c.title;
+    if (c.category) {
+      const cats = [c.category, ...(c.categories || [])].filter(Boolean);
+      b.category = c.category; b.categories = [...new Set(cats)];
+      b.service = cats.map(serviceForCategory).find(Boolean) || b.service;
+    }
+    if (c.phone) b.phone = c.phone;
+    if (c.website !== undefined) b.website = cleanUrl(c.website);
+    if (c.rating) b.rating = Math.round(c.rating * 10) / 10;
+    if (c.reviews) b.reviews = c.reviews;
+    if (c.hours) b.hours = parseWeek(c.hours as never) || b.hours;
+    b.checked = c.d;
+    applied++;
+  }
+  if (applied || gone) console.log(`Checker: ${applied} businesses refreshed, ${gone} removed (closed for good)`);
+}
+
 // Stable slugs: a business keeps its URL forever once it has one.
 const used = new Set<string>();
 const out: Business[] = [];
