@@ -16,8 +16,9 @@ interface Props { seo: Seo }
 const { seo } = Astro.props;
 const canonical = SITE_URL + href(seo.segs);
 const index = seo.index && INDEXABLE;
-// Keep titles and descriptions to what Google shows: drop the brand suffix from long titles, trim long descriptions
-const title = seo.title.length > 65 && seo.title.endsWith(` | ${BRAND}`) ? seo.title.slice(0, -(` | ${BRAND}`).length) : seo.title;
+// Descriptions trimmed to what Google shows (160 characters)
+// Every title carries the brand (awareness); pages that don't already name it get " | HomePros10"
+const title = seo.title.includes(BRAND) ? seo.title : `${seo.title} | ${BRAND}`;
 const desc = seo.desc && seo.desc.length > 160 ? seo.desc.slice(0, 157).replace(/\s+\S*$/, '') + '…' : seo.desc;
 const img = seo.image || '/images/home-service-pro-greeting-homeowner.webp';
 const image = /^https?:/.test(img) ? img : SITE_URL + img;
