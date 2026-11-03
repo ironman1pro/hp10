@@ -1022,3 +1022,13 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
   .pro-head .meta{font-size:15px}
   .pro-card{padding:14px;gap:10px}
 }
+/* Business page on phones: photo first (short, so the Call button stays close), then name and the contact card */
+@media (max-width:639px){
+  .pro-grid{grid-template-areas:"media" "head" "card" "body";gap:14px}
+  .pro-media .gal-main,.pro-media .biz-photo{aspect-ratio:2/1}
+  .pro-head .meta>span:last-child{display:none} /* "Mover in Houston": the rank line above already says it */
+  .pro-head .r-tags{margin-top:2px}
+  .pro-media .gal.has-thumbs .gal-thumbs{display:none} /* the "N photos" badge opens them all */
+  .pro-media .photo-note{margin-top:6px}
+  .pro>.back{margin-top:6px}
+}
