@@ -83,17 +83,17 @@ if (process.argv[2] === 'pick') {
     if (!(rating >= 1 && rating <= 5) || !(reviews >= 1) || reviews < b.reviews * 0.5 || !r.title) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.odd++; continue; }
     const c: Check = { d: today, rating, reviews, title: String(r.title).trim() };
     const phone = phoneFmt(r.phone); if (phone) c.phone = phone;
-    if (r.category) { c.category = r.category; c.categories = Array.isArray(r.categories) ? r.categories : []; }
+    // Categories are not updated: the scraped ones are kept (they decide which lists a business is on)
     if (r.open_hours && typeof r.open_hours === 'object' && Object.keys(r.open_hours).length) c.hours = r.open_hours;
     if (typeof r.web_site === 'string' && r.web_site) c.website = r.web_site;
     checks[id] = c;
     const site = (u: unknown) => String(u || '').split('?')[0].replace(/\/$/, '').toLowerCase();
     const diff = { rating: Math.round(rating * 10) / 10 !== b.rating, reviews: reviews !== b.reviews, phone: !!phone && phone !== b.phone,
-      name: c.title !== b.name, category: !!c.category && c.category !== b.category,
+      name: c.title !== b.name, category: false,
       hours: !!c.hours && JSON.stringify(parseWeek(c.hours as never)) !== JSON.stringify(b.hours),
       website: !!c.website && site(c.website) !== site(b.website) };
     // A real change (not just new ratings/reviews) moves the page's "changed" date for search engines
-    const real = diff.phone || diff.name || diff.category || diff.hours || diff.website;
+    const real = diff.phone || diff.name || diff.hours || diff.website;
     if (real) c.chg = today; else if (prev?.chg) c.chg = prev.chg;
     for (const [k, v] of Object.entries(diff)) if (v) (n as Record<string, number>)[k]++;
     if (Object.values(diff).some(Boolean)) n.updated++; else n.same++;

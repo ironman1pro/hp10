@@ -167,11 +167,7 @@ for (const [id, d] of closedOn) { const b = byId.get(id); if (b && b.checked <= 
     if (!b || !c.d || c.d < b.checked) continue;
     if (c.gone) { byId.delete(id); gone++; continue; }
     if (c.title) b.name = c.title;
-    if (c.category) {
-      const cats = [c.category, ...(c.categories || [])].filter(Boolean);
-      b.category = c.category; b.categories = [...new Set(cats)];
-      b.service = cats.map(serviceForCategory).find(Boolean) || b.service;
-    }
+    // Categories stay as scraped (the weekly update doesn't change them)
     if (c.phone) b.phone = c.phone;
     if (c.website !== undefined) b.website = cleanUrl(c.website);
     if (c.rating) b.rating = Math.round(c.rating * 10) / 10;
