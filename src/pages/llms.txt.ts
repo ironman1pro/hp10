@@ -17,7 +17,7 @@ export const GET: APIRoute = () => {
 ## Key facts
 
 - Coverage: ${lists.length} Top 10 lists in ${cities.length} cities across ${new Set(cities.map((x) => x.st)).size} states (${[...new Set(cities.map((x) => x.st.name))].join(', ')}).
-- Data checked on Google Maps: ${checked}. Each list page shows its own date.
+- Updated weekly: every business on the site is re-checked on its own Google Maps listing every Tuesday. Latest check: ${checked}. Each list page shows its own date.
 - Ranking: score = (rating × reviews + 4.3 × 60) ÷ (reviews + 60), so a 4.9 with 400 reviews beats a 5.0 with 8. Businesses that also list other trades lose up to 0.09.
 - Minimum: a city list goes live only after comparing at least ${RULES.bigCity} businesses (${RULES.smallCity} in smaller cities). Every listed business has ${RULES.minReviews}+ Google reviews and a phone number.
 - Excluded: closed businesses, duplicates (same phone, website or brand), and businesses whose main category is not the trade (for example storage units or supply stores).

@@ -114,7 +114,7 @@ export function pHome(): Page {
           `<button type="submit" class="sb-go">${svg('search')}<span>Search</span></button>` +
         '</form>' +
         '<p class="sb-msg" id="sb-msg" role="status" hidden></p>' +
-        `<ul class="hero-trust"><li>${svg('shield')}Top-rated pros</li><li>${svg('refresh')}Fresh data</li><li>${svg('smile')}Free, no sign-up</li></ul>` +
+        `<ul class="hero-trust"><li>${svg('shield')}Top-rated pros</li><li>${svg('refresh')}Updated weekly</li><li>${svg('smile')}Free, no sign-up</li></ul>` +
       '</div>' +
     '</section>' +
     `<section class="section home-sec"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to start your search.</p></div><div class="pics">${tiles}</div></section>` +
@@ -206,7 +206,7 @@ export function pCity(city: City): Page {
   const html = `<div class="wrap city-page" style="${accent(st, city)}">` + back(sSegs(st), st.name) +
     placeHero({ style: accent(st, city), eyebrow: `${st.name} \u00b7 Home services`, h1: `Find a pro in ${where}`,
       lead: `The 10 best-rated pros for every home service in ${city.name}, ranked by Google rating and number of reviews.`,
-      stats: [`<b>${svcs.length}</b> services`, ...(hoods.length ? [`<b>${hoods.length}</b> neighborhoods`] : []), `<b>${fmt(nBiz)}</b> pros checked`, ...(checkedC ? [`${svg('refresh')}Fresh data`] : [])] }) +
+      stats: [`<b>${svcs.length}</b> services`, ...(hoods.length ? [`<b>${hoods.length}</b> neighborhoods`] : []), `<b>${fmt(nBiz)}</b> pros checked`, ...(checkedC ? [`${svg('refresh')}Updated weekly`] : [])] }) +
     `<section class="section home-sec ch-first"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to see the 10 best in ${esc(city.name)}.</p></div><div class="svc-cards">${cards}</div></section>` +
     (specsAll.length || h24s.length ? `<section class="section home-sec"><div class="sec-head"><h2>Find a specialist</h2><p class="hint">Narrower lists for specific jobs.</p></div><ul class="chips">${h24s.map((x) => chip(listSegs(x), '24-hour ' + x.svc.low, 'clock')).join('')}${specsAll.map((x) => chip(listSegs(x), x.spec!.title, x.svc.slug)).join('')}</ul></section>` : '') +
     (hoods.length ? `<section class="section home-sec"><div class="sec-head"><h2>Want someone closer to home?</h2><p class="hint">Pick your neighborhood.</p></div><ul class="chips">${hoods.map((h) => chip(hSegs(h), h.name, 'pin')).join('')}</ul></section>` : '') +
@@ -480,7 +480,7 @@ export function pList(l: List): Page {
     `<div class="share-cta"><p><b>Know someone who needs ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}?</b> Send them this list.</p>${shareBtn(h1Text, 'Share this list', 'share-big')}</div>` +
     '<div class="more">' +
       `<section class="about-box" aria-labelledby="about-h"><h2 id="about-h">About this list</h2><p>${esc(intro)}</p>` +
-        `<div class="about-meta"><span class="meta-pill">${svg('check')}Last checked <time datetime="${checked}">${longDate(checked)}</time></span>` +
+        `<div class="about-meta"><span class="meta-pill">${svg('refresh')}Updated weekly</span><span class="meta-pill">${svg('check')}Last checked <time datetime="${checked}">${longDate(checked)}</time></span>` +
         `<a class="meta-pill" href="/how-we-rank/">How we rank${svg('arrow')}</a></div>${table}</section>` + hire +
       `<h2>Questions people ask</h2><div class="faq">${faq.map((q) => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>` +
       hoodLinks +

@@ -34,9 +34,6 @@ jobs:
 
       - run: npm ci
         if: steps.gate.outputs.RUN == 'yes'
-      - name: Note pages already changed today (each change is sent to search engines once)
-        if: steps.gate.outputs.RUN == 'yes'
-        run: npx tsx scripts/ping.ts snapshot
 
       - name: Publish the next batch
         if: steps.gate.outputs.RUN == 'yes'
