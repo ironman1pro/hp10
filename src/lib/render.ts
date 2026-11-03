@@ -333,6 +333,9 @@ function fbIndex(b: Business, svc: Service): number {
 const fbOf = (b: Business, svc: Service) => fallbackPhoto(svc, fbIndex(b, svc));
 
 /** ♡ Save button: the visitor's shortlist lives in their browser (localStorage), so the button carries what the Saved page shows. */
+/** The last word and an icon kept together, so a wrapped line never leaves the arrow alone. */
+const nwLast = (text: string, icon: string) => { const i = text.lastIndexOf(' '); return `${esc(text.slice(0, i + 1))}<span class="nw">${esc(text.slice(i + 1))}${icon}</span>`; };
+
 /** Share button: the phone's own share sheet, or a small menu (copy link, WhatsApp, Facebook, X, email) on computers. */
 const shareBtn = (text: string, label: string, cls = '') =>
   `<button type="button" class="share-btn${cls ? ' ' + cls : ''}" data-share="${esc(text)}" aria-haspopup="menu">${svg('share')}<span>${label}</span></button>`;
@@ -587,10 +590,10 @@ export function pPro(b: Business): Page {
         (cats.length || b.features?.length ? `<section class="section"><h2>What they do</h2><ul class="services">${[b.category, ...cats].map((c) => `<li>${esc(cap(c))}</li>`).join('')}</ul>` +
           (b.features?.length ? `<h3 class="sub-h">Good to know</h3><ul class="features">${b.features.map((f) => `<li>${svg('check')}${esc(f)}</li>`).join('')}</ul>` : '') + '</section>' : '') +
         (nearby.length ? `<section class="section"><h2>Other top ${esc(s.low)} nearby</h2><ul class="mini-list">${nearby.map(({ x, rank, mi }) =>
-          `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}</ul></section>` : '') +
+          `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}</ul>${`<p class="compare-line"><a href="${href(listSegs(main))}">Compare the other top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`}</section>` : '') +
         (alsoIn.length ? `<section class="section"><h2>Also in ${esc(city.name)}</h2><ul class="chips">${alsoIn.map((x) => chip([...cSegs(city), x.slug], '10 best ' + x.low, x.slug)).join('')}</ul></section>` : '') +
+        (nearby.length ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the other top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
         `<p class="owner-line">Is this your business? <a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a> \u00b7 <a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
-        `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the other top ${esc(s.low)} in ${esc(main.hood ? main.hood.name : city.name)} ${svg('arrow')}</a></p>` +
       '</div>' +
     '</div>' +
     crumbs(trail) +
