@@ -16,7 +16,7 @@ Static site built with Astro and hosted on Cloudflare Pages (free plan).
 
 
 ```
-Scrape a city (button)  ->  data/raw/  ->  import (clean, rank)  ->  queue  ->  Daily publish (10 lists a day)  ->  Cloudflare rebuilds the site
+Scrape a city (button)  ->  data/raw/  ->  import (clean, rank)  ->  queue  ->  Publish new lists (Mon + Thu)  ->  Cloudflare rebuilds the site
 ```
 
 - **Lists go live only with 10 businesses.** Neighborhood lists with fewer than 10 don't get a page, a link or a sitemap entry, so nothing thin is ever published.
@@ -37,7 +37,7 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 
 1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, then pick this GitHub repo.
 2. Settings: production branch = the branch you deploy (e.g. `main`), framework preset **Astro**, build command `npm run build`, output folder `dist`.
-3. Click **Save and Deploy**. Every push to that branch now rebuilds the site. The daily publish job pushes a commit each day, so the site updates by itself.
+3. Click **Save and Deploy**. Every push to that branch now rebuilds the site. The automatic jobs push commits (twice a week, plus city scrapes), so the site updates by itself.
 4. Add your domain under the project's **Custom domains** tab, and put the domain in `SITE_URL` in `src/config.ts`.
 5. In Cloudflare, go to **Security → Bots** for your domain and make sure AI crawlers are **not** blocked. New domains often block them by default, and that keeps you out of ChatGPT, Claude and Perplexity answers.
 
@@ -50,19 +50,21 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 | Button | What it does |
 |---|---|
 | **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. |
-| **Daily publish** | Runs every day by itself and publishes the next 10 lists. **Run workflow** publishes a batch right away. Afterwards it sends the new URLs to Bing via IndexNow. |
+| **Publish new lists** | Runs Monday and Thursday and publishes any list that newly qualifies. **Run workflow** publishes right away. Afterwards it tells Google and Bing. |
 | **Scrape plan** | Runs every night by itself: deep-scrapes the next city added from the admin page. |
 
-**Automatic jobs:** daily publish, the nightly scrape plan and the nightly check. Broken photos fall back in the browser.
+**Automatic jobs:** the weekly check and new-list publishing (Monday and Thursday), and the nightly scrape plan (only when a city is waiting). Broken photos fall back in the browser.
 
-**Nightly check** (`.github/workflows/check.yml`, `scripts/check.ts`): every night it looks up a slice of the businesses
-on the site on their own Google Maps listing (by place ID, no searching), so each one is re-checked every
-`CHECK_EVERY_DAYS` days (7, in `src/config.ts`; 3 is fresher but costs about twice as much). It updates rating, reviews, phone, hours, name
-and category in `data/checks.json`, which the import applies, so the "Last checked" dates are real. Safety rules:
+**Weekly check** (`.github/workflows/check.yml`, `scripts/check.ts`): twice a week (Monday and Thursday, UTC) it looks
+up half of the businesses on the site on their own Google Maps listing (by place ID, no searching), so each one is
+re-checked once a week. It updates rating, reviews, phone, hours, name and category in `data/checks.json`, which the
+import applies, so the "Last checked" dates are real. Safety rules:
 - only a result with the same Google place ID counts; a failed or odd result changes nothing for that business;
-- if fewer than 80% come back, or more than 2% say closed, the whole night is thrown away (Google blocking, not closures);
+- if fewer than 80% come back, or more than 2% say closed, the whole run is thrown away (Google blocking, not closures);
 - "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never removes.
-Cost: about 440 lookups a night (every 7 days), roughly 12 GitHub minutes (about 350 a month). If a month's minutes run short it checks fewer per night, and it pauses near the limit.
+Search engines hear about the changed pages after each run, so twice a week. Lists that newly qualify are published on
+the same days ("Publish new lists"). Cost: about 1,600 lookups a run, roughly 40 GitHub minutes (about 350 a month).
+If a month's minutes run short it checks fewer per run, and it pauses near the limit.
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.
@@ -107,7 +109,7 @@ Everything else (scrapes and publishing) runs by itself from GitHub → Actions.
 
 If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays locked. Changing the password signs out every browser.
 
-**Cloudflare usage stays tiny.** Only `/admin/*` and `/api/admin/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day; opening the admin page uses 2 and nothing refreshes by itself. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the daily publish uses about 30. So group several fixes together if you're making many changes in one day.
+**Cloudflare usage stays tiny.** Only `/admin/*` and `/api/admin/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day; opening the admin page uses 2 and nothing refreshes by itself. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the automatic jobs use about 20. So group several fixes together if you're making many changes in one day.
 
 ## Your domain: homepros10.com
 
@@ -165,7 +167,7 @@ Nothing to do by hand once Search Console and Bing are set up.
   changes, or when one of its businesses gets a new name, phone, hours, website or category. New ratings and review
   counts alone don't move it, so Google keeps trusting our dates. Business pages change when their details or their own
   rank change. The same date goes into each page's `dateModified`.
-- **After every automatic job** (daily publish, nightly city scrape, nightly check) `scripts/ping.ts` finds the pages
+- **After every automatic job** (new-list publishing and the weekly check on Monday and Thursday, and city scrapes) `scripts/ping.ts` finds the pages
   that changed today, waits for Cloudflare to deploy them, sends them to Bing and others through IndexNow, and
   resubmits the sitemap to Google through the Search Console API.
 - **Google setup (once, optional but recommended):** in Google Cloud create a service account and a JSON key; in Search

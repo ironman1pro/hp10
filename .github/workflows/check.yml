@@ -1,15 +1,16 @@
-# Runs on GitHub Actions every night: checks a slice of the businesses on the site on their own Google Maps listing
-# (each one every CHECK_EVERY_DAYS days) and updates rating, reviews, phone, hours, name and category.
+# Runs on GitHub Actions twice a week (Monday and Thursday): checks half of the businesses on the site on their own
+# Google Maps listing each time (so each one weekly) and updates rating, reviews, phone, hours, name and category.
+# Then tells Google and Bing about the pages that changed.
 # Safe by design: a failed check changes nothing, and a bad night (Google blocking) is thrown away. See scripts/check.ts.
-name: Check businesses (nightly)
+name: Check businesses (twice a week)
 
 on:
   schedule:
     # Several start times: GitHub sometimes drops scheduled runs; the guard runs once per day
-    - cron: '41 8,14,20 * * *'
+    - cron: '41 8,14,20 * * 1,4' # Monday and Thursday (CHECK_DAYS in src/config.ts)
   workflow_dispatch:
     inputs:
-      count: { description: 'How many businesses (empty = tonight''s share)', required: false }
+      count: { description: 'How many businesses (empty = this run''s share)', required: false }
 
 permissions:
   contents: write
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Once a day
@@ -46,7 +47,7 @@ jobs:
 
       - name: Look them up on Google Maps
         if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
-        run: bash scripts/run-scraper.sh 40 -depth 1 -c 12 -exit-on-inactivity 2m
+        run: bash scripts/run-scraper.sh 75 -depth 1 -c 12 -exit-on-inactivity 2m
 
       - name: Apply (safety rules in scripts/check.ts)
         if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
@@ -68,10 +69,10 @@ jobs:
         env:
           CARRY: data/checks.json
         run: |
-          # Only the scheduled run counts as "tonight's check"; a manual test run doesn't use up the night
+          # Only the scheduled run counts as this day's check; a manual test run doesn't use it up
           if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/once-a-day.mjs mark check; fi
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          bash scripts/save-data.sh "Nightly check: ${{ steps.apply.outputs.SUMMARY || 'nothing changed' }}" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && { [ \"${{ github.event_name }}\" != schedule ] || node scripts/once-a-day.mjs mark check; } && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+          bash scripts/save-data.sh "Weekly check: ${{ steps.apply.outputs.SUMMARY || 'nothing changed' }}" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && { [ \"${{ github.event_name }}\" != schedule ] || node scripts/once-a-day.mjs mark check; } && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
 
       - name: Tell search engines about today's changes (Bing via IndexNow; Google sitemap if set up)
         if: steps.save.outputs.pushed == 'yes'
