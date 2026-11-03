@@ -78,7 +78,7 @@ const faqLD = (f: [string, string][]) => ({ '@context': 'https://schema.org', '@
 const listSegs = (l: List) => (l.kind === 'spec' ? [...cSegs(l.city), l.svc.slug, l.spec!.slug] : l.kind === 'h24' ? [...cSegs(l.city), l.svc.slug, '24-hour'] : l.hood ? [...hSegs(l.hood), l.svc.slug] : [...cSegs(l.city), l.svc.slug]);
 /** "drain cleaning services in Austin", "24-hour plumbers in Austin", "plumbers in Zilker", "plumbers in all of Austin" */
 const rankPhrase = (l: List) =>
-  l.kind === 'spec' ? `${l.spec!.low} in ${l.city.name}` : l.kind === 'h24' ? `24-hour ${l.svc.low} in ${l.city.name}` : l.hood ? `${l.svc.low} in ${l.hood.name}` : `${l.svc.low} in all of ${l.city.name}`;
+  l.kind === 'spec' ? `${l.spec!.low} in ${l.city.name}` : l.kind === 'h24' ? `24-hour ${l.svc.low} in ${l.city.name}` : l.hood ? `${l.svc.low} near ${l.hood.name}` : `${l.svc.low} in all of ${l.city.name}`;
 const listWhere = (l: List) => (l.hood ? l.hood.name + ', ' : '') + l.city.name + ', ' + l.state.abbr;
 const hoodLive = (h: Hood) => liveServicesInHood(h).length > 0;
 const placeKey = (segs: string[]) => segs.join('/');
@@ -112,7 +112,7 @@ export function pHome(): Page {
           `<button type="submit" class="sb-go">${svg('search')}<span>Search</span></button>` +
         '</form>' +
         '<p class="sb-msg" id="sb-msg" role="status" hidden></p>' +
-        `<ul class="hero-trust"><li>${svg('shield')}Top-rated pros</li><li>${svg('refresh')}Fresh Google Maps data</li><li>${svg('check')}Free, no sign-up</li></ul>` +
+        `<ul class="hero-trust"><li>${svg('shield')}Top-rated pros</li><li>${svg('refresh')}Fresh data</li><li>${svg('check')}Free, no sign-up</li></ul>` +
       '</div>' +
     '</section>' +
     `<section class="section home-sec"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to start your search.</p></div><div class="pics">${tiles}</div></section>` +
@@ -204,7 +204,7 @@ export function pCity(city: City): Page {
   const html = `<div class="wrap city-page" style="${accent(st, city)}">` + back(sSegs(st), st.name) +
     placeHero({ style: accent(st, city), eyebrow: `${st.name} \u00b7 Home services`, h1: `Find a pro in ${where}`,
       lead: `The 10 best-rated pros for every home service in ${city.name}, ranked by Google rating and number of reviews.`,
-      stats: [`<b>${svcs.length}</b> services`, ...(hoods.length ? [`<b>${hoods.length}</b> neighborhoods`] : []), `<b>${fmt(nBiz)}</b> pros checked`, ...(checkedC ? [`${svg('refresh')}Checked ${esc(monthYear(checkedC))}`] : [])] }) +
+      stats: [`<b>${svcs.length}</b> services`, ...(hoods.length ? [`<b>${hoods.length}</b> neighborhoods`] : []), `<b>${fmt(nBiz)}</b> pros checked`, ...(checkedC ? [`${svg('refresh')}Fresh data`] : [])] }) +
     `<section class="section home-sec ch-first"><div class="sec-head"><h2>What do you need help with?</h2><p class="hint">Tap a service to see the 10 best in ${esc(city.name)}.</p></div><div class="svc-cards">${cards}</div></section>` +
     (specsAll.length || h24s.length ? `<section class="section home-sec"><div class="sec-head"><h2>Find a specialist</h2><p class="hint">Narrower lists for specific jobs.</p></div><ul class="chips">${h24s.map((x) => chip(listSegs(x), '24-hour ' + x.svc.low, 'clock')).join('')}${specsAll.map((x) => chip(listSegs(x), x.spec!.title, x.svc.slug)).join('')}</ul></section>` : '') +
     (hoods.length ? `<section class="section home-sec"><div class="sec-head"><h2>Want someone closer to home?</h2><p class="hint">Pick your neighborhood.</p></div><ul class="chips">${hoods.map((h) => chip(hSegs(h), h.name, 'pin')).join('')}</ul></section>` : '') +
@@ -438,12 +438,14 @@ export function pList(l: List): Page {
     '</tbody></table></div></details>';
 
   const hoods = liveHoods(city, s);
-  const narrowChip = (sg: string[], label: string, icon: string, on: boolean) =>
-    `<li><a class="chip${on ? ' on' : ''}" href="${href(sg)}"${on ? ' aria-current="page"' : ''}>${svg(on ? 'check' : icon)}${esc(label)}</a></li>`;
+  const SHOW = 4; // neighborhoods shown before "+N more" (the current one always shows)
+  const narrowChip = (sg: string[], label: string, icon: string, on: boolean, more = false) =>
+    `<li${more ? ' class="more"' : ''}><a class="chip${on ? ' on' : ''}" href="${href(sg)}"${on ? ' aria-current="page"' : ''}>${svg(on ? 'check' : icon)}${esc(label)}</a></li>`;
   const narrow = hoods.length && !isH && !sp
     ? '<nav class="narrow-row" aria-label="Narrow by neighborhood"><span class="narrow-lbl">Narrow it down:</span><ul class="chips">' +
       narrowChip([...cSegs(city), s.slug], 'All of ' + city.name, 'city', !h) +
-      hoods.map((x) => narrowChip([...hSegs(x), s.slug], x.name, 'pin', x === h)).join('') + '</ul></nav>'
+      hoods.map((x, i) => narrowChip([...hSegs(x), s.slug], x.name, 'pin', x === h, i >= SHOW && x !== h)).join('') +
+      (hoods.length > SHOW ? `<li><button type="button" class="chip-more" data-more-hoods>+${hoods.length - SHOW} more</button></li>` : '') + '</ul></nav>'
     : '';
   const dist = (c: City) => (c.lat && city.lat ? miles([city.lat, city.lng], [c.lat, c.lng]) : 9999);
   const otherCities = liveCitiesForService(st, s).filter((c) => c !== city).sort((a, b) => dist(a) - dist(b)).slice(0, 8)
@@ -518,8 +520,11 @@ export function pPro(b: Business): Page {
     (isSample || !b.id.startsWith('ChIJ')
       ? encodeURIComponent(b.lat && b.lng ? `${b.lat},${b.lng}` : `${b.street}, ${city.name}, ${st.abbr} ${b.zip}`)
       : encodeURIComponent(`${b.name}, ${b.street}, ${city.name}, ${st.abbr} ${b.zip}`) + '&destination_place_id=' + encodeURIComponent(b.id));
-  const rankHtml = ranks.map((r) =>
-    `<li><a href="${href(listSegs(r.list))}">${medal(r.rank)}<span>#${r.rank} of the 10 best ${esc(rankPhrase(r.list))}</span></a></li>`).join('');
+  const rankLi = (r: (typeof ranks)[number]) =>
+    `<li><a href="${href(listSegs(r.list))}">${medal(r.rank)}<span>#${r.rank} of the 10 best ${esc(rankPhrase(r.list))}</span></a></li>`;
+  // First 4 lists show; the rest fold away so the page stays short on phones
+  const rankHtml = ranks.slice(0, 4).map(rankLi).join('') + (ranks.length > 4
+    ? `<li class="ranks-more"><details><summary>Show ${ranks.length - 4} more list${ranks.length - 4 === 1 ? '' : 's'}</summary><ul class="ranks">${ranks.slice(4).map(rankLi).join('')}</ul></details></li>` : '');
   const cats = b.categories.filter((c) => c && c !== b.category);
   const status = `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${st.tz}">${esc(hoursLines(b.hours)[0])}</span>`;
   const media = b.photo
@@ -532,7 +537,7 @@ export function pPro(b: Business): Page {
     `<div class="pc-status">${status}</div>` +
     `<a class="call" href="${telHref(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
     '<div class="pc-actions">' +
-      `<button class="btn" type="button" data-copy="${esc(b.phone)}">${svg('copy')}Copy</button>` +
+      `<button class="btn" type="button" data-copy="${esc(b.phone)}" aria-label="Copy phone number ${esc(b.phone)}">${svg('copy')}Copy number</button>` +
       saveBtn(b, s, 'btn save-btn', 'Save') +
       `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}Directions</a>` +
       (b.website ? `<a class="btn" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('arrow')}Website</a>` : '') +

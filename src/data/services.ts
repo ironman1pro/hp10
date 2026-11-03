@@ -26,7 +26,7 @@ export const SERVICES: Service[] = [
     query: 'electricians', match: ['electrician', 'electrical installation', 'electrical repair', 'electrical contractor'] },
   { slug: 'hvac', trade: 'HVAC', title: 'HVAC Contractors', btn: 'Heating & AC', hint: 'AC and heating', ask: 'heating & AC help', low: 'HVAC contractors', one: 'HVAC contractor', schema: 'HVACBusiness', emerg: true,
     photo: '/images/hvac-technician-servicing-ac-unit.webp', alt: 'HVAC technician checking an outdoor AC unit',
-    query: 'hvac contractors', match: ['hvac', 'air conditioning', 'heating contractor', 'furnace', 'heat pump', 'mechanical contractor'] },
+    query: 'hvac contractors', match: ['hvac', 'air conditioning', 'heating contractor', 'furnace', 'heat pump', 'mechanical contractor', 'duct cleaning', 'air duct'] },
   { slug: 'roofers', trade: 'Roofing', title: 'Roofers', btn: 'Roofer', hint: 'Leaks and new roofs', ask: 'a roofer', low: 'roofers', one: 'roofer', schema: 'RoofingContractor', emerg: false,
     photo: '/images/roofer-installing-shingles.webp', alt: 'Roofer installing new shingles on a house roof',
     query: 'roofers', match: ['roofing', 'roofer', 'siding contractor', 'gutter service'] },
@@ -59,7 +59,12 @@ export const HERO = {
 
 // Categories that contain a matching word but are not home services.
 const NOT_HOME = ['dry clean', 'gutter clean', 'carpet clean', 'pressure wash', 'car wash', 'auto ', 'car detail', 'art ', 'store', 'wholesale',
-  'supply', 'supplier of', 'self-storage', 'storage facility', 'restoration', 'showroom', 'rental', 'school', 'manufacturer'];
+  'supply', 'supplier of', 'self-storage', 'storage facility', 'restoration', 'showroom', 'rental', 'school', 'manufacturer',
+  'dryer vent', 'pool clean', 'equipment supplier'];
+
+/** Main categories that belong on a specialty list only, not on the main Top 10 (e.g. duct cleaners under HVAC). */
+export const SPECIALTY_ONLY = ['duct cleaning'];
+export const specialtyOnly = (category: string) => SPECIALTY_ONLY.some((x) => (category || '').toLowerCase().includes(x));
 
 /** Map a Google Maps category (e.g. "Plumber", "Air conditioning contractor") to a service slug. */
 export function serviceForCategory(category: string): string | null {

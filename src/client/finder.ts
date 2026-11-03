@@ -404,10 +404,11 @@ document.addEventListener('click', (ev) => {
   }
   if (t.closest('#open-only')) { OPEN_ONLY = !OPEN_ONLY; applyOpenOnly(); return; }
   if (t.closest('#only-247')) { ONLY_247 = !ONLY_247; applyOpenOnly(); return; }
+  if ((el = t.closest('[data-more-hoods]'))) { el.closest('.narrow-row')?.classList.add('open'); return; }
   if (t.closest('[data-showall]')) { OPEN_ONLY = false; ONLY_247 = false; applyOpenOnly(); return; }
   if ((el = t.closest('[data-copy]'))) {
     const b = el, text = b.getAttribute('data-copy')!, orig = b.innerHTML;
-    const done = () => { b.innerHTML = svg('check') + 'Copied'; setTimeout(() => { b.innerHTML = orig; }, 1500); };
+    const done = () => { b.innerHTML = svg('check') + 'Number copied'; setTimeout(() => { b.innerHTML = orig; }, 1800); };
     const fallback = () => { b.textContent = text; setTimeout(() => { b.innerHTML = orig; }, 4000); };
     try { navigator.clipboard.writeText(text).then(done, fallback); } catch { fallback(); }
     return;

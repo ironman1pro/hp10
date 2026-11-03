@@ -30,7 +30,7 @@ export const P: Record<string, string> = {
  "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
  "ten": "<path d=\"M4 5h16M4 12h16M4 19h10\"/>",
  "star": "<path d=\"m12 3 2.8 5.8 6.2.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.2-.8z\"/>",
- "refresh": "<path d=\"M20 11a8 8 0 1 0-2.3 5.7\"/><path d=\"M20 4v7h-7\"/>",
+ "refresh": "<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>",
  "city": "<path d=\"M3 21h18M5 21V8l6-3v16M11 21V10h8v11M8 10v.01M8 14v.01M15 14v.01M15 17v.01\"/>",
  "alert": "<path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17v.01\"/>",
  "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3\"/>",

@@ -916,9 +916,23 @@ a.fchip{text-decoration:none}
 .hero-badge svg{width:17px;height:17px;color:var(--good)}
 .hero-badge b{font-weight:800}
 @media (min-width:820px){.hero-badge{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:var(--on-hero);backdrop-filter:blur(6px)}.hero-badge svg{color:var(--accent)}}
-/* Phones: headline and search first, photo after the trust line */
-@media (max-width:819px){
-  .home .hero{display:flex;flex-direction:column}
-  .home .hero-in{order:1;padding-top:4px}
-  .home .hero-img{order:2;margin-top:20px}
+/* Phones: a shorter photo first, so the headline and search sit close to the top */
+@media (max-width:819px){.home .hero-img{aspect-ratio:2/1}.home .hero-in{padding-top:16px}}
+/* Phones: Call and View details share the row equally */
+@media (max-width:699px){.r-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r-more{padding-inline:10px}}
+/* Narrow it down: the first neighborhoods, the rest behind "+N more" */
+.narrow-row .more{display:none}
+.narrow-row.open .more{display:list-item}
+.narrow-row.open .chip-more{display:none}
+.chip-more{min-height:42px;padding:6px 14px;font:600 14.5px var(--font-body);border-radius:999px;border:2px dashed var(--line);background:none;color:var(--ink);cursor:pointer}
+.chip-more:hover{border-color:var(--edge)}
+/* Phones: smaller rank number and heart on the row photo */
+@media (max-width:699px){
+  .r-photo .medal{width:26px;height:26px;font-size:.9rem;top:5px;left:5px;border-width:1.5px}
+  .save{width:30px;height:30px;right:5px;bottom:5px}
+  .save svg{width:16px;height:16px}
+  .unsave{bottom:40px;right:5px}
 }
+.ranks-more{list-style:none}
+.ranks-more summary{cursor:pointer;font-weight:700;padding:10px 4px;color:var(--link)}
+.ranks-more .ranks{margin-top:8px}

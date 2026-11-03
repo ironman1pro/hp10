@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SAMPLE_DATA, GOOGLE_PHOTOS, HOODS_LIVE, RULES } from '../config';
-import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, type Service, type Specialty } from '../data/services';
+import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, specialtyOnly, type Service, type Specialty } from '../data/services';
 import { STATES, STATE, miles, type State, type City, type Hood } from './places';
 import { is247, type Week } from './hours';
 
@@ -155,7 +155,8 @@ function build() {
     const areas: (Hood | null)[] = [null, ...(city.tier ? city.neighborhoods : [])];
     for (const svc of SERVICES) for (const hood of areas) {
       const key = hood ? `${st.slug}/${city.slug}/${hood.slug}/${svc.slug}` : `${st.slug}/${city.slug}/${svc.slug}`;
-      const { found, items, merged, few } = top10(hood ? nearHood(st, svc, hood) : (groups.get(key) || []).sort(byScore), city);
+      // Specialty-only businesses (e.g. duct cleaners) stay off the main Top 10s
+      const { found, items, merged, few } = top10((hood ? nearHood(st, svc, hood) : (groups.get(key) || []).sort(byScore)).filter((b) => !specialtyOnly(b.category)), city);
       if (!hood && city.tier) { quality.merged += merged; quality.few += few; }
       const checked = items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0]?.checked || '');
       lists.push({ key, kind: hood ? 'hood' : 'city', svc, state: st, city, hood, found, items, checked,
@@ -194,8 +195,8 @@ function build() {
     let r = ranksBy.get(b.id); if (!r) ranksBy.set(b.id, (r = []));
     r.push({ list: l, rank: i + 1 });
   });
-  const ord0 = { hood: 0, city: 1, h24: 2, spec: 3 } as const;
-  for (const r of ranksBy.values()) r.sort((a, b) => ord0[a.list.kind] - ord0[b.list.kind]);
+  const ord0 = { city: 0, h24: 1, spec: 2, hood: 3 } as const; // city rank first: it matters most
+  for (const r of ranksBy.values()) r.sort((a, b) => ord0[a.list.kind] - ord0[b.list.kind] || a.rank - b.rank);
   const pros = businesses.filter((b) => ranksBy.has(b.id));
 
   const liveSet = new Set(live.map((l) => l.key));
@@ -204,17 +205,17 @@ function build() {
   const h24: List[] = [];
   for (const l of live) {
     if (l.kind !== 'city' || !l.svc.emerg) continue;
-    const { found, items } = top10((groups.get(l.key) || []).filter((b) => is247(b.hours)).sort(byScore), l.city);
+    const { found, items } = top10((groups.get(l.key) || []).filter((b) => is247(b.hours) && !specialtyOnly(b.category)).sort(byScore), l.city);
     if (items.length < 10 || found < RULES.h24) continue;
     h24.push({ ...l, key: l.key + '/24-hour', kind: 'h24', found, items, checked: items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0].checked) });
   }
   for (const l of h24) listBy[l.key] = l;
   // Businesses on a 24-hour list also get a page (and that rank shows under "Where it ranks")
-  const order = { hood: 0, city: 1, h24: 2, spec: 3 } as const;
+  const order = ord0;
   for (const l of h24) l.items.forEach((b, i) => {
     let r = ranksBy.get(b.id); if (!r) ranksBy.set(b.id, (r = []));
     r.push({ list: l, rank: i + 1 });
-    r.sort((a, c) => order[a.list.kind] - order[c.list.kind]);
+    r.sort((a, c) => order[a.list.kind] - order[c.list.kind] || a.rank - c.rank);
   });
   const pros2 = businesses.filter((b) => ranksBy.has(b.id));
   return { businesses, lists, listBy, live, liveSet, eligible, stays, ranksBy, pros: pros2, publish, h24, rankHistory, quality };
