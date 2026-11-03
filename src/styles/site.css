@@ -603,7 +603,9 @@ h1.title{font-size:clamp(1.9rem,4.6vw,2.9rem)}
 @media (min-width:700px){
   .r{grid-template-columns:132px minmax(0,1fr) 210px;grid-template-areas:"photo body act";padding:14px;gap:16px;align-items:center}
   .r-photo{aspect-ratio:4/3}
-  .r-photo .medal{width:40px;height:40px;font-size:1.3rem}
+  .r-photo .medal{width:32px;height:32px;font-size:1.05rem}
+  .r-ph .save{width:32px;height:32px}
+  .r-ph .save svg{width:17px;height:17px}
   .r-body h2{font-size:1.35rem}
   .r-actions{grid-template-columns:1fr;gap:8px}
   .r-actions .call small{display:inline}
