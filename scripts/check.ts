@@ -29,7 +29,15 @@ const pros = m.pros.filter((b) => b.id.startsWith('ChIJ') && b.mapsUrl);
 const lastCheck = (id: string, scraped: string) => (checks[id]?.d && checks[id].d > scraped ? checks[id].d : scraped);
 
 if (process.argv[2] === 'pick') {
-  const count = Number(arg('--count')) || Math.ceil(pros.length / CHECK_EVERY_DAYS);
+  // Normally 1/CHECK_EVERY_DAYS of the businesses. If that would run out of this month's free GitHub minutes,
+  // check fewer (spread what's left over the remaining nights), so the checker never hits the limit.
+  const used = (JSON.parse(fs.existsSync('data/usage.json') ? fs.readFileSync('data/usage.json', 'utf8') : '{}') as Record<string, number>)[today.slice(0, 7)] || 0;
+  const d = new Date(), nightsLeft = new Date(d.getUTCFullYear(), d.getUTCMonth() + 1, 0).getDate() - d.getUTCDate() + 1;
+  const perNight = (1900 - used) / nightsLeft - 5; // minus ~5 for the daily publish and overhead
+  const affordable = Math.max(0, Math.floor((perNight - 2) * 40)); // ~40 businesses a minute, ~2 minutes of setup
+  const wanted = Math.ceil(pros.length / CHECK_EVERY_DAYS);
+  const count = Number(arg('--count')) || Math.min(wanted, affordable);
+  if (!arg('--count') && affordable < wanted) console.log(`Saving GitHub minutes: ${used} used this month, ${nightsLeft} nights left, so ${count} tonight instead of ${wanted}.`);
   const due = [...pros].sort((a, b) => lastCheck(a.id, a.checked).localeCompare(lastCheck(b.id, b.checked)) || a.id.localeCompare(b.id)).slice(0, count);
   fs.mkdirSync('out', { recursive: true });
   fs.writeFileSync('queries.txt', due.map((b) => `${b.mapsUrl} #!# ${b.id}`).join('\n') + '\n');
