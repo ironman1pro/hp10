@@ -497,7 +497,7 @@ function gallery(b: Business, s: Service) {
     (ph.length > 1 ? `<div class="gal-thumbs" style="--n:${ph.length - 1}">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
     // Shown instead if every photo turns out to be broken
     `<template class="gal-fallback"><div class="biz-photo">${slot(fbOf(b, s).src, fbOf(b, s).alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div></template>` +
-    `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} from ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}. Tap a photo to enlarge.</p>`;
+    `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} via ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}</p>`;
 }
 
 // Two live businesses with the same name in the same city (branches): add the ZIP to the title so each is unique

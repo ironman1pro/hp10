@@ -940,3 +940,7 @@ a.fchip{text-decoration:none}
 @media (max-width:499px){.r-tags .status,.r-tags .tag{font-size:12.5px;padding-inline:8px}.r-tags{gap:5px}}
 .narrow-row .chips{align-content:flex-start;align-items:center}
 @media (max-width:374px){.r-tags .status,.r-tags .tag{font-size:11.5px;padding-inline:7px}}
+/* Photo credit: present but quiet */
+.pro-media .photo-note{font-size:12px;margin:6px 0 0;opacity:.75}
+.photo-note a{color:inherit;text-decoration:none}
+.photo-note a:hover{text-decoration:underline}
