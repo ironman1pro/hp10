@@ -23,7 +23,7 @@ export const SAMPLE_DATA = false;
  * false = every page is noindex and robots.txt blocks crawlers (the site still works for visitors).
  * Turn on once SITE_URL is your real domain and that domain is connected in Cloudflare.
  */
-export const ALLOW_INDEXING = false;
+export const ALLOW_INDEXING = true;
 
 /** Google Search Console "HTML tag" verification code (just the content="..." value). Empty = no tag. */
 export const GOOGLE_SITE_VERIFICATION = '';
