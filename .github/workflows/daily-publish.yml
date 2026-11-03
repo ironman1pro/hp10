@@ -1,6 +1,6 @@
 # Runs on GitHub Actions. Also startable from the site admin page (/admin/).
 # Every day: publish the next 10 list pages, commit, and let Cloudflare Pages rebuild the site from the new commit.
-# Then tell Bing (IndexNow) about the new pages.
+# Then tell search engines about the new pages (scripts/ping.ts).
 name: Daily publish
 
 on:
@@ -54,6 +54,8 @@ jobs:
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Daily publish $(date -u +%Y-%m-%d)" "npm run -s publish-lists -- --count ${{ inputs.count || '10' }} && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark publish && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
 
-      - name: Tell Bing about the new pages (waits for Cloudflare to deploy; skipped while indexing is off)
-        if: steps.gate.outputs.RUN == 'yes' && steps.commit.outputs.pushed == 'yes'
-        run: npx tsx scripts/indexnow.ts --wait
+      - name: Tell search engines about today's changes (Bing via IndexNow; Google sitemap if set up)
+        if: steps.commit.outputs.pushed == 'yes'
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+        run: npx tsx scripts/ping.ts

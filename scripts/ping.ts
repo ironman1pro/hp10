@@ -1,0 +1,61 @@
+// Tells search engines about pages that changed today. Runs at the end of every automatic job
+// (daily publish, nightly scrape plan, nightly check), so nothing has to be done by hand.
+//   npx tsx scripts/ping.ts
+// 1. Finds every page whose "changed" date is today (new lists, new top 10s, businesses with new details).
+// 2. Waits until Cloudflare has deployed them (watches the live sitemap; at most 10 minutes).
+// 3. Bing and others: sends those URLs through IndexNow (Bing feeds ChatGPT search).
+// 4. Google: resubmits the sitemap through the Search Console API, if the GSC_SERVICE_ACCOUNT secret is set
+//    (a Google Cloud service account JSON key, added as a user on the Search Console property). Skipped otherwise.
+import crypto from 'node:crypto';
+import { SITE_URL, INDEXNOW_KEY, INDEXABLE } from '../src/config';
+import { allPages } from '../src/lib/render';
+import { href } from '../src/lib/urls';
+
+const today = new Date().toISOString().slice(0, 10);
+const urls = allPages().filter((p) => p.lastmod === today).map((p) => SITE_URL + href(p.segs));
+if (!INDEXABLE) { console.log('Indexing is off: not telling search engines.'); process.exit(0); }
+if (!urls.length) { console.log('No pages changed today.'); process.exit(0); }
+console.log(`${urls.length} page(s) changed today.`);
+
+// Wait for the deploy: the live sitemap index shows today's date once the new build is out
+async function deployed() {
+  for (let i = 0; i < 30; i++) {
+    try {
+      const r = await fetch(`${SITE_URL}/sitemap-index.xml`, { headers: { 'Cache-Control': 'no-cache' } });
+      if (r.ok && (await r.text()).includes(`<lastmod>${today}</lastmod>`)) return true;
+    } catch { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 20000));
+  }
+  return false;
+}
+console.log((await deployed()) ? 'The new build is live.' : 'Could not confirm the deploy after 10 minutes; sending anyway.');
+
+// IndexNow (Bing, Yandex, Seznam, Naver): up to 10,000 URLs per request
+const host = new URL(SITE_URL).host;
+try {
+  for (let i = 0; i < urls.length; i += 10000) {
+  const res = await fetch('https://api.indexnow.org/indexnow', {
+    method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`, urlList: urls.slice(i, i + 10000) }),
+  });
+  console.log(`IndexNow: sent ${Math.min(10000, urls.length - i)} URL(s), response ${res.status}`);
+  }
+} catch (e) { console.log('IndexNow: could not send:', (e as Error).message); }
+
+// Google Search Console: resubmit the sitemap (Google has no per-page submit for normal pages)
+const sa = process.env.GSC_SERVICE_ACCOUNT;
+if (!sa) { console.log('Google: GSC_SERVICE_ACCOUNT not set, skipping the sitemap resubmit (Google still reads the sitemap on its own).'); process.exit(0); }
+try {
+  const key = JSON.parse(sa) as { client_email: string; private_key: string };
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: key.client_email, scope: 'https://www.googleapis.com/auth/webmasters', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
+  const jwt = `${unsigned}.${crypto.sign('RSA-SHA256', Buffer.from(unsigned), key.private_key).toString('base64url')}`;
+  const tok = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) }).then((r) => r.json()) as { access_token?: string; error_description?: string };
+  if (!tok.access_token) throw new Error(tok.error_description || 'no access token');
+  const site = process.env.GSC_SITE || `sc-domain:${host}`;
+  const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps/${encodeURIComponent(`${SITE_URL}/sitemap-index.xml`)}`,
+    { method: 'PUT', headers: { Authorization: `Bearer ${tok.access_token}` } });
+  console.log(`Google: sitemap resubmitted, response ${res.status}${res.ok ? '' : ' ' + (await res.text()).slice(0, 200)}`);
+} catch (e) { console.log('Google: could not resubmit the sitemap:', (e as Error).message); }

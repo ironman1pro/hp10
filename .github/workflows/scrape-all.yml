@@ -108,5 +108,7 @@ jobs:
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Scrape all cities $(date -u +%Y-%m-%d)" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
-      - name: Tell Bing about the new pages (waits for Cloudflare to deploy; skipped while indexing is off)
-        run: npx tsx scripts/indexnow.ts --wait
+      - name: Tell search engines about the new pages (scripts/ping.ts)
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+        run: npx tsx scripts/ping.ts

@@ -68,7 +68,14 @@ jobs:
 
       - name: Commit
         if: steps.t.outputs.HAS_TASK == 'yes'
+        id: save
         run: |
           node scripts/once-a-day.mjs mark plan
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Scrape plan: ${{ steps.t.outputs.CITY }}, ${{ steps.t.outputs.STATE }}" "npm run -s import && npx tsx scripts/plan.ts finish ${{ steps.t.outputs.ID }} done && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark plan && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+
+      - name: Tell search engines about today's changes (Bing via IndexNow; Google sitemap if set up)
+        if: steps.save.outputs.pushed == 'yes'
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+        run: npx tsx scripts/ping.ts

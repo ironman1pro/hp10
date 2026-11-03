@@ -6,7 +6,7 @@ import { fallbackPhoto, fallbackCount, small, type Photo } from '../data/fallbac
 import { STATES, STATE, miles, type State, type City, type Hood } from './places';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
-  liveCitiesForService, latest, otherTrades, h24List, rankChanges, liveSpecs, type Business, type List,
+  liveCitiesForService, latest, otherTrades, h24List, rankChanges, liveSpecs, listChanged, proChanged, type Business, type List,
 } from './model';
 import { svg } from './icons';
 import { esc, cap, fmt, andList, hash, monthYear, longDate, telHref } from './format';
@@ -260,7 +260,7 @@ export function pService(s: Service): Page {
 export function pStateService(st: State, s: Service): Page {
   const segs = [st.slug, s.slug], trail: Trail = [...tState(st), [s.title, segs]];
   const lists = liveCitiesForService(st, s).map((c) => cityList(st, c, s)!);
-  const checked = latest(lists.map((l) => l.checked));
+  const checked = latest(lists.map((l) => l.checked)), changed = latest(lists.map(listChanged));
   const cards = lists.map((l) =>
     `<div class="citycard"><h3>${esc(l.city.name)}</h3>` +
     l.items.slice(0, 3).map((b, i) => `<a class="mini" href="${href(pSegs(b))}">${medal(i + 1)}<b>${esc(b.name)}</b>${stars(b.rating)}</a>`).join('') +
@@ -271,8 +271,8 @@ export function pStateService(st: State, s: Service): Page {
   return { html, seo: {
     segs, title: `Best ${s.title} in ${st.name} by City (${titleYear()}) | ${BRAND}`,
     desc: `Top-rated ${s.low} in ${andList(lists.map((l) => l.city.name))}. See each city’s top 10.`,
-    h1: `Best ${s.title} in ${st.name}`, index: true, lastmod: checked, image: s.photo, ctx: ctx(s.slug, sSegs(st)),
-    ld: [bcLD(trail), collLD(`Best ${s.title} in ${st.name}`, segs, checked)],
+    h1: `Best ${s.title} in ${st.name}`, index: true, lastmod: changed, image: s.photo, ctx: ctx(s.slug, sSegs(st)),
+    ld: [bcLD(trail), collLD(`Best ${s.title} in ${st.name}`, segs, changed)],
   } };
 }
 
@@ -482,8 +482,8 @@ export function pList(l: List): Page {
   return { html, seo: {
     segs, title: `${h1Text} (${titleYear()})`,
     desc: `${isH ? 'Open 24/7: c' : 'C'}ompare the 10 top-rated ${lowL} ${prep} ${where}. Average ${S.avg} stars from ${fmt(S.total)} reviews. See phone numbers and hours.`,
-    h1: h1Text, index: true, lastmod: checked, image: s.photo, ctx: ctx(s.slug, h ? hSegs(h) : cSegs(city)),
-    ld: [bcLD(trail), collLD(h1Text, segs, checked), listLD(h1Text, items), faqLD(faq)],
+    h1: h1Text, index: true, lastmod: listChanged(l), image: s.photo, ctx: ctx(s.slug, h ? hSegs(h) : cSegs(city)),
+    ld: [bcLD(trail), collLD(h1Text, segs, listChanged(l)), listLD(h1Text, items), faqLD(faq)],
   } };
 }
 
@@ -602,7 +602,7 @@ export function pPro(b: Business): Page {
   return { html, seo: {
     segs, title: `${b.name} | ${cap(s.one)} in ${area}${sameName(b) ? ' ' + b.zip : ''}`,
     desc: `${b.name} is a ${s.one} in ${where}. ${rt} stars from ${rv} reviews. Phone, hours and directions.`,
-    h1: b.name, index: true, lastmod: b.checked, share: listSegs(main), image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
+    h1: b.name, index: true, lastmod: proChanged(b), share: listSegs(main), image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };
 }
@@ -614,22 +614,23 @@ export interface PageRef { segs: string[]; kind: string; render: () => Page; sit
 export function allPages(): PageRef[] {
   const out: PageRef[] = [];
   const m = model();
-  for (const s of SERVICES) if (STATES.some((st) => liveCitiesForService(st, s).length)) out.push({ segs: [s.slug], kind: 'Service hub', render: () => pService(s), sitemap: 'main' });
+  // Sitemap dates: the last real change (see listChanged in model.ts). Hubs take the newest change among their lists.
+  const all = [...m.live, ...m.h24];
+  const lm = (keep: (l: List) => boolean) => latest(all.filter(keep).map(listChanged));
+  for (const s of SERVICES) if (STATES.some((st) => liveCitiesForService(st, s).length)) out.push({ segs: [s.slug], kind: 'Service hub', render: () => pService(s), sitemap: 'main', lastmod: lm((l) => l.svc === s) });
   for (const st of liveStates()) {
-    out.push({ segs: sSegs(st), kind: 'State hub', render: () => pState(st), sitemap: st.slug });
+    out.push({ segs: sSegs(st), kind: 'State hub', render: () => pState(st), sitemap: st.slug, lastmod: lm((l) => l.state === st) });
     for (const s of SERVICES) if (liveCitiesForService(st, s).length) {
-      const lm = latest(liveCitiesForService(st, s).map((c) => cityList(st, c, s)!.checked));
-      out.push({ segs: [st.slug, s.slug], kind: 'State + service', render: () => pStateService(st, s), sitemap: st.slug, lastmod: lm });
+      out.push({ segs: [st.slug, s.slug], kind: 'State + service', render: () => pStateService(st, s), sitemap: st.slug, lastmod: latest(liveCitiesForService(st, s).map((c) => listChanged(cityList(st, c, s)!))) });
     }
     for (const city of liveCities(st)) {
-      out.push({ segs: cSegs(city), kind: 'City hub', render: () => pCity(city), sitemap: st.slug });
-      for (const h of liveHoods(city)) out.push({ segs: hSegs(h), kind: 'Neighborhood hub', render: () => pHood(h), sitemap: st.slug });
+      out.push({ segs: cSegs(city), kind: 'City hub', render: () => pCity(city), sitemap: st.slug, lastmod: lm((l) => l.city === city && !l.hood) });
+      for (const h of liveHoods(city)) out.push({ segs: hSegs(h), kind: 'Neighborhood hub', render: () => pHood(h), sitemap: st.slug, lastmod: lm((l) => l.hood === h) });
     }
   }
-  for (const l of m.live) out.push({ segs: listSegs(l), kind: l.kind === 'spec' ? 'Specialty Top 10' : l.hood ? 'Neighborhood Top 10' : 'City Top 10', render: () => pList(l), sitemap: l.state.slug, lastmod: l.checked });
-  // (specialty lists are part of m.live; labelled below)
-  for (const l of m.h24) out.push({ segs: listSegs(l), kind: '24-hour Top 10', render: () => pList(l), sitemap: l.state.slug, lastmod: l.checked });
-  for (const b of m.pros) out.push({ segs: pSegs(b), kind: 'Business page', render: () => pPro(b), sitemap: b.st + '-pros', lastmod: b.checked });
+  for (const l of m.live) out.push({ segs: listSegs(l), kind: l.kind === 'spec' ? 'Specialty Top 10' : l.hood ? 'Neighborhood Top 10' : 'City Top 10', render: () => pList(l), sitemap: l.state.slug, lastmod: listChanged(l) });
+  for (const l of m.h24) out.push({ segs: listSegs(l), kind: '24-hour Top 10', render: () => pList(l), sitemap: l.state.slug, lastmod: listChanged(l) });
+  for (const b of m.pros) out.push({ segs: pSegs(b), kind: 'Business page', render: () => pPro(b), sitemap: b.st + '-pros', lastmod: proChanged(b) });
   return out;
 }
 

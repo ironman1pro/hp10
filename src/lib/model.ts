@@ -249,6 +249,29 @@ export const liveServices = () => SERVICES.filter((s) => STATES.some((st) => liv
 
 export const latest = (dates: string[]) => dates.filter(Boolean).sort().pop() || '';
 
+// ---------- "changed" dates for sitemaps and dateModified ----------
+// Only real changes move these dates, so search engines spend their visits on pages that actually changed:
+// a list changes when it goes live, when its top 10 (or their order) changes, or when one of its businesses gets a new
+// name, phone, hours, website or category. New ratings and review counts alone don't count.
+let DETAIL: Record<string, { chg?: string }> | null = null; // from data/checks.json
+/** When the nightly checker last saw a real change in this business's details (name, phone, hours, website, category). */
+export const detailChanged = (b: { id: string }) => ((DETAIL ??= readJson<Record<string, { chg?: string }>>('data/checks.json', {}))[b.id]?.chg || '');
+/** When the list went live or its top 10 last changed. */
+export function rankChanged(l: List): string {
+  const snaps = model().rankHistory[l.key] || [];
+  return latest([l.published || '', snaps.length ? snaps[snaps.length - 1].d : '']);
+}
+/** Last real change on a list page. */
+export const listChanged = (l: List) => latest([rankChanged(l), ...l.items.map(detailChanged)]);
+/** When this business's own rank on a list last changed (or the list went live). Others swapping places doesn't count. */
+function ownRankChanged(l: List, id: string): string {
+  const snaps = model().rankHistory[l.key] || [];
+  for (let i = snaps.length - 1; i > 0; i--) if (snaps[i].ids.indexOf(id) !== snaps[i - 1].ids.indexOf(id)) return latest([l.published || '', snaps[i].d]);
+  return latest([l.published || '', snaps.length && snaps[0].ids.includes(id) ? snaps[0].d : '']);
+}
+/** Last real change on a business page: its details, or its rank on one of its lists. */
+export const proChanged = (b: Business) => latest([detailChanged(b), ...(model().ranksBy.get(b.id) || []).map((r) => ownRankChanged(r.list, b.id))]);
+
 // ---------- 24-hour lists ----------
 export const h24List = (city: City, svc: Service) => model().h24.find((l) => l.city === city && l.svc === svc) || null;
 

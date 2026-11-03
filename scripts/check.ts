@@ -11,12 +11,13 @@
 //   "Temporarily closed" never removes anyone.
 import fs from 'node:fs';
 import { model } from '../src/lib/model';
+import { parseWeek } from '../src/lib/hours';
 import { CHECK_EVERY_DAYS } from '../src/config';
 
 const FILE = 'data/checks.json';
 const today = new Date().toISOString().slice(0, 10);
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-type Check = { d: string; gone?: boolean; closedSeen?: string; miss?: number; title?: string; category?: string; categories?: string[];
+type Check = { d: string; chg?: string; gone?: boolean; closedSeen?: string; miss?: number; title?: string; category?: string; categories?: string[];
   phone?: string; website?: string; rating?: number; reviews?: number; hours?: unknown };
 const checks: Record<string, Check> = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -73,15 +74,21 @@ if (process.argv[2] === 'pick') {
     if (r.open_hours && typeof r.open_hours === 'object' && Object.keys(r.open_hours).length) c.hours = r.open_hours;
     if (typeof r.web_site === 'string' && r.web_site) c.website = r.web_site;
     checks[id] = c;
+    const site = (u: unknown) => String(u || '').split('?')[0].replace(/\/$/, '').toLowerCase();
     const diff = { rating: Math.round(rating * 10) / 10 !== b.rating, reviews: reviews !== b.reviews, phone: !!phone && phone !== b.phone,
-      name: c.title !== b.name, category: !!c.category && c.category !== b.category, hours: false, website: false };
+      name: c.title !== b.name, category: !!c.category && c.category !== b.category,
+      hours: !!c.hours && JSON.stringify(parseWeek(c.hours as never)) !== JSON.stringify(b.hours),
+      website: !!c.website && site(c.website) !== site(b.website) };
+    // A real change (not just new ratings/reviews) moves the page's "changed" date for search engines
+    const real = diff.phone || diff.name || diff.category || diff.hours || diff.website;
+    if (real) c.chg = today; else if (prev?.chg) c.chg = prev.chg;
     for (const [k, v] of Object.entries(diff)) if (v) (n as Record<string, number>)[k]++;
     if (Object.values(diff).some(Boolean)) n.updated++; else n.same++;
   }
   // Forget businesses that are no longer in the data at all
   for (const id of Object.keys(checks)) if (!byId.has(id)) delete checks[id];
   fs.writeFileSync(FILE, JSON.stringify(Object.fromEntries(Object.entries(checks).sort(([a], [b]) => a.localeCompare(b)))) + '\n');
-  const summary = `Checked ${found}: ${n.same} unchanged, ${n.updated} updated (rating ${n.rating}, reviews ${n.reviews}, phone ${n.phone}, name ${n.name}, category ${n.category}) · ` +
+  const summary = `Checked ${found}: ${n.same} unchanged, ${n.updated} updated (rating ${n.rating}, reviews ${n.reviews}, phone ${n.phone}, hours ${n.hours}, website ${n.website}, name ${n.name}, category ${n.category}) · ` +
     `${n.missing} not found, ${n.odd} odd (kept as is) · closed: ${n.strike} noted, ${n.removed} removed`;
   console.log(summary);
   out('CHANGED', 'yes'); out('SUMMARY', summary);

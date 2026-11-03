@@ -5,7 +5,9 @@ import { latest } from './model';
 
 export interface Entry { loc: string; lastmod?: string }
 
-/** Sitemap files: "main" (home, trust pages, service hubs), one per state, one per state for business pages. */
+/** Sitemap files: "main" (home, trust pages, service hubs), one per state, one per state for business pages.
+ *  Only live pages are listed. Each <lastmod> is the page's last real change (see listChanged/proChanged in model.ts),
+ *  so it only moves when the content really changed, and search engines keep trusting it. */
 export function sitemapFiles(): Record<string, Entry[]> {
   const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }, { loc: SITE_URL + '/sitemap/' }, { loc: SITE_URL + '/badges/' }] };
   for (const p of allPages()) (files[p.sitemap] ||= []).push({ loc: SITE_URL + href(p.segs), lastmod: p.lastmod });
@@ -14,7 +16,9 @@ export function sitemapFiles(): Record<string, Entry[]> {
 
 export const fileLastmod = (entries: Entry[]) => latest(entries.map((e) => e.lastmod || ''));
 
+const x = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export function xml(entries: Entry[]) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    entries.map((e) => `<url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n';
+    entries.map((e) => `<url><loc>${x(e.loc)}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n';
 }

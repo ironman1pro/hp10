@@ -5,7 +5,8 @@
 //   node scripts/usage.mjs add    -> adds this run's job minutes to data/usage.json (needs GITHUB_TOKEN)
 import fs from 'node:fs';
 const FILE = 'data/usage.json';
-export const LIMIT = 2000, STOP_AT = 1800;
+// The nightly city scrape waits first (1,400), so there are always minutes left for the nightly check (1,900).
+export const LIMIT = 2000, STOP_AT = 1800, STOP_PLAN = 1400, STOP_CHECK = 1900;
 export const month = () => new Date().toISOString().slice(0, 7);
 export const readUsage = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } };
 

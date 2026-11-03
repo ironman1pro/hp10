@@ -57,12 +57,12 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 
 **Nightly check** (`.github/workflows/check.yml`, `scripts/check.ts`): every night it looks up a slice of the businesses
 on the site on their own Google Maps listing (by place ID, no searching), so each one is re-checked every
-`CHECK_EVERY_DAYS` days (7, in `src/config.ts`; set 14 to halve the cost). It updates rating, reviews, phone, hours, name
+`CHECK_EVERY_DAYS` days (3, in `src/config.ts`; 7 costs less than half). It updates rating, reviews, phone, hours, name
 and category in `data/checks.json`, which the import applies, so the "Last checked" dates are real. Safety rules:
 - only a result with the same Google place ID counts; a failed or odd result changes nothing for that business;
 - if fewer than 80% come back, or more than 2% say closed, the whole night is thrown away (Google blocking, not closures);
 - "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never removes.
-Cost: about 440 lookups a night, roughly 10 GitHub minutes (about 300 a month). It waits when the month nears the limit.
+Cost: about 1,000 lookups a night (every 3 days), roughly 25 GitHub minutes (about 750 a month). It waits when the month nears the limit.
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.
@@ -154,16 +154,22 @@ Branded 1200x630 cards for social links live in `public/share/` (city lists, cit
 its card automatically; a list without its own card uses its trade card. After adding cities, make the new ones with
 `npx tsx scripts/share-cards.ts` (only missing cards are made) and commit `public/share/`.
 
-## Indexing plan (agreed, to build after launch)
+## Indexing (automatic)
 
-- **Bing:** IndexNow sends every new page after each publish (already built; on when indexing is on).
-- **Google:** no per-page submit (the Indexing API is only for job and live-event pages, so we don't use it).
-  Instead, after every publish, resubmit the sitemap through the Search Console API.
-- **Every day:** URL Inspection API checks which pages Google has indexed (2,000 checks/day); pull clicks
-  and positions from Google and Bing.
-- **Admin dashboard:** per city, pages live vs. indexed, top searches, clicks, average position.
-- **Setup (once):** a Google Cloud service account added as a user in Search Console, and a Bing Webmaster
-  API key. Both stored as GitHub secrets.
+Nothing to do by hand once Search Console and Bing are set up.
+
+- **Sitemaps** (`/sitemap-index.xml`, one file per state plus one per state for business pages) list only live pages.
+  Each `<lastmod>` is the page's last **real** change: a list changes when it goes live, when its top 10 or their order
+  changes, or when one of its businesses gets a new name, phone, hours, website or category. New ratings and review
+  counts alone don't move it, so Google keeps trusting our dates. Business pages change when their details or their own
+  rank change. The same date goes into each page's `dateModified`.
+- **After every automatic job** (daily publish, nightly city scrape, nightly check) `scripts/ping.ts` finds the pages
+  that changed today, waits for Cloudflare to deploy them, sends them to Bing and others through IndexNow, and
+  resubmits the sitemap to Google through the Search Console API.
+- **Google setup (once, optional but recommended):** in Google Cloud create a service account and a JSON key; in Search
+  Console add the service account's email as a user (Owner) of the `homepros10.com` property; in GitHub → Settings →
+  Secrets → Actions add the whole JSON key as `GSC_SERVICE_ACCOUNT`. Without it, Google still reads the sitemap on its own.
+- Later: a daily report of indexed pages, clicks and positions on the admin page (URL Inspection and Search Analytics APIs).
 
 ## Useful commands
 
