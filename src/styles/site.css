@@ -982,3 +982,16 @@ a.fchip{text-decoration:none}
 .shared-acts .btn{min-height:44px;padding:6px 14px}
 .shared-acts .btn[disabled]{opacity:.65;cursor:default}
 @media print{.share-btn,.share-cta{display:none}}
+/* Phones: slightly smaller back link, share button and filter chips */
+@media (max-width:600px){
+  .back{font-size:15px;min-height:40px}
+  .back svg{width:16px;height:16px}
+  .top-row .share-btn{min-height:36px;padding:4px 12px;font-size:14px;gap:6px}
+  .top-row .share-btn svg{width:16px;height:16px}
+  .toolbar{gap:8px 10px}
+  .fchip{min-height:40px;padding:6px 13px;font-size:14px;gap:6px}
+  .fchip svg{width:16px;height:16px}
+  .near-btn{min-height:42px;padding:6px 12px;font-size:14px;gap:6px}
+  .near-btn svg{width:16px;height:16px}
+  .near-count,.count{font-size:14px}
+}
