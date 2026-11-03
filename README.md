@@ -74,13 +74,13 @@ Then commit and push the `data/` folder.
 
 ## Admin page (`/admin/`)
 
-A simple admin page, protected by a password that only lives in Cloudflare:
+A simple admin page with two tabs, protected by a password that only lives in Cloudflare:
 
-- **Listings:** pick a city and a list to see its 10 businesses; **Edit** any of them (remove from the site, hide
-  photos, fix the phone, add a description). Or search any business by name or phone.
-- **Add a business:** for one the scrape missed. Enter its Google rating and review count; it joins the lists it
-  ranks on after the rebuild (`data/manual-businesses.json`).
-- **Add a city:** deep-scraped on an upcoming night; its lists go live by themselves.
+- **Cities:** add a city to scrape (one per night, about 9 PM Central; its lists go live by themselves), see what's
+  scraping now, what's coming up (reorder or remove), recent scrapes with their logs, and every live city.
+- **Businesses:** every business on the site, with search and city/service filters. **Edit** (phone, description,
+  hide photos), **Remove** (the next business moves up; **Restore** brings it back), and **+ Add business** for one
+  the scrape missed (`data/manual-businesses.json`). Filters show the ones you changed, removed or added by hand.
 
 Everything else (scrapes and publishing) runs by itself from GitHub → Actions.
 

@@ -1,44 +1,27 @@
 ---
 // Admin page. Only served after password login (functions/admin/_middleware.ts). Not indexed, not in sitemaps.
+// Two tabs: Cities (scrape new cities, see what's running) and Businesses (edit, remove, add).
 import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '../../styles/site.css';
-import fs from 'node:fs';
-import { BRAND, SAMPLE_DATA, LISTS_PER_DAY, INDEXABLE, RULES } from '../../config';
+import { BRAND } from '../../config';
 import { SERVICES } from '../../data/services';
 import { STATES } from '../../lib/places';
-import { model, cityList, minFor } from '../../lib/model';
+import { model, cityList } from '../../lib/model';
 import { allPages } from '../../lib/render';
 
 const m = model();
 const pages = allPages().length + 3;
 const builtAt = new Date().toISOString();
-// ---------- dashboard ----------
-let usage: Record<string, number> = {};
-try { usage = JSON.parse(fs.readFileSync('data/usage.json', 'utf8')); } catch { /* none yet */ }
-const minutes = usage[builtAt.slice(0, 7)] || 0;
-const q = m.quality;
-const accuracy = q.checked ? Math.round((1 - (q.wrongType + q.far) / q.checked) * 1000) / 10 : 100;
-const specWaiting = m.lists.filter((l) => l.kind === 'spec' && m.eligible(l) && !l.published).length;
-type Cell = { svc: string; found: number; min: number; state: 'live' | 'ready' | 'low'; href: string };
-const grid = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => {
-  const biz = m.businesses.filter((b) => b.st === st.slug && b.city === c.slug);
-  const last = biz.reduce((a, b) => (b.checked > a ? b.checked : a), '');
-  const cells: Cell[] = SERVICES.map((s) => {
-    const l = m.listBy[`${st.slug}/${c.slug}/${s.slug}`];
-    const live = !!cityList(st, c, s);
-    return { svc: s.title, found: l?.found || 0, min: l ? minFor(l) : RULES.bigCity, href: `/${st.slug}/${c.slug}/${s.slug}/`,
-      state: live ? 'live' : l && m.eligible(l) ? 'ready' : 'low' };
-  });
-  return { st, c, name: c.name, abbr: st.abbr, tier: c.tier!, biz: biz.length, last, cells, live: cells.filter((x) => x.state === 'live').length };
-}));
-const cityView = grid.map((r) => ({ ...r,
-  liveSvcs: SERVICES.filter((sv) => cityList(r.st, r.c, sv)),
-  waitSvcs: SERVICES.filter((sv) => !cityList(r.st, r.c, sv)),
-  specs: m.live.filter((l) => l.kind === 'spec' && l.city === r.c).length + m.h24.filter((l) => l.city === r.c).length }));
-const hidden = STATES.reduce((n, st) => n + st.cities.filter((c) => !c.tier).length, 0);
-const cityLive = grid.reduce((n, r) => n + r.live, 0);
+const cities = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => {
+  const lists = m.live.filter((l) => l.city === c);
+  const biz = new Set(lists.flatMap((l) => l.items.map((b) => b.id)));
+  const last = m.businesses.filter((b) => b.st === st.slug && b.city === c.slug).reduce((a, b) => (b.checked > a ? b.checked : a), '');
+  return { id: `${st.slug}/${c.slug}`, name: c.name, abbr: st.abbr, href: `/${st.slug}/${c.slug}/`, lists: lists.length,
+    svcs: SERVICES.filter((s) => cityList(st, c, s)).length, biz: biz.size, last };
+})).filter((c) => c.lists);
+const onSite = m.pros.length;
 ---
 <!doctype html>
 <html lang="en">
@@ -49,177 +32,178 @@ const cityLive = grid.reduce((n, r) => n + r.live, 0);
 <title>Admin | {BRAND}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style is:global>
-  .adm{padding:20px 0 60px}
-  .adm h1{font-size:28px;margin:0 0 4px}
-  .adm .sub{color:var(--muted);margin:0 0 20px}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .card b{display:block;font-size:26px;font-family:var(--font-display)}
-  .card span{color:var(--muted);font-size:14px}
+  .adm{padding-top:16px;padding-bottom:80px;max-width:1040px}
+  .adm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .adm h1{font-size:28px;margin:0}
+  .adm .sub{color:var(--muted);margin:2px 0 0;font-size:14px}
+  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:0 0 18px;position:sticky;top:0;background:var(--bg);z-index:5}
+  .tab{font:700 16px var(--font-body);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 16px;color:var(--muted);cursor:pointer;min-height:48px}
+  .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+  .tab .ct{font-weight:600;font-size:13px;background:var(--soft);border-radius:99px;padding:2px 8px;margin-left:6px}
   .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
-  .panel h2{font-size:20px;margin:0 0 4px}
-  .panel>p.hint{color:var(--muted);margin:0 0 14px;font-size:15px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+  .panel h2{font-size:19px;margin:0 0 4px}
+  .hint{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+  .form-row{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:10px;align-items:end}
+  @media (max-width:640px){.form-row{grid-template-columns:1fr 1fr}.form-row .f-city{grid-column:1/-1;order:-1}.form-row .primary{grid-column:1/-1}}
   label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
-  .f input,.f select,.f textarea{font:inherit;font-weight:400;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-  .f textarea{min-height:90px}
-  label.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;min-height:44px}
+  .f input,.f select,.f textarea,.tool input,.tool select{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+  .f textarea{min-height:90px;resize:vertical}
+  label.chk{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;min-height:44px}
   label.chk input{width:20px;height:20px}
-  .primary{background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);border-radius:12px;font:inherit;font-weight:700;padding:11px 18px;min-height:44px;cursor:pointer}
-  .primary[disabled]{opacity:.6;cursor:wait}
-  .msg{margin:12px 0 0;font-size:15px}
+  .primary{background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);border-radius:12px;font:inherit;font-weight:700;padding:10px 18px;min-height:44px;cursor:pointer;white-space:nowrap}
+  .primary[disabled],.mini-btn[disabled]{opacity:.55;cursor:wait}
+  .ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;font-weight:600;padding:10px 16px;min-height:44px;cursor:pointer}
+  .danger{color:var(--warn)!important}
+  .msg{margin:10px 0 0;font-size:14.5px;min-height:1px}
   .msg.ok{color:var(--good)} .msg.err{color:var(--warn)}
-  .runs{list-style:none;margin:0;padding:0}
-  .runs li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-size:15px;flex-wrap:wrap}
-  .pill{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--soft)}
-  .pill.success{background:var(--good-bg);color:var(--good)} .pill.failure{background:var(--warn-bg);color:var(--warn)}
-  .pill.in_progress,.pill.queued{background:var(--accent-soft)}
-  .res{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow:auto}
-  .res button{width:100%;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;cursor:pointer;color:var(--ink);min-height:44px}
-  .res button:hover{background:var(--soft)}
-  .res small{color:var(--muted);display:block}
-  .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
   .muted{color:var(--muted)}
-  .plan{margin:0;padding-left:0;list-style:none}
-  .plan li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
-  .plan .acts{display:flex;gap:6px}
-  .plan .acts button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:36px;min-width:36px;padding:4px 10px;cursor:pointer}
-  .pill.pending{background:var(--soft)} .pill.done{background:var(--good-bg);color:var(--good)} .pill.failed{background:var(--warn-bg);color:var(--warn)}
-  .tbl-wrap{overflow-x:auto}
-  .adm-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .status-pill{font-size:13px;font-weight:700;border-radius:99px;padding:4px 12px}
-  .status-pill.on{background:var(--good-bg);color:var(--good)} .status-pill.off{background:var(--warn-bg);color:var(--warn)}
-  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
-  .two .panel{margin-bottom:0}
-  .two + .panel{margin-top:16px}
-  .mini-h{font-size:15px;margin:18px 0 6px}
-  .row-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .fine{color:var(--muted);font-size:13px;margin:12px 0 0}
-  .ls-link{margin:10px 0 0;font-size:14px}
-  .ls-rows{list-style:none;margin:12px 0 0;padding:0}
-  .ls-rows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
-  .ls-rows .n{font-weight:800;text-align:center}
-  .ls-rows small{display:block;color:var(--muted)}
-  .ls-rows .acts{display:flex;gap:6px}
-  .ls-search{margin-top:14px}
-  .ls-search summary{cursor:pointer;font-weight:600;color:var(--link)}
-  .ls-search input{width:100%;margin-top:10px;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-  .live-list{list-style:none;margin:0;padding:0}
-  .live-list li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
-  .ll-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-  .ll-head .muted{font-size:14px}
-  .chips-a{display:flex;flex-wrap:wrap;gap:6px}
-  .chip-a{font-size:13px;font-weight:600;border-radius:99px;padding:4px 10px;background:var(--good-bg);color:var(--good);text-decoration:none}
-  a.chip-a:hover{text-decoration:underline}
-  .chip-a.off{background:var(--soft);color:var(--muted);font-weight:400}
-  .card b small{font-size:15px;color:var(--muted);font-family:var(--font-body)}
-  .card.warn{border-color:var(--warn);background:var(--warn-bg)}
-  .cov{border-collapse:separate;border-spacing:3px;font-size:14px;width:100%}
-  .cov th{font-size:12px;text-align:left;font-weight:600;color:var(--muted);padding:4px 6px;white-space:nowrap}
-  .cov thead th.svc{max-width:62px;overflow:hidden;text-overflow:ellipsis}
-  .mini-btn.icon{min-width:34px;padding:4px 8px;font-size:16px}
-  .cov tbody th{color:var(--ink);font:600 14px var(--font-body);text-transform:none;letter-spacing:0}
-  .cov tbody th small{display:block;color:var(--muted);font-weight:400;font-size:12px}
-  .cov td{padding:6px 4px;text-align:center;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .cov td.num{text-align:right}
-  .cell.live{background:var(--good-bg);color:var(--good);font-weight:700}
-  .cell.live a{color:inherit}
-  .cell.ready{background:var(--accent-soft);color:var(--ink);font-weight:700}
-  .cell.low{background:var(--soft);color:var(--muted)}
-  .key{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;margin-right:4px}
-  .key.live{background:var(--good-bg);color:var(--good)} .key.ready{background:var(--accent-soft)} .key.low{background:var(--soft);color:var(--muted)}
-  .mini-btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:34px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  .tag{display:inline-block;font:700 12.5px var(--font-body);letter-spacing:0;text-transform:none;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--ink);white-space:nowrap}
+  .tag.good{background:var(--good-bg);color:var(--good)} .tag.bad{background:var(--warn-bg);color:var(--warn)} .tag.run{background:var(--accent-soft)}
+  .rows{list-style:none;margin:0;padding:0}
+  .rows>li{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:11px 0;flex-wrap:wrap}
+  .rows>li:first-child{border-top:0}
+  .rows small{display:block;color:var(--muted);font-size:13.5px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .mini-btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;min-height:38px;min-width:38px;padding:4px 12px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .mini-btn:hover{border-color:var(--edge)}
-  .acc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-  .acc li{background:var(--soft);border-radius:12px;padding:12px;display:grid;gap:4px}
-  .acc b{font-size:22px;font-family:var(--font-display)}
-  .acc span{color:var(--muted);font-size:13px}
+  .now{display:flex;gap:12px;align-items:center;background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+  .now[hidden]{display:none}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 1.6s infinite;flex:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px transparent}}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+  .two .panel{margin:0}
+  .city-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .city{border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink);display:grid;gap:2px}
+  .city:hover{border-color:var(--edge)}
+  .city small{color:var(--muted);font-size:13px}
+  .tool{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin:0 0 12px}
+  @media (max-width:800px){.tool{grid-template-columns:1fr 1fr}.tool .q{grid-column:1/-1}.tool .primary{grid-column:1/-1}}
+  .count{color:var(--muted);font-size:14px;margin:0 0 6px}
+  .biz{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .biz b a{color:inherit;text-decoration:none} .biz b a:hover{text-decoration:underline}
+  .biz .where{font-size:13.5px;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .biz.off{opacity:.7}
+  @media (max-width:560px){.biz{grid-template-columns:1fr}.biz .acts{justify-content:flex-start}}
+  .more-wrap{text-align:center;margin:12px 0 0}
+  dialog.modal{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog.modal::backdrop{background:rgba(10,20,25,.45)}
+  .m-in{padding:20px;display:grid;gap:12px}
+  .m-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .m-head h2{font-size:20px;margin:0}
+  .m-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .m-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+  .m-foot .m-r{display:flex;gap:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:480px){.grid2{grid-template-columns:1fr}}
+  .x-btn{background:none;border:1px solid var(--line);border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;color:var(--ink);flex:none}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:100;max-width:calc(100vw - 32px)}
+  .toast.err{background:var(--warn);color:#fff}
+  .empty{padding:24px 0;text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
 <header class="wrap head">
   <a class="logo" href="/">HomePros<span class="ten">10</span></a>
-  <span style="display:flex;gap:8px"><a class="find-btn" href="/">View site</a><a class="find-btn" href="/api/admin/logout">Log out</a></span>
+  <span style="display:flex;gap:8px"><a class="find-btn" href="/" target="_blank">View site</a><a class="find-btn" href="/api/admin/logout">Log out</a></span>
 </header>
 <main class="wrap adm">
-  <h1>Admin</h1>
-  <p class="sub">{cityLive} city lists and {m.live.filter((l) => l.kind === 'hood').length} neighborhood lists live in {cityView.filter((r) => r.live).length} cities · {pages.toLocaleString('en-US')} pages · updated {new Date(builtAt).toUTCString().slice(5, 22)} UTC</p>
+  <div class="adm-head">
+    <div><h1>Admin</h1>
+    <p class="sub">{cities.length} cities · {onSite.toLocaleString('en-US')} businesses on the site · {pages.toLocaleString('en-US')} pages · built {new Date(builtAt).toUTCString().slice(5, 22)} UTC</p></div>
+  </div>
 
-  <section class="panel">
-    <h2>Listings</h2>
-    <p class="hint">Pick a city and a list to see its 10 businesses. Edit or remove any of them.</p>
-    <div class="grid">
-      <label class="f">City
-        <select id="ls-city">{cityView.filter((r) => r.live).map((r) => <option value={`${r.st.slug}/${r.c.slug}`}>{r.name}, {r.abbr}</option>)}</select></label>
-      <label class="f">List
-        <select id="ls-list"><option>Loading…</option></select></label>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-cities" aria-controls="p-cities" aria-selected="true">Cities</button>
+    <button class="tab" role="tab" id="t-biz" aria-controls="p-biz" aria-selected="false">Businesses<span class="ct">{onSite.toLocaleString('en-US')}</span></button>
+  </div>
+
+  <!-- ===== Cities ===== -->
+  <section id="p-cities" role="tabpanel" aria-labelledby="t-cities">
+    <div class="panel">
+      <h2>Scrape a new city</h2>
+      <p class="hint">One city a night (about 9 PM Central). Its lists go live by themselves when it's done.</p>
+      <form id="plan-add" class="form-row">
+        <label class="f">State
+          <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
+        <label class="f f-city">City
+          <input name="city" placeholder="e.g. San Antonio" autocomplete="off" required></label>
+        <label class="f">Size
+          <select name="tier"><option value="big">Big city</option><option value="small">Small city</option></select></label>
+        <button class="primary" type="submit">Add city</button>
+      </form>
+      <p class="msg" id="plan-msg" role="status"></p>
     </div>
-    <p class="ls-link"><a id="ls-open" target="_blank">Open this list on the site</a></p>
-    <ol class="ls-rows" id="ls-rows"></ol>
-    <details class="ls-search"><summary>Or search any business by name or phone</summary>
-      <input id="biz-q" type="search" placeholder="e.g. Hartwell Plumbing" autocomplete="off" aria-label="Search businesses">
-      <ul class="res" id="biz-res"></ul>
-    </details>
+
+    <div class="two">
+      <div class="panel">
+        <h2>Coming up</h2>
+        <div class="now" id="now" hidden><span class="dot"></span><span id="now-txt"></span></div>
+        <ol class="rows" id="plan"><li class="muted">Loading…</li></ol>
+      </div>
+      <div class="panel">
+        <h2>Recent scrapes</h2>
+        <ul class="rows" id="runs"><li class="muted">Loading…</li></ul>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h2>Live cities</h2>
+      <p class="hint">Tap a city to see its businesses.</p>
+      <div class="city-grid">
+        {cities.map((c) => <button type="button" class="city" data-city={c.id} style="font:inherit;text-align:left;background:var(--surface);cursor:pointer"><b>{c.name}, {c.abbr}</b><small>{c.biz.toLocaleString('en-US')} businesses · {c.lists} lists</small><small>Scraped {c.last}</small></button>)}
+      </div>
+    </div>
   </section>
 
-  <section class="panel" id="fix-panel" hidden>
-    <h2>Edit business</h2>
-    <form id="fix">
-      <p style="margin:0 0 10px"><b id="fix-name"></b><br><span class="muted" id="fix-sub"></span></p>
-      <input type="hidden" name="id">
-      <label class="chk"><input name="hide" type="checkbox"> Remove from the site</label>
-      <label class="chk"><input name="noPhotos" type="checkbox"> Hide its photos</label>
-      <label class="f">Phone (leave empty to use Google's)
-        <input name="phone" type="tel" placeholder="(512) 555-0100"></label>
-      <label class="f">Description (optional, our own words)
-        <textarea name="description" maxlength="600"></textarea></label>
-      <div class="row2"><button class="primary" type="submit">Save</button><button class="btn" type="button" id="fix-clear">Undo all changes</button><button class="btn" type="button" id="fix-close">Close</button></div>
-    </form>
-    <p class="msg" id="fix-msg" role="status"></p>
-  </section>
-
-  <section class="panel">
-    <h2>Add a business</h2>
-    <p class="hint">For a business our scrape missed. Copy its rating and number of reviews from Google Maps. It joins the lists it ranks on after the rebuild (a few minutes).</p>
-    <form id="add-biz" class="grid">
-      <label class="f">Business name<input name="name" required maxlength="120"></label>
-      <label class="f">Service
-        <select name="service">{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
-      <label class="f">City
-        <select name="city">{cityView.map((r) => <option value={`${r.st.slug}/${r.c.slug}`}>{r.name}, {r.abbr}</option>)}</select></label>
-      <label class="f">Phone<input name="phone" type="tel" required placeholder="(512) 555-0100"></label>
-      <label class="f">Google rating<input name="rating" type="number" step="0.1" min="1" max="5" required placeholder="4.8"></label>
-      <label class="f">Google reviews<input name="reviews" type="number" min="1" required placeholder="250"></label>
-      <label class="f">Street address<input name="street" maxlength="120" placeholder="123 Main St"></label>
-      <label class="f">ZIP<input name="zip" inputmode="numeric" maxlength="5" placeholder="78704"></label>
-      <label class="f">Website<input name="website" type="url" placeholder="https://"></label>
-      <label class="f">Google Maps link<input name="mapsUrl" type="url" placeholder="https://maps.app.goo.gl/…"></label>
-      <button class="primary" type="submit">Add business</button>
-    </form>
-    <p class="msg" id="add-msg" role="status"></p>
-    <h3 class="mini-h">Added by hand</h3>
-    <ul class="runs" id="manual"><li class="muted">Loading…</li></ul>
-    <h3 class="mini-h">Businesses you changed</h3>
-    <ul class="runs" id="fixes"><li class="muted">Loading…</li></ul>
-  </section>
-
-  <section class="panel">
-    <h2>Add a city</h2>
-    <p class="hint">It's scraped on an upcoming night (one city per night), and its lists go live by themselves.</p>
-    <form id="plan-add" class="grid">
-      <label class="f">State
-        <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
-      <label class="f">City
-        <input name="city" placeholder="e.g. San Antonio" autocomplete="off" required></label>
-      <label class="f">Size
-        <select name="tier"><option value="big">Big city</option><option value="small">Small city</option></select></label>
-      <button class="primary" type="submit">Add city</button>
-    </form>
-    <p class="msg" id="plan-msg" role="status"></p>
-    <h3 class="mini-h">Waiting to be added</h3>
-    <ol class="plan" id="plan"><li class="muted">Loading…</li></ol>
+  <!-- ===== Businesses ===== -->
+  <section id="p-biz" role="tabpanel" aria-labelledby="t-biz" hidden>
+    <div class="tool">
+      <input class="q" id="q" type="search" placeholder="Search name or phone" autocomplete="off" aria-label="Search businesses">
+      <select id="f-city" aria-label="City"><option value="">All cities</option>{cities.map((c) => <option value={c.id}>{c.name}, {c.abbr}</option>)}</select>
+      <select id="f-svc" aria-label="Service"><option value="">All services</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select>
+      <select id="f-show" aria-label="Show"><option value="">On the site</option><option value="changed">Changed by you</option><option value="removed">Removed</option><option value="manual">Added by hand</option></select>
+      <button class="primary" type="button" id="add-open">+ Add business</button>
+    </div>
+    <p class="count" id="count" aria-live="polite">Loading…</p>
+    <ul class="rows" id="biz"></ul>
+    <div class="more-wrap"><button class="ghost" type="button" id="more" hidden>Show more</button></div>
   </section>
 </main>
+
+<dialog class="modal" id="edit" aria-labelledby="e-name">
+  <form class="m-in" id="edit-form" method="dialog">
+    <div class="m-head"><div><h2 id="e-name"></h2><p id="e-sub"></p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
+    <input type="hidden" name="id">
+    <label class="f"><span>Phone <span class="muted" style="font-weight:400">(empty = Google's number)</span></span>
+      <input name="phone" type="tel" placeholder="(512) 555-0100"></label>
+    <label class="f"><span>Description <span class="muted" style="font-weight:400">(optional, our own words)</span></span>
+      <textarea name="description" maxlength="600"></textarea></label>
+    <label class="chk"><input name="noPhotos" type="checkbox"> Hide its photos</label>
+    <div class="m-foot">
+      <button type="button" class="ghost danger" id="e-del">Remove from site</button>
+      <span class="m-r"><button type="button" class="ghost" id="e-undo">Undo my changes</button><button class="primary" type="submit">Save</button></span>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="add" aria-labelledby="a-h">
+  <form class="m-in" id="add-form" method="dialog">
+    <div class="m-head"><div><h2 id="a-h">Add a business</h2><p>For one the scrape missed. Copy its rating and reviews from Google Maps.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
+    <label class="f">Business name<input name="name" required maxlength="120"></label>
+    <div class="grid2">
+      <label class="f">Service<select name="service">{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
+      <label class="f">City<select name="city">{cities.map((c) => <option value={c.id}>{c.name}, {c.abbr}</option>)}</select></label>
+      <label class="f">Google rating<input name="rating" type="number" step="0.1" min="1" max="5" required placeholder="4.8"></label>
+      <label class="f">Google reviews<input name="reviews" type="number" min="1" required placeholder="250"></label>
+      <label class="f">Phone<input name="phone" type="tel" required placeholder="(512) 555-0100"></label>
+      <label class="f">ZIP<input name="zip" inputmode="numeric" maxlength="5" placeholder="78704"></label>
+    </div>
+    <label class="f">Street address<input name="street" maxlength="120" placeholder="123 Main St"></label>
+    <label class="f">Website<input name="website" type="url" placeholder="https://"></label>
+    <label class="f">Google Maps link<input name="mapsUrl" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+    <div class="m-foot"><span></span><span class="m-r"><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit">Add business</button></span></div>
+  </form>
+</dialog>
 <script>
   import '../../client/admin';
 </script>

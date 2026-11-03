@@ -1,7 +1,11 @@
-// Admin page script. Talks to /api/admin/* (Cloudflare Pages Functions, password login).
-// Kept light: a page view makes 3 small requests (changes, hand-added, plan); the listings load from a static file.
+// Admin page script. Two tabs: Cities and Businesses. Talks to /api/admin/* (Cloudflare Pages Functions, password login).
+// Kept light: opening the page makes 2 small requests (plan, runs); the Businesses tab adds 2 more (changes, hand-added).
+// The business table itself is a static file built with the site.
+import { SERVICES } from '../data/services';
+
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const SVC: Record<string, string> = Object.fromEntries(SERVICES.map((s) => [s.slug, s.title]));
 
 async function api(path: string, body?: unknown) {
   const r = await fetch('/api/admin/' + path, body === undefined ? { credentials: 'same-origin' } : {
@@ -11,143 +15,226 @@ async function api(path: string, body?: unknown) {
   if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
   return j;
 }
-function say(id: string, text: string, ok: boolean) { const el = $(id); el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
-const val = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
-const chk = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).checked;
-
-type Fix = { hide?: boolean; noPhotos?: boolean; phone?: string; description?: string };
-let FIXES: Record<string, Fix> = {};
-
-// ---------- listings ----------
-type Item = [id: string, name: string, rating: number, reviews: number, phone: string, slug: string];
-type CityLists = { id: string; name: string; lists: { key: string; title: string; kind: string; items: Item[] }[] };
-let CITIES: CityLists[] = [];
-const citySel = $<HTMLSelectElement>('ls-city'), listSel = $<HTMLSelectElement>('ls-list');
-const curCity = () => CITIES.find((c) => c.id === citySel.value);
-function drawLists() {
-  const c = curCity(); if (!c) return;
-  const kinds: Record<string, string> = { city: 'City lists', h24: '24-hour lists', spec: 'Specialty lists', hood: 'Neighborhood lists' };
-  listSel.innerHTML = Object.entries(kinds).map(([k, label]) => {
-    const ls = c.lists.filter((l) => l.kind === k);
-    return ls.length ? `<optgroup label="${label}">${ls.map((l) => `<option value="${esc(l.key)}">${esc(l.title)}</option>`).join('')}</optgroup>` : '';
-  }).join('');
-  drawRows();
+let toastT = 0;
+function toast(text: string, ok = true) {
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div'); t.className = 'toast' + (ok ? '' : ' err'); t.setAttribute('role', 'status'); t.textContent = text;
+  document.body.append(t); clearTimeout(toastT); toastT = window.setTimeout(() => t.remove(), 4500);
 }
-function drawRows() {
-  const l = curCity()?.lists.find((x) => x.key === listSel.value); const ol = $('ls-rows');
-  if (!l) { ol.innerHTML = ''; return; }
-  ($('ls-open') as HTMLAnchorElement).href = '/' + l.key + '/';
-  ol.innerHTML = l.items.map((b, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(b[1])}</b><small>${b[2].toFixed(1)}★ · ${b[3].toLocaleString('en-US')} reviews · ${esc(b[4])}${FIXES[b[0]] ? ' · <b>changed</b>' : ''}</small></span>` +
-    `<span class="acts"><a class="mini-btn" href="/pro/${esc(b[5])}/" target="_blank">View</a><button type="button" class="mini-btn" data-edit="${esc(b[0])}" data-name="${esc(b[1])}" data-sub="${esc(l.title)} · ${esc(b[4])}" data-slug="${esc(b[5])}">Edit</button></span></li>`).join('');
+const field = (f: HTMLFormElement, n: string) => f.elements.namedItem(n) as HTMLInputElement;
+async function busy<T>(btn: HTMLButtonElement | null, fn: () => Promise<T>) {
+  if (btn) btn.disabled = true;
+  try { return await fn(); } finally { if (btn) btn.disabled = false; }
 }
-citySel.addEventListener('change', drawLists);
-listSel.addEventListener('change', drawRows);
-fetch('/admin/lists.json').then((r) => r.json()).then((j: CityLists[]) => { CITIES = j; drawLists(); })
-  .catch(() => { $('ls-rows').innerHTML = '<li class="msg err">Could not load the lists.</li>'; });
 
-// ---------- search any business ----------
-type Row = [id: string, name: string, place: string, service: string, phone: string, slug: string];
-let BIZ: Row[] | null = null;
-const loadBiz = async (): Promise<Row[]> => (BIZ ??= (await fetch('/admin/businesses.json').then((r) => r.json())) as Row[]);
-const q = $<HTMLInputElement>('biz-q'), res = $('biz-res');
-q.addEventListener('focus', () => { loadBiz(); }, { once: true });
-q.addEventListener('input', async () => {
-  const s = q.value.trim().toLowerCase(), digits = s.replace(/\D/g, '');
-  if (s.length < 2) { res.innerHTML = ''; return; }
-  const rows = (await loadBiz()).filter((r) => (r[1] + ' ' + r[2]).toLowerCase().includes(s) || (digits.length >= 4 && r[4].replace(/\D/g, '').includes(digits))).slice(0, 30);
-  res.innerHTML = rows.length ? rows.map((r) => `<li><button type="button" data-edit="${esc(r[0])}" data-name="${esc(r[1])}" data-sub="${esc(r[3])} · ${esc(r[2])} · ${esc(r[4])}" data-slug="${esc(r[5])}">${esc(r[1])}<small>${esc(r[3])} · ${esc(r[2])} · ${esc(r[4])}${r[5] ? '' : ' · not on a live list'}</small></button></li>`).join('') : '<li class="muted" style="padding:10px 4px">No match.</li>';
+// ---------- tabs ----------
+const TABS: Record<string, [string, string]> = { cities: ['t-cities', 'p-cities'], businesses: ['t-biz', 'p-biz'] };
+function showTab(name: string) {
+  if (!TABS[name]) name = 'cities';
+  for (const [k, [t, p]] of Object.entries(TABS)) { $(t).setAttribute('aria-selected', String(k === name)); $(p).hidden = k !== name; }
+  if (name === 'businesses') loadBiz();
+  history.replaceState(null, '', '#' + name);
+}
+$('t-cities').addEventListener('click', () => showTab('cities'));
+$('t-biz').addEventListener('click', () => showTab('businesses'));
+
+// ================= Cities =================
+type Task = { id: string; state: string; city: string; status: string; note?: string };
+type Run = { name: string; status: string; conclusion: string | null; started: string; url: string; title: string; quick: boolean };
+let PLAN: Task[] = [], RUNS: Run[] = [];
+const when = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' CT';
+const dayLabel = (i: number) => {
+  if (i === 0) return 'Tonight';
+  if (i === 1) return 'Tomorrow night';
+  return new Date(Date.now() + i * 864e5).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
+};
+function drawPlan() {
+  const running = RUNS.find((r) => r.status !== 'completed');
+  const waiting = PLAN.filter((t) => t.status === 'pending');
+  const failed = PLAN.filter((t) => t.status === 'failed');
+  // The nightly run takes the first waiting city, so that's the one being scraped
+  const cur = running && running.name.startsWith('Scrape plan') ? waiting[0] : null;
+  $('now').hidden = !running;
+  if (running) $('now-txt').innerHTML = `<b>Scraping now${cur ? ': ' + esc(cur.city) + ', ' + esc(cur.state) : ''}</b> <span class="muted">· started ${esc(when(running.started))} · usually 1–3 hours</span>`;
+  const next = cur ? waiting.slice(1) : waiting;
+  $('plan').innerHTML = (next.map((t, i) =>
+    `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b><small>${dayLabel(cur ? i + 1 : i)}</small></span><span class="acts">` +
+    (i > 0 ? `<button type="button" class="mini-btn" data-plan="up" data-id="${t.id}" aria-label="Move ${esc(t.city)} up">↑</button>` : '') +
+    `<button type="button" class="mini-btn" data-plan="remove" data-id="${t.id}">Remove</button></span></li>`).join('') +
+    failed.map((t) => `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b><small class="danger">Failed${t.note ? ': ' + esc(t.note) : ''}</small></span><span class="acts">` +
+      `<button type="button" class="mini-btn" data-plan="retry" data-id="${t.id}">Retry</button><button type="button" class="mini-btn" data-plan="remove" data-id="${t.id}">Remove</button></span></li>`).join(''))
+    || `<li class="muted">${cur ? 'Nothing else waiting.' : 'Nothing waiting. Add a city above.'}</li>`;
+}
+function drawRuns() {
+  const list = RUNS.filter((r) => !r.quick).slice(0, 5);
+  $('runs').innerHTML = list.length ? list.map((r) => {
+    const pill = r.status !== 'completed' ? '<span class="tag run">Running</span>' : r.conclusion === 'success' ? '<span class="tag good">Done</span>'
+      : r.conclusion === 'cancelled' ? '<span class="tag">Stopped</span>' : '<span class="tag bad">Failed</span>';
+    return `<li><span><b>${esc(r.name.replace(/ \(.*\)$/, ''))}</b><small>${esc(when(r.started))}</small></span><span class="acts">${pill}<a class="mini-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Log</a></span></li>`;
+  }).join('') : '<li class="muted">No scrapes yet.</li>';
+}
+Promise.allSettled([api('plan'), api('runs')]).then(([p, r]) => {
+  if (r.status === 'fulfilled') { RUNS = r.value.runs || []; drawRuns(); } else $('runs').innerHTML = `<li class="msg err">${esc(r.reason.message)}</li>`;
+  if (p.status === 'fulfilled') { PLAN = p.value.plan || []; drawPlan(); } else $('plan').innerHTML = `<li class="msg err">${esc(p.reason.message)}</li>`;
 });
-
-// ---------- edit a business ----------
-const form = $<HTMLFormElement>('fix'), panel = $('fix-panel');
-document.addEventListener('click', (ev) => {
-  const b = (ev.target as HTMLElement).closest('[data-edit]') as HTMLElement | null; if (!b) return;
-  const id = b.dataset.edit!, cur = FIXES[id] || {};
-  $('fix-name').textContent = b.dataset.name || id;
-  $('fix-sub').innerHTML = esc(b.dataset.sub || '') + (b.dataset.slug ? ` · <a href="/pro/${esc(b.dataset.slug)}/" target="_blank">View page</a>` : '');
-  (form.elements.namedItem('id') as HTMLInputElement).value = id;
-  (form.elements.namedItem('hide') as HTMLInputElement).checked = !!cur.hide;
-  (form.elements.namedItem('noPhotos') as HTMLInputElement).checked = !!cur.noPhotos;
-  (form.elements.namedItem('phone') as HTMLInputElement).value = cur.phone || '';
-  (form.elements.namedItem('description') as HTMLTextAreaElement).value = cur.description || '';
-  panel.hidden = false; $('fix-msg').textContent = '';
-  panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
-});
-$('fix-close').addEventListener('click', () => { panel.hidden = true; });
-async function saveFix(body: Record<string, unknown>) {
-  const btns = form.querySelectorAll('button'); btns.forEach((b) => (b.disabled = true));
-  try { const j = await api('override', body); FIXES = j.overrides; drawFixes(); drawRows(); say('fix-msg', j.message, true); }
-  catch (e) { say('fix-msg', (e as Error).message, false); }
-  finally { btns.forEach((b) => (b.disabled = false)); }
-}
-form.addEventListener('submit', (ev) => {
-  ev.preventDefault();
-  saveFix({ id: val(form, 'id'), hide: chk(form, 'hide'), noPhotos: chk(form, 'noPhotos'), phone: val(form, 'phone'), description: (form.elements.namedItem('description') as HTMLTextAreaElement).value });
-});
-$('fix-clear').addEventListener('click', () => saveFix({ id: val(form, 'id'), remove: true }));
-
-async function drawFixes() {
-  const ul = $('fixes'), ids = Object.keys(FIXES);
-  if (!ids.length) { ul.innerHTML = '<li class="muted">None yet.</li>'; return; }
-  const rows = await loadBiz().catch(() => [] as Row[]);
-  ul.innerHTML = ids.map((id) => {
-    const r = rows.find((x) => x[0] === id), f = FIXES[id];
-    const what = [f.hide ? 'removed' : '', f.noPhotos ? 'no photos' : '', f.phone ? 'phone ' + f.phone : '', f.description ? 'description' : ''].filter(Boolean).join(', ');
-    return `<li><span><b>${esc(r ? r[1] : id)}</b> <span class="muted">${esc(r ? r[2] : '')}</span></span><span><span class="pill">${esc(what)}</span> <button class="mini-btn" type="button" data-edit="${esc(id)}" data-name="${esc(r ? r[1] : id)}" data-sub="${esc(r ? r[3] + ' · ' + r[2] : '')}" data-slug="${esc(r ? r[5] : '')}">Edit</button></span></li>`;
-  }).join('');
-}
-api('override').then((j) => { FIXES = j.overrides || {}; drawFixes(); drawRows(); }).catch((e) => { $('fixes').innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; });
-
-// ---------- add a business by hand ----------
-type Manual = { id: string; name: string; service: string; city: string; st: string; rating: number; reviews: number; added: string };
-function drawManual(list: Manual[]) {
-  $('manual').innerHTML = list.length ? list.map((x) => `<li><span><b>${esc(x.name)}</b> <span class="muted">· ${esc(x.service)} · ${esc(x.city)}, ${esc(x.st.toUpperCase())} · ${x.rating}★ ${x.reviews} reviews · added ${esc(x.added)}</span></span>` +
-    `<button class="mini-btn" type="button" data-manual-rm="${esc(x.id)}">Remove</button></li>`).join('') : '<li class="muted">None yet.</li>';
-}
-api('manual').then((j) => drawManual(j.manual || [])).catch((e) => { $('manual').innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; });
-const addForm = $<HTMLFormElement>('add-biz');
-addForm.addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const btn = addForm.querySelector('button') as HTMLButtonElement; btn.disabled = true;
-  const [st, city] = val(addForm, 'city').split('/');
-  try {
-    const j = await api('manual', { action: 'add', name: val(addForm, 'name'), service: val(addForm, 'service'), st, city, phone: val(addForm, 'phone'),
-      rating: val(addForm, 'rating'), reviews: val(addForm, 'reviews'), street: val(addForm, 'street'), zip: val(addForm, 'zip'), website: val(addForm, 'website'), mapsUrl: val(addForm, 'mapsUrl') });
-    drawManual(j.manual); say('add-msg', j.message, true); addForm.reset();
-  } catch (e) { say('add-msg', (e as Error).message, false); }
-  finally { btn.disabled = false; }
-});
-$('manual').addEventListener('click', async (ev) => {
-  const b = (ev.target as HTMLElement).closest('[data-manual-rm]') as HTMLButtonElement | null; if (!b) return;
-  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Remove'; return; }
-  b.disabled = true;
-  try { const j = await api('manual', { action: 'remove', id: b.dataset.manualRm }); drawManual(j.manual); say('add-msg', j.message, true); }
-  catch (e) { say('add-msg', (e as Error).message, false); b.disabled = false; }
-});
-
-// ---------- add a city / waiting ----------
-type Task = { id: string; state: string; city: string; status: string };
-function drawPlan(plan: Task[]) {
-  const ul = $('plan'), next = plan.filter((t) => t.status === 'pending' || t.status === 'failed');
-  ul.innerHTML = next.length ? next.map((t, i) =>
-    `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b> <span class="muted">${t.status === 'failed' ? '· failed' : i === 0 ? '· tonight' : '· night ' + (i + 1)}</span></span>` +
-    `<span class="acts"><button type="button" data-plan="remove" data-id="${t.id}">Remove</button></span></li>`).join('')
-    : '<li class="muted">Nothing waiting.</li>';
-}
-api('plan').then((j) => drawPlan(j.plan || [])).catch((e) => { $('plan').innerHTML = `<li class="msg err">${esc((e as Error).message)}</li>`; });
-$('plan').addEventListener('click', async (ev) => {
+$('plan').addEventListener('click', (ev) => {
   const b = (ev.target as HTMLElement).closest('button[data-plan]') as HTMLButtonElement | null; if (!b) return;
-  b.disabled = true;
-  try { const j = await api('plan', { action: 'remove', id: b.dataset.id }); drawPlan(j.plan); say('plan-msg', 'Removed.', true); }
-  catch (e) { say('plan-msg', (e as Error).message, false); b.disabled = false; }
+  const action = b.dataset.plan!;
+  if (action === 'remove' && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure?'; return; }
+  busy(b, async () => {
+    try { PLAN = (await api('plan', { action, id: b.dataset.id })).plan; drawPlan(); toast(action === 'remove' ? 'Removed.' : action === 'retry' ? 'It will run on an upcoming night.' : 'Moved up.'); }
+    catch (e) { toast((e as Error).message, false); }
+  });
 });
 const planForm = $<HTMLFormElement>('plan-add');
-planForm.addEventListener('submit', async (ev) => {
+planForm.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const btn = planForm.querySelector('button') as HTMLButtonElement; btn.disabled = true;
-  try {
-    const j = await api('plan', { action: 'add', state: val(planForm, 'state'), city: val(planForm, 'city'), tier: val(planForm, 'tier') });
-    drawPlan(j.plan); say('plan-msg', j.message, true); planForm.reset();
-  } catch (e) { say('plan-msg', (e as Error).message, false); }
-  finally { btn.disabled = false; }
+  busy(planForm.querySelector('button'), async () => {
+    try {
+      const j = await api('plan', { action: 'add', state: field(planForm, 'state').value, city: field(planForm, 'city').value, tier: field(planForm, 'tier').value });
+      PLAN = j.plan; drawPlan(); toast(j.message); planForm.reset();
+    } catch (e) { toast((e as Error).message, false); }
+  });
 });
+
+// ================= Businesses =================
+// [id, name, service, "st/city", rating, reviews, phone, slug, ranks [[rank, title, key]], manual 0|1, city name]
+type Row = [string, string, string, string, number, number, string, string, [number, string, string][], number, string];
+type Fix = { hide?: boolean; noPhotos?: boolean; phone?: string; description?: string };
+let BIZ: Row[] = [], FIXES: Record<string, Fix> = {}, MANUAL: Set<string> | null = null, loaded: Promise<void> | null = null, LIMIT = 50;
+function loadBiz() {
+  return (loaded ??= Promise.all([
+    fetch('/admin/businesses.json').then((r) => r.json()),
+    api('override').then((j) => j.overrides || {}).catch(() => ({})),
+    api('manual').then((j) => new Set<string>((j.manual || []).map((x: { id: string }) => x.id))).catch(() => null),
+  ]).then(([rows, fixes, manual]) => {
+    BIZ = (rows as Row[]).sort((a, b) => a[10].localeCompare(b[10]) || a[2].localeCompare(b[2]) || ((a[8][0]?.[0] ?? 99) - (b[8][0]?.[0] ?? 99)) || a[1].localeCompare(b[1]));
+    FIXES = fixes; MANUAL = manual; draw(true);
+  }).catch(() => { $('count').textContent = 'Could not load the businesses. Reload the page.'; }));
+}
+// Removed = hidden by you, or added by hand and then removed (since the last build)
+const isOff = (r: Row) => !!FIXES[r[0]]?.hide || (r[9] === 1 && !!MANUAL && !MANUAL.has(r[0]));
+function filtered() {
+  const q = $<HTMLInputElement>('q').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
+  const city = $<HTMLSelectElement>('f-city').value, svc = $<HTMLSelectElement>('f-svc').value, show = $<HTMLSelectElement>('f-show').value;
+  return BIZ.filter((r) => {
+    if (city && r[3] !== city) return false;
+    if (svc && r[2] !== svc) return false;
+    const off = isOff(r);
+    if (show === 'removed' ? !off : show === 'changed' ? !FIXES[r[0]] || off : show === 'manual' ? !r[9] : off) return false;
+    return !q || r[1].toLowerCase().includes(q) || (digits.length >= 4 && r[6].replace(/\D/g, '').includes(digits));
+  });
+}
+function rowHtml(r: Row) {
+  const f = FIXES[r[0]], off = isOff(r);
+  const rank = r[8][0] ? `<span class="tag">#${r[8][0][0]} ${esc(r[8][0][1])}</span>${r[8].length > 1 ? `<span class="muted">+${r[8].length - 1} more</span>` : ''}` : '<span class="muted">Not on a list yet</span>';
+  const tags = (off ? '<span class="tag bad">Removed</span>' : '') + (f && !off ? '<span class="tag run">Changed</span>' : '') + (r[9] ? '<span class="tag">Added by hand</span>' : '');
+  const name = r[7] && !off ? `<a href="/pro/${esc(r[7])}/" target="_blank">${esc(r[1])}</a>` : esc(r[1]);
+  return `<li class="biz${off ? ' off' : ''}"><span><b>${name}</b><small>${esc(SVC[r[2]] || r[2])} · ${esc(r[10])} · ${r[4].toFixed(1)}★ ${r[5].toLocaleString('en-US')} reviews · <span style="white-space:nowrap">${esc(f?.phone || r[6])}</span></small>` +
+    `<span class="where">${tags}${rank}</span></span><span class="acts">` +
+    (off ? `<button type="button" class="mini-btn" data-restore="${esc(r[0])}">Restore</button>`
+      : `<button type="button" class="mini-btn" data-edit="${esc(r[0])}">Edit</button><button type="button" class="mini-btn danger" data-del="${esc(r[0])}">Remove</button>`) + '</span></li>';
+}
+function draw(reset = false) {
+  if (reset) LIMIT = 50;
+  const rows = filtered();
+  $('count').textContent = `${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'business' : 'businesses'}`;
+  $('biz').innerHTML = rows.length ? rows.slice(0, LIMIT).map(rowHtml).join('') : '<li class="empty">No businesses match.</li>';
+  $('more').hidden = rows.length <= LIMIT;
+}
+let qT = 0;
+$('q').addEventListener('input', () => { clearTimeout(qT); qT = window.setTimeout(() => draw(true), 150); });
+['f-city', 'f-svc', 'f-show'].forEach((id) => $(id).addEventListener('change', () => draw(true)));
+$('more').addEventListener('click', () => { LIMIT += 100; draw(); });
+const byId = (id: string) => BIZ.find((r) => r[0] === id);
+
+// ---------- edit / remove / restore ----------
+const editDlg = $<HTMLDialogElement>('edit'), editForm = $<HTMLFormElement>('edit-form');
+const addDlg = $<HTMLDialogElement>('add'), addForm = $<HTMLFormElement>('add-form');
+const openDlg = (d: HTMLDialogElement) => { try { d.showModal(); } catch { d.setAttribute('open', ''); } };
+document.addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement;
+  let el: HTMLElement | null;
+  if (t.closest('[data-close]')) { (t.closest('dialog') as HTMLDialogElement | null)?.close(); return; }
+  if ((el = t.closest('[data-city]'))) {
+    $<HTMLSelectElement>('f-city').value = el.dataset.city!; showTab('businesses'); draw(true); window.scrollTo({ top: 0 }); return;
+  }
+  if ((el = t.closest('[data-edit]'))) {
+    const r = byId(el.dataset.edit!); if (!r) return; const f = FIXES[r[0]] || {};
+    $('e-name').textContent = r[1];
+    $('e-sub').textContent = `${SVC[r[2]] || r[2]} · ${r[10]}`;
+    field(editForm, 'id').value = r[0]; field(editForm, 'phone').value = f.phone || '';
+    (editForm.elements.namedItem('description') as HTMLTextAreaElement).value = f.description || '';
+    field(editForm, 'noPhotos').checked = !!f.noPhotos;
+    $('e-undo').hidden = !FIXES[r[0]]; $('e-del').textContent = 'Remove from site'; delete $('e-del').dataset.sure;
+    openDlg(editDlg);
+  } else if ((el = t.closest('[data-del]'))) {
+    const b = el as HTMLButtonElement;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 4000); return; }
+    remove(b.dataset.del!, b);
+  } else if ((el = t.closest('[data-restore]'))) restore(el.dataset.restore!, el as HTMLButtonElement);
+});
+// Tap outside a dialog closes it
+for (const d of [editDlg, addDlg]) d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+
+async function saveFix(body: Record<string, unknown>, btn: HTMLButtonElement | null, done: string) {
+  return busy(btn, async () => {
+    try { FIXES = (await api('override', body)).overrides; draw(); toast(done); return true; }
+    catch (e) { toast((e as Error).message, false); return false; }
+  });
+}
+async function remove(id: string, btn: HTMLButtonElement | null) {
+  const r = byId(id); if (!r) return;
+  if (r[9]) {
+    return busy(btn, async () => {
+      try { MANUAL = new Set(((await api('manual', { action: 'remove', id })).manual || []).map((x: { id: string }) => x.id)); draw(); toast(`Removed ${r[1]}. Live in a few minutes.`); }
+      catch (e) { toast((e as Error).message, false); }
+    });
+  }
+  // Keeps any other changes, just adds "hide"
+  return saveFix({ ...(FIXES[id] || {}), id, hide: true }, btn, `Removed ${r[1]}. The next business moves up in a few minutes.`);
+}
+function restore(id: string, btn: HTMLButtonElement) {
+  const r = byId(id); if (!r) return;
+  if (r[9] && !FIXES[id]?.hide) { toast('To bring this one back, add it again with + Add business.', false); return; }
+  const { hide: _hide, ...rest } = FIXES[id] || {};
+  saveFix({ ...rest, id }, btn, `Restored ${r[1]}. Back on the site in a few minutes.`);
+}
+editForm.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const id = field(editForm, 'id').value;
+  const ok = await saveFix({ id, hide: !!FIXES[id]?.hide, noPhotos: field(editForm, 'noPhotos').checked, phone: field(editForm, 'phone').value,
+    description: (editForm.elements.namedItem('description') as HTMLTextAreaElement).value }, editForm.querySelector('button[type=submit]'), 'Saved. Live in a few minutes.');
+  if (ok) editDlg.close();
+});
+$('e-undo').addEventListener('click', async (ev) => {
+  const ok = await saveFix({ id: field(editForm, 'id').value, remove: true }, ev.currentTarget as HTMLButtonElement, 'Changes undone. Live in a few minutes.');
+  if (ok) editDlg.close();
+});
+$('e-del').addEventListener('click', async (ev) => {
+  const b = ev.currentTarget as HTMLButtonElement;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Remove'; return; }
+  await remove(field(editForm, 'id').value, b); editDlg.close();
+});
+
+// ---------- add a business ----------
+$('add-open').addEventListener('click', () => {
+  const c = $<HTMLSelectElement>('f-city').value, s = $<HTMLSelectElement>('f-svc').value;
+  if (c) field(addForm, 'city').value = c;
+  if (s) field(addForm, 'service').value = s;
+  openDlg(addDlg);
+});
+addForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const v = (n: string) => field(addForm, n).value;
+  const [st, city] = v('city').split('/');
+  busy(addForm.querySelector('button[type=submit]'), async () => {
+    try {
+      const j = await api('manual', { action: 'add', name: v('name'), service: v('service'), st, city, phone: v('phone'), rating: v('rating'), reviews: v('reviews'),
+        street: v('street'), zip: v('zip'), website: v('website'), mapsUrl: v('mapsUrl') });
+      MANUAL = new Set((j.manual || []).map((x: { id: string }) => x.id)); toast(j.message); addForm.reset(); addDlg.close();
+    } catch (e) { toast((e as Error).message, false); }
+  });
+});
+
+showTab(location.hash.slice(1));
