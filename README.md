@@ -16,7 +16,7 @@ Static site built with Astro and hosted on Cloudflare Pages (free plan).
 
 
 ```
-Scrape a city (button)  ->  data/raw/  ->  import (clean, rank)  ->  queue  ->  Publish new lists (Mon + Thu)  ->  Cloudflare rebuilds the site
+Scrape a city (button)  ->  data/raw/  ->  import (clean, rank)  ->  publish that city's lists  ->  Cloudflare rebuilds the site
 ```
 
 - **Lists go live only with 10 businesses.** Neighborhood lists with fewer than 10 don't get a page, a link or a sitemap entry, so nothing thin is ever published.
@@ -37,7 +37,7 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 
 1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, then pick this GitHub repo.
 2. Settings: production branch = the branch you deploy (e.g. `main`), framework preset **Astro**, build command `npm run build`, output folder `dist`.
-3. Click **Save and Deploy**. Every push to that branch now rebuilds the site. The automatic jobs push commits (twice a week, plus city scrapes), so the site updates by itself.
+3. Click **Save and Deploy**. Every push to that branch now rebuilds the site. The automatic jobs push commits (weekly, plus city scrapes), so the site updates by itself.
 4. Add your domain under the project's **Custom domains** tab, and put the domain in `SITE_URL` in `src/config.ts`.
 5. In Cloudflare, go to **Security → Bots** for your domain and make sure AI crawlers are **not** blocked. New domains often block them by default, and that keeps you out of ChatGPT, Claude and Perplexity answers.
 
@@ -50,21 +50,22 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 | Button | What it does |
 |---|---|
 | **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. |
-| **Publish new lists** | Runs Monday and Thursday and publishes any list that newly qualifies. **Run workflow** publishes right away. Afterwards it tells Google and Bing. |
+| **Publish lists** | By hand only. New lists normally go live with their city (the city scrape publishes all of them). |
 | **Scrape plan** | Runs every night by itself: deep-scrapes the next city added from the admin page. |
 
-**Automatic jobs:** the weekly check and new-list publishing (Monday and Thursday), and the nightly scrape plan (only when a city is waiting). Broken photos fall back in the browser.
+**Automatic jobs:** the weekly update (Tuesday) and the nightly scrape plan (only does work when a city is waiting). Broken photos fall back in the browser.
 
-**Weekly check** (`.github/workflows/check.yml`, `scripts/check.ts`): twice a week (Monday and Thursday, UTC) it looks
-up half of the businesses on the site on their own Google Maps listing (by place ID, no searching), so each one is
-re-checked once a week. It updates rating, reviews, phone, hours, name and category in `data/checks.json`, which the
-import applies, so the "Last checked" dates are real. Safety rules:
+**Weekly update** (`.github/workflows/check.yml`, `scripts/check.ts`): every Tuesday (UTC) it looks up every business on
+the site on its own Google Maps listing (by place ID, no searching). It updates rating, reviews, phone, hours, name and
+category in `data/checks.json`, which the import applies: lists re-rank, closed businesses drop out and the next one moves
+up, and "Last checked" dates are real. **It never adds lists or pages**; only a new city does. Safety rules:
 - only a result with the same Google place ID counts; a failed or odd result changes nothing for that business;
 - if fewer than 80% come back, or more than 2% say closed, the whole run is thrown away (Google blocking, not closures);
-- "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never removes.
-Search engines hear about the changed pages after each run, so twice a week. Lists that newly qualify are published on
-the same days ("Publish new lists"). Cost: about 1,600 lookups a run, roughly 40 GitHub minutes (about 350 a month).
-If a month's minutes run short it checks fewer per run, and it pauses near the limit.
+- "permanently closed" must be seen twice, 5+ days apart, before a business is removed; "temporarily closed" never removes;
+- a live list stays live while it keeps 20+ businesses compared (24-hour lists: 10 open 24/7); otherwise its URL
+  redirects to the closest live page.
+Afterwards Google and Bing hear about the pages that really changed. Cost: about an hour, roughly 60 GitHub minutes a
+week (about 260 a month). If a month's minutes run short it checks fewer (oldest first) and catches up the next week.
 
 New states need one entry in `data/config/places.json` (name, abbreviation, slug, time zone) before you can scrape them.
 Neighborhoods are optional: add them to a city in that file (name, slug, ZIPs, center lat/lng). They show up once they reach 10 businesses for a service.
@@ -167,7 +168,7 @@ Nothing to do by hand once Search Console and Bing are set up.
   changes, or when one of its businesses gets a new name, phone, hours, website or category. New ratings and review
   counts alone don't move it, so Google keeps trusting our dates. Business pages change when their details or their own
   rank change. The same date goes into each page's `dateModified`.
-- **After every automatic job** (new-list publishing and the weekly check on Monday and Thursday, and city scrapes) `scripts/ping.ts` finds the pages
+- **After every automatic job** (the weekly update on Tuesday, and city scrapes) `scripts/ping.ts` finds the pages
   that changed today, waits for Cloudflare to deploy them, sends them to Bing and others through IndexNow, and
   resubmits the sitemap to Google through the Search Console API.
 - **Google setup (once, optional but recommended):** in Google Cloud create a service account and a JSON key; in Search

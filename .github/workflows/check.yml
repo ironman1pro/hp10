@@ -1,16 +1,16 @@
-# Runs on GitHub Actions twice a week (Monday and Thursday): checks half of the businesses on the site on their own
-# Google Maps listing each time (so each one weekly) and updates rating, reviews, phone, hours, name and category.
-# Then tells Google and Bing about the pages that changed.
+# Runs on GitHub Actions once a week (Tuesday): checks every business on the site on its own Google Maps listing and
+# updates rating, reviews, phone, hours, name and category, re-ranks the lists and drops businesses closed for good.
+# It never adds lists or pages (only a new city does). Then tells Google and Bing about the pages that really changed.
 # Safe by design: a failed check changes nothing, and a bad night (Google blocking) is thrown away. See scripts/check.ts.
-name: Check businesses (twice a week)
+name: Weekly update (Tuesday)
 
 on:
   schedule:
     # Several start times: GitHub sometimes drops scheduled runs; the guard runs once per day
-    - cron: '41 8,14,20 * * 1,4' # Monday and Thursday (CHECK_DAYS in src/config.ts)
+    - cron: '41 8,14,20 * * 2' # Tuesday (CHECK_DAYS in src/config.ts); later times are backups, it runs once
   workflow_dispatch:
     inputs:
-      count: { description: 'How many businesses (empty = this run''s share)', required: false }
+      count: { description: 'How many businesses (empty = all of them, the full weekly update)', required: false }
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - name: Once a day
@@ -40,14 +40,14 @@ jobs:
         if: steps.gate.outputs.RUN == 'yes'
         run: npx tsx scripts/ping.ts snapshot
 
-      - name: Pick tonight's businesses
+      - name: Pick the businesses (all of them, oldest check first)
         if: steps.gate.outputs.RUN == 'yes'
         id: pick
         run: npx tsx scripts/check.ts pick ${{ inputs.count && format('--count {0}', inputs.count) || '' }}
 
       - name: Look them up on Google Maps
         if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
-        run: bash scripts/run-scraper.sh 75 -depth 1 -c 12 -exit-on-inactivity 2m
+        run: bash scripts/run-scraper.sh 120 -depth 1 -c 16 -exit-on-inactivity 2m
 
       - name: Apply (safety rules in scripts/check.ts)
         if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
@@ -59,7 +59,6 @@ jobs:
         if: steps.apply.outputs.CHANGED == 'yes'
         run: |
           npm run -s import
-          npm run -s publish-lists -- --count 0
           npm run -s url-history
           npm run -s rank-history
 
@@ -69,10 +68,11 @@ jobs:
         env:
           CARRY: data/checks.json
         run: |
-          # Only the scheduled run counts as this day's check; a manual test run doesn't use it up
-          if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/once-a-day.mjs mark check; fi
+          # The full weekly update counts as this week's run (scheduled, or started by hand without a count);
+          # a small manual test run doesn't use it up
+          if [ "${{ github.event_name }}" = "schedule" ] || [ -z "${{ inputs.count }}" ]; then export MARK=1; node scripts/once-a-day.mjs mark check; fi
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          bash scripts/save-data.sh "Weekly check: ${{ steps.apply.outputs.SUMMARY || 'nothing changed' }}" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && { [ \"${{ github.event_name }}\" != schedule ] || node scripts/once-a-day.mjs mark check; } && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+          bash scripts/save-data.sh "Weekly update: ${{ steps.apply.outputs.SUMMARY || 'nothing changed' }}" "npm run -s import && npm run -s url-history && npm run -s rank-history && { [ -z \"\${MARK:-}\" ] || node scripts/once-a-day.mjs mark check; } && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
 
       - name: Tell search engines about today's changes (Bing via IndexNow; Google sitemap if set up)
         if: steps.save.outputs.pushed == 'yes'

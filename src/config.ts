@@ -48,9 +48,9 @@ export const INDEXNOW_KEY = 'df07e4ec98fa4a4f986a923dec3aef0f';
 /** A business counts toward a neighborhood if its ZIP matches, or if it is this close (miles) to the neighborhood center. */
 export const HOOD_RADIUS_MILES = 1.5;
 
-/** The checker runs twice a week (Monday and Thursday, UTC), each run re-checking half the businesses on the site,
- *  so every business is re-checked once a week. Search engines are told about the changes after each run. */
-export const CHECK_DAYS = [1, 4]; // days of the week (0 = Sunday), must match the schedule in .github/workflows/check.yml
+/** The weekly update runs once a week (Tuesday, UTC) and re-checks every business on the site.
+ *  Search engines are told about the pages that changed after it. */
+export const CHECK_DAYS = [2]; // days of the week (0 = Sunday), must match the schedule in .github/workflows/check.yml
 
 /** Neighborhood lists ("Best plumbers near Zilker"): businesses within RULES.hoodMiles of the neighborhood, closer ones ranked a little higher. */
 export const HOODS_LIVE = true;

@@ -29,14 +29,14 @@ const pros = m.pros.filter((b) => b.id.startsWith('ChIJ') && b.mapsUrl);
 const lastCheck = (id: string, scraped: string) => (checks[id]?.d && checks[id].d > scraped ? checks[id].d : scraped);
 
 if (process.argv[2] === 'pick') {
-  // Normally 1/CHECK_DAYS.length of the businesses (half, with two runs a week). If that would run out of this month's
+  // Normally every business (1/CHECK_DAYS.length of them, with one run a week). If that would run out of this month's
   // free GitHub minutes, check fewer (spread what's left over the remaining runs), so the checker never hits the limit.
   const used = (JSON.parse(fs.existsSync('data/usage.json') ? fs.readFileSync('data/usage.json', 'utf8') : '{}') as Record<string, number>)[today.slice(0, 7)] || 0;
   const d = new Date(), last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
   let runsLeft = 0;
   for (let day = d.getUTCDate(); day <= last; day++) if (CHECK_DAYS.includes(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), day)).getUTCDay())) runsLeft++;
-  const perRun = (1900 - used) / Math.max(1, runsLeft) - 4; // minus ~4 for the publish job and overhead
-  const affordable = Math.max(0, Math.floor((perRun - 2) * 40)); // ~40 businesses a minute, ~2 minutes of setup
+  const perRun = (1900 - used) / Math.max(1, runsLeft) - 4; // minus ~4 for overhead
+  const affordable = Math.max(0, Math.floor((perRun - 3) * 50)); // ~50 businesses a minute (16 at a time), ~3 minutes of setup
   const wanted = Math.ceil(pros.length / CHECK_DAYS.length);
   const count = Number(arg('--count')) || Math.min(wanted, affordable);
   if (!arg('--count') && affordable < wanted) console.log(`Saving GitHub minutes: ${used} used this month, ${runsLeft} runs left, so ${count} this run instead of ${wanted}.`);
@@ -44,7 +44,7 @@ if (process.argv[2] === 'pick') {
   fs.mkdirSync('out', { recursive: true });
   fs.writeFileSync('queries.txt', due.map((b) => `${b.mapsUrl} #!# ${b.id}`).join('\n') + '\n');
   fs.writeFileSync('out/asked.json', JSON.stringify(due.map((b) => b.id)));
-  console.log(`${due.length} of ${pros.length} businesses due this run (${CHECK_DAYS.length} runs a week, so each one weekly)`);
+  console.log(`${due.length} of ${pros.length} businesses to check in this run`);
   out('COUNT', due.length);
 } else if (process.argv[2] === 'apply') {
   const asked: string[] = JSON.parse(fs.readFileSync('out/asked.json', 'utf8'));

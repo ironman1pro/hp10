@@ -6,7 +6,7 @@ name: Scrape plan (one task per night)
 on:
   schedule:
     # Several start times: GitHub sometimes drops scheduled runs; the guard runs one task per day
-    - cron: '11 3,9,15 * * *'
+    - cron: '11 3 * * *' # nightly; only does work when a city is waiting in the plan
   workflow_dispatch:
 
 permissions:
@@ -60,7 +60,8 @@ jobs:
           if npx tsx scripts/ingest.ts out/results.json "${{ steps.q.outputs.NAME }}"; then
             npm run import
             npx tsx scripts/plan.ts finish "${{ steps.t.outputs.ID }}" done
-            npm run publish-lists -- --count 0
+            npm run publish-lists -- --city "${{ steps.t.outputs.STATE }}/${{ steps.t.outputs.CITY }}"
+            npm run publish-lists -- --city "${{ steps.t.outputs.STATE }}/${{ steps.t.outputs.CITY }}"
             npm run url-history
             npm run rank-history
             npm run report
@@ -74,7 +75,7 @@ jobs:
         run: |
           node scripts/once-a-day.mjs mark plan
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          bash scripts/save-data.sh "Scrape plan: ${{ steps.t.outputs.CITY }}, ${{ steps.t.outputs.STATE }}" "npm run -s import && npx tsx scripts/plan.ts finish ${{ steps.t.outputs.ID }} done && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark plan && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+          bash scripts/save-data.sh "Scrape plan: ${{ steps.t.outputs.CITY }}, ${{ steps.t.outputs.STATE }}" "npm run -s import && npx tsx scripts/plan.ts finish ${{ steps.t.outputs.ID }} done && npm run -s publish-lists -- --city '${{ steps.t.outputs.STATE }}/${{ steps.t.outputs.CITY }}' && npm run -s publish-lists -- --city '${{ steps.t.outputs.STATE }}/${{ steps.t.outputs.CITY }}' && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark plan && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
 
       - name: Tell search engines about today's changes (Bing via IndexNow; Google sitemap if set up)
         if: steps.save.outputs.pushed == 'yes'

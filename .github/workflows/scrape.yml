@@ -75,7 +75,8 @@ jobs:
         run: |
           npx tsx scripts/ingest.ts out/results.json "${{ steps.q.outputs.NAME }}"
           npm run import
-          npm run publish-lists -- --count 0
+          npm run publish-lists -- --city "${{ inputs.state }}/${{ inputs.city }}"
+          npm run publish-lists -- --city "${{ inputs.state }}/${{ inputs.city }}"
           npm run report
           npm run url-history
           npm run rank-history
@@ -83,4 +84,4 @@ jobs:
       - name: Commit the new data
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          bash scripts/save-data.sh "Scrape ${{ steps.q.outputs.NAME }}" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+          bash scripts/save-data.sh "Scrape ${{ steps.q.outputs.NAME }}" "npm run -s import && npm run -s publish-lists -- --city '${{ inputs.state }}/${{ inputs.city }}' && npm run -s publish-lists -- --city '${{ inputs.state }}/${{ inputs.city }}' && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
