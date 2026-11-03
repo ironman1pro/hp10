@@ -957,3 +957,28 @@ a.fchip{text-decoration:none}
 }
 @keyframes cb-up{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.callbar{animation:none!important}}
+/* Share buttons and menu (src/client/share.ts) */
+.share-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 14.5px var(--font-body);cursor:pointer;white-space:nowrap}
+.share-btn svg{width:18px;height:18px;flex:none}
+.share-btn:hover,.share-btn[aria-expanded=true]{border-color:var(--edge)}
+.share-btn.btn{min-height:54px;border-radius:12px;border-color:var(--edge);font-size:inherit}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.top-row .back{margin-top:0;min-width:0}
+.top-row .share-btn{flex:none}
+.share-cta{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:22px 0 4px;padding:16px 18px;border:2px dashed var(--line);border-radius:16px}
+.share-cta p{margin:0;flex:1 1 240px}
+.share-big{min-height:48px;padding:8px 18px;border-color:var(--edge)}
+.share-menu{position:absolute;z-index:60;min-width:200px;padding:6px;background:var(--surface);border:2px solid var(--edge);border-radius:14px;box-shadow:4px 4px 0 var(--edge);display:grid}
+.share-menu a,.share-menu button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:9px;border:0;background:none;color:var(--ink);font:600 15px var(--font-body);text-decoration:none;cursor:pointer;text-align:left}
+.share-menu a:hover,.share-menu button:hover,.share-menu :focus-visible{background:var(--soft);outline:none}
+.share-menu svg{width:18px;height:18px;flex:none}
+.share-menu .done{color:var(--good)}
+.pc-actions>.btn:last-child:nth-child(odd){grid-column:1 / -1}
+.saved-acts{display:flex;gap:8px;flex-wrap:wrap}
+.saved-acts .btn{min-height:44px;padding:6px 14px}
+.shared-box{display:flex;justify-content:space-between;align-items:center;gap:12px 18px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;background:var(--accent-soft);border-radius:14px}
+.shared-box p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.shared-acts{display:flex;gap:8px;flex-wrap:wrap}
+.shared-acts .btn{min-height:44px;padding:6px 14px}
+.shared-acts .btn[disabled]{opacity:.65;cursor:default}
+@media print{.share-btn,.share-cta{display:none}}

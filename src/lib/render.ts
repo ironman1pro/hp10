@@ -333,6 +333,10 @@ function fbIndex(b: Business, svc: Service): number {
 const fbOf = (b: Business, svc: Service) => fallbackPhoto(svc, fbIndex(b, svc));
 
 /** ♡ Save button: the visitor's shortlist lives in their browser (localStorage), so the button carries what the Saved page shows. */
+/** Share button: the phone's own share sheet, or a small menu (copy link, WhatsApp, Facebook, X, email) on computers. */
+const shareBtn = (text: string, label: string, cls = '') =>
+  `<button type="button" class="share-btn${cls ? ' ' + cls : ''}" data-share="${esc(text)}" aria-haspopup="menu">${svg('share')}<span>${label}</span></button>`;
+
 function saveBtn(b: Business, svc: Service, cls: string, label = '') {
   const st = STATES.find((x) => x.slug === b.st)!, city = st.cityBy[b.city];
   // Where it ranks (best spot on a live list) and what the row shows, so the Saved page can draw the same row.
@@ -457,7 +461,7 @@ export function pList(l: List): Page {
     .map((x) => chip([...(h ? hSegs(h) : cSegs(city)), x.slug], x.title, x.slug)).join('');
   const backLink = isH || sp ? back([...cSegs(city), s.slug], `All ${s.low} in ${city.name}`) : h && hoodLive(h) ? back(hSegs(h), 'Other services in ' + h.name) : back(cSegs(city), 'Other services in ' + city.name);
 
-  const html = '<div class="wrap narrow">' + backLink +
+  const html = '<div class="wrap narrow">' + `<div class="top-row">${backLink}${shareBtn(h1Text, 'Share')}</div>` +
     `<header class="page-head"><h1 class="title">10 Best ${sp ? esc(sp.title) : (isH ? '24-Hour ' : '') + blank('cat', s.title)} ${prep} ${blank('place', where)}</h1>` +
       `<p class="tiphint">Tap a yellow word to change it. Tap <b>Call</b> to talk to a pro.</p></header>` +
     quick +
@@ -470,6 +474,7 @@ export function pList(l: List): Page {
       '<span class="count" id="open-count" aria-live="polite"></span></div>' +
     `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
     '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
+    `<div class="share-cta"><p><b>Know someone who needs ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}?</b> Send them this list.</p>${shareBtn(h1Text, 'Share this list', 'share-big')}</div>` +
     '<div class="more">' +
       `<section class="about-box" aria-labelledby="about-h"><h2 id="about-h">About this list</h2><p>${esc(intro)}</p>` +
         `<div class="about-meta"><span class="meta-pill">${svg('check')}Last checked <time datetime="${checked}">${longDate(checked)}</time></span>` +
@@ -555,7 +560,8 @@ export function pPro(b: Business): Page {
       `<button class="btn" type="button" data-copy="${esc(b.phone)}" aria-label="Copy phone number ${esc(b.phone)}">${svg('copy')}Copy number</button>` +
       saveBtn(b, s, 'btn save-btn', 'Save') +
       `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}Directions</a>` +
-      (b.website ? `<a class="btn" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('arrow')}Website</a>` : '') +
+      (b.website ? `<a class="btn" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('globe')}Website</a>` : '') +
+      shareBtn(`${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google reviews, #${firstRank.rank} of the 10 best ${rankPhrase(firstRank.list)}`, 'Share', 'btn') +
     '</div>' +
     `<div class="pc-row"><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l) => `<span class="pc-line">${esc(l)}</span>`).join('')}</div>` +
     `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>` +

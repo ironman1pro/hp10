@@ -73,16 +73,47 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closeConfirms(null)
 // Another tab changed the list
 addEventListener('storage', (e) => { if (e.key === KEY) { LIST = load(); sync(); } });
 
+// ---------- sharing a shortlist ----------
+// The link carries the pros' page names (/saved/?s=name-city-st,...). Whoever opens it sees those pros, loaded from
+// their pages on this site, and can save any of them. Nothing is stored on a server.
+const slugOf = (x: Saved) => (x.u.match(/^\/pro\/([a-z0-9-]+)\/$/) || [])[1] || '';
+const shareUrl = () => `${location.origin}/saved/?s=${LIST.map(slugOf).filter(Boolean).join(',')}`;
+let SHARED: Saved[] | null = null;
+async function loadShared() {
+  const slugs = (new URLSearchParams(location.search).get('s') || '').split(',').filter((x) => /^[a-z0-9-]{3,120}$/.test(x)).slice(0, MAX);
+  if (!slugs.length || location.pathname !== '/saved/') return;
+  const app = document.getElementById('saved-app');
+  if (app) app.innerHTML = '<p class="muted" style="padding:24px 0">Loading the shared list…</p>';
+  const got = await Promise.all(slugs.map(async (sl) => {
+    try {
+      const html = await (await fetch(`/pro/${sl}/`)).text();
+      const el = new DOMParser().parseFromString(html, 'text/html').querySelector<HTMLElement>('[data-save]');
+      return el ? (JSON.parse(el.dataset.save!) as Saved) : null;
+    } catch { return null; }
+  }));
+  SHARED = got.filter((x): x is Saved => !!x);
+  const h = document.querySelector('.page-head .title'); if (h) h.textContent = 'Shared shortlist';
+  const lead = document.querySelector('.page-head .lead'); if (lead) lead.textContent = 'Home pros someone picked for you on HomePros10. Save any of them to your own list on this device.';
+  render();
+}
+document.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-save-all]');
+  if (!b || !SHARED) return;
+  const ids = new Set(LIST.map((x) => x.id));
+  LIST = [...SHARED.filter((x) => !ids.has(x.id)), ...LIST].slice(0, MAX);
+  store(LIST); sync();
+});
+
 let EMPTY: string | null = null;
 const tel = (p: string) => 'tel:' + p.replace(/[^\d+]/g, '');
 function render() {
   const app = document.getElementById('saved-app');
   if (!app) return;
   EMPTY ??= app.innerHTML; // the empty state is in the page
-  if (!LIST.length) { app.innerHTML = EMPTY; return; }
+  if (!LIST.length && !SHARED) { app.innerHTML = EMPTY; return; }
   // Same row as the Top 10 lists
   const stars = (r: number) => `<span class="stars" role="img" aria-label="${r.toFixed(1)} out of 5 stars"><i style="width:${Math.round((r / 5) * 1000) / 10}%"></i></span>`;
-  const row = (x: Saved) => {
+  const row = (x: Saved, shared = false) => {
     const os = x.h !== undefined ? openState(x.h || null, x.tz || 'America/New_York') : null;
     // Older saved entries have no photo: use the trade's photo
     const svcPhoto = SERVICES.find((v) => v.title === x.s)?.photo.replace('.webp', '-480w.webp') || '';
@@ -91,7 +122,9 @@ function render() {
       `<div class="r-ph"><a class="r-photo" href="${esc(x.u)}" tabindex="-1" aria-hidden="true">` +
         (img ? `<img src="${esc(img)}"${x.f && x.f !== img ? ` data-fallback="${esc(x.f)}"` : ''} width="320" height="240" alt="${esc(x.n)}" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '') +
         '</a>' +
-        `<button type="button" class="save" data-unsave="${esc(x.id)}" aria-pressed="true" aria-label="Remove ${esc(x.n)}">${svg('heart')}</button></div>` +
+        (shared
+          ? `<button type="button" class="save" data-save="${esc(JSON.stringify(x))}" aria-pressed="${LIST.some((y) => y.id === x.id)}" aria-label="Save ${esc(x.n)}">${svg('heart')}</button></div>`
+          : `<button type="button" class="save" data-unsave="${esc(x.id)}" aria-pressed="true" aria-label="Remove ${esc(x.n)}">${svg('heart')}</button></div>`) +
       '<div class="r-body">' +
         `<h2><a href="${esc(x.u)}">${esc(x.n)}</a></h2>` +
         `<div class="meta">${stars(x.r)}<b>${x.r.toFixed(1)}</b><span>${fmt(x.v)} reviews</span></div>` +
@@ -107,9 +140,20 @@ function render() {
         `<a class="btn r-more" href="${esc(x.u)}">View details${svg('next')}</a>` +
       '</div></li>';
   };
-  app.innerHTML =
-    `<div class="saved-tools"><p>${LIST.length} saved</p><button type="button" class="btn" data-clear-saved>Clear all</button></div>` +
-    `<ol class="rows">${LIST.map(row).join('')}</ol>`;
+  if (SHARED) {
+    const mine = new Set(LIST.map((x) => x.id)), all = SHARED.length && SHARED.every((x) => mine.has(x.id));
+    app.innerHTML =
+      `<div class="shared-box"><div><b>A shortlist was shared with you</b><p>${SHARED.length} pro${SHARED.length === 1 ? '' : 's'}. Tap the heart to keep any of them on your own list.</p></div>` +
+      `<div class="shared-acts"><button type="button" class="btn" data-save-all${all ? ' disabled' : ''}>${svg(all ? 'check' : 'heart')}<span>${all ? 'All saved' : 'Save all'}</span></button>` +
+      `<a class="btn" href="/saved/">My list${LIST.length ? ` (${LIST.length})` : ''}</a></div></div>` +
+      `<ol class="rows">${SHARED.map((x) => row(x, true)).join('')}</ol>`;
+  } else {
+    app.innerHTML =
+      `<div class="saved-tools"><p>${LIST.length} saved</p><span class="saved-acts">` +
+      `<button type="button" class="btn share-btn" data-share="My shortlist of home pros" data-share-url="${esc(shareUrl())}" aria-haspopup="menu">${svg('share')}<span>Share list</span></button>` +
+      `<button type="button" class="btn" data-clear-saved>Clear all</button></span></div>` +
+      `<ol class="rows">${LIST.map((x) => row(x)).join('')}</ol>`;
+  }
   // Broken Google photo: fall back to the service photo
   app.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((im) => im.addEventListener('error', () => { im.src = im.dataset.fallback!; im.removeAttribute('data-fallback'); }, { once: true }));
 }
@@ -129,3 +173,4 @@ labelTheme();
 
 refresh();
 sync();
+loadShared();

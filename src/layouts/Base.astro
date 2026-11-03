@@ -60,7 +60,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 {seo.segs.length === 0 && GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION}>}
 {seo.segs.length === 0 && BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION}>}
 {seo.lastmod && <meta property="article:modified_time" content={seo.lastmod}>}
-<link rel="sitemap" href="/sitemap-index.xml">
+<link rel="sitemap" href="/sitemap.xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text guide for AI assistants">
 {seo.ld.length > 0 && <script type="application/ld+json" set:html={ld}></script>}
 </head>
@@ -127,6 +127,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 <script>
   import '../client/finder';
   import '../client/saved';
+  import '../client/share';
 </script>
 </body>
 </html>
