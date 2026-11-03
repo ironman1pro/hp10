@@ -49,7 +49,7 @@ const dayLabel = (i: number) => {
   return new Date(Date.now() + i * 864e5).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
 };
 function drawPlan() {
-  queueMicrotask(() => { drawIdeas(); syncCity(); }); // suggestions skip queued cities
+  queueMicrotask(() => drawPick()); // the pick list skips queued cities
   const running = RUNS.find((r) => r.status !== 'completed');
   const waiting = PLAN.filter((t) => t.status === 'pending');
   const failed = PLAN.filter((t) => t.status === 'failed');
@@ -87,73 +87,56 @@ $('plan').addEventListener('click', (ev) => {
     catch (e) { toast((e as Error).message, false); }
   });
 });
-// ---------- scrape a new city: suggestions, auto size, duplicate check ----------
+// ---------- scrape a new city: pick from a list, size worked out automatically ----------
 const planForm = $<HTMLFormElement>('plan-add');
 const IDEAS: { ideas: Record<string, [string, number][]>; big: number; live: string[] } = JSON.parse(planForm.dataset.ideas || '{}');
-const cityIn = $<HTMLInputElement>('pc-city'), comboList = $('pc-list'), stateSel = field(planForm, 'state') as unknown as HTMLSelectElement;
+const stateSel = $<HTMLSelectElement>('pc-state'), pickSel = $<HTMLSelectElement>('pc-pick'), otherIn = $<HTMLInputElement>('pc-other');
 const fmtPop = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : Math.round(n / 1000) + 'K');
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 const LIVE = new Set(IDEAS.live || []);
 const queued = () => new Set(PLAN.filter((t) => t.status === 'pending' || t.status === 'failed').map((t) => `${t.state}|${norm(t.city)}`));
 /** Why a city can't be added: already live or already waiting */
-const taken = (st: string, name: string) => LIVE.has(`${st}|${norm(name)}`) ? 'Already live' : queued().has(`${st}|${norm(name)}`) ? 'Already in the queue' : '';
-const ideasFor = (st: string) => (IDEAS.ideas?.[st] || []).filter(([n]) => !taken(st, n));
-function setTier(t: 'big' | 'small') { (planForm.querySelector(`input[name=tier][value=${t}]`) as HTMLInputElement).checked = true; }
-function syncCity() {
-  const st = stateSel.value, name = cityIn.value, why = name.trim() ? taken(st, name) : '';
+const taken = (st: string, name: string) => (LIVE.has(`${st}|${norm(name)}`) ? 'already live' : queued().has(`${st}|${norm(name)}`) ? 'already in the queue' : '');
+const OTHER = '__other';
+function drawPick() {
+  const st = stateSel.value, keep = pickSel.value;
+  const free = (IDEAS.ideas?.[st] || []).filter(([n]) => !taken(st, n));
+  pickSel.innerHTML = '<option value="">Pick a city</option>' +
+    free.map(([n, p]) => `<option value="${esc(n)}">${esc(n)} · ${fmtPop(p)} people</option>`).join('') +
+    `<option value="${OTHER}">Another city…</option>`;
+  if ([...pickSel.options].some((o) => o.value === keep)) pickSel.value = keep;
+  syncCity();
+}
+/** The chosen city, its size (from the population) and whether it can be added */
+function chosen() {
+  const st = stateSel.value, other = pickSel.value === OTHER;
+  const name = other ? otherIn.value.trim() : pickSel.value;
   const known = (IDEAS.ideas?.[st] || []).find(([n]) => norm(n) === norm(name));
-  if (known) setTier(known[1] >= IDEAS.big ? 'big' : 'small');
-  const note = $('pc-note');
-  note.className = 'pc-note' + (why ? ' warn' : '');
-  note.textContent = why ? `${name.trim()}, ${st}: ${why.toLowerCase()}.`
-    : known ? `${known[0]} has about ${fmtPop(known[1])} people, so it's a ${known[1] >= IDEAS.big ? 'big' : 'small'} city (lists go live with ${known[1] >= IDEAS.big ? '40' : '20'}+ businesses compared).`
-    : 'Big cities need 40+ businesses per list to go live, small ones 20+. Picked automatically for suggested cities; change it if you like.';
-  (planForm.querySelector('button[type=submit]') as HTMLButtonElement).disabled = !!why;
+  // Cities not on our list are under ~50K people, so they count as small
+  const tier: 'big' | 'small' = known && known[1] >= IDEAS.big ? 'big' : 'small';
+  return { st, name, known, tier, why: name ? taken(st, name) : '' };
 }
-function drawIdeas() {
-  const st = stateSel.value, list = ideasFor(st).slice(0, 8);
-  $('pc-ideas-l').textContent = list.length ? `Suggested in ${stateSel.selectedOptions[0].text}:` : '';
-  $('pc-ideas').innerHTML = list.map(([n, p]) => `<button type="button" class="idea" data-idea="${esc(n)}">${esc(n)}<small>${fmtPop(p)}</small></button>`).join('');
+function syncCity() {
+  const other = pickSel.value === OTHER;
+  $('pc-other-l').hidden = !other; otherIn.required = other;
+  const c = chosen(), note = $('pc-note');
+  note.className = 'pc-note' + (c.why ? ' warn' : '');
+  note.innerHTML = !c.name ? 'Pick a city. Its size is worked out from the population.'
+    : c.why ? `${esc(c.name)}, ${c.st} is ${c.why}.`
+    : `<b>${c.tier === 'big' ? 'Big city' : 'Small city'}</b> · ${c.known ? 'about ' + fmtPop(c.known[1]) + ' people · ' : ''}lists go live once ${c.tier === 'big' ? '40' : '20'}+ businesses are compared.`;
+  (planForm.querySelector('button[type=submit]') as HTMLButtonElement).disabled = !c.name || !!c.why;
 }
-let active = -1;
-function drawCombo() {
-  const st = stateSel.value, q = norm(cityIn.value);
-  const all = (IDEAS.ideas?.[st] || []).filter(([n]) => !q || norm(n).includes(q)).slice(0, 8);
-  active = -1;
-  comboList.innerHTML = all.map(([n, p], i) => {
-    const why = taken(st, n);
-    return `<li role="option" id="pc-o${i}" data-pick="${esc(n)}"${why ? ' class="off" aria-disabled="true"' : ''} aria-selected="false"><span>${esc(n)}</span><small>${why || fmtPop(p) + ' · ' + (p >= IDEAS.big ? 'Big' : 'Small')}</small></li>`;
-  }).join('');
-  const show = all.length > 0 && document.activeElement === cityIn;
-  comboList.hidden = !show; cityIn.setAttribute('aria-expanded', String(show));
-}
-function pick(name: string) {
-  cityIn.value = name; comboList.hidden = true; cityIn.setAttribute('aria-expanded', 'false'); syncCity();
-  (planForm.querySelector('button[type=submit]') as HTMLButtonElement).focus();
-}
-cityIn.addEventListener('focus', drawCombo);
-cityIn.addEventListener('input', () => { drawCombo(); syncCity(); });
-cityIn.addEventListener('blur', () => setTimeout(() => { comboList.hidden = true; cityIn.setAttribute('aria-expanded', 'false'); }, 150));
-cityIn.addEventListener('keydown', (ev) => {
-  const opts = [...comboList.querySelectorAll<HTMLElement>('li:not(.off)')]; if (comboList.hidden || !opts.length) return;
-  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-    ev.preventDefault(); active = (active + (ev.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
-    opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === active))); cityIn.setAttribute('aria-activedescendant', opts[active].id);
-  } else if (ev.key === 'Enter' && active >= 0) { ev.preventDefault(); pick(opts[active].dataset.pick!); }
-  else if (ev.key === 'Escape') { comboList.hidden = true; }
-});
-comboList.addEventListener('mousedown', (ev) => { const li = (ev.target as HTMLElement).closest('li[data-pick]:not(.off)') as HTMLElement | null; if (li) { ev.preventDefault(); pick(li.dataset.pick!); } });
-$('pc-ideas').addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest('[data-idea]') as HTMLElement | null; if (b) pick(b.dataset.idea!); });
-stateSel.addEventListener('change', () => { cityIn.value = ''; drawIdeas(); syncCity(); });
-drawIdeas();
+stateSel.addEventListener('change', () => { pickSel.value = ''; otherIn.value = ''; drawPick(); });
+pickSel.addEventListener('change', () => { syncCity(); if (pickSel.value === OTHER) otherIn.focus(); });
+otherIn.addEventListener('input', syncCity);
+drawPick();
 planForm.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const name = cityIn.value.trim(); if (!name || taken(stateSel.value, name)) return syncCity();
+  const c = chosen(); if (!c.name || c.why) return syncCity();
   busy(planForm.querySelector('button[type=submit]'), async () => {
     try {
-      const tier = (planForm.querySelector('input[name=tier]:checked') as HTMLInputElement).value;
-      const j = await api('plan', { action: 'add', state: stateSel.value, city: name, tier });
-      PLAN = j.plan; drawPlan(); toast(j.message); cityIn.value = ''; setTier('small'); drawIdeas(); syncCity();
+      const j = await api('plan', { action: 'add', state: c.st, city: c.name, tier: c.tier });
+      PLAN = j.plan; drawPlan(); toast(j.message); pickSel.value = ''; otherIn.value = ''; drawPick();
     } catch (e) { toast((e as Error).message, false); }
   });
 });

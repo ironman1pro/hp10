@@ -47,8 +47,9 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
   .panel h2{font-size:19px;margin:0 0 4px}
   .hint{color:var(--muted);margin:0 0 14px;font-size:14.5px}
-  .form-row{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:10px;align-items:end}
-  @media (max-width:640px){.form-row{grid-template-columns:1fr 1fr}.form-row .f-city{grid-column:1/-1}.form-row .primary{grid-column:1/-1}}
+  .form-row{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:end}
+  .form-row .f-other{grid-column:1/-1}
+  @media (max-width:640px){.form-row{grid-template-columns:1fr}.form-row .primary{order:5}}
   label.f,div.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
   .f input,.f select,.f textarea,.tool input,.tool select{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
   .f textarea{min-height:90px;resize:vertical}
@@ -67,7 +68,7 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .rows>li{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:11px 0;flex-wrap:wrap}
   .rows>li:first-child{border-top:0}
   .rows small{display:block;color:var(--muted);font-size:13.5px}
-  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .mini-btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;min-height:38px;min-width:38px;padding:4px 12px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .mini-btn:hover{border-color:var(--edge)}
   .now{display:flex;gap:12px;align-items:center;background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin:0 0 14px}
@@ -103,25 +104,9 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:100;max-width:calc(100vw - 32px)}
   .toast.err{background:var(--warn);color:#fff}
   .empty{padding:24px 0;text-align:center;color:var(--muted)}
-  .combo{position:relative}
-  .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.14);max-height:300px;overflow:auto}
-  .combo-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}
-  .combo-list li small{color:var(--muted);white-space:nowrap}
-  .combo-list li[aria-selected=true],.combo-list li:hover{background:var(--soft)}
-  .combo-list li.off{cursor:default;color:var(--muted)}
-  .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--bg);min-height:44px}
-  .seg label{display:flex}
-  .seg input{position:absolute;opacity:0;pointer-events:none}
-  .seg span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:600;font-size:14.5px;cursor:pointer;padding:0 10px}
-  .seg input:checked+span{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--ink)}
-  .seg input:focus-visible+span{outline:2px solid var(--edge)}
   .pc-note{color:var(--muted);font-size:13.5px;margin:10px 0 0}
   .pc-note.warn{color:var(--warn);font-weight:600}
-  .ideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px}
-  .ideas #pc-ideas{display:contents}
-  .idea{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;min-height:36px}
-  .idea small{color:var(--muted);font-weight:400;margin-left:4px}
-  .idea:hover{border-color:var(--edge)}
+  .pc-note b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -147,33 +132,20 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
       <p class="hint">One city a night (about 9 PM Central). Its lists go live by themselves when it's done.</p>
       <form id="plan-add" class="form-row" data-ideas={ideas} autocomplete="off">
         <label class="f">State
-          <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
-        <div class="f f-city"><label for="pc-city">City</label>
-          <div class="combo">
-            <input id="pc-city" name="city" placeholder="Type or pick a city" required role="combobox" aria-expanded="false" aria-controls="pc-list" aria-autocomplete="list" maxlength="40">
-            <ul class="combo-list" id="pc-list" role="listbox" hidden></ul>
-          </div></div>
-        <div class="f"><span id="pc-size-l">Size</span>
-          <div class="seg" role="radiogroup" aria-labelledby="pc-size-l">
-            <label><input type="radio" name="tier" value="big"><span>Big</span></label>
-            <label><input type="radio" name="tier" value="small" checked><span>Small</span></label>
-          </div></div>
+          <select name="state" id="pc-state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
+        <label class="f f-city">City
+          <select id="pc-pick" required></select></label>
         <button class="primary" type="submit">Add city</button>
+        <label class="f f-other" id="pc-other-l" hidden>City name
+          <input id="pc-other" placeholder="e.g. Round Rock" maxlength="40"></label>
       </form>
-      <p class="pc-note" id="pc-note">Big cities need 40+ businesses per list to go live, small ones 20+. Picked automatically from the population; change it if you like.</p>
-      <div class="ideas"><span class="muted" id="pc-ideas-l">Suggested:</span><span id="pc-ideas"></span></div>
+      <p class="pc-note" id="pc-note" aria-live="polite"></p>
     </div>
 
-    <div class="two">
-      <div class="panel">
-        <h2>Coming up</h2>
-        <div class="now" id="now" hidden><span class="dot"></span><span id="now-txt"></span></div>
-        <ol class="rows" id="plan"><li class="muted">Loading…</li></ol>
-      </div>
-      <div class="panel">
-        <h2>Recent scrapes</h2>
-        <ul class="rows" id="runs"><li class="muted">Loading…</li></ul>
-      </div>
+    <div class="panel">
+      <h2>Coming up</h2>
+      <div class="now" id="now" hidden><span class="dot"></span><span id="now-txt"></span></div>
+      <ol class="rows" id="plan"><li class="muted">Loading…</li></ol>
     </div>
 
     <div class="panel" style="margin-top:16px">
@@ -182,6 +154,10 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
       <div class="city-grid">
         {cities.map((c) => <button type="button" class="city" data-city={c.id} style="font:inherit;text-align:left;background:var(--surface);cursor:pointer"><b>{c.name}, {c.abbr}</b><small>{c.biz.toLocaleString('en-US')} businesses · {c.lists} lists</small><small>Scraped {c.last}</small></button>)}
       </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Recent scrapes</h2>
+      <ul class="rows" id="runs"><li class="muted">Loading…</li></ul>
     </div>
   </section>
 
