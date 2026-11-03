@@ -192,9 +192,14 @@ h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretc
 .area-list .opt.sel b{font-weight:800}
 .area-list .opt .sel-ico{width:20px;height:20px;color:var(--good);flex:none}
 .area-list .opt:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
-.narrow-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 18px}
-.narrow-lbl{font-weight:600;color:var(--muted);font-size:15px}
-.narrow-row .chip{min-height:42px;padding:6px 14px;font-size:14.5px}
+/* List pages: one "Near: <area>" button instead of a cloud of neighborhood chips */
+.near-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px}
+.near-btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;max-width:100%;padding:8px 14px;border-radius:12px;border:2px solid var(--edge);background:var(--surface);color:var(--ink);font:600 15px var(--font-body);cursor:pointer}
+.near-btn:hover{box-shadow:3px 3px 0 var(--edge)}
+.near-btn svg{width:18px;height:18px;flex:none}
+.near-btn .near-lbl{color:var(--muted)}
+.near-btn b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.near-count{font-size:14px;color:var(--muted)}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.on svg{color:var(--bg)}
 /* picture tiles as search shortcuts */
@@ -921,11 +926,6 @@ a.fchip{text-decoration:none}
 /* Phones: Call and View details share the row equally */
 @media (max-width:699px){.r-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r-more{padding-inline:10px}}
 /* Narrow it down: the first neighborhoods, the rest behind "+N more" */
-.narrow-row .chip-hide{display:none}
-.narrow-row.open .chip-hide{display:block}
-.narrow-row.open li:has(> .chip-more){display:none}
-.chip-more{min-height:42px;padding:6px 14px;font:600 14.5px var(--font-body);border-radius:999px;border:2px dashed var(--line);background:none;color:var(--ink);cursor:pointer}
-.chip-more:hover{border-color:var(--edge)}
 /* Phones: smaller rank number and heart on the row photo */
 @media (max-width:699px){
   .r-photo .medal{width:26px;height:26px;font-size:.9rem;top:5px;left:5px;border-width:1.5px}
@@ -938,7 +938,6 @@ a.fchip{text-decoration:none}
 .ranks-more .ranks{margin-top:8px}
 /* Phones: status and tags a touch smaller so "Closed · opens tomorrow 8 AM" fits on one line */
 @media (max-width:499px){.r-tags .status,.r-tags .tag{font-size:12.5px;padding-inline:8px}.r-tags{gap:5px}}
-.narrow-row .chips{align-content:flex-start;align-items:center}
 @media (max-width:374px){.r-tags .status,.r-tags .tag{font-size:11.5px;padding-inline:7px}}
 /* Photo credit: present but quiet */
 .pro-media .photo-note{font-size:12px;margin:6px 0 0;opacity:.75}

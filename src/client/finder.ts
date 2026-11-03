@@ -231,6 +231,14 @@ async function openFinder(step: string) {
   renderStep('open');
   try { if (!sheet.open) sheet.showModal(); } catch { sheet.setAttribute('open', ''); }
 }
+// List pages: the "Near: <area>" button opens the city's neighborhoods straight away
+async function openArea(u: string) {
+  await loadIndex();
+  const e = BY_U[u]; if (!e) return openFinder('place');
+  STACK = [{ s: 'area', e }]; GEO = { state: 'idle', msg: '' };
+  renderStep('open');
+  try { if (!sheet.open) sheet.showModal(); } catch { sheet.setAttribute('open', ''); }
+}
 const goStep = (s: string, e?: Entry) => { STACK.push({ s, e }); renderStep('fwd'); };
 const stepBack = () => { if (STACK.length > 1) { STACK.pop(); renderStep('back'); } };
 const areaChildren = (e: Entry) => INDEX.filter((x) => x.u.startsWith(e.u + '/') && x.u.split('/').length === e.u.split('/').length + 1 && (e.k === 2 || !SEL.cat || x.sv.includes(SEL.cat)));
@@ -416,7 +424,7 @@ document.addEventListener('click', (ev) => {
   }
   if (t.closest('#open-only')) { OPEN_ONLY = !OPEN_ONLY; applyOpenOnly(); return; }
   if (t.closest('#only-247')) { ONLY_247 = !ONLY_247; applyOpenOnly(); return; }
-  if ((el = t.closest('[data-more-hoods]'))) { el.closest('.narrow-row')?.classList.add('open'); return; }
+  if ((el = t.closest('[data-near]'))) { openArea(el.dataset.near!); return; }
   if (t.closest('[data-showall]')) { OPEN_ONLY = false; ONLY_247 = false; applyOpenOnly(); return; }
   if ((el = t.closest('[data-copy]'))) {
     const b = el, text = b.getAttribute('data-copy')!, orig = b.innerHTML;

@@ -439,14 +439,15 @@ export function pList(l: List): Page {
     '</tbody></table></div></details>';
 
   const hoods = liveHoods(city, s);
-  const SHOW = 4; // neighborhoods shown before "+N more" (the current one always shows)
-  const narrowChip = (sg: string[], label: string, icon: string, on: boolean, more = false) =>
-    `<li${more ? ' class="chip-hide"' : ''}><a class="chip${on ? ' on' : ''}" href="${href(sg)}"${on ? ' aria-current="page"' : ''}>${svg(on ? 'check' : icon)}${esc(label)}</a></li>`;
+  // One compact "Near: <area>" button opens the neighborhood picker; the full links sit lower on the page for search engines
   const narrow = hoods.length && !isH && !sp
-    ? '<nav class="narrow-row" aria-label="Narrow by neighborhood"><span class="narrow-lbl">Narrow it down:</span><ul class="chips">' +
-      (cityList(st, city, s) ? narrowChip([...cSegs(city), s.slug], 'All of ' + city.name, 'city', !h) : '') +
-      hoods.map((x, i) => narrowChip([...hSegs(x), s.slug], x.name, 'pin', x === h, i >= SHOW && x !== h)).join('') +
-      (hoods.length > SHOW ? `<li><button type="button" class="chip-more" data-more-hoods>+${hoods.length - SHOW} more</button></li>` : '') + '</ul></nav>'
+    ? `<div class="near-row"><button type="button" class="near-btn" data-near="${cSegs(city).join('/')}" aria-haspopup="dialog">${svg('pin')}<span class="near-lbl">Near:</span><b>${esc(h ? h.name : 'All of ' + city.name)}</b>${svg('chev')}</button>` +
+      `<span class="near-count">${hoods.length} neighborhood${hoods.length === 1 ? '' : 's'}</span></div>`
+    : '';
+  const hoodLinks = hoods.length && !isH && !sp
+    ? `<h2>${esc(s.title)} by neighborhood in ${esc(city.name)}</h2><ul class="chips">` +
+      (h && cityList(st, city, s) ? chip([...cSegs(city), s.slug], 'All of ' + city.name, 'city') : '') +
+      hoods.filter((x) => x !== h).map((x) => chip([...hSegs(x), s.slug], x.name, 'pin')).join('') + '</ul>'
     : '';
   const dist = (c: City) => (c.lat && city.lat ? miles([city.lat, city.lng], [c.lat, c.lng]) : 9999);
   const otherCities = liveCitiesForService(st, s).filter((c) => c !== city).sort((a, b) => dist(a) - dist(b)).slice(0, 8)
@@ -473,6 +474,7 @@ export function pList(l: List): Page {
         `<div class="about-meta"><span class="meta-pill">${svg('check')}Last checked <time datetime="${checked}">${longDate(checked)}</time></span>` +
         `<a class="meta-pill" href="/how-we-rank/">How we rank${svg('arrow')}</a></div>${table}</section>` + hire +
       `<h2>Questions people ask</h2><div class="faq">${faq.map((q) => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>` +
+      hoodLinks +
       (specs.length ? `<h2>${esc(s.title)} by specialty in ${esc(city.name)}</h2><ul class="chips">${specs.map((x) => chip(listSegs(x), x.spec!.title, 'check')).join('')}</ul>` : '') +
       (otherSvcs ? `<h2>Other services in ${esc(short)}</h2><ul class="chips">${otherSvcs}</ul>` : '') +
       `<h2>${esc(s.title)} in nearby cities</h2><ul class="chips">${otherCities}</ul>` +
