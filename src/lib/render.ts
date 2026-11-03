@@ -93,7 +93,21 @@ export function pHome(): Page {
   const m = model();
   const checked = latest(m.live.map((l) => l.checked));
   // Popular lists: city lists first (config order = biggest cities first), then neighborhoods
-  const popular = [...m.live.filter((l) => l.kind === 'city'), ...m.live.filter((l) => l.kind === 'hood')].slice(0, 6);
+  // Popular lists: 6 different cities across the states, each with a different service (biggest cities first, the most solid
+  // list, i.e. the most businesses compared). Picks itself and updates as cities are added.
+  const cityLists = m.live.filter((l) => l.kind === 'city');
+  const cityWeight = new Map<City, number>();
+  for (const l of cityLists) cityWeight.set(l.city, (cityWeight.get(l.city) || 0) + l.found);
+  const usedSvc = new Set<string>(), popular: List[] = [];
+  const byWeight = [...cityWeight.keys()].sort((a, b) => cityWeight.get(b)! - cityWeight.get(a)!);
+  // First the biggest city of each state, then the next biggest cities
+  const order = [...byWeight.filter((c, i) => byWeight.findIndex((x) => x.state === c.state) === i), ...byWeight];
+  for (const c of order) {
+    if (popular.some((l) => l.city === c)) continue;
+    const pick = cityLists.filter((l) => l.city === c && !usedSvc.has(l.svc.slug)).sort((a, b) => b.found - a.found)[0];
+    if (pick) { popular.push(pick); usedSvc.add(pick.svc.slug); }
+    if (popular.length === 6) break;
+  }
   const html = '<div class="wrap home">' +
     '<section class="hero">' +
       `<div class="hero-img">${slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:820px) 1100px, 100vw' })}</div>` +
