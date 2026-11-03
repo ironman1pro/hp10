@@ -31,11 +31,17 @@ console.log(`${urls.length} page(s) changed in this run${sent.size ? ` (${sent.s
 
 // Wait for the deploy: /build.txt on the live site shows the commit it was built from
 const sha = execSync('git rev-parse HEAD').toString().trim();
+function includes(live: string) {
+  try { execSync(`git fetch -q --depth=50 origin ${live}`, { stdio: 'ignore' }); execSync(`git merge-base --is-ancestor ${sha} ${live}`, { stdio: 'ignore' }); return true; }
+  catch { return false; }
+}
 async function deployed() {
   for (let i = 0; i < 40; i++) {
     try {
       const r = await fetch(`${SITE_URL}/build.txt?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
-      if (r.ok && (await r.text()).trim() === sha) return true;
+      const live = r.ok ? (await r.text()).trim() : '';
+      // Live is this commit, or a newer one that includes it (Cloudflare builds only the latest push)
+      if (live === sha || (/^[0-9a-f]{40}$/.test(live) && includes(live))) return true;
     } catch { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 15000));
   }
