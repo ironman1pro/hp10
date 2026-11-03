@@ -1052,3 +1052,24 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 @media (max-width:639px){
   .pro .section .chips.also-in .chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start;min-height:44px;border-radius:999px}
 }
+/* First save: a heart flies to the navbar, then a small tip says where saved pros are */
+.fly-heart{position:fixed;z-index:200;width:28px;height:28px;pointer-events:none;will-change:transform}
+.fly-heart svg{width:28px;height:28px;fill:var(--heart);stroke:var(--heart);stroke-width:1.5;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.save-tip{position:absolute;z-index:150;max-width:min(300px,calc(100vw - 16px));padding:9px 13px;border-radius:12px;background:var(--ink);color:var(--bg);font:600 14px/1.35 var(--font-body);box-shadow:0 8px 24px rgba(0,0,0,.2);animation:tip-in .22s ease-out;cursor:pointer}
+.save-tip::before{content:"";position:absolute;top:-6px;left:calc(var(--arrow,50%) - 6px);border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.save-tip.floating{position:fixed;top:12px;left:50%;transform:translateX(-50%)}
+.save-tip.floating::before{display:none}
+.save-tip a{color:var(--accent);font-weight:700}
+.save-tip.out{opacity:0;transition:opacity .25s}
+@keyframes tip-in{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.save-tip{animation:none}}
+/* Small phones: the navbar fits with the ♥ count showing */
+@media (max-width:420px){
+  .head .logo{font-size:24px}
+  .head-right{gap:0}
+  .head-saved{padding-inline:6px;gap:4px;min-height:40px}
+  .theme-btn{width:38px;height:38px}
+  .find-btn{padding:7px 11px;font-size:13.5px}
+  .find-btn svg{width:16px;height:16px}
+}
+@media (max-width:370px){.head .logo{font-size:21px}.find-btn{padding-inline:9px}}

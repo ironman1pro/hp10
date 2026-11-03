@@ -40,15 +40,66 @@ function sync() {
   render();
 }
 
-function toggle(d: Saved) {
-  if (LIST.some((x) => x.id === d.id)) LIST = LIST.filter((x) => x.id !== d.id);
+function toggle(d: Saved, btn?: HTMLElement) {
+  const adding = !LIST.some((x) => x.id === d.id), first = adding && !LIST.length;
+  if (!adding) LIST = LIST.filter((x) => x.id !== d.id);
   else LIST = [d, ...LIST].slice(0, MAX);
   store(LIST); sync();
+  if (adding) celebrate(btn, first);
+}
+
+// ---------- "where did it go?" ----------
+// First save ever: a heart flies from the button to the ♥ in the navbar, which pops and says where saved pros live.
+// Later saves: the navbar heart just pops. If the navbar is scrolled away, a small note at the top says where to look.
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9C1.5 7.8 3.6 4.8 6.9 4.8c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.3 0 5.4 3 4.2 6.2C19.5 15.4 12 20 12 20z"/></svg>';
+function pop(el: Element) { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: reduce() ? 1 : 420, easing: 'ease-out' }); }
+function note(html: string, anchor: HTMLElement | null) {
+  document.querySelector('.save-tip')?.remove();
+  const t = document.createElement('div');
+  t.className = 'save-tip' + (anchor ? '' : ' floating'); t.setAttribute('role', 'status'); t.innerHTML = html;
+  document.body.append(t);
+  if (anchor) {
+    const r = anchor.getBoundingClientRect();
+    t.style.top = r.bottom + scrollY + 10 + 'px';
+    t.style.left = Math.max(8, Math.min(r.left + r.width / 2 + scrollX - t.offsetWidth / 2, document.documentElement.clientWidth - t.offsetWidth - 8)) + 'px';
+    t.style.setProperty('--arrow', r.left + r.width / 2 + scrollX - parseFloat(t.style.left) + 'px');
+  }
+  const bye = () => { t.classList.add('out'); setTimeout(() => t.remove(), 250); removeEventListener('scroll', onScroll); };
+  const onScroll = () => { if (anchor) bye(); };
+  setTimeout(bye, anchor ? 3500 : 4000);
+  addEventListener('scroll', onScroll, { passive: true, once: true });
+  t.addEventListener('click', bye);
+}
+function celebrate(btn: HTMLElement | undefined, first: boolean) {
+  const target = document.getElementById('head-saved');
+  const icon = target?.querySelector('svg');
+  const tr = target?.getBoundingClientRect();
+  const inView = !!tr && tr.bottom > 0 && tr.top < innerHeight && !target!.hidden;
+  if (!first) { if (inView && icon) pop(icon); return; }
+  const msg = inView ? '<b>Saved!</b> Your list lives here' : '<b>Saved!</b> Your list is under ♥ at the top &middot; <a href="/saved/">View</a>';
+  const done = () => { if (inView && icon) pop(icon); note(msg, inView ? target! : null); };
+  if (!btn || reduce()) { done(); return; }
+  // The flying heart: from the button to the navbar heart (or the top of the screen), on a curved path
+  const from = btn.getBoundingClientRect();
+  const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
+  const x1 = inView ? tr!.left + (icon ? icon.getBoundingClientRect().left - tr!.left + 10 : tr!.width / 2) : innerWidth / 2;
+  const y1 = inView ? tr!.top + tr!.height / 2 : 0;
+  const h = document.createElement('div'); h.className = 'fly-heart'; h.innerHTML = HEART;
+  h.style.left = x0 - 14 + 'px'; h.style.top = y0 - 14 + 'px';
+  document.body.append(h);
+  const dx = x1 - x0, dy = y1 - y0, lift = Math.min(-60, dy * 0.25);
+  h.animate([
+    { transform: 'translate(0,0) scale(.6)', opacity: 0 },
+    { transform: 'translate(0,-18px) scale(1.5)', opacity: 1, offset: .18 },
+    { transform: `translate(${dx * 0.5}px,${dy * 0.5 + lift}px) scale(1.2)`, opacity: 1, offset: .6 },
+    { transform: `translate(${dx}px,${dy}px) scale(.55)`, opacity: inView ? 1 : 0 },
+  ], { duration: 900, easing: 'cubic-bezier(.45,0,.25,1)' }).finished.then(() => { h.remove(); done(); }, () => { h.remove(); done(); });
 }
 
 document.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-save]');
-  if (b) { e.preventDefault(); try { toggle(JSON.parse(b.dataset.save!)); } catch { /* ignore */ } return; }
+  if (b) { e.preventDefault(); try { toggle(JSON.parse(b.dataset.save!), b); } catch { /* ignore */ } return; }
   // Removing is two taps, so nobody removes a pro by mistake: the heart opens a small "Remove" button next to it
   const yes = (e.target as Element).closest<HTMLButtonElement>('[data-unsave-yes]');
   if (yes) { LIST = LIST.filter((x) => x.id !== yes.dataset.unsaveYes); store(LIST); sync(); return; }
