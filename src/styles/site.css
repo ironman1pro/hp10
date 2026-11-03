@@ -415,12 +415,18 @@ a.meta-pill:hover{background:var(--line)}
 .services{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .services li{padding:6px 12px;border-radius:8px;background:var(--soft);font-weight:600;font-size:14.5px;color:var(--ink)} /* labels, not buttons */
 
-.citycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.citycard{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.citycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px}
+.citycard{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
 .citycard h3{font-size:1.35rem;margin:0}
 .mini{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;padding:6px 0}
 .mini .medal{width:36px;height:36px;font-size:1.15rem}
-.mini b{flex:1;min-width:0}
+.mini b{flex:1;min-width:0;overflow-wrap:break-word}
+.mini .stars{flex:none}
+/* City cards: stars on top, the name underneath, so long names have the full width */
+.mini{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"medal stars" "medal name";column-gap:12px;row-gap:2px;align-items:center}
+.mini .medal{grid-area:medal}
+.mini .stars{grid-area:stars;font-size:15px;justify-self:start}
+.mini b{grid-area:name}
 .mini:hover b{text-decoration:underline}
 
 /* sheet (dialog) */
