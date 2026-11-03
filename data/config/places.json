@@ -4384,6 +4384,288 @@
      "auto": true
     }
    ]
+  },
+  {
+   "slug": "ca",
+   "name": "California",
+   "abbr": "CA",
+   "tz": "America/Los_Angeles",
+   "cities": []
+  },
+  {
+   "slug": "ny",
+   "name": "New York",
+   "abbr": "NY",
+   "tz": "America/New_York",
+   "cities": []
+  },
+  {
+   "slug": "il",
+   "name": "Illinois",
+   "abbr": "IL",
+   "tz": "America/Chicago",
+   "cities": [
+    {
+     "slug": "chicago",
+     "name": "Chicago",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.919,
+     "lng": -87.698,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
+  },
+  {
+   "slug": "pa",
+   "name": "Pennsylvania",
+   "abbr": "PA",
+   "tz": "America/New_York",
+   "cities": []
+  },
+  {
+   "slug": "oh",
+   "name": "Ohio",
+   "abbr": "OH",
+   "tz": "America/New_York",
+   "cities": []
+  },
+  {
+   "slug": "mi",
+   "name": "Michigan",
+   "abbr": "MI",
+   "tz": "America/Detroit",
+   "cities": []
+  },
+  {
+   "slug": "nj",
+   "name": "New Jersey",
+   "abbr": "NJ",
+   "tz": "America/New_York",
+   "cities": []
+  },
+  {
+   "slug": "va",
+   "name": "Virginia",
+   "abbr": "VA",
+   "tz": "America/New_York",
+   "cities": []
+  },
+  {
+   "slug": "wa",
+   "name": "Washington",
+   "abbr": "WA",
+   "tz": "America/Los_Angeles",
+   "cities": []
+  },
+  {
+   "slug": "tn",
+   "name": "Tennessee",
+   "abbr": "TN",
+   "tz": "America/Chicago",
+   "cities": []
+  },
+  {
+   "slug": "co",
+   "name": "Colorado",
+   "abbr": "CO",
+   "tz": "America/Denver",
+   "cities": []
+  },
+  {
+   "slug": "nv",
+   "name": "Nevada",
+   "abbr": "NV",
+   "tz": "America/Los_Angeles",
+   "cities": []
+  },
+  {
+   "slug": "sc",
+   "name": "South Carolina",
+   "abbr": "SC",
+   "tz": "America/New_York",
+   "cities": [
+    {
+     "slug": "north-augusta",
+     "name": "North Augusta",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.537,
+     "lng": -81.958,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "beech-island",
+     "name": "Beech Island",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.471,
+     "lng": -81.907,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "aiken",
+     "name": "Aiken",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.542,
+     "lng": -81.723,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "graniteville",
+     "name": "Graniteville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.554,
+     "lng": -81.854,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "lexington",
+     "name": "Lexington",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.98,
+     "lng": -81.217,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "columbia",
+     "name": "Columbia",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 34.046,
+     "lng": -81.069,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "fort-mill",
+     "name": "Fort Mill",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 35.037,
+     "lng": -80.931,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "bluffton",
+     "name": "Bluffton",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.256,
+     "lng": -80.889,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "ridgeland",
+     "name": "Ridgeland",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.328,
+     "lng": -80.937,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "hilton-head-island",
+     "name": "Hilton Head Island",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.206,
+     "lng": -80.731,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "charleston",
+     "name": "Charleston",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.782,
+     "lng": -79.99,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "beaufort",
+     "name": "Beaufort",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.425,
+     "lng": -80.725,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "rock-hill",
+     "name": "Rock Hill",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 34.954,
+     "lng": -81.028,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
+  },
+  {
+   "slug": "ok",
+   "name": "Oklahoma",
+   "abbr": "OK",
+   "tz": "America/Chicago",
+   "cities": []
+  },
+  {
+   "slug": "ut",
+   "name": "Utah",
+   "abbr": "UT",
+   "tz": "America/Denver",
+   "cities": []
+  },
+  {
+   "slug": "in",
+   "name": "Indiana",
+   "abbr": "IN",
+   "tz": "America/Indiana/Indianapolis",
+   "cities": []
+  },
+  {
+   "slug": "mo",
+   "name": "Missouri",
+   "abbr": "MO",
+   "tz": "America/Chicago",
+   "cities": []
+  },
+  {
+   "slug": "ma",
+   "name": "Massachusetts",
+   "abbr": "MA",
+   "tz": "America/New_York",
+   "cities": []
+  },
+  {
+   "slug": "md",
+   "name": "Maryland",
+   "abbr": "MD",
+   "tz": "America/New_York",
+   "cities": []
+  },
+  {
+   "slug": "al",
+   "name": "Alabama",
+   "abbr": "AL",
+   "tz": "America/Chicago",
+   "cities": []
   }
  ]
 }
