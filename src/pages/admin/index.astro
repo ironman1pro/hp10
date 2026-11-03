@@ -10,6 +10,7 @@ import { SERVICES } from '../../data/services';
 import { STATES } from '../../lib/places';
 import { model, cityList } from '../../lib/model';
 import { allPages } from '../../lib/render';
+import { CITY_IDEAS, BIG_CITY_POP } from '../../data/city-ideas';
 
 const m = model();
 const pages = allPages().length + 3;
@@ -22,6 +23,9 @@ const cities = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) =>
     svcs: SERVICES.filter((s) => cityList(st, c, s)).length, biz: biz.size, last };
 })).filter((c) => c.lists);
 const onSite = m.pros.length;
+// For the "Scrape a new city" form: suggestions per state, and the cities already live (so they aren't suggested again)
+const liveNames = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => `${st.abbr}|${c.name.toLowerCase()}`));
+const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveNames });
 ---
 <!doctype html>
 <html lang="en">
@@ -44,8 +48,8 @@ const onSite = m.pros.length;
   .panel h2{font-size:19px;margin:0 0 4px}
   .hint{color:var(--muted);margin:0 0 14px;font-size:14.5px}
   .form-row{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:10px;align-items:end}
-  @media (max-width:640px){.form-row{grid-template-columns:1fr 1fr}.form-row .f-city{grid-column:1/-1;order:-1}.form-row .primary{grid-column:1/-1}}
-  label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+  @media (max-width:640px){.form-row{grid-template-columns:1fr 1fr}.form-row .f-city{grid-column:1/-1}.form-row .primary{grid-column:1/-1}}
+  label.f,div.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
   .f input,.f select,.f textarea,.tool input,.tool select{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
   .f textarea{min-height:90px;resize:vertical}
   label.chk{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;min-height:44px}
@@ -99,6 +103,25 @@ const onSite = m.pros.length;
   .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:100;max-width:calc(100vw - 32px)}
   .toast.err{background:var(--warn);color:#fff}
   .empty{padding:24px 0;text-align:center;color:var(--muted)}
+  .combo{position:relative}
+  .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.14);max-height:300px;overflow:auto}
+  .combo-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}
+  .combo-list li small{color:var(--muted);white-space:nowrap}
+  .combo-list li[aria-selected=true],.combo-list li:hover{background:var(--soft)}
+  .combo-list li.off{cursor:default;color:var(--muted)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--bg);min-height:44px}
+  .seg label{display:flex}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:600;font-size:14.5px;cursor:pointer;padding:0 10px}
+  .seg input:checked+span{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--ink)}
+  .seg input:focus-visible+span{outline:2px solid var(--edge)}
+  .pc-note{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+  .pc-note.warn{color:var(--warn);font-weight:600}
+  .ideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px}
+  .ideas #pc-ideas{display:contents}
+  .idea{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;min-height:36px}
+  .idea small{color:var(--muted);font-weight:400;margin-left:4px}
+  .idea:hover{border-color:var(--edge)}
 </style>
 </head>
 <body>
@@ -122,16 +145,23 @@ const onSite = m.pros.length;
     <div class="panel">
       <h2>Scrape a new city</h2>
       <p class="hint">One city a night (about 9 PM Central). Its lists go live by themselves when it's done.</p>
-      <form id="plan-add" class="form-row">
+      <form id="plan-add" class="form-row" data-ideas={ideas} autocomplete="off">
         <label class="f">State
           <select name="state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
-        <label class="f f-city">City
-          <input name="city" placeholder="e.g. San Antonio" autocomplete="off" required></label>
-        <label class="f">Size
-          <select name="tier"><option value="big">Big city</option><option value="small">Small city</option></select></label>
+        <div class="f f-city"><label for="pc-city">City</label>
+          <div class="combo">
+            <input id="pc-city" name="city" placeholder="Type or pick a city" required role="combobox" aria-expanded="false" aria-controls="pc-list" aria-autocomplete="list" maxlength="40">
+            <ul class="combo-list" id="pc-list" role="listbox" hidden></ul>
+          </div></div>
+        <div class="f"><span id="pc-size-l">Size</span>
+          <div class="seg" role="radiogroup" aria-labelledby="pc-size-l">
+            <label><input type="radio" name="tier" value="big"><span>Big</span></label>
+            <label><input type="radio" name="tier" value="small" checked><span>Small</span></label>
+          </div></div>
         <button class="primary" type="submit">Add city</button>
       </form>
-      <p class="msg" id="plan-msg" role="status"></p>
+      <p class="pc-note" id="pc-note">Big cities need 40+ businesses per list to go live, small ones 20+. Picked automatically from the population; change it if you like.</p>
+      <div class="ideas"><span class="muted" id="pc-ideas-l">Suggested:</span><span id="pc-ideas"></span></div>
     </div>
 
     <div class="two">

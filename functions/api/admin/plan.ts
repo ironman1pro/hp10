@@ -22,6 +22,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       if (!/^(all|[a-z-]+(,[a-z-]+)*)$/.test(services)) return json({ error: 'Services must be "all" or slugs like plumbers,hvac.' }, 400);
       const plan = await editJsonFile<Task[]>(env, PATH, (cur) => {
         const list = cur || [];
+        if (list.some((t) => t.state === state && t.city.toLowerCase() === city.toLowerCase() && (t.status === 'pending' || t.status === 'running'))) throw new Error(`${city}, ${state} is already in the queue.`);
         const n = Math.max(0, ...list.map((t) => parseInt(t.id.slice(1), 10) || 0)) + 1;
         // Always a deep scrape; the tier lets the city go live once it's done
         list.push({ id: 'p' + String(n).padStart(3, '0'), state, city, services, neighborhoods: true, specialties: true, depth: 10, tier, status: 'pending', added: new Date().toISOString().slice(0, 10) });
