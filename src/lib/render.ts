@@ -186,7 +186,7 @@ export function pState(st: State): Page {
   const html = `<div class="wrap city-page" style="${accent(st)}">` + back([], 'Home') +
     placeHero({ style: accent(st), eyebrow: 'Home services', h1: `Find a pro in ${st.name}`,
       lead: `The 10 best-rated home service pros in ${andList(cities.slice(0, 4).map((c) => c.name))}${cities.length > 4 ? ' and more' : ''}.`,
-      stats: [`<b>${cities.length}</b> ${cities.length === 1 ? 'city' : 'cities'}`, `<b>${svcs.length}</b> services`] }) +
+      stats: [`<b>${cities.length}</b> ${cities.length === 1 ? 'city' : 'cities'}`, `<b>${svcs.length}</b> services`, `${svg('refresh')}Updated weekly`] }) +
     `<section class="section" style="padding-top:6px"><h2>Pick your city</h2><div class="place-grid">${cities.map((c) => {
       const n = liveHoods(c).length;
       return placeLink(cSegs(c), c.name, n ? plural(n, 'neighborhood', 'neighborhoods') : plural(liveServicesInCity(c).length, 'service', 'services'), 'city');
@@ -242,7 +242,7 @@ export function pHood(h: Hood): Page {
   const html = `<div class="wrap city-page" style="${accent(st, city)}">` + back(cSegs(city), 'All of ' + city.name) +
     placeHero({ style: accent(st, city), eyebrow: `${city.name}, ${st.abbr} \u00b7 Neighborhood`, h1: `Find a pro in ${where}`,
       lead: `The 10 best-rated pros near ${h.name}, for every service with enough businesses nearby.`,
-      stats: [`<b>${svcs.length}</b> ${svcs.length === 1 ? 'service' : 'services'}`, `ZIP ${esc(h.zips.join(', '))}`] }) +
+      stats: [`<b>${svcs.length}</b> ${svcs.length === 1 ? 'service' : 'services'}`, `ZIP ${esc(h.zips.join(', '))}`, `${svg('refresh')}Updated weekly`] }) +
     `<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">${svcs.map((s, i) => picTile(s, i, [...hSegs(h), s.slug])).join('')}</div></section>` +
     `<section class="section"><h2>Nearby neighborhoods</h2><ul class="chips">${near.map((x) => chip(hSegs(x), x.name, 'pin')).join('')}${chip(cSegs(city), 'All of ' + city.name, 'city')}</ul></section>` +
     crumbs(trail) + '</div>';
