@@ -1032,7 +1032,7 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
   .pro-media .photo-note{margin-top:6px}
   .pro>.back{margin-top:6px}
 }
-@media (max-width:639px){.pro-media .photo-note{font-size:11px;margin-top:4px}}
+@media (max-width:639px){.pro-media .photo-note{display:none}} /* photo credit hidden on phones; desktop still shows it */
 
 /* Business page: tidier lists on phones */
 .mini-list+.compare-line{margin-top:14px}
