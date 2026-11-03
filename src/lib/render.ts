@@ -1,5 +1,5 @@
 // Page HTML + SEO data for every page type. Markup and copy follow homepros10-prototype/index.html.
-import { BRAND, SITE_URL, SOCIAL_PROFILES, RULES } from '../config';
+import { BRAND, SITE_URL, SOCIAL_PROFILES, RULES, titleYear } from '../config';
 import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
 import { licenseFor, FMCSA } from '../data/licenses';
 import { fallbackPhoto, fallbackCount, small, type Photo } from '../data/fallbacks';
@@ -268,7 +268,7 @@ export function pStateService(st: State, s: Service): Page {
     `<header class="page-head"><h1 class="title">Best ${esc(s.title)} in ${esc(st.name)}</h1><p class="lead">The top 3 in each city. Tap a city to see all 10.</p></header>` +
     `<div class="citycards">${cards}</div>` + crumbs(trail) + '</div>';
   return { html, seo: {
-    segs, title: `Best ${s.title} in ${st.name} by City (${monthYear(checked)}) | ${BRAND}`,
+    segs, title: `Best ${s.title} in ${st.name} by City (${titleYear()}) | ${BRAND}`,
     desc: `Top-rated ${s.low} in ${andList(lists.map((l) => l.city.name))}. See each city’s top 10.`,
     h1: `Best ${s.title} in ${st.name}`, index: true, lastmod: checked, image: s.photo, ctx: ctx(s.slug, sSegs(st)),
     ld: [bcLD(trail), collLD(`Best ${s.title} in ${st.name}`, segs, checked)],
@@ -477,7 +477,7 @@ export function pList(l: List): Page {
       `<h2>${esc(s.title)} in nearby cities</h2><ul class="chips">${otherCities}</ul>` +
     '</div>' + crumbs(trail) + '</div>';
   return { html, seo: {
-    segs, title: `${h1Text} (${month})`,
+    segs, title: `${h1Text} (${titleYear()})`,
     desc: `${isH ? 'Open 24/7: c' : 'C'}ompare the 10 top-rated ${lowL} ${prep} ${where}. Average ${S.avg} stars from ${fmt(S.total)} reviews. See phone numbers and hours.`,
     h1: h1Text, index: true, lastmod: checked, image: s.photo, ctx: ctx(s.slug, h ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), collLD(h1Text, segs, checked), listLD(h1Text, items), faqLD(faq)],

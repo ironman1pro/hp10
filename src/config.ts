@@ -71,3 +71,6 @@ export const RULES = {
   hoodNearBonus: 0.04, // score bonus per mile closer, so each neighborhood gets its own Top 10
   hoodDifferent: 5, // at least this many of the 10 must differ from the city's Top 10 (no near-copies)
 };
+
+/** Year shown in page titles ("10 Best Plumbers in Dallas, TX (2027)"). From November on it's next year, like most "best of" lists. */
+export const titleYear = (d = new Date()) => d.getUTCFullYear() + (d.getUTCMonth() >= 10 ? 1 : 0);
