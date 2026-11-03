@@ -556,13 +556,12 @@ export function pPro(b: Business): Page {
   const card = '<aside class="pro-card" aria-label="Contact">' +
     `<div class="pc-status">${status}</div>` +
     `<a class="call" href="${telHref(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
-    `<button class="pc-copy" type="button" data-copy="${esc(b.phone)}" aria-label="Copy phone number ${esc(b.phone)}">${svg('copy')}Copy number</button>` +
-    // Secondary actions: one light row of icons, so the Call button stays the only big button
-    '<div class="pc-quick">' +
-      `<a class="qa" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}<span>Directions</span></a>` +
-      (b.website ? `<a class="qa" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('globe')}<span>Website</span></a>` : '') +
-      saveBtn(b, s, 'qa save-btn', 'Save') +
-      shareBtn(`${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google reviews, #${firstRank.rank} of the 10 best ${rankPhrase(firstRank.list)}`, 'Share', 'qa') +
+    '<div class="pc-actions">' +
+      `<button class="btn" type="button" data-copy="${esc(b.phone)}" aria-label="Copy phone number ${esc(b.phone)}">${svg('copy')}Copy number</button>` +
+      saveBtn(b, s, 'btn save-btn', 'Save') +
+      `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}Directions</a>` +
+      (b.website ? `<a class="btn" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('globe')}Website</a>` : '') +
+      shareBtn(`${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google reviews, #${firstRank.rank} of the 10 best ${rankPhrase(firstRank.list)}`, 'Share', 'btn') +
     '</div>' +
     `<div class="pc-row"><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l) => `<span class="pc-line">${esc(l)}</span>`).join('')}</div>` +
     `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>` +
