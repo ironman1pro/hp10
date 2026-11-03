@@ -1043,3 +1043,12 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
   .compare-line{margin-top:14px}
 }
 .nw{white-space:nowrap}
+/* "See all 10" as the last row of the nearby list */
+.mini-list a.mini-all{display:block;padding:13px 12px;font-weight:700;background:var(--soft);border-color:transparent;text-align:center}
+.mini-list a.mini-all:hover{border-color:var(--edge)}
+.mini-list a.mini-all svg{width:16px;height:16px;vertical-align:-3px;margin-left:6px}
+/* "More top 10s in <city>": same-size chips, one line each */
+.chips.also-in .chip{white-space:nowrap}
+@media (max-width:639px){
+  .pro .section .chips.also-in .chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start;min-height:44px;border-radius:999px}
+}
