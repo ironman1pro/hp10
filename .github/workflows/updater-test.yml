@@ -2,7 +2,7 @@ name: Updater test (changes nothing)
 on:
   workflow_dispatch:
     inputs:
-      count: { description: 'Businesses to test', default: '20' }
+      count: { description: 'Businesses to check', default: '430' }
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,7 +17,7 @@ jobs:
         run: |
           mkdir -p out; start=$(date +%s)
           docker run --rm -v "$PWD/queries.txt:/queries.txt:ro" -v "$PWD/out:/out" gosom/google-maps-scraper:v1.18.1 \
-            -input /queries.txt -results /out/results.json -json -depth 1 -c 4 -exit-on-inactivity 2m
+            -input /queries.txt -results /out/results.json -json -depth 1 -c 8 -exit-on-inactivity 1m
           echo "Scrape took $(( $(date +%s) - start ))s"
       - run: npx tsx scripts/updater-test.ts check | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
