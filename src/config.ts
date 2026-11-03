@@ -52,6 +52,9 @@ export const HOOD_RADIUS_MILES = 1.5;
  *  Search engines are told about the pages that changed after it. */
 export const CHECK_DAYS = [2]; // days of the week (0 = Sunday), must match the schedule in .github/workflows/check.yml
 
+/** Pause switch: false = the jobs don't tell Google or Bing about anything (the site itself is unaffected). */
+export const NOTIFY_SEARCH_ENGINES = false;
+
 /** Neighborhood lists ("Best plumbers near Zilker"): businesses within RULES.hoodMiles of the neighborhood, closer ones ranked a little higher. */
 export const HOODS_LIVE = true;
 

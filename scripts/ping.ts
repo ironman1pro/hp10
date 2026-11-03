@@ -9,7 +9,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
-import { SITE_URL, INDEXNOW_KEY, INDEXABLE } from '../src/config';
+import { SITE_URL, INDEXNOW_KEY, INDEXABLE, NOTIFY_SEARCH_ENGINES } from '../src/config';
 import { allPages } from '../src/lib/render';
 import { href } from '../src/lib/urls';
 
@@ -26,6 +26,7 @@ if (process.argv[2] === 'snapshot') {
 const sent = new Set(fs.existsSync(BEFORE) ? fs.readFileSync(BEFORE, 'utf8').split('\n').filter(Boolean) : []);
 const urls = changedToday().filter((u) => !sent.has(u));
 if (!INDEXABLE) { console.log('Indexing is off: not telling search engines.'); process.exit(0); }
+if (!NOTIFY_SEARCH_ENGINES && process.argv[2] !== 'snapshot') { console.log('Paused (NOTIFY_SEARCH_ENGINES = false in src/config.ts): not telling search engines.'); process.exit(0); }
 if (!urls.length) { console.log('No new page changes in this run.'); process.exit(0); }
 console.log(`${urls.length} page(s) changed in this run${sent.size ? ` (${sent.size} earlier today were already sent)` : ''}.`);
 

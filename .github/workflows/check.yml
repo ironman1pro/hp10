@@ -86,8 +86,8 @@ jobs:
 
   finish:
     needs: [plan, look]
-    # Runs even if some parts failed: their businesses are retried here
-    if: always() && needs.plan.outputs.run == 'yes' && needs.plan.outputs.count != '0'
+    # Runs even if some parts failed (their businesses are retried here), but never after a cancel
+    if: ${{ !cancelled() && needs.plan.outputs.run == 'yes' && needs.plan.outputs.count != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
