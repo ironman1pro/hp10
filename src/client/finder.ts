@@ -358,6 +358,18 @@ function mountHome() {
   syncHome();
 }
 
+// ---------- business pages: sticky call bar on phones ----------
+function mountCallbar() {
+  const bar = $('callbar'), main = document.querySelector('.pro-card .call');
+  if (!bar || !main || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver((es) => {
+    const e = es[0];
+    // Show only once the Call button has scrolled off the top, not before the visitor reaches it
+    const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+    bar.hidden = !show; document.body.classList.toggle('has-callbar', show);
+  }, { threshold: 0 }).observe(main);
+}
+
 // ---------- list + business pages: open now ----------
 let OPEN_ONLY = false, ONLY_247 = false;
 function paintOpen() {
@@ -513,5 +525,6 @@ document.addEventListener('click', (ev) => {
 // Remember list pages as the last search
 if (CTX.cat && SEL.place && document.getElementById('rows')) { saveLast(CTX.cat, SEL.place); }
 mountHome();
+mountCallbar();
 paintOpen();
 setInterval(paintOpen, 60000);

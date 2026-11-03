@@ -580,9 +580,14 @@ export function pPro(b: Business): Page {
           `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}</ul></section>` : '') +
         (alsoIn.length ? `<section class="section"><h2>Also in ${esc(city.name)}</h2><ul class="chips">${alsoIn.map((x) => chip([...cSegs(city), x.slug], '10 best ' + x.low, x.slug)).join('')}</ul></section>` : '') +
         `<p class="owner-line">Is this your business? <a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a> \u00b7 <a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
+        `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the other top ${esc(s.low)} in ${esc(main.hood ? main.hood.name : city.name)} ${svg('arrow')}</a></p>` +
       '</div>' +
     '</div>' +
-    crumbs(trail) + '</div>';
+    crumbs(trail) +
+    // Phones: a call bar slides up once the main Call button scrolls away
+    `<div class="callbar" id="callbar" hidden><a class="call" href="${telHref(b.phone)}" aria-label="Call ${esc(b.name)}, ${esc(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
+    `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(b.name)}">${svg('route')}<span>Directions</span></a></div>` +
+    '</div>';
   const biz: Record<string, unknown> = {
     '@context': 'https://schema.org', '@type': s.schema, '@id': abs(segs) + '#business', name: b.name, telephone: b.phone,
     url: b.website || abs(segs),
