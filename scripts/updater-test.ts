@@ -1,11 +1,11 @@
 // Test run in the real updater's shape: look up listed businesses by their saved Google Maps link.
 // Prints what it found; changes nothing.
-//   npx tsx scripts/updater-test.ts make 430    -> queries.txt (one line per business)
+//   npx tsx scripts/updater-test.ts make 20     -> queries.txt (one line per business)
 //   npx tsx scripts/updater-test.ts check       -> compares out/results.json with our data
 import fs from 'node:fs';
 import { model } from '../src/lib/model';
 
-const mode = process.argv[2], n = Number(process.argv[3] || 430);
+const mode = process.argv[2], n = Number(process.argv[3] || 20);
 const m = model();
 const live = new Map<string, any>();
 for (const l of m.live) for (const b of l.items as any[]) live.set(b.id, b);

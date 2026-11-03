@@ -2,7 +2,7 @@ name: Updater test (changes nothing)
 on:
   workflow_dispatch:
     inputs:
-      count: { description: 'Businesses to check', default: '430' }
+      count: { description: 'Businesses to check', default: '20' }
 jobs:
   test:
     runs-on: ubuntu-latest
