@@ -69,9 +69,20 @@ jobs:
             npx tsx scripts/plan.ts finish "${{ steps.t.outputs.ID }}" failed "Scraper returned no businesses"
           fi
 
+      - name: Store photos (right away, Google's photo links stop working soon)
+        if: steps.t.outputs.HAS_TASK == 'yes'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: npx tsx scripts/photos.ts sync out/results.json
+
       - name: Commit
         if: steps.t.outputs.HAS_TASK == 'yes'
         id: save
+        env:
+          CARRY: data/photos.json
         run: |
           node scripts/once-a-day.mjs mark plan
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add

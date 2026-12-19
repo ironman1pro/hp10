@@ -106,7 +106,16 @@ jobs:
           npm run url-history
           npm run rank-history
           npm run report
+      - name: Store photos (any whose Google links already expired are filled in by the weekly update)
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: npx tsx scripts/photos.ts sync incoming/*.jsonl
       - name: Commit
+        env:
+          CARRY: data/photos.json
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Scrape all cities $(date -u +%Y-%m-%d)" "npm run -s import && npm run -s publish-lists -- --count 0 && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"

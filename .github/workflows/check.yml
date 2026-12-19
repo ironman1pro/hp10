@@ -54,9 +54,12 @@ jobs:
         if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
         id: split
         run: echo "parts=$(node scripts/check-parts.mjs split 10)" >> "$GITHUB_OUTPUT"
+      - name: Which of them need photos (none yet, or due for the ~90-day refresh)
+        if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
+        run: npx tsx scripts/photos.ts needs --ids out/asked.json --out out/photo-needs.json
       - uses: actions/upload-artifact@v4
         if: steps.gate.outputs.RUN == 'yes' && steps.pick.outputs.COUNT != '0'
-        with: { name: plan, path: "queries.txt\nout/asked.json\nout/parts/", retention-days: 3 }
+        with: { name: plan, path: "queries.txt\nout/asked.json\nout/photo-needs.json\nout/parts/", retention-days: 3 }
 
   look:
     needs: plan
@@ -69,7 +72,12 @@ jobs:
         part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: scripts }
+        with: { sparse-checkout: "scripts\nsrc/lib" }
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
       - uses: actions/download-artifact@v4
         with: { name: plan }
       - name: Look them up on Google Maps
@@ -80,9 +88,17 @@ jobs:
           node scripts/check-parts.mjs missing "out/parts/part-${{ matrix.part }}.txt" out/res/first.json > out/retry.txt
           if [ -s out/retry.txt ]; then sleep 20; QUERIES=out/retry.txt RESULTS=out/res/retry.json bash scripts/run-scraper.sh 15 -depth 1 -c 6 -exit-on-inactivity 1m; fi
           node scripts/check-parts.mjs merge "out/part-${{ matrix.part }}.json" out/res/first.json out/res/retry.json
+      - name: Store photos (right away, while Google's photo links still work)
+        continue-on-error: true # photos never hold up the weekly update
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: npx tsx scripts/photos.ts sync out/res/first.json out/res/retry.json --need out/photo-needs.json --out "out/photos/part-${{ matrix.part }}.json"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "results-${{ matrix.part }}", path: "out/part-${{ matrix.part }}.json", if-no-files-found: ignore, retention-days: 3 }
+        with: { name: "results-${{ matrix.part }}", path: "out/part-${{ matrix.part }}.json\nout/photos/part-${{ matrix.part }}.json", if-no-files-found: ignore, retention-days: 3 }
 
   finish:
     needs: [plan, look]
@@ -109,6 +125,17 @@ jobs:
           node scripts/check-parts.mjs missing queries.txt out/got/*.json > out/retry.txt
           if [ -s out/retry.txt ]; then QUERIES=out/retry.txt RESULTS=out/got-retry.json bash scripts/run-scraper.sh 30 -depth 1 -c 10 -exit-on-inactivity 1m; fi
           node scripts/check-parts.mjs merge out/results.json out/got/*.json out/got-retry.json
+      - name: Photos for the ones found just now, then record every part's photos in data/photos.json
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          mkdir -p out/got/photos
+          if [ -s out/got-retry.json ]; then npx tsx scripts/photos.ts sync out/got-retry.json --need out/photo-needs.json --out out/got/photos/finish.json; fi
+          npx tsx scripts/photos.ts merge out/got/photos/*.json
       - name: Apply (only verified results, see scripts/check.ts)
         id: apply
         run: npx tsx scripts/check.ts apply
@@ -121,7 +148,7 @@ jobs:
       - name: Save
         id: save
         env:
-          CARRY: data/checks.json
+          CARRY: data/checks.json data/photos.json
         run: |
           # The full weekly update counts as this week's run (scheduled, or started by hand without a count);
           # a small manual test run doesn't use it up

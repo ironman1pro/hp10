@@ -81,7 +81,17 @@ jobs:
           npm run url-history
           npm run rank-history
 
+      - name: Store photos (right away, Google's photo links stop working soon)
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: npx tsx scripts/photos.ts sync out/results.json
+
       - name: Commit the new data
+        env:
+          CARRY: data/photos.json
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Scrape ${{ steps.q.outputs.NAME }}" "npm run -s import && npm run -s publish-lists -- --city '${{ inputs.state }}/${{ inputs.city }}' && npm run -s publish-lists -- --city '${{ inputs.state }}/${{ inputs.city }}' && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
