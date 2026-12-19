@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
   const row = (b: Business) => {
     const city = STATE[b.st]?.cityBy[b.city];
     return [b.id, b.name, b.service, `${b.st}/${b.city}`, b.rating, b.reviews, b.phone, b.slug,
-      (m.ranksBy.get(b.id) || []).map((r) => [r.rank, title(r.list as never), r.list.key]), b.id.startsWith('manual-') ? 1 : 0, city ? city.name + ', ' + STATE[b.st].abbr : b.city];
+      (m.ranksBy.get(b.id) || []).map((r) => [r.rank, title(r.list as never), r.list.key]), b.id.startsWith('manual-') || m.added.has(b.id) ? 1 : 0, city ? city.name + ', ' + STATE[b.st].abbr : b.city];
   };
   const seen = new Set<string>(), rows: unknown[] = [];
   for (const b of m.pros) { seen.add(b.id); rows.push(row(b)); }

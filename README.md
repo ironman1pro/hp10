@@ -87,6 +87,29 @@ npm run import
 
 Then commit and push the `data/` folder.
 
+## Business photos (Cloudflare R2)
+
+Google's photo links stop working a short time after a scrape, so the site keeps its own copies.
+Right after every scrape, weekly update and "Add a business" run, `scripts/photos.ts` downloads each business's photos
+(up to 5), makes three WebP sizes (1200, 800 and 320 px wide) and uploads them to the R2 bucket `homepros10-photos`,
+which is served at `https://photos.homepros10.com` (`PHOTO_BASE` in `src/config.ts`).
+`data/photos.json` records what is stored; pages only show those photos, anything else shows the stock photo for its trade.
+
+- **When:** a business gets photos as soon as it has none; after that they're refreshed about every 90 days (spread over 4 weeks).
+  The weekly update is the safety net: anything a scrape couldn't store is filled in the next Tuesday.
+- **Never lost:** new photos replace old ones only after all of them uploaded. A failed download keeps what's there.
+- **Setup (done once):** GitHub repo → Settings → Secrets and variables → Actions: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Without them the jobs skip photos (no error) and pages show stock photos.
+
+## Add a business from Google Maps
+
+Admin → Businesses → **+ Add business** → paste its Google Maps link (or type its name and city). The service is detected
+from its Google category unless you pick one. This starts the **Add a business** job (`.github/workflows/add-business.yml`,
+`scripts/add-business.ts`): it looks the business up on Google Maps, saves it, stores its photos and gives it its own page
+in about 10 minutes. The page shows even if it isn't on a Top 10 (then it's a plain listing, no rank), and the weekly update
+keeps it fresh like every other business. Added businesses are listed in `data/added-businesses.json`. To take one off the
+site, use **Remove** in the admin. Only businesses in the covered states with a phone number on Google can be added.
+
 ## Admin page (`/admin/`)
 
 A simple admin page with two tabs, protected by a password that only lives in Cloudflare:

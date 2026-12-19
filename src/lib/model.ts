@@ -2,7 +2,7 @@
 // Used by the Astro pages and by the scripts (publish, report), so both always agree.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SAMPLE_DATA, GOOGLE_PHOTOS, HOODS_LIVE, RULES } from '../config';
+import { SAMPLE_DATA, GOOGLE_PHOTOS, PHOTO_BASE, HOODS_LIVE, RULES } from '../config';
 import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, specialtyOnly, type Service, type Specialty } from '../data/services';
 import { STATES, STATE, miles, type State, type City, type Hood } from './places';
 import { is247, type Week } from './hours';
@@ -32,7 +32,7 @@ export interface Business {
   description?: string; // only from overrides (our own words)
   photo?: string; // only from overrides (the business's own photo)
   features?: string[]; // Google "About" details that are switched on: "Onsite services", "Veteran-owned"...
-  gphotos?: string[]; // Google Maps photo links (base URL, size added when shown), owner photos first, max 5
+  gphotos?: string[]; // Stored photo URLs (R2, base without the size; gsize() adds it), owner photos first, max 5 (scripts/photos.ts)
 }
 
 export interface List {
@@ -125,7 +125,11 @@ function build() {
   const overrides = readJson<Record<string, Override>>('data/overrides.json', {});
   const publish = readJson<PublishState>('data/publish-state.json', { lists: {} });
   const rankHistory = readJson<RankHistory>('data/rank-history.json', {}); // from scripts/rank-history.ts
+  const photos = readJson<Record<string, { v: string; n: number }>>('data/photos.json', {}); // from scripts/photos.ts
 
+  // Added in the admin from a Google Maps link (data/added-businesses.json): always get a page, ranked or not
+  const added = new Set(readJson<{ id: string }[]>('data/added-businesses.json', []).map((x) => x.id));
+  const addedPages: Business[] = [];
   const businesses: Business[] = [];
   const quality = { checked: 0, wrongType: 0, far: 0, merged: 0, few: 0 };
   for (const b0 of raw) {
@@ -135,11 +139,16 @@ function build() {
     if (o?.phone) b.phone = o.phone;
     if (o?.description) b.description = o.description;
     if (o?.photo) b.photo = o.photo;
-    if (o?.noPhotos || !GOOGLE_PHOTOS || !b.gphotos?.length) delete b.gphotos;
+    // Photos: only the ones stored in R2 (Google's own photo links stop working soon after a scrape)
+    const ph = photos[b.id];
+    if (o?.noPhotos || !GOOGLE_PHOTOS || !ph?.n) delete b.gphotos;
+    else b.gphotos = Array.from({ length: ph.n }, (_, i) => `${PHOTO_BASE}/p/${b.id}/${ph.v}/${i + 1}`);
     if (!STATE[b.st]?.cityBy[b.city] || !SERVICE[b.service]) continue;
+    if (added.has(b.id)) addedPages.push(b);
     quality.checked++;
     if (!rightType(b)) { quality.wrongType++; continue; }
     if (!nearCity(b, STATE[b.st].cityBy[b.city])) { quality.far++; continue; }
+    if (!b.reviews) continue; // a business with no reviews yet can't be ranked (added ones still get their page)
     businesses.push(b);
   }
 
@@ -232,7 +241,9 @@ function build() {
     r.sort((a, c) => order[a.list.kind] - order[c.list.kind] || a.rank - c.rank);
   });
   const pros2 = businesses.filter((b) => ranksBy.has(b.id));
-  return { businesses, lists, listBy, live, liveSet, eligible, stays, ranksBy, pros: pros2, publish, h24, h24All, rankHistory, quality };
+  const onSite = new Set(pros2.map((b) => b.id));
+  for (const b of addedPages) if (!onSite.has(b.id)) pros2.push(b);
+  return { businesses, lists, listBy, live, liveSet, eligible, stays, ranksBy, pros: pros2, added, publish, h24, h24All, rankHistory, quality };
 }
 
 let M: ReturnType<typeof build> | null = null;

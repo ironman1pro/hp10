@@ -1,0 +1,21 @@
+// POST {link, service?} -> starts the "Add a business" job on GitHub Actions (.github/workflows/add-business.yml).
+// The job looks the business up on its Google Maps listing, saves it, stores its photos and gives it a page.
+// Takes about 5-10 minutes; the admin's "Recent runs" list shows it.
+import type { Env } from '../../../functions-lib/auth';
+import { gh, json, fail } from '../../../functions-lib/github';
+
+const SERVICES = ['plumbers', 'electricians', 'hvac', 'roofers', 'landscapers', 'house-cleaners', 'painters', 'pest-control', 'garage-doors', 'movers'];
+const MAPS = /^https:\/\/((www\.)?google\.[a-z.]+\/maps\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)\S*$/i;
+
+export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
+  try {
+    const b = (await request.json()) as Record<string, unknown>;
+    const link = String(b.link || '').trim(), service = String(b.service || '');
+    if (/^https?:\/\//i.test(link) ? !MAPS.test(link) : link.length < 4) return json({ error: 'Paste the business\'s Google Maps link (or type its name and city).' }, 400);
+    if (link.length > 2000) return json({ error: 'That link is too long.' }, 400);
+    if (service && !SERVICES.includes(service)) return json({ error: 'Pick a service.' }, 400);
+    const g = gh(env);
+    await g.call('/actions/workflows/add-business.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { link, service } }) });
+    return json({ ok: true, message: 'Looking it up on Google Maps. Its page goes live in about 10 minutes (see "Recent runs" in the Cities tab).' });
+  } catch (e) { return fail(e); }
+};

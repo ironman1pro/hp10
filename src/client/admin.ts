@@ -181,7 +181,8 @@ function loadBiz() {
   }).catch(() => { $('count').textContent = 'Could not load the businesses. Reload the page.'; }));
 }
 // Removed = hidden by you, or added by hand and then removed (since the last build)
-const isOff = (r: Row) => !!FIXES[r[0]]?.hide || (r[9] === 1 && !!MANUAL && !MANUAL.has(r[0]));
+const isHand = (r: Row) => r[9] === 1 && r[0].startsWith('manual-'); // typed in by hand (not from a Google Maps link)
+const isOff = (r: Row) => !!FIXES[r[0]]?.hide || (isHand(r) && !!MANUAL && !MANUAL.has(r[0]));
 function filtered() {
   const q = $<HTMLInputElement>('q').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
   const city = $<HTMLSelectElement>('f-city').value, svc = $<HTMLSelectElement>('f-svc').value, show = $<HTMLSelectElement>('f-show').value;
@@ -219,6 +220,7 @@ const byId = (id: string) => BIZ.find((r) => r[0] === id);
 // ---------- edit / remove / restore ----------
 const editDlg = $<HTMLDialogElement>('edit'), editForm = $<HTMLFormElement>('edit-form');
 const addDlg = $<HTMLDialogElement>('add'), addForm = $<HTMLFormElement>('add-form');
+const handDlg = $<HTMLDialogElement>('add-hand'), handForm = $<HTMLFormElement>('add-hand-form');
 const openDlg = (d: HTMLDialogElement) => { try { d.showModal(); } catch { d.setAttribute('open', ''); } };
 document.addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement;
@@ -243,7 +245,7 @@ document.addEventListener('click', (ev) => {
   } else if ((el = t.closest('[data-restore]'))) restore(el.dataset.restore!, el as HTMLButtonElement);
 });
 // Tap outside a dialog closes it
-for (const d of [editDlg, addDlg]) d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+for (const d of [editDlg, addDlg, handDlg]) d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
 
 async function saveFix(body: Record<string, unknown>, btn: HTMLButtonElement | null, done: string) {
   return busy(btn, async () => {
@@ -253,7 +255,7 @@ async function saveFix(body: Record<string, unknown>, btn: HTMLButtonElement | n
 }
 async function remove(id: string, btn: HTMLButtonElement | null) {
   const r = byId(id); if (!r) return;
-  if (r[9]) {
+  if (isHand(r)) {
     return busy(btn, async () => {
       try { MANUAL = new Set(((await api('manual', { action: 'remove', id })).manual || []).map((x: { id: string }) => x.id)); draw(); toast(`Removed ${r[1]}. Live in a few minutes.`); }
       catch (e) { toast((e as Error).message, false); }
@@ -286,21 +288,39 @@ $('e-del').addEventListener('click', async (ev) => {
 });
 
 // ---------- add a business ----------
+// From a Google Maps link: a GitHub job looks it up and gives it a page (functions/api/admin/add.ts)
 $('add-open').addEventListener('click', () => {
-  const c = $<HTMLSelectElement>('f-city').value, s = $<HTMLSelectElement>('f-svc').value;
-  if (c) field(addForm, 'city').value = c;
-  if (s) field(addForm, 'service').value = s;
+  const s = $<HTMLSelectElement>('f-svc').value;
+  field(addForm, 'gservice').value = s;
   openDlg(addDlg);
 });
 addForm.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const v = (n: string) => field(addForm, n).value;
-  const [st, city] = v('city').split('/');
   busy(addForm.querySelector('button[type=submit]'), async () => {
+    try {
+      const j = await api('add', { link: field(addForm, 'link').value, service: field(addForm, 'gservice').value });
+      toast(j.message); addForm.reset(); addDlg.close();
+      api('runs').then((r) => { RUNS = r.runs || []; drawRuns(); }).catch(() => {});
+    } catch (e) { toast((e as Error).message, false); }
+  });
+});
+// By hand (no Google listing): typed-in details
+$('add-hand-open').addEventListener('click', () => {
+  addDlg.close();
+  const c = $<HTMLSelectElement>('f-city').value, s = $<HTMLSelectElement>('f-svc').value;
+  if (c) field(handForm, 'city').value = c;
+  if (s) field(handForm, 'service').value = s;
+  openDlg(handDlg);
+});
+handForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const v = (n: string) => field(handForm, n).value;
+  const [st, city] = v('city').split('/');
+  busy(handForm.querySelector('button[type=submit]'), async () => {
     try {
       const j = await api('manual', { action: 'add', name: v('name'), service: v('service'), st, city, phone: v('phone'), rating: v('rating'), reviews: v('reviews'),
         street: v('street'), zip: v('zip'), website: v('website'), mapsUrl: v('mapsUrl') });
-      MANUAL = new Set((j.manual || []).map((x: { id: string }) => x.id)); toast(j.message); addForm.reset(); addDlg.close();
+      MANUAL = new Set((j.manual || []).map((x: { id: string }) => x.id)); toast(j.message); handForm.reset(); handDlg.close();
     } catch (e) { toast((e as Error).message, false); }
   });
 });

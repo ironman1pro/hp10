@@ -204,7 +204,17 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
 
 <dialog class="modal" id="add" aria-labelledby="a-h">
   <form class="m-in" id="add-form" method="dialog">
-    <div class="m-head"><div><h2 id="a-h">Add a business</h2><p>For one the scrape missed. Copy its rating and reviews from Google Maps.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
+    <div class="m-head"><div><h2 id="a-h">Add a business</h2><p>Paste its Google Maps link. We fill in everything else (phone, address, hours, rating, photos) and give it its own page, even if it isn't on a Top 10.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
+    <label class="f">Google Maps link<input name="link" required maxlength="2000" placeholder="https://maps.app.goo.gl/… or https://www.google.com/maps/place/…"></label>
+    <label class="f"><span>Service <span class="muted" style="font-weight:400">(optional)</span></span><select name="gservice"><option value="">Detect from its Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
+    <p class="muted" style="margin:0">Takes about 10 minutes. Not on Google Maps? <button type="button" class="mini-btn" id="add-hand-open">Add it by hand</button></p>
+    <div class="m-foot"><span></span><span class="m-r"><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit">Add from Google Maps</button></span></div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="add-hand" aria-labelledby="ah-h">
+  <form class="m-in" id="add-hand-form" method="dialog">
+    <div class="m-head"><div><h2 id="ah-h">Add a business by hand</h2><p>Only if it isn't on Google Maps. Copy its rating and reviews from Google.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
     <label class="f">Business name<input name="name" required maxlength="120"></label>
     <div class="grid2">
       <label class="f">Service<select name="service">{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>

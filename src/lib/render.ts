@@ -539,18 +539,23 @@ export function pPro(b: Business): Page {
   const s = SERVICE[b.service], st = STATES.find((x) => x.slug === b.st)!, city = st.cityBy[b.city];
   const h = b.hood ? city.hoodBy[b.hood] : null;
   const ranks = model().ranksBy.get(b.id) || [];
-  const main = ranks[0].list, segs = pSegs(b);
+  // Businesses added in the admin get a page even when they aren't on a Top 10: a plain listing, no rank shown.
+  const ranked = ranks.length > 0;
+  const main: List | null = ranked ? ranks[0].list : cityList(st, city, s), segs = pSegs(b);
   // Breadcrumb: its own area when that has pages; otherwise the city of the list it ranks on (e.g. Tempe -> Phoenix)
-  const trail: Trail = [...(h && hoodLive(h) ? tHood(h) : liveServicesInCity(city).length ? tCity(city) : tCity(main.city)), [b.name, segs]];
+  const trail: Trail = [...(h && hoodLive(h) ? tHood(h) : liveServicesInCity(city).length ? tCity(city) : main ? tCity(main.city) : liveCities(st).length ? tState(st) : tHome()), [b.name, segs]];
+  const noReviews = !b.reviews;
   const area = (h ? h.name + ', ' : '') + city.name + ', ' + st.abbr;
   const where = h ? `${h.name} in ${city.name}` : city.name;
   const rv = fmt(b.reviews), rt = b.rating.toFixed(1);
   const firstRank = ranks[0];
-  const about = b.description || [
-    `${b.name} is a ${s.one} based in ${where}, ${st.abbr}. Across ${rv} Google reviews it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
-    `${b.name} is based in ${city.name}. It has ${rv} reviews averaging ${rt} stars and ranks #${firstRank.rank} of the 10 best ${s.low} in ${firstRank.list.hood ? firstRank.list.hood.name : 'all of ' + city.name}.`,
-    `${b.name} earns its place with a ${rt} average from ${rv} reviews. The business is located in ${where}${opensWeekend(b.hours) ? ' and is open on weekends' : ''}.`,
-  ][hash(b.id) % 3];
+  const about = b.description || (noReviews ? `${b.name} is a ${s.one} based in ${where}, ${st.abbr}.${is247(b.hours) ? ' It is open 24 hours a day.' : opensWeekend(b.hours) ? ' It is open on weekends.' : ''}` : !ranked
+    ? [`${b.name} is a ${s.one} based in ${where}, ${st.abbr}. Across ${rv} Google review${b.reviews === 1 ? '' : 's'} it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
+      `${b.name} is a ${s.one} located in ${where}, ${st.abbr}, with ${rv} Google review${b.reviews === 1 ? '' : 's'} averaging ${rt} stars${opensWeekend(b.hours) ? '. It is open on weekends' : ''}.`][hash(b.id) % 2] : [
+    `${b.name} is a ${s.one} based in ${where}, ${st.abbr}. Across ${rv} Google review${b.reviews === 1 ? '' : 's'} it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
+    `${b.name} is based in ${city.name}. It has ${rv} review${b.reviews === 1 ? '' : 's'} averaging ${rt} stars and ranks #${firstRank.rank} of the 10 best ${s.low} in ${firstRank.list.hood ? firstRank.list.hood.name : 'all of ' + city.name}.`,
+    `${b.name} earns its place with a ${rt} average from ${rv} review${b.reviews === 1 ? '' : 's'}. The business is located in ${where}${opensWeekend(b.hours) ? ' and is open on weekends' : ''}.`,
+  ][hash(b.id) % 3]);
   const isSample = b.id.startsWith('sample-');
   // Directions: Google's place ID pins the exact listing. Sample businesses don't exist on Google, so they use their coordinates.
   const maps = 'https://www.google.com/maps/dir/?api=1&destination=' +
@@ -579,35 +584,36 @@ export function pPro(b: Business): Page {
       `<a class="qa" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}<span>Directions</span></a>` +
       (b.website ? `<a class="qa" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('globe')}<span>Website</span></a>` : '') +
       saveBtn(b, s, 'qa save-btn', 'Save') +
-      shareBtn(`${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google reviews, #${firstRank.rank} of the 10 best ${rankPhrase(firstRank.list)}`, 'Share', 'qa') +
+      shareBtn(ranked ? `${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google review${b.reviews === 1 ? '' : 's'}, #${firstRank.rank} of the 10 best ${rankPhrase(firstRank.list)}`
+        : noReviews ? `${b.name}, ${s.one} in ${city.name}, ${st.abbr}` : `${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google review${b.reviews === 1 ? '' : 's'}, ${s.one} in ${city.name}, ${st.abbr}`, 'Share', 'qa') +
     '</div>' +
     `<div class="pc-row"><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l) => `<span class="pc-line">${esc(l)}</span>`).join('')}</div>` +
     `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>` +
   '</aside>';
   const topRank = ranks[0];
   // Other businesses from the same list, closest first
-  const nearby = main.items.filter((x) => x.id !== b.id).map((x) => ({ x, rank: main.items.indexOf(x) + 1, mi: b.lat && x.lat ? miles([b.lat, b.lng], [x.lat, x.lng]) : 999 }))
+  const nearby = !main ? [] : main.items.filter((x) => x.id !== b.id).map((x) => ({ x, rank: main.items.indexOf(x) + 1, mi: b.lat && x.lat ? miles([b.lat, b.lng], [x.lat, x.lng]) : 999 }))
     .sort((p, q) => p.mi - q.mi).slice(0, 3);
   const alsoIn = liveServicesInCity(city).filter((x) => x !== s);
-  const html = '<div class="wrap pro">' + back(listSegs(main), 'Back to the list') +
+  const html = '<div class="wrap pro">' + (main ? back(listSegs(main), ranked ? 'Back to the list' : `Top ${s.low} in ${city.name}`) : back(trail[trail.length - 2][1], 'Back')) +
     '<div class="pro-grid">' +
-      `<header class="biz pro-head"><a class="pro-kicker" href="${href(listSegs(topRank.list))}">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(rankPhrase(topRank.list).replace(' in all of ', ' in '))}</span>${svg('next')}</a>` +
+      `<header class="biz pro-head">${ranked ? `<a class="pro-kicker" href="${href(listSegs(topRank.list))}">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(rankPhrase(topRank.list).replace(' in all of ', ' in '))}</span>${svg('next')}</a>` : ''}` +
         `<h1>${esc(b.name)}</h1>` +
-        `<div class="meta">${stars(b.rating)}<b>${rt}</b><span>(${rv} Google reviews)</span><span>${esc(cap(s.one))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
-        `<div class="r-tags">${tradeTag(b, s)}</div>` +
+        `<div class="meta">${noReviews ? '<span>No Google reviews yet</span>' : `${stars(b.rating)}<b>${rt}</b><span>(${rv} Google review${b.reviews === 1 ? '' : 's'})</span>`}<span>${esc(cap(s.one))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
+        (ranked ? `<div class="r-tags">${tradeTag(b, s)}</div>` : '') +
       '</header>' +
       card +
       `<div class="pro-media">${media}</div>` +
       '<div class="pro-body">' +
-        `<section class="section"><h2>About</h2><p class="pro-about">${esc(about)}</p><p class="pro-fine">Rating and review count come from Google Maps. Last checked <time datetime="${b.checked}">${longDate(b.checked)}</time>.</p></section>` +
-        `<section class="section"><h2>Where it ranks</h2><ul class="ranks">${rankHtml}</ul></section>` +
+        `<section class="section"><h2>About</h2><p class="pro-about">${esc(about)}</p><p class="pro-fine">${noReviews ? 'Details' : 'Rating and review count'} come from Google Maps. Last checked <time datetime="${b.checked}">${longDate(b.checked)}</time>.</p></section>` +
+        (ranked ? `<section class="section"><h2>Where it ranks</h2><ul class="ranks">${rankHtml}</ul></section>` : '') +
         (cats.length || b.features?.length ? `<section class="section"><h2>What they do</h2><ul class="services">${[b.category, ...cats].map((c) => `<li>${esc(cap(c))}</li>`).join('')}</ul>` +
           (b.features?.length ? `<h3 class="sub-h">Good to know</h3><ul class="features">${b.features.map((f) => `<li>${svg('check')}${esc(f)}</li>`).join('')}</ul>` : '') + '</section>' : '') +
-        (nearby.length ? `<section class="section"><h2>Other top ${esc(s.low)} nearby</h2><ul class="mini-list">${nearby.map(({ x, rank, mi }) =>
+        (nearby.length && main ? `<section class="section"><h2>${ranked ? 'Other top' : 'Top'} ${esc(s.low)} nearby</h2><ul class="mini-list">${nearby.map(({ x, rank, mi }) =>
           `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}<li><a class="mini-all" href="${href(listSegs(main))}">${nwLast('See all 10 best ' + rankPhrase(main).replace(' in all of ', ' in '), svg('arrow'))}</a></li></ul></section>` : '') +
         (alsoIn.length ? `<section class="section"><h2>More top 10s in ${esc(city.name)}</h2><ul class="chips also-in">${alsoIn.map((x) => chip([...cSegs(city), x.slug], x.title.replace('Garage Door Companies', 'Garage Doors').replace(' Companies', '').replace(' Contractors', ''), x.slug)).join('')}</ul></section>` : '') +
-        (nearby.length ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the other top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
-        `<p class="owner-line">Is this your business? <a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a> \u00b7 <a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
+        (nearby.length || !main ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the ${ranked ? 'other ' : ''}top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
+        `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a> \u00b7 ` : ''}<a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
       '</div>' +
     '</div>' +
     crumbs(trail) +
@@ -626,8 +632,8 @@ export function pPro(b: Business): Page {
   };
   return { html, seo: {
     segs, title: `${b.name} | ${cap(s.one)} in ${area}${sameName(b) ? ' ' + b.zip : ''}`,
-    desc: `${b.name} is a ${s.one} in ${where}. ${rt} stars from ${rv} reviews. Phone, hours and directions.`,
-    h1: b.name, index: true, lastmod: proChanged(b), share: listSegs(main), image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
+    desc: `${b.name} is a ${s.one} in ${where}.${noReviews ? '' : ` ${rt} stars from ${rv} review${b.reviews === 1 ? '' : 's'}.`} Phone, hours and directions.`,
+    h1: b.name, index: true, lastmod: proChanged(b), ...(main ? { share: listSegs(main) } : {}), image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };
 }

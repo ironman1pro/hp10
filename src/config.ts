@@ -7,7 +7,7 @@ export const SITE_URL = 'https://homepros10.com';
 export const BRAND = 'HomePros10';
 
 /** Contact form endpoint (Formspree). Free plan: 50 messages a month. */
-export const CONTACT_FORM = 'https://formspree.io/f/mbggprgp';
+export const CONTACT_FORM = 'https://formspree.io/f/mnpvbekq';
 
 /** Your social profile URLs (Facebook, Instagram, LinkedIn, X...). Helps Google and AI engines trust the brand. */
 export const SOCIAL_PROFILES: string[] = [];
@@ -35,6 +35,9 @@ export const INDEXABLE = !SAMPLE_DATA && ALLOW_INDEXING;
 
 /** Show up to 5 Google Maps photos on business pages. A single business can be excluded in the admin (Fix a business → Hide photos). */
 export const GOOGLE_PHOTOS = true;
+
+/** Where the business photos are stored (Cloudflare R2 bucket, connected as a custom domain). See scripts/photos.ts. */
+export const PHOTO_BASE = 'https://photos.homepros10.com';
 
 /** City lists (e.g. Plumbers in Austin) go live as soon as they have 10 businesses, without waiting in the queue. */
 export const CITY_LISTS_RIGHT_AWAY = true;

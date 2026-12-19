@@ -19,5 +19,5 @@ export function photosFrom(e: { images?: unknown; thumbnail?: string; review_pho
 }
 
 
-/** Photo URL at a given size (Google image links take a size suffix). */
-export const gsize = (base: string, w: number, h: number) => `${base}=w${w}-h${h}-k-no`;
+/** Photo URL at a given size. Stored photos (R2) come in 3 widths: 320, 800, 1200. */
+export const gsize = (base: string, w: number, _h: number) => `${base}-${w <= 400 ? 320 : w <= 1000 ? 800 : 1200}.webp`;

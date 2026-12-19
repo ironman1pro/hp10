@@ -14,7 +14,9 @@ function chain(segs: string[]): string[] {
   if (segs[0] === 'pro') {
     const b = model().pros.find((x) => x.slug === segs[1]);
     const r = b && model().ranksBy.get(b.id);
-    if (!r) return [];
+    if (!b) return [];
+    // Not on a Top 10 (added in the admin): its city's list for the trade, or the city, then the state
+    if (!r?.length) return [u([b.st, b.city, b.service]), u([b.st, b.city]), u([b.st])];
     const list = r[0].list.key.split('/');
     return [u(list), ...chain(list)];
   }

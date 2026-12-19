@@ -78,6 +78,11 @@ function featuresFrom(e: any): string[] {
   return out.slice(0, 10);
 }
 
+// Businesses added in the admin from a Google Maps link (scripts/add-business.ts). They always keep a page:
+// the service picked in the admin wins, a new town is added for them, and no reviews yet is fine.
+const ADDED = new Map<string, { service?: string }>(
+  (fs.existsSync('data/added-businesses.json') ? JSON.parse(fs.readFileSync('data/added-businesses.json', 'utf8')) : []).map((x: { id: string; service?: string }) => [x.id, x]));
+
 const skipped: Record<string, number> = {};
 const unmapped: Record<string, number> = {};
 const skip = (why: string) => { skipped[why] = (skipped[why] || 0) + 1; return null; };
@@ -87,7 +92,8 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
   if (!id || !e.title) return skip('missing id or name');
   if (/permanently|closed/i.test(e.status || '') && !/open/i.test(e.status || '')) return skip('closed');
   const cats: string[] = [e.category, ...(e.categories || [])].filter(Boolean);
-  const service = cats.map(serviceForCategory).find(Boolean);
+  const pinned = ADDED.get(id);
+  const service = pinned?.service || cats.map(serviceForCategory).find(Boolean);
   if (!service) { const c = e.category || '(none)'; unmapped[c] = (unmapped[c] || 0) + 1; return skip('category not a home service'); }
 
   const ca = e.complete_address || {};
@@ -97,14 +103,14 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
   if (!st) return skip('state not covered');
   const cityName = ca.city || (addr.split(',').slice(-2, -1)[0] || '').trim();
   let city = cityByName(st, cityName);
-  if (!city && cityName && ADD_CITIES && (townCount.get(st.slug + '|' + cityName.toLowerCase().trim()) || 0) >= MIN_NEW_CITY) city = addCity(st, cityName);
+  if (!city && cityName && ADD_CITIES && (pinned || (townCount.get(st.slug + '|' + cityName.toLowerCase().trim()) || 0) >= MIN_NEW_CITY)) city = addCity(st, cityName);
   if (!city) return skip('city not covered');
   const zip = String(ca.postal_code || (addr.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\d{5})/) || [])[1] || '').slice(0, 5);
   const lat = Number(e.latitude) || 0, lng = Number(e.longitude ?? e.longtitude) || 0;
   const phone = phoneFmt(e.phone);
   if (!phone) return skip('no phone');
   const rating = Number(e.review_rating) || 0, reviews = Number(e.review_count) || 0;
-  if (!rating || reviews < 1) return skip('no reviews');
+  if (!pinned && (!rating || reviews < 1)) return skip('no reviews');
   const hood = hoodFor(city, zip, lat, lng, HOOD_RADIUS_MILES);
 
   return {
@@ -211,7 +217,7 @@ fs.writeFileSync(OUT, JSON.stringify(out));
     st.cities = st.cities.filter((c: any) => {
       if (!c.auto) return true;
       const n = out.filter((b) => b.st === st.slug && b.city === c.slug).length;
-      const keep = n >= MIN_NEW_CITY || pub.some((k) => k.startsWith(`${st.slug}/${c.slug}/`));
+      const keep = n >= MIN_NEW_CITY || pub.some((k) => k.startsWith(`${st.slug}/${c.slug}/`)) || out.some((b) => b.st === st.slug && b.city === c.slug && ADDED.has(b.id));
       if (!keep) removed++;
       return keep;
     });
