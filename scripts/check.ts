@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import { model } from '../src/lib/model';
 import { parseWeek } from '../src/lib/hours';
 import { CHECK_DAYS } from '../src/config';
+import { PUBLIC_REPO } from './usage.mjs';
 
 const FILE = 'data/checks.json';
 const today = new Date().toISOString().slice(0, 10);
@@ -36,7 +37,7 @@ if (process.argv[2] === 'pick') {
   let runsLeft = 0;
   for (let day = d.getUTCDate(); day <= last; day++) if (CHECK_DAYS.includes(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), day)).getUTCDay())) runsLeft++;
   const perRun = (1900 - used) / Math.max(1, runsLeft) - 4; // minus ~4 for overhead
-  const affordable = Math.max(0, Math.floor((perRun - 3) * 50)); // ~50 businesses a minute (16 at a time), ~3 minutes of setup
+  const affordable = PUBLIC_REPO ? Infinity : Math.max(0, Math.floor((perRun - 3) * 50)); // ~50 businesses a minute (16 at a time), ~3 minutes of setup
   const wanted = Math.ceil(pros.length / CHECK_DAYS.length);
   const count = Number(arg('--count')) || Math.min(wanted, affordable);
   if (!arg('--count') && affordable < wanted) console.log(`Saving GitHub minutes: ${used} used this month, ${runsLeft} runs left, so ${count} this run instead of ${wanted}.`);

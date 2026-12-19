@@ -5,8 +5,12 @@
 //   node scripts/usage.mjs add    -> adds this run's job minutes to data/usage.json (needs GITHUB_TOKEN)
 import fs from 'node:fs';
 const FILE = 'data/usage.json';
-// The nightly city scrape waits first (1,400), so there are always minutes left for the nightly check (1,900).
-export const LIMIT = 2000, STOP_AT = 1800, STOP_PLAN = 1400, STOP_CHECK = 1900;
+// Public repo: GitHub Actions minutes are free and unlimited, so the jobs never hold back.
+// Set to false if the repo goes private again (then the 2,000 free minutes a month apply).
+export const PUBLIC_REPO = true;
+// Private repo only: the nightly city scrape waits first (1,400), so there are always minutes left for the nightly check (1,900).
+export const LIMIT = PUBLIC_REPO ? Infinity : 2000, STOP_AT = PUBLIC_REPO ? Infinity : 1800,
+  STOP_PLAN = PUBLIC_REPO ? Infinity : 1400, STOP_CHECK = PUBLIC_REPO ? Infinity : 1900;
 export const month = () => new Date().toISOString().slice(0, 7);
 export const readUsage = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } };
 
@@ -28,6 +32,6 @@ if (process.argv[2] === 'add') {
     const u = readUsage();
     u[month()] = (u[month()] || 0) + min;
     fs.writeFileSync(FILE, JSON.stringify(u, null, 1) + '\n');
-    console.log(`GitHub minutes: +${min} this run (${GITHUB_JOB}), ${u[month()]} of ${LIMIT} this month`);
+    console.log(`GitHub minutes: +${min} this run (${GITHUB_JOB}), ${u[month()]}${PUBLIC_REPO ? ' (public repo: no limit)' : ` of ${LIMIT}`} this month`);
   } catch (e) { console.log('Could not record GitHub minutes:', e.message); }
 }
