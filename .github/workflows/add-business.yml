@@ -38,6 +38,8 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - name: Note pages already changed today (each change is sent to search engines once)
+        run: npx tsx scripts/ping.ts snapshot
 
       - name: Find it on Google Maps
         run: |
@@ -61,9 +63,16 @@ jobs:
         run: npx tsx scripts/photos.ts sync out/results.json
 
       - name: Commit
+        id: save
         env:
           CARRY: data/added-businesses.json data/photos.json
           NAME: ${{ steps.pick.outputs.NAME }}
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Add business: $NAME" "npm run -s import && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+
+      - name: Tell search engines about the new page (Bing via IndexNow; Google sitemap)
+        if: steps.save.outputs.pushed == 'yes'
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+        run: npx tsx scripts/ping.ts
