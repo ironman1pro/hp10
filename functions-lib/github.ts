@@ -4,8 +4,11 @@ import type { Env } from './auth';
 export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
+/** "owner/repo". Kept server-side only: nothing the public site serves names the repository. */
+export const repoOf = (env: Env) => env.GITHUB_REPO || 'ironman1pro/housepros10';
+
 export function gh(env: Env) {
-  const repo = env.GITHUB_REPO || 'ironman1pro/housepros10';
+  const repo = repoOf(env);
   if (!env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is not set in Cloudflare Pages settings.');
   const call = async (path: string, init: RequestInit = {}) => {
     const r = await fetch(`https://api.github.com/repos/${repo}${path}`, {

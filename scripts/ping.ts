@@ -2,7 +2,7 @@
 // (daily publish, nightly scrape plan, nightly check), so nothing has to be done by hand.
 //   npx tsx scripts/ping.ts
 // 1. Finds every page whose "changed" date is today (new lists, new top 10s, businesses with new details).
-// 2. Waits until Cloudflare has deployed them (the live /build.txt shows the pushed commit; at most 10 minutes).
+// 2. Waits until Cloudflare has deployed them (the live /build.txt shows a fingerprint of the pushed commit; at most 10 minutes).
 // 3. Bing and others: sends those URLs through IndexNow (Bing feeds ChatGPT search).
 // 4. Google: resubmits the sitemap through the Search Console API, if the GSC_SERVICE_ACCOUNT secret is set
 //    (a Google Cloud service account JSON key, added as a user on the Search Console property). Skipped otherwise.
@@ -30,11 +30,17 @@ if (!NOTIFY_SEARCH_ENGINES && process.argv[2] !== 'snapshot') { console.log('Pau
 if (!urls.length) { console.log('No new page changes in this run.'); process.exit(0); }
 console.log(`${urls.length} page(s) changed in this run${sent.size ? ` (${sent.size} earlier today were already sent)` : ''}.`);
 
-// Wait for the deploy: /build.txt on the live site shows the commit it was built from
+// Wait for the deploy: /build.txt on the live site shows a fingerprint of the commit it was built from
 const sha = execSync('git rev-parse HEAD').toString().trim();
-function includes(live: string) {
-  try { execSync(`git fetch -q --depth=50 origin ${live}`, { stdio: 'ignore' }); execSync(`git merge-base --is-ancestor ${sha} ${live}`, { stdio: 'ignore' }); return true; }
-  catch { return false; }
+const tag = (s: string) => crypto.createHash('sha256').update('hp10|' + s).digest('hex').slice(0, 16); // same as src/pages/build.txt.ts
+/** The live build is a newer commit that includes ours: find it among the branch's latest commits by its fingerprint. */
+function includes(liveTag: string) {
+  try {
+    execSync(`git fetch -q --depth=50 origin ${process.env.GITHUB_REF_NAME || 'HEAD'}`, { stdio: 'ignore' });
+    const live = execSync('git log --format=%H -n 50 FETCH_HEAD').toString().split('\n').find((x) => x && tag(x) === liveTag);
+    if (!live) return false;
+    execSync(`git merge-base --is-ancestor ${sha} ${live}`, { stdio: 'ignore' }); return true;
+  } catch { return false; }
 }
 async function deployed() {
   for (let i = 0; i < 40; i++) {
@@ -42,7 +48,7 @@ async function deployed() {
       const r = await fetch(`${SITE_URL}/build.txt?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
       const live = r.ok ? (await r.text()).trim() : '';
       // Live is this commit, or a newer one that includes it (Cloudflare builds only the latest push)
-      if (live === sha || (/^[0-9a-f]{40}$/.test(live) && includes(live))) return true;
+      if (live === tag(sha) || (/^[0-9a-f]{16}$/.test(live) && includes(live))) return true;
     } catch { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 15000));
   }

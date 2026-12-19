@@ -93,9 +93,9 @@ $('wk-run').addEventListener('click', (ev) => {
   const b = ev.currentTarget as HTMLButtonElement;
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Start it'; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Run weekly update now'; } }, 4000); return; }
   busy(b, async () => {
-    try { const j = await api('update', {}); toast(j.message); return true; }
-    catch (e) { toast((e as Error).message, false); delete b.dataset.sure; b.textContent = 'Run weekly update now'; return false; }
-  }).then((ok) => { if (ok) drawWeekly({ status: 'queued', conclusion: null, started: new Date().toISOString(), url: 'https://github.com/ironman1pro/housepros10/actions/workflows/check.yml' }); });
+    try { const j = await api('update', {}); toast(j.message); return j.url as string; }
+    catch (e) { toast((e as Error).message, false); delete b.dataset.sure; b.textContent = 'Run weekly update now'; return ''; }
+  }).then((url) => { if (url) drawWeekly({ status: 'queued', conclusion: null, started: new Date().toISOString(), url }); });
 });
 
 Promise.allSettled([api('plan'), api('runs')]).then(([p, r]) => {

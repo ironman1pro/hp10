@@ -128,7 +128,7 @@ function build() {
   const photos = readJson<Record<string, { v: string; n: number }>>('data/photos.json', {}); // from scripts/photos.ts
 
   // Added in the admin from a Google Maps link (data/added-businesses.json): always get a page, ranked or not
-  const added = new Set(readJson<{ id: string }[]>('data/added-businesses.json', []).map((x) => x.id));
+  const added = new Map(readJson<{ id: string; added: string }[]>('data/added-businesses.json', []).map((x) => [x.id, x.added || '']));
   const addedPages: Business[] = [];
   const businesses: Business[] = [];
   const quality = { checked: 0, wrongType: 0, far: 0, merged: 0, few: 0 };
@@ -285,8 +285,8 @@ function ownRankChanged(l: List, id: string): string {
   for (let i = snaps.length - 1; i > 0; i--) if (snaps[i].ids.indexOf(id) !== snaps[i - 1].ids.indexOf(id)) return latest([l.published || '', snaps[i].d]);
   return latest([l.published || '', snaps.length && snaps[0].ids.includes(id) ? snaps[0].d : '']);
 }
-/** Last real change on a business page: its details, or its rank on one of its lists. */
-export const proChanged = (b: Business) => latest([detailChanged(b), ...(model().ranksBy.get(b.id) || []).map((r) => ownRankChanged(r.list, b.id))]);
+/** Last real change on a business page: its details, its rank on one of its lists, or the day it was added in the admin. */
+export const proChanged = (b: Business) => latest([detailChanged(b), model().added.get(b.id) || '', ...(model().ranksBy.get(b.id) || []).map((r) => ownRankChanged(r.list, b.id))]);
 
 // ---------- 24-hour lists ----------
 export const h24List = (city: City, svc: Service) => model().h24.find((l) => l.city === city && l.svc === svc) || null;
