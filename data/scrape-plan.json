@@ -205,5 +205,41 @@
   "depth": 6,
   "ran": "2026-11-02",
   "note": "deep scrape before launch (Scrape all cities)"
+ },
+ {
+  "id": "p017",
+  "state": "NY",
+  "city": "Brooklyn",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "big",
+  "status": "pending",
+  "added": "2026-12-19"
+ },
+ {
+  "id": "p018",
+  "state": "NY",
+  "city": "New York",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "big",
+  "status": "pending",
+  "added": "2026-12-19"
+ },
+ {
+  "id": "p019",
+  "state": "NY",
+  "city": "Bronx",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "big",
+  "status": "pending",
+  "added": "2026-12-19"
  }
 ]
