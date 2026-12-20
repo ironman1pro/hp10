@@ -1,7 +1,8 @@
-# Runs on GitHub Actions. Every night it runs the next task in data/scrape-plan.json (managed from the admin page):
-# scrape one city (optionally with neighborhoods and specialties), import, publish city lists right away,
+# Runs on GitHub Actions. Takes the next task in data/scrape-plan.json (managed from the admin page) and, when it's
+# done, starts itself again for the next one: cities are scraped one after another, up to PLAN_PER_DAY a day
+# (src/config.ts). Starts every night, or right away with "Start now" in the admin. Each run: scrape one city (optionally with neighborhoods and specialties), import, publish city lists right away,
 # and add the new neighborhood/specialty lists to the 10-a-day queue.
-name: Scrape plan (one task per night)
+name: Scrape plan (one city per run)
 
 on:
   schedule:
@@ -11,7 +12,7 @@ on:
 
 permissions:
   contents: write
-  actions: read # to count this run's GitHub minutes (scripts/usage.mjs)
+  actions: write # to count this run's GitHub minutes (scripts/usage.mjs) and start the run for the next city
 
 concurrency:
   group: data-writes
@@ -93,3 +94,11 @@ jobs:
         env:
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
         run: npx tsx scripts/ping.ts
+
+      - name: Next city (one after another, up to PLAN_PER_DAY a day)
+        if: steps.save.outputs.pushed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          eval "$(npx tsx scripts/plan.ts more)"
+          if [ "$MORE" = "yes" ]; then gh workflow run scrape-plan.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" && echo "Started the next city."; fi
