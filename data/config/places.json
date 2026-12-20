@@ -4397,7 +4397,48 @@
    "name": "New York",
    "abbr": "NY",
    "tz": "America/New_York",
-   "cities": []
+   "cities": [
+    {
+     "slug": "brooklyn",
+     "name": "Brooklyn",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.657,
+     "lng": -73.961,
+     "neighborhoods": [],
+     "tier": "big"
+    },
+    {
+     "slug": "new-york",
+     "name": "New York",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.737,
+     "lng": -73.991,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "staten-island",
+     "name": "Staten Island",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.595,
+     "lng": -74.104,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "great-neck",
+     "name": "Great Neck",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.792,
+     "lng": -73.726,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "il",
