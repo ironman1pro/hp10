@@ -4446,7 +4446,7 @@
      "lat": 40.84,
      "lng": -73.869,
      "neighborhoods": [],
-     "auto": true
+     "tier": "big"
     },
     {
      "slug": "new-hyde-park",
@@ -4557,6 +4557,116 @@
      "lng": -73.778,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "mt-vernon",
+     "name": "Mt Vernon",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.907,
+     "lng": -73.831,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "pelham",
+     "name": "Pelham",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.912,
+     "lng": -73.808,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "white-plains",
+     "name": "White Plains",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.052,
+     "lng": -73.772,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "hicksville",
+     "name": "Hicksville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.763,
+     "lng": -73.519,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "mamaroneck",
+     "name": "Mamaroneck",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.954,
+     "lng": -73.738,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "massapequa",
+     "name": "Massapequa",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.675,
+     "lng": -73.455,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "deer-park",
+     "name": "Deer Park",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.763,
+     "lng": -73.32,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "port-chester",
+     "name": "Port Chester",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.007,
+     "lng": -73.666,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "nanuet",
+     "name": "Nanuet",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.102,
+     "lng": -74.015,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "garden-city",
+     "name": "Garden City",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.734,
+     "lng": -73.624,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "melville",
+     "name": "Melville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.788,
+     "lng": -73.423,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -4652,6 +4762,36 @@
      "aliases": [],
      "lat": 40.876,
      "lng": -74.109,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "fort-lee",
+     "name": "Fort Lee",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.851,
+     "lng": -73.979,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "clifton",
+     "name": "Clifton",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.851,
+     "lng": -74.148,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "fairview",
+     "name": "Fairview",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.818,
+     "lng": -73.999,
      "neighborhoods": [],
      "auto": true
     }
