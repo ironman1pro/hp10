@@ -228,8 +228,9 @@
   "specialties": true,
   "depth": 10,
   "tier": "big",
-  "status": "pending",
-  "added": "2026-12-19"
+  "status": "done",
+  "added": "2026-12-19",
+  "ran": "2026-12-19"
  },
  {
   "id": "p019",

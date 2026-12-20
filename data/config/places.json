@@ -4416,7 +4416,7 @@
      "lat": 40.737,
      "lng": -73.991,
      "neighborhoods": [],
-     "auto": true
+     "tier": "big"
     },
     {
      "slug": "staten-island",
@@ -4435,6 +4435,126 @@
      "aliases": [],
      "lat": 40.792,
      "lng": -73.726,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "bronx",
+     "name": "Bronx",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.84,
+     "lng": -73.869,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "new-hyde-park",
+     "name": "New Hyde Park",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.735,
+     "lng": -73.682,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "valley-stream",
+     "name": "Valley Stream",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.657,
+     "lng": -73.702,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "oceanside",
+     "name": "Oceanside",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.637,
+     "lng": -73.645,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "yonkers",
+     "name": "Yonkers",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.952,
+     "lng": -73.863,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "farmingdale",
+     "name": "Farmingdale",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.736,
+     "lng": -73.429,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "elmsford",
+     "name": "Elmsford",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.06,
+     "lng": -73.816,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "huntington",
+     "name": "Huntington",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.867,
+     "lng": -73.407,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "westbury",
+     "name": "Westbury",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.758,
+     "lng": -73.585,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "bay-shore",
+     "name": "Bay Shore",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.743,
+     "lng": -73.259,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "freeport",
+     "name": "Freeport",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.655,
+     "lng": -73.583,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "new-rochelle",
+     "name": "New Rochelle",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.917,
+     "lng": -73.778,
      "neighborhoods": [],
      "auto": true
     }
@@ -4484,7 +4604,58 @@
    "name": "New Jersey",
    "abbr": "NJ",
    "tz": "America/New_York",
-   "cities": []
+   "cities": [
+    {
+     "slug": "jersey-city",
+     "name": "Jersey City",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.728,
+     "lng": -74.048,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "elizabeth",
+     "name": "Elizabeth",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.656,
+     "lng": -74.207,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "newark",
+     "name": "Newark",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.734,
+     "lng": -74.169,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "west-new-york",
+     "name": "West New York",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.787,
+     "lng": -74.011,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "garfield",
+     "name": "Garfield",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.876,
+     "lng": -74.109,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "va",
