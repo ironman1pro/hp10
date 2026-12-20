@@ -9,6 +9,7 @@ import {
   liveCitiesForService, latest, otherTrades, h24List, rankChanges, liveSpecs, listChanged, proChanged, type Business, type List,
 } from './model';
 import { svg } from './icons';
+import { ROSETTE } from './rosette';
 import { esc, cap, fmt, andList, hash, monthYear, longDate, telHref } from './format';
 import { hoursLines, hoursLD, is247, opensWeekend } from './hours';
 import { gsize } from './photos';
@@ -595,9 +596,9 @@ export function pPro(b: Business): Page {
   const nearby = !main ? [] : main.items.filter((x) => x.id !== b.id).map((x) => ({ x, rank: main.items.indexOf(x) + 1, mi: b.lat && x.lat ? miles([b.lat, b.lng], [x.lat, x.lng]) : 999 }))
     .sort((p, q) => p.mi - q.mi).slice(0, 3);
   const alsoIn = liveServicesInCity(city).filter((x) => x !== s);
-  const html = '<div class="wrap pro">' + (main ? back(listSegs(main), ranked ? 'Back to the list' : `Top ${s.low} in ${city.name}`) : back(trail[trail.length - 2][1], 'Back')) +
+  const html = '<div class="wrap pro">' + (ranked && main ? back(listSegs(main), 'Back to the list') : !ranked ? back(cSegs(city), `Home pros in ${city.name}`) : back(trail[trail.length - 2][1], 'Back')) +
     '<div class="pro-grid">' +
-      `<header class="biz pro-head">${ranked ? `<a class="pro-kicker" href="${href(listSegs(topRank.list))}">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(rankPhrase(topRank.list).replace(' in all of ', ' in '))}</span>${svg('next')}</a>` : ''}` +
+      `<header class="biz pro-head">${ranked ? `<a class="pro-kicker" href="${href(listSegs(topRank.list))}">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(rankPhrase(topRank.list).replace(' in all of ', ' in '))}</span>${svg('next')}</a>` : `<p class="pro-kicker is-feat"><span class="feat-mark">${ROSETTE}</span><span>Featured on ${BRAND}</span></p>`}` +
         `<h1>${esc(b.name)}</h1>` +
         `<div class="meta">${noReviews ? '<span>No Google reviews yet</span>' : `${stars(b.rating)}<b>${rt}</b><span>(${rv} Google review${b.reviews === 1 ? '' : 's'})</span>`}<span>${esc(cap(s.one))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
         (ranked ? `<div class="r-tags">${tradeTag(b, s)}</div>` : '') +
@@ -607,19 +608,24 @@ export function pPro(b: Business): Page {
       '<div class="pro-body">' +
         `<section class="section"><h2>About</h2><p class="pro-about">${esc(about)}</p><p class="pro-fine">${noReviews ? 'Details' : 'Rating and review count'} come from Google Maps. Last checked <time datetime="${b.checked}">${longDate(b.checked)}</time>.</p></section>` +
         (ranked ? `<section class="section"><h2>Where it ranks</h2><ul class="ranks">${rankHtml}</ul></section>` : '') +
-        (cats.length || b.features?.length ? `<section class="section"><h2>What they do</h2><ul class="services">${[b.category, ...cats].map((c) => `<li>${esc(cap(c))}</li>`).join('')}</ul>` +
-          (b.features?.length ? `<h3 class="sub-h">Good to know</h3><ul class="features">${b.features.map((f) => `<li>${svg('check')}${esc(f)}</li>`).join('')}</ul>` : '') + '</section>' : '') +
-        (nearby.length && main ? `<section class="section"><h2>${ranked ? 'Other top' : 'Top'} ${esc(s.low)} nearby</h2><ul class="mini-list">${nearby.map(({ x, rank, mi }) =>
+        // Services as chips only when there is more than the main one (already in the header); else just "Good to know"
+        (cats.length ? `<section class="section"><h2>What they do</h2><ul class="services">${[b.category, ...cats].map((c) => `<li>${esc(cap(c))}</li>`).join('')}</ul>` +
+          (b.features?.length ? `<h3 class="sub-h">Good to know</h3><ul class="features">${b.features.map((f) => `<li>${svg('check')}${esc(f)}</li>`).join('')}</ul>` : '') + '</section>'
+          : b.features?.length ? `<section class="section"><h2>Good to know</h2><ul class="features">${b.features.map((f) => `<li>${svg('check')}${esc(f)}</li>`).join('')}</ul></section>` : '') +
+        // Featured pages (not on a Top 10) don't send their visitors to competitors
+
+        (ranked && nearby.length && main ? `<section class="section"><h2>${ranked ? 'Other top' : 'Top'} ${esc(s.low)} nearby</h2><ul class="mini-list">${nearby.map(({ x, rank, mi }) =>
           `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}<li><a class="mini-all" href="${href(listSegs(main))}">${nwLast('See all 10 best ' + rankPhrase(main).replace(' in all of ', ' in '), svg('arrow'))}</a></li></ul></section>` : '') +
         (alsoIn.length ? `<section class="section"><h2>More top 10s in ${esc(city.name)}</h2><ul class="chips also-in">${alsoIn.map((x) => chip([...cSegs(city), x.slug], x.title.replace('Garage Door Companies', 'Garage Doors').replace(' Companies', '').replace(' Contractors', ''), x.slug)).join('')}</ul></section>` : '') +
-        (nearby.length || !main ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the ${ranked ? 'other ' : ''}top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
+        (!ranked || nearby.length || !main ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the ${ranked ? 'other ' : ''}top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
         `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a>` : `<a href="/badges/featured/?b=${esc(b.slug)}">Get your Featured badge</a>`} \u00b7 <a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
       '</div>' +
     '</div>' +
     crumbs(trail) +
     // Phones and tablets: a call bar at the bottom whenever the main Call button is off screen
-    `<div class="callbar" id="callbar" hidden><a class="call" href="${telHref(b.phone)}" aria-label="Call ${esc(b.name)}, ${esc(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
-    `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(b.name)}">${svg('route')}<span>Directions</span></a></div>` +
+    // Directions on the left, Call on the right (where the thumb rests)
+    `<div class="callbar" id="callbar" hidden><a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(b.name)}">${svg('route')}<span>Directions</span></a>` +
+    `<a class="call" href="${telHref(b.phone)}" aria-label="Call ${esc(b.name)}, ${esc(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a></div>` +
     '</div>';
   const biz: Record<string, unknown> = {
     '@context': 'https://schema.org', '@type': s.schema, '@id': abs(segs) + '#business', name: b.name, telephone: b.phone,
