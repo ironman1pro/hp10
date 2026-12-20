@@ -13,6 +13,7 @@ import { ROSETTE } from './rosette';
 import { esc, cap, fmt, andList, hash, monthYear, longDate, telHref } from './format';
 import { hoursLines, hoursLD, is247, opensWeekend } from './hours';
 import { gsize } from './photos';
+import { readJson as photoPicks } from './photo-picks';
 import { href, abs, sSegs, cSegs, hSegs, pSegs, tHome, tState, tCity, tHood, type Trail } from './urls';
 
 export interface Seo {
@@ -55,6 +56,15 @@ const CARD_MIN = 800;
  *  with none; without recorded widths, its first photo, checked by the page before it's shown (src/client/rotate.ts). */
 function sharpPic(b: Business, place: string, min: number): Pic | null {
   if (!b.gphotos?.length) return null;
+  // A hand-picked photo (data/photo-picks.json) comes first; 0 = none of this business's photos is good enough
+  const pick = photoPicks()[b.id];
+  if (pick === 0) return null;
+  if (pick && b.gphotos[pick - 1]) {
+    const w = b.gw?.[pick - 1];
+    if (w === undefined) return { b: b.gphotos[pick - 1], n: b.name, p: place }; // page still checks its size
+    if (w >= min) return { b: b.gphotos[pick - 1], n: b.name, p: place, k: 1 };
+    return null; // the pick is too small for this slot (e.g. the hero)
+  }
   if (!b.gw) return { b: b.gphotos[0], n: b.name, p: place };
   const i = b.gw.findIndex((w) => w >= min);
   return i < 0 ? null : { b: b.gphotos[i], n: b.name, p: place, k: 1 };
