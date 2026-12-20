@@ -47,6 +47,28 @@ export function slot(src: string, alt: string, v: number, opts: { eager?: boolea
   const hero = src === HERO.photo;
   return `<span class="photo-slot v${v % 4}"><img src="${esc(src)}" srcset="${srcset(src)}" sizes="${opts.sizes || '(min-width:780px) 200px, 45vw'}" width="${hero ? 1600 : 960}" height="${hero ? 900 : 640}" alt="${esc(alt)}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></span>`;
 }
+// ---------- real photos from the top pros (they fade one slot at a time: src/client/rotate.ts) ----------
+type Pic = { b: string; n: string; p: string }; // stored photo base URL, business name, place
+/** First photos of the #1-3 businesses on these lists: every list's #1 first, then the #2s, then the #3s. */
+function pickPics(lists: (List | null | undefined)[], max = 4): Pic[] {
+  const ls = lists.filter((l): l is List => !!l), out: Pic[] = [], seen = new Set<string>();
+  for (let r = 0; r < 3 && out.length < max; r++)
+    for (const l of ls) {
+      const b = l.items[r];
+      if (!b || !b.gphotos?.length || seen.has(b.id)) continue;
+      seen.add(b.id); out.push({ b: b.gphotos[0], n: b.name, p: l.hood ? l.hood.name : l.city.name });
+      if (out.length >= max) break;
+    }
+  return out;
+}
+/** A photo slot showing real photos (with a small credit), or the stock photo when there are none yet. */
+function picSlot(pics: Pic[], src: string, alt: string, v: number, opts: { eager?: boolean; sizes?: string; big?: boolean } = {}) {
+  if (!pics.length) return slot(src, alt, v, opts);
+  const [w1, w2] = opts.big ? [800, 1200] : [320, 800], p = pics[0];
+  return `<span class="photo-slot real v${v % 4}"${pics.length > 1 ? ` data-rot="${esc(JSON.stringify(pics))}" data-w="${w1},${w2}"` : ''}>` +
+    `<img src="${esc(p.b)}-${w1}.webp" srcset="${esc(p.b)}-${w1}.webp ${w1}w, ${esc(p.b)}-${w2}.webp ${w2}w" sizes="${opts.sizes || '(min-width:780px) 300px, 50vw'}" alt="Photo from ${esc(p.n)}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>` +
+    `<span class="pcap">${esc(p.n)} \u00b7 ${esc(p.p)}</span></span>`;
+}
 const back = (segs: string[], label: string) => `<a class="back" href="${href(segs)}">${svg('back')}${esc(label)}</a>`;
 export const crumbs = (trail: Trail) =>
   '<nav class="crumbs" aria-label="Breadcrumb">You are here: ' +
@@ -57,8 +79,8 @@ const medal = (n: number) => `<span class="medal${n <= 3 ? ' m' + n : ''}" aria-
 const chip = (segs: string[], label: string, icon?: string) => `<li><a class="chip" href="${href(segs)}">${icon ? svg(icon) : ''}${esc(label)}</a></li>`;
 const placeLink = (segs: string[], title: string, sub: string, icon = 'city') =>
   `<a class="place-btn" href="${href(segs)}"><span class="ico">${svg(icon)}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></a>`;
-const picTile = (s: Service, i: number, segs: string[]) =>
-  `<a class="pic-tile" href="${href(segs)}"><span class="pic">${slot(s.photo, s.alt, i)}</span><span class="txt"><b>${esc(s.btn)}</b><small>${esc(s.hint)}</small></span></a>`;
+const picTile = (s: Service, i: number, segs: string[], pics: Pic[] = []) =>
+  `<a class="pic-tile" href="${href(segs)}"><span class="pic">${picSlot(pics, s.photo, s.alt, i)}</span><span class="txt"><b>${esc(s.btn)}</b><small>${esc(s.hint)}</small></span></a>`;
 const blank = (kind: string, label: string) => `<button type="button" class="blank" data-sheet="${kind}">${esc(label)}${svg('chev')}</button>`;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -88,8 +110,9 @@ const placeKey = (segs: string[]) => segs.join('/');
 
 // =============================================================== HOME
 export function pHome(): Page {
+  const cityListsOf = (s: Service) => model().live.filter((l) => l.kind === 'city' && l.svc === s);
   const tiles = SERVICES.map((s, i) =>
-    `<button type="button" class="pic-tile" data-tile="${s.slug}" aria-pressed="false"><span class="pic">${slot(s.photo, s.alt, i)}<span class="tick" aria-hidden="true">${svg('check')}</span></span><span class="txt"><b>${esc(s.btn)}</b><small>${esc(s.hint)}</small></span></button>`).join('');
+    `<button type="button" class="pic-tile" data-tile="${s.slug}" aria-pressed="false"><span class="pic">${picSlot(pickPics(cityListsOf(s)), s.photo, s.alt, i)}<span class="tick" aria-hidden="true">${svg('check')}</span></span><span class="txt"><b>${esc(s.btn)}</b><small>${esc(s.hint)}</small></span></button>`).join('');
   const sts = liveStates();
   const m = model();
   const checked = latest(m.live.map((l) => l.checked));
@@ -111,7 +134,7 @@ export function pHome(): Page {
   }
   const html = '<div class="wrap home">' +
     '<section class="hero">' +
-      `<div class="hero-img">${slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:820px) 1100px, 100vw' })}</div>` +
+      `<div class="hero-img">${picSlot(pickPics(popular, 6), HERO.photo, HERO.alt, 0, { eager: true, big: true, sizes: '(min-width:820px) 1100px, 100vw' })}</div>` +
       '<div class="hero-in">' +
         // Trust badge: businesses we checked (rounded down to the thousand, so it's never overstated)
         `<p class="hero-badge">${svg('shield')}<span><b>${fmt(Math.floor(m.quality.checked / 1000) * 1000)}+</b> businesses checked</span></p>` +
@@ -140,7 +163,7 @@ export function pHome(): Page {
     '</ol></section>' +
     (popular.length ? `<section class="section home-sec"><div class="sec-head"><h2>Popular lists</h2><p class="hint">The 10 best, checked and ranked.</p></div><ul class="plists">${popular.map((l) => {
       const top = l.items[0];
-      return `<li><a class="plist" href="${href(listSegs(l))}"><span class="pl-img">${slot(l.svc.photo, l.svc.alt, 0)}</span>` +
+      return `<li><a class="plist" href="${href(listSegs(l))}"><span class="pl-img">${picSlot(pickPics([l], 1), l.svc.photo, l.svc.alt, 0, { sizes: '120px' })}</span>` +
         `<span class="pl-txt"><small>${esc(listWhere(l))}</small><b>10 Best ${esc(l.svc.title)}</b>` +
         `<span class="pl-top">${medal(1)}<span>${esc(top.name)}</span><span class="pl-rt">${svg('star')}${top.rating.toFixed(1)}</span></span></span></a></li>`;
     }).join('')}</ul></section>` : '') +
@@ -192,7 +215,7 @@ export function pState(st: State): Page {
       const n = liveHoods(c).length;
       return placeLink(cSegs(c), c.name, n ? plural(n, 'neighborhood', 'neighborhoods') : plural(liveServicesInCity(c).length, 'service', 'services'), 'city');
     }).join('')}</div></section>` +
-    `<section class="section"><h2>Or pick a service</h2><p class="hint">See the best in every ${esc(st.name)} city.</p><div class="pics">${svcs.map((s, i) => picTile(s, i, [st.slug, s.slug])).join('')}</div></section>` +
+    `<section class="section"><h2>Or pick a service</h2><p class="hint">See the best in every ${esc(st.name)} city.</p><div class="pics">${svcs.map((s, i) => picTile(s, i, [st.slug, s.slug], pickPics(liveCities(st).map((c) => cityList(st, c, s))))).join('')}</div></section>` +
     crumbs(trail) + '</div>';
   return { html, seo: {
     segs: sSegs(st), title: `Home Service Pros in ${st.name} by City | ${BRAND}`,
@@ -213,7 +236,7 @@ export function pCity(city: City): Page {
   // Service cards: photo, service, and the #1 pick (one quotable line per service), linking to the Top 10
   const cards = svcs.map((x, i) => {
     const l = cityList(st, city, x)!, t = l.items[0];
-    return `<a class="svc-card" href="${href(listSegs(l))}"><span class="pic">${slot(x.photo, x.alt, i)}</span>` +
+    return `<a class="svc-card" href="${href(listSegs(l))}"><span class="pic">${picSlot(pickPics([l]), x.photo, x.alt, i, { sizes: '(min-width:780px) 360px, 100vw' })}</span>` +
       `<span class="sc-body"><b class="sc-t">${esc(x.title)}</b><small>${esc(x.hint)}</small>` +
       `<span class="sc-top">${medal(1)}<span class="sc-name"><span class="sc-lab">Best ${esc(x.one)}<span class="sc-rt">${svg('star')}${t.rating.toFixed(1)} <small>(${fmt(t.reviews)})</small></span></span><span class="sc-biz">${esc(t.name)}</span></span></span>` +
       `<span class="sc-go">See the 10 best${svg('next')}</span></span></a>`;
@@ -244,7 +267,7 @@ export function pHood(h: Hood): Page {
     placeHero({ style: accent(st, city), eyebrow: `${city.name}, ${st.abbr} \u00b7 Neighborhood`, h1: `Find a pro in ${where}`,
       lead: `The 10 best-rated pros near ${h.name}, for every service with enough businesses nearby.`,
       stats: [`<b>${svcs.length}</b> ${svcs.length === 1 ? 'service' : 'services'}`, `ZIP ${esc(h.zips.join(', '))}`, `${svg('refresh')}Updated weekly`] }) +
-    `<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">${svcs.map((s, i) => picTile(s, i, [...hSegs(h), s.slug])).join('')}</div></section>` +
+    `<section class="section" style="padding-top:6px"><h2>What do you need help with?</h2><div class="pics">${svcs.map((s, i) => picTile(s, i, [...hSegs(h), s.slug], pickPics([hoodList(h.city.state, h.city, h, s)]))).join('')}</div></section>` +
     `<section class="section"><h2>Nearby neighborhoods</h2><ul class="chips">${near.map((x) => chip(hSegs(x), x.name, 'pin')).join('')}${chip(cSegs(city), 'All of ' + city.name, 'city')}</ul></section>` +
     crumbs(trail) + '</div>';
   return { html, seo: {
