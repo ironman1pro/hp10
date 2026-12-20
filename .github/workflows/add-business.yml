@@ -18,7 +18,7 @@ run-name: 'Add a business: ${{ inputs.link }}'
 
 permissions:
   contents: write
-  actions: read # to count this run's GitHub minutes (scripts/usage.mjs)
+  actions: write # to count this run's GitHub minutes (scripts/usage.mjs) and start the next planned city
 
 concurrency:
   group: data-writes
@@ -76,3 +76,9 @@ jobs:
         env:
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
         run: npx tsx scripts/ping.ts
+
+      - name: Start the next planned city, if one is due (it may have waited for this run)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/next-city.sh

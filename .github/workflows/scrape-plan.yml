@@ -99,6 +99,4 @@ jobs:
         if: steps.save.outputs.pushed == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          eval "$(npx tsx scripts/plan.ts more)"
-          if [ "$MORE" = "yes" ]; then gh workflow run scrape-plan.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" && echo "Started the next city."; fi
+        run: bash scripts/next-city.sh
