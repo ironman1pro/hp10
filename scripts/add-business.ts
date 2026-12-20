@@ -16,6 +16,7 @@ const input = (arg('--input') ?? process.env.INPUT ?? '').trim();
 const service = (arg('--service') ?? process.env.SERVICE ?? '').trim();
 const today = dayOf();
 const FILE = 'data/added-businesses.json';
+const KGMID = 'added-kgmid.txt'; // scratch, outside data/ so it is never committed
 const isUrl = (s: string) => /^https?:\/\//i.test(s);
 const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 const summary = (text: string) => { if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + '\n'); console.log(text); };
@@ -32,14 +33,28 @@ if (cmd === 'query') {
   let line = input.replace(/\s+/g, ' ');
   if (isUrl(input)) {
     let url = input;
-    // Short links (maps.app.goo.gl, goo.gl/maps) point to the full listing: follow them
-    if (/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(url)) {
-      const res = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } }).catch(() => null);
-      if (!res) stop('Could not open that short Google Maps link. Paste the full link from the address bar instead.');
+    // Short links point to the full listing: follow them. maps.app.goo.gl and goo.gl/maps lead to Google Maps;
+    // share.google, g.co/kgs and search.app (the Share button on a Google business profile) usually lead to a
+    // Google search for the business, which is turned into a Google Maps search for its name below.
+    if (/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|share\.google|g\.co\/kgs|search\.app)\//i.test(url)) {
+      const res = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' } }).catch(() => null);
+      if (!res) stop('Could not open that short link. Open the business on Google Maps and copy the link from the address bar instead.');
       url = res!.url;
+      // Google's "unusual traffic" and cookie-consent pages keep the real address in ?continue=
+      try { const c = new URL(url).searchParams.get('continue'); if (c && /^https:\/\/(www\.)?google\./i.test(c)) url = c; } catch {}
+      console.log(`The short link leads to: ${url}`);
     }
-    if (!/^https:\/\/(www\.)?google\.[a-z.]+\/maps\//i.test(url)) stop('That is not a Google Maps link. Open the business on Google Maps and copy the link.');
-    line = url;
+    if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps\//i.test(url)) line = url;
+    else {
+      // A Google search page for the business (from a share link): search Google Maps for the same words
+      let q = '';
+      try { const u = new URL(url); q = /(^|\.)google\.[a-z.]+$/i.test(u.hostname) ? (u.searchParams.get('q') || '').trim() : ''; } catch {}
+      if (!q) stop('That link doesn\'t lead to a Google Maps listing. Open the business on Google Maps and copy the link from the address bar.');
+      line = q.replace(/\s+/g, ' ');
+      // The search page names Google's id for the business (kgmid=/g/…). Maps links carry the same id
+      // (…!16s%2Fg%2F…), so pick can find the exact listing among same-named results.
+      try { const k = new URL(url).searchParams.get('kgmid') || ''; if (/^\/g\/\w+$/.test(k)) fs.writeFileSync(KGMID, k); } catch {}
+    }
   }
   fs.writeFileSync('queries.txt', `${line} #!# added\n`);
   console.log(`Looking up: ${line}`);
@@ -50,11 +65,16 @@ if (cmd === 'query') {
   if (!rows.length) stop('Google Maps returned nothing for that link or name. Check it opens the business on Google Maps, then try again.');
   const queries = fs.existsSync('queries.txt') ? fs.readFileSync('queries.txt', 'utf8') : '';
   const wantId = placeIdIn(queries) || placeIdIn(input);
+  const kg = fs.existsSync(KGMID) ? fs.readFileSync(KGMID, 'utf8').trim() : '';
+  const byKg = kg ? rows.find((x) => (decodeURIComponent(String(x.link || '')).match(/!16s(\/g\/\w+)/) || [])[1] === kg) : undefined;
+  // What was searched: the link itself, or the business name a share link led to
+  const looked = queries.split(' #!#')[0].trim();
+  const byName = looked && !isUrl(looked) ? looked : isUrl(input) ? '' : input;
   const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 1);
-  const nameMatch = (title: string) => { const want = words(isUrl(input) ? '' : input), got = new Set(words(title)); return want.length ? want.filter((w) => got.has(w)).length / want.length : 0; };
+  const nameMatch = (title: string) => { const want = words(byName), got = new Set(words(title)); return want.length ? want.filter((w) => got.has(w)).length / want.length : 0; };
   // A link to one listing: that listing. A name: the result whose name matches it best.
-  const r = (wantId && rows.find((x) => x.place_id === wantId)) || (isUrl(input) ? rows[0] : rows.slice().sort((a, b) => nameMatch(b.title || '') - nameMatch(a.title || ''))[0]);
-  if (!isUrl(input) && nameMatch(r.title || '') < 0.6) stop(`No business named like "${input}" was found. Try the Google Maps link instead.`);
+  const r = (wantId && rows.find((x) => x.place_id === wantId)) || byKg || (!byName ? rows[0] : rows.slice().sort((a, b) => nameMatch(b.title || '') - nameMatch(a.title || ''))[0]);
+  if (byName && !byKg && nameMatch(r.title || '') < 0.6) stop(`No business named like "${byName}" was found. Try the Google Maps link instead.`);
   if (!r.place_id || !r.title) stop('That Google Maps result is not a business listing.');
   if (/permanently|closed/i.test(r.status || '') && !/open/i.test(r.status || '')) stop(`${r.title} is marked as closed on Google.`);
   const ca = r.complete_address || {};

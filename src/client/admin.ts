@@ -72,12 +72,28 @@ function drawPlan() {
       `<button type="button" class="mini-btn" data-plan="retry" data-id="${t.id}">Retry</button><button type="button" class="mini-btn" data-plan="remove" data-id="${t.id}">Remove</button></span></li>`).join(''))
     || `<li class="muted">${cur ? 'Nothing else waiting.' : 'Nothing waiting. Add a city above.'}</li>`;
 }
+// "Add a business: <whatever was pasted>": the link can be very long, so show the business name from a
+// Google Maps link (…/maps/place/<Name>/…), else the site and a shortened path, else the text as typed.
+function addedLabel(what: string) {
+  try {
+    const u = new URL(what);
+    const m = u.pathname.match(/\/maps\/place\/([^/]+)/);
+    if (m) return decodeURIComponent(m[1].replace(/\+/g, ' '));
+    const rest = u.pathname.length > 1 ? u.pathname.slice(0, 24) + (u.pathname.length > 24 ? '…' : '') : '';
+    return u.hostname.replace(/^www\./, '') + rest;
+  } catch { return what.length > 80 ? what.slice(0, 80) + '…' : what; }
+}
+function runLabel(name: string) {
+  const m = name.match(/^Add a business:\s*(.+)$/);
+  if (m) return `<b>Add a business</b><small class="run-what">${esc(addedLabel(m[1].trim()))}</small>`;
+  return `<b>${esc(name.replace(/ \(.*\)$/, ''))}</b>`;
+}
 function drawRuns() {
   const list = RUNS.filter((r) => !r.quick).slice(0, 5);
   $('runs').innerHTML = list.length ? list.map((r) => {
     const pill = r.status !== 'completed' ? '<span class="tag run">Running</span>' : r.conclusion === 'success' ? '<span class="tag good">Done</span>'
       : r.conclusion === 'cancelled' ? '<span class="tag">Stopped</span>' : '<span class="tag bad">Failed</span>';
-    return `<li><span><b>${esc(r.name.replace(/ \(.*\)$/, ''))}</b><small>${esc(when(r.started))}</small></span><span class="acts">${pill}<a class="mini-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Log</a></span></li>`;
+    return `<li><span class="run-name">${runLabel(r.name)}<small>${esc(when(r.started))}</small></span><span class="acts">${pill}<a class="mini-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Log</a></span></li>`;
   }).join('') : '<li class="muted">No scrapes yet.</li>';
 }
 // ---------- weekly update: last run + "Run now" ----------

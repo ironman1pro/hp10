@@ -68,6 +68,8 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .rows>li{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:11px 0;flex-wrap:wrap}
   .rows>li:first-child{border-top:0}
   .rows small{display:block;color:var(--muted);font-size:13.5px}
+  .rows>li>span:first-child{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
+  .rows small.run-what{color:var(--ink);font-size:14px}
   .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .mini-btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;min-height:38px;min-width:38px;padding:4px 12px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .mini-btn:hover{border-color:var(--edge)}
@@ -247,8 +249,8 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
 
 <dialog class="modal" id="add" aria-labelledby="a-h">
   <form class="m-in" id="add-form" method="dialog">
-    <div class="m-head"><div><h2 id="a-h">Add a business</h2><p>Paste its Google Maps link. We fill in everything else (phone, address, hours, rating, photos) and give it its own page, even if it isn't on a Top 10.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
-    <label class="f">Google Maps link<input name="link" required maxlength="2000" placeholder="https://maps.app.goo.gl/… or https://www.google.com/maps/place/…"></label>
+    <div class="m-head"><div><h2 id="a-h">Add a business</h2><p>Paste its Google Maps link, or the link from the Share button on its Google profile. We fill in everything else (phone, address, hours, rating, photos) and give it its own page, even if it isn't on a Top 10.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
+    <label class="f">Google Maps or share link<input name="link" required maxlength="2000" placeholder="https://maps.app.goo.gl/…  or  https://share.google/…"></label>
     <label class="f"><span>Service <span class="muted" style="font-weight:400">(optional)</span></span><select name="gservice"><option value="">Detect from its Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
     <p class="muted" style="margin:0">Takes about 10 minutes. Not on Google Maps? <button type="button" class="mini-btn" id="add-hand-open">Add it by hand</button></p>
     <div class="m-foot"><span></span><span class="m-r"><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit">Add from Google Maps</button></span></div>

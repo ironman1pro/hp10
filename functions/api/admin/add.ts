@@ -5,13 +5,15 @@ import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
 
 const SERVICES = ['plumbers', 'electricians', 'hvac', 'roofers', 'landscapers', 'house-cleaners', 'painters', 'pest-control', 'garage-doors', 'movers'];
-const MAPS = /^https:\/\/((www\.)?google\.[a-z.]+\/maps\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)\S*$/i;
+// Google Maps links, plus Google's share links (share.google, g.co/kgs, search.app: what the Share button on a
+// business's Google profile gives you). The job follows short links to the listing.
+const MAPS = /^https:\/\/((www\.)?google\.[a-z.]+\/(maps|search)\b|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|share\.google\/|g\.co\/kgs\/|search\.app\/)\S*$/i;
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   try {
     const b = (await request.json()) as Record<string, unknown>;
     const link = String(b.link || '').trim(), service = String(b.service || '');
-    if (/^https?:\/\//i.test(link) ? !MAPS.test(link) : link.length < 4) return json({ error: 'Paste the business\'s Google Maps link (or type its name and city).' }, 400);
+    if (/^https?:\/\//i.test(link) ? !MAPS.test(link) : link.length < 4) return json({ error: 'Paste the business\'s Google Maps or Google share link (or type its name and city).' }, 400);
     if (link.length > 2000) return json({ error: 'That link is too long.' }, 400);
     if (service && !SERVICES.includes(service)) return json({ error: 'Pick a service.' }, 400);
     const g = gh(env);

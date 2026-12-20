@@ -1099,3 +1099,7 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 :is(.r-photo,.gal button,.gal-one .gal-main,.biz-photo).ph-ok{animation:none;background-image:none}
 @keyframes ph-load{from{background-position:120% 0}to{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.r-photo,.gal button,.gal-one .gal-main,.biz-photo{animation:none}}
+.bp-res a.bp-other{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border-top:1px solid var(--line);padding:10px 6px;color:var(--ink);text-decoration:none}
+.bp-res a.bp-other:hover{background:var(--soft)}
+.bp-res a.bp-other>span:not(.bp-rank){flex:1;min-width:0}
+.bp-res a.bp-other em{font-style:normal;font-weight:700;font-size:14px;color:var(--link);white-space:nowrap}
