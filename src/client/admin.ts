@@ -49,7 +49,7 @@ const dayLabel = (i: number) => {
   return new Date(Date.now() + i * 864e5).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
 };
 function drawPlan() {
-  queueMicrotask(() => drawPick()); // the pick list skips queued cities
+  queueMicrotask(() => refreshPicker()); // the picker skips queued cities
   const running = RUNS.find((r) => r.status !== 'completed');
   const waiting = PLAN.filter((t) => t.status === 'pending');
   const failed = PLAN.filter((t) => t.status === 'failed');
@@ -111,56 +111,105 @@ $('plan').addEventListener('click', (ev) => {
     catch (e) { toast((e as Error).message, false); }
   });
 });
-// ---------- scrape a new city: pick from a list, size worked out automatically ----------
+// ---------- scrape new cities: several cities in a state, or the biggest cities of whole states ----------
+// Size (big/small) comes from the population; typed-in cities not on our list count as small (under ~50K people).
 const planForm = $<HTMLFormElement>('plan-add');
-const IDEAS: { ideas: Record<string, [string, number][]>; big: number; live: string[] } = JSON.parse(planForm.dataset.ideas || '{}');
-const stateSel = $<HTMLSelectElement>('pc-state'), pickSel = $<HTMLSelectElement>('pc-pick'), otherIn = $<HTMLInputElement>('pc-other');
+const IDEAS: { ideas: Record<string, [string, number][]>; big: number; live: string[]; states: [string, string][] } = JSON.parse(planForm.dataset.ideas || '{}');
+const stateSel = $<HTMLSelectElement>('pc-state'), otherIn = $<HTMLInputElement>('pc-other');
 const fmtPop = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : Math.round(n / 1000) + 'K');
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 const LIVE = new Set(IDEAS.live || []);
-const queued = () => new Set(PLAN.filter((t) => t.status === 'pending' || t.status === 'failed').map((t) => `${t.state}|${norm(t.city)}`));
+const queued = () => new Set(PLAN.filter((t) => t.status === 'pending' || t.status === 'running' || t.status === 'failed').map((t) => `${t.state}|${norm(t.city)}`));
 /** Why a city can't be added: already live or already waiting */
-const taken = (st: string, name: string) => (LIVE.has(`${st}|${norm(name)}`) ? 'already live' : queued().has(`${st}|${norm(name)}`) ? 'already in the queue' : '');
-const OTHER = '__other';
-function drawPick() {
-  const st = stateSel.value, keep = pickSel.value;
-  const free = (IDEAS.ideas?.[st] || []).filter(([n]) => !taken(st, n));
-  pickSel.innerHTML = '<option value="">Pick a city</option>' +
-    free.map(([n, p]) => `<option value="${esc(n)}">${esc(n)} · ${fmtPop(p)} people</option>`).join('') +
-    `<option value="${OTHER}">Another city…</option>`;
-  if ([...pickSel.options].some((o) => o.value === keep)) pickSel.value = keep;
-  syncCity();
+const taken = (st: string, name: string) => (LIVE.has(`${st}|${norm(name)}`) ? 'Live' : queued().has(`${st}|${norm(name)}`) ? 'In the queue' : '');
+const tierOf = (st: string, name: string): 'big' | 'small' => ((IDEAS.ideas?.[st] || []).find(([n]) => norm(n) === norm(name))?.[1] || 0) >= IDEAS.big ? 'big' : 'small';
+/** Cities of a state that can still be added, biggest first */
+const freeIn = (st: string) => (IDEAS.ideas?.[st] || []).filter(([n]) => !taken(st, n)).sort((a, b) => b[1] - a[1]);
+const liveCount = (st: string) => [...LIVE].filter((k) => k.startsWith(st + '|')).length;
+
+let MODE: 'cities' | 'states' = 'cities';
+const PICKED = new Set<string>(); // city names, in the chosen state
+const STATES_PICKED = new Set<string>(); // state codes
+let PER = 3;
+let TOUCHED = false; // the city picks were changed by hand (then the queue loading doesn't reset them)
+
+function setMode(m: 'cities' | 'states') {
+  MODE = m;
+  $('pm-cities').setAttribute('aria-selected', String(m === 'cities')); $('pm-states').setAttribute('aria-selected', String(m === 'states'));
+  $('pc-cities').hidden = m !== 'cities'; $('pc-states').hidden = m !== 'states';
+  drawSummary();
 }
-/** The chosen city, its size (from the population) and whether it can be added */
-function chosen() {
-  const st = stateSel.value, other = pickSel.value === OTHER;
-  const name = other ? otherIn.value.trim() : pickSel.value;
-  const known = (IDEAS.ideas?.[st] || []).find(([n]) => norm(n) === norm(name));
-  // Cities not on our list are under ~50K people, so they count as small
-  const tier: 'big' | 'small' = known && known[1] >= IDEAS.big ? 'big' : 'small';
-  return { st, name, known, tier, why: name ? taken(st, name) : '' };
+function pickTop(n: number) { PICKED.clear(); freeIn(stateSel.value).slice(0, n).forEach(([c]) => PICKED.add(c)); }
+function drawCities() {
+  const st = stateSel.value, all = (IDEAS.ideas?.[st] || []).slice().sort((a, b) => b[1] - a[1]);
+  $('pc-list').innerHTML = all.length ? all.map(([n, p]) => {
+    const why = taken(st, n), on = PICKED.has(n);
+    return `<button type="button" class="pick" data-city="${esc(n)}" aria-pressed="${on}"${why ? ' disabled' : ''}><span class="box" aria-hidden="true">✓</span>` +
+      `<span class="t"><b>${esc(n)}</b><small>${why ? esc(why) : `${fmtPop(p)} people`}</small></span></button>`;
+  }).join('') : '<p class="muted" style="margin:0">No suggestions for this state yet. Type the cities below.</p>';
+  const free = freeIn(st).length;
+  $('pc-count').textContent = all.length ? `${free} of ${all.length} suggested cities not added yet` : '';
+  drawSummary();
 }
-function syncCity() {
-  const other = pickSel.value === OTHER;
-  $('pc-other-l').hidden = !other; otherIn.required = other;
-  const c = chosen(), note = $('pc-note');
-  note.className = 'pc-note' + (c.why ? ' warn' : '');
-  note.innerHTML = !c.name ? 'Pick a city. Its size is worked out from the population.'
-    : c.why ? `${esc(c.name)}, ${c.st} is ${c.why}.`
-    : `<b>${c.tier === 'big' ? 'Big city' : 'Small city'}</b> · ${c.known ? 'about ' + fmtPop(c.known[1]) + ' people · ' : ''}lists go live once ${c.tier === 'big' ? '40' : '20'}+ businesses are compared.`;
-  (planForm.querySelector('button[type=submit]') as HTMLButtonElement).disabled = !c.name || !!c.why;
+function drawStates() {
+  $('pc-per').textContent = String(PER);
+  $('ps-list').innerHTML = (IDEAS.states || []).map(([ab, name]) => {
+    const free = freeIn(ab).length, lv = liveCount(ab), on = STATES_PICKED.has(ab);
+    const sub = !free ? (lv ? `${lv} live · all suggested added` : 'No suggestions yet') : lv ? `${lv} live · ${free} more to add` : `${free} cities to add`;
+    return `<button type="button" class="pick" data-state="${ab}" aria-pressed="${on}"${free ? '' : ' disabled'}><span class="box" aria-hidden="true">✓</span>` +
+      `<span class="t"><b>${esc(name)}</b><small>${esc(sub)}</small></span></button>`;
+  }).join('');
+  drawSummary();
 }
-stateSel.addEventListener('change', () => { pickSel.value = ''; otherIn.value = ''; drawPick(); });
-pickSel.addEventListener('change', () => { syncCity(); if (pickSel.value === OTHER) otherIn.focus(); });
-otherIn.addEventListener('input', syncCity);
-drawPick();
+/** What "Add" will queue, in order */
+function toAdd(): { state: string; city: string; tier: 'big' | 'small' }[] {
+  if (MODE === 'states') return [...STATES_PICKED].flatMap((st) => freeIn(st).slice(0, PER).map(([city]) => ({ state: st, city, tier: tierOf(st, city) })));
+  const st = stateSel.value, seen = new Set<string>(), out: { state: string; city: string; tier: 'big' | 'small' }[] = [];
+  const typed = otherIn.value.split(',').map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean).map((x) => x.replace(/\b\w/g, (c) => c.toUpperCase()));
+  for (const city of [...PICKED, ...typed]) {
+    if (seen.has(norm(city)) || taken(st, city)) continue;
+    seen.add(norm(city)); out.push({ state: st, city, tier: tierOf(st, city) });
+  }
+  return out;
+}
+function drawSummary() {
+  const list = toAdd(), go = $<HTMLButtonElement>('pc-go');
+  go.disabled = !list.length;
+  go.textContent = list.length ? `Add ${list.length} ${list.length === 1 ? 'city' : 'cities'}` : 'Add cities';
+  const names = list.map((c) => c.city + (MODE === 'states' ? ', ' + c.state : ''));
+  const nights = list.length + PLAN.filter((t) => t.status === 'pending').length;
+  $('pc-sum').innerHTML = !list.length ? (MODE === 'states' ? 'Pick one or more states.' : 'Pick cities above, or type them in.')
+    : `<b>${esc(names.slice(0, 8).join(', '))}${names.length > 8 ? ` and ${names.length - 8} more` : ''}</b><br>Scraped one a night: the last one is done in about ${nights} night${nights === 1 ? '' : 's'}.`;
+}
+$('pm-cities').addEventListener('click', () => setMode('cities'));
+$('pm-states').addEventListener('click', () => { drawStates(); setMode('states'); });
+stateSel.addEventListener('change', () => { TOUCHED = false; pickTop(3); otherIn.value = ''; drawCities(); });
+otherIn.addEventListener('input', drawSummary);
+planForm.addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement, b = t.closest('button') as HTMLButtonElement | null;
+  if (!b || b.disabled) return;
+  if (b.dataset.city || b.dataset.pick) TOUCHED = true;
+  if (b.dataset.city) { PICKED.has(b.dataset.city) ? PICKED.delete(b.dataset.city) : PICKED.add(b.dataset.city); drawCities(); }
+  else if (b.dataset.state) { STATES_PICKED.has(b.dataset.state) ? STATES_PICKED.delete(b.dataset.state) : STATES_PICKED.add(b.dataset.state); drawStates(); }
+  else if (b.dataset.pick) { b.dataset.pick === 'none' ? PICKED.clear() : pickTop(b.dataset.pick === 'all' ? 999 : 3); drawCities(); }
+  else if (b.dataset.per) { PER = Math.min(10, Math.max(1, PER + Number(b.dataset.per))); drawStates(); }
+});
+// Start on the first state that still has cities to add, with its 3 biggest picked
+stateSel.value = (IDEAS.states || []).map(([ab]) => ab).find((ab) => freeIn(ab).length) || stateSel.value;
+pickTop(3); drawCities();
+/** Redraw after the queue loads or changes (queued cities can't be picked again) */
+function refreshPicker() {
+  if (!TOUCHED) pickTop(3); else for (const c of [...PICKED]) if (taken(stateSel.value, c)) PICKED.delete(c);
+  drawCities(); if (MODE === 'states') drawStates();
+}
 planForm.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const c = chosen(); if (!c.name || c.why) return syncCity();
-  busy(planForm.querySelector('button[type=submit]'), async () => {
+  const list = toAdd(); if (!list.length) return;
+  busy($<HTMLButtonElement>('pc-go'), async () => {
     try {
-      const j = await api('plan', { action: 'add', state: c.st, city: c.name, tier: c.tier });
-      PLAN = j.plan; drawPlan(); toast(j.message); pickSel.value = ''; otherIn.value = ''; drawPick();
+      const j = await api('plan', { action: 'add-many', cities: list });
+      TOUCHED = false; STATES_PICKED.clear(); otherIn.value = '';
+      PLAN = j.plan; drawPlan(); toast(j.message);
     } catch (e) { toast((e as Error).message, false); }
   });
 });

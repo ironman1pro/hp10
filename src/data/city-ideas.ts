@@ -15,7 +15,10 @@ export const CITY_IDEAS: Record<string, [name: string, pop: number][]> = {
     ['Johns Creek', 82000], ['Warner Robins', 82000], ['Albany', 68000], ['Alpharetta', 66000], ['Marietta', 61000], ['Smyrna', 56000], ['Valdosta', 55000]],
   CA: [['Los Angeles', 3820000], ['San Diego', 1390000], ['San Jose', 970000], ['San Francisco', 810000], ['Fresno', 550000], ['Sacramento', 530000],
     ['Long Beach', 450000], ['Oakland', 430000], ['Bakersfield', 410000], ['Anaheim', 340000], ['Riverside', 320000], ['Irvine', 315000]],
-  NY: [['New York City', 8260000], ['Buffalo', 275000], ['Rochester', 210000], ['Yonkers', 210000], ['Syracuse', 145000], ['Albany', 100000]],
+  // New York City by borough: Google addresses say "Brooklyn", "Bronx", "Staten Island", or "New York" for Manhattan.
+  // Queens addresses use the neighborhood (Astoria, Flushing...), so those show up as their own towns after a scrape.
+  NY: [['Brooklyn', 2590000], ['New York', 1600000], ['Bronx', 1360000], ['Staten Island', 490000], ['Buffalo', 275000], ['Rochester', 210000],
+    ['Yonkers', 210000], ['Syracuse', 145000], ['Albany', 100000]],
   IL: [['Chicago', 2660000], ['Aurora', 180000], ['Naperville', 150000], ['Joliet', 150000], ['Rockford', 148000], ['Springfield', 112000]],
   PA: [['Philadelphia', 1550000], ['Pittsburgh', 303000], ['Allentown', 125000], ['Reading', 95000], ['Erie', 93000], ['Scranton', 76000]],
   OH: [['Columbus', 915000], ['Cleveland', 362000], ['Cincinnati', 311000], ['Toledo', 265000], ['Akron', 188000], ['Dayton', 135000]],

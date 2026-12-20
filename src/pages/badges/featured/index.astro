@@ -1,0 +1,52 @@
+---
+// "Get your Featured badge": for businesses with a page on the site that aren't on a Top 10 list. Same finder as /badges/.
+import Base from '../../../layouts/Base.astro';
+import { BRAND, SITE_URL } from '../../../config';
+import { crumbs } from '../../../lib/render';
+import { svg } from '../../../lib/icons';
+import BadgeFinder from '../../../components/BadgeFinder.astro';
+
+const trail: [string, string[]][] = [['Home', []], ['Badges', ['badges']], ['Featured badge', ['badges', 'featured']]];
+const exSrc = '/badges/example-featured';
+const seo = {
+  segs: ['badges', 'featured'], title: `Get Your Featured Badge | ${BRAND}`,
+  desc: `Is your business featured on ${BRAND}? Add a free badge to your website. It links to your page, with your details and Google reviews.`,
+  h1: 'Get your Featured badge', index: true, ctx: { cat: null, place: null },
+  ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
+};
+---
+<Base seo={seo}>
+<div class="wrap narrow badge-page">
+  <header class="bp-hero">
+    <p class="rk-eyebrow"><Fragment set:html={svg('star')} />For business owners</p>
+    <h1 class="title">Show customers you're featured on {BRAND}.</h1>
+    <p class="lead">Have a page on {BRAND}? Add a free Featured badge to your website. It links to your page, so customers can see your details and Google reviews.</p>
+    <div class="bp-show">
+      <img src={`${exSrc}/dark.svg`} width="300" height="104" alt="Example Featured badge, dark">
+      <img src={`${exSrc}/light.svg`} width="300" height="104" alt="Example Featured badge, light">
+      <img src={`${exSrc}/seal.svg`} width="120" height="120" alt="Example Featured badge, round seal">
+    </div>
+    <ol class="bp-steps">
+      <li><b>Find your business</b><span>Search by name.</span></li>
+      <li><b>Pick a style</b><span>Dark, light or round.</span></li>
+      <li><b>Paste it on your site</b><span>Copy one line of code.</span></li>
+    </ol>
+  </header>
+
+  <BadgeFinder />
+
+  <section class="bp-faq">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Is the badge free?</summary><p>Yes. Always free, no sign-up.</p></details>
+      <details><summary>What's the difference between Featured and Top 10?</summary><p>The gold Top 10 badge is for businesses ranked on one of our Top 10 lists. The silver Featured badge is for businesses with a page on {BRAND} that aren't on a Top 10 list right now. If you make a list, search again and you'll get the Top 10 badge.</p></details>
+      <details><summary>Does the year update by itself?</summary><p>Yes. The badge shows the current year automatically, so you never need to change the code.</p></details>
+      <details><summary>How do I get on a Top 10 list?</summary><p>Lists are ranked from Google ratings and review counts. More great reviews help. <a href="/how-we-rank/">How we rank</a>.</p></details>
+    </div>
+  </section>
+
+  <p class="owner-line">Something wrong with your listing? <a href="/contact/?topic=fix">Contact us</a>.</p>
+  <Fragment set:html={crumbs(trail)} />
+</div>
+
+</Base>

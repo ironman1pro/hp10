@@ -5,8 +5,9 @@ import { BRAND, SITE_URL } from '../../config';
 import { crumbs } from '../../lib/render';
 import { model } from '../../lib/model';
 import { svg } from '../../lib/icons';
+import BadgeFinder from '../../components/BadgeFinder.astro';
 
-const trail: [string, string[]][] = [['Home', []], ['Top 10 badge', ['badges']]];
+const trail: [string, string[]][] = [['Home', []], ['Badges', ['badges']]];
 const ex = model().live.find((l) => l.kind === 'city') || model().live[0];
 const exSrc = '/badges/example';
 const seo = {
@@ -34,102 +35,20 @@ const seo = {
     </ol>
   </header>
 
-  <section class="bp-card" aria-labelledby="bp-h1">
-    <h2 id="bp-h1"><span class="bp-n">1</span>Find your business</h2>
-    <div class="bp-search">
-      <Fragment set:html={svg('search')} />
-      <input id="bp-q" type="search" placeholder="Your business name, e.g. Austin's Greatest Plumbing" autocomplete="off" aria-label="Business name">
-    </div>
-    <ul class="bp-res" id="bp-res" aria-live="polite"></ul>
-    <p class="bp-hint" id="bp-hint">Only businesses on a live Top 10 list can get a badge.</p>
-  </section>
-
-  <section class="bp-card" id="bp-get" hidden aria-labelledby="bp-h2">
-    <div class="bp-picked" id="bp-picked"></div>
-    <h2 id="bp-h2"><span class="bp-n">2</span>Pick a style</h2>
-    <div class="bp-styles" role="radiogroup" aria-label="Badge style">
-      <label class="bp-style"><input type="radio" name="bp-theme" value="dark" checked><img id="bp-dark" width="300" height="104" alt="Dark badge"><span>Dark</span></label>
-      <label class="bp-style"><input type="radio" name="bp-theme" value="light"><img id="bp-light" width="300" height="104" alt="Light badge"><span>Light</span></label>
-      <label class="bp-style"><input type="radio" name="bp-theme" value="seal"><img id="bp-seal" width="110" height="110" alt="Round seal badge"><span>Round</span></label>
-    </div>
-
-    <h2><span class="bp-n">3</span>Copy the code and paste it on your site</h2>
-    <textarea id="bp-code" readonly rows="3" aria-label="Badge code"></textarea>
-    <div class="bp-actions">
-      <button class="call" type="button" id="bp-copy"><Fragment set:html={svg('copy')} /><span>Copy code</span></button>
-      <a class="btn" id="bp-dl" download>Download image</a>
-    </div>
-    <p class="bp-hint">The badge links to <a id="bp-link" target="_blank" rel="noopener"></a></p>
-    <details class="fold">
-      <summary>Where do I paste it?</summary>
-      <ul class="bp-how">
-        <li><b>WordPress:</b> add a <i>Custom HTML</i> block and paste the code.</li>
-        <li><b>Wix:</b> Add, then Embed code, then Embed HTML, and paste it.</li>
-        <li><b>Squarespace:</b> add a <i>Code</i> block and paste it.</li>
-        <li><b>Shopify or anything else:</b> send the code to whoever manages your website.</li>
-        <li><b>Social media or print:</b> use <i>Download image</i> instead.</li>
-      </ul>
-    </details>
-  </section>
+  <BadgeFinder />
 
   <section class="bp-faq">
     <h2>Questions</h2>
     <div class="faq">
       <details><summary>Is the badge free?</summary><p>Yes. Always free, no sign-up.</p></details>
       <details><summary>Does the year update by itself?</summary><p>Yes. The badge shows the current year automatically, so you never need to change the code.</p></details>
-      <details><summary>How do I get on a list?</summary><p>Lists are ranked from Google ratings and review counts. We can't add businesses by hand, but more great reviews help.</p></details>
+      <details><summary>How do I get on a list?</summary><p>Lists are ranked from Google ratings and review counts. We can't add businesses to a list by hand, but more great reviews help.</p></details>
+      <details><summary>My business has a page but isn't in a Top 10. Can I get a badge?</summary><p>Yes, the silver <a href="/badges/featured/">Featured badge</a>. Search your business above and it shows up.</p></details>
     </div>
   </section>
 
   <p class="owner-line">Something wrong with your listing? <a href="/contact/?topic=fix">Contact us</a>.</p>
   <Fragment set:html={crumbs(trail)} />
 </div>
-<script is:inline define:vars={{ SITE: SITE_URL, BRAND }}>
-(function () {
-  var rows = null, q = document.getElementById('bp-q'), res = document.getElementById('bp-res'), get = document.getElementById('bp-get'), code = document.getElementById('bp-code'), hint = document.getElementById('bp-hint'), cur = null;
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function load() { return rows ? Promise.resolve(rows) : fetch('/badges/businesses.json').then(function (r) { return r.json(); }).then(function (j) { rows = j; return j; }); }
-  function theme() { return document.querySelector('input[name=bp-theme]:checked').value; }
-  function draw() {
-    if (!cur) return;
-    var listUrl = SITE + '/' + cur[3] + '/', img = SITE + '/badges/' + cur[3] + '/' + theme() + '.svg';
-    var alt = 'Top 10 ' + cur[4] + ' in ' + cur[2] + ' on ' + BRAND;
-    var size = theme() === 'seal' ? [150, 150] : [300, 104];
-    document.getElementById('bp-dl').href = '/badges/' + cur[3] + '/' + theme() + '.svg';
-    document.getElementById('bp-dl').setAttribute('download', 'top-10-badge-' + theme() + '.svg');
-    var link = document.getElementById('bp-link'); link.href = listUrl; link.textContent = 'your Top 10 list';
-    code.value = '<a href="' + listUrl + '" target="_blank" rel="noopener" title="' + esc(alt) + '"><img src="' + img + '" alt="' + esc(alt) + '" width="' + size[0] + '" height="' + size[1] + '"></a>';
-  }
-  function pick(slug) {
-    cur = rows.find(function (r) { return r[0] === slug; }); if (!cur) return;
-    document.getElementById('bp-picked').innerHTML = '<span class="bp-rank">#' + cur[5] + '</span><span><b>' + esc(cur[1]) + '</b><small>' + esc(cur[4]) + ' in ' + esc(cur[2]) + '</small></span><button type="button" class="textbtn" id="bp-change">Change</button>';
-    res.innerHTML = ''; q.value = cur[1];
-    document.getElementById('bp-dark').src = '/badges/' + cur[3] + '/dark.svg';
-    document.getElementById('bp-light').src = '/badges/' + cur[3] + '/light.svg';
-    document.getElementById('bp-seal').src = '/badges/' + cur[3] + '/seal.svg';
-    get.hidden = false; draw(); get.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  q.addEventListener('focus', load, { once: true });
-  q.addEventListener('input', function () {
-    var s = q.value.trim().toLowerCase();
-    if (s.length < 2) { res.innerHTML = ''; hint.hidden = false; return; }
-    load().then(function (all) {
-      var hit = all.filter(function (r) { return (r[1] + ' ' + r[2]).toLowerCase().indexOf(s) >= 0; }).slice(0, 12);
-      hint.hidden = true;
-      res.innerHTML = hit.length ? hit.map(function (r) { return '<li><button type="button" data-slug="' + esc(r[0]) + '"><span class="bp-rank">#' + r[5] + '</span><span><b>' + esc(r[1]) + '</b><small>' + esc(r[4]) + ' in ' + esc(r[2]) + '</small></span></button></li>'; }).join('')
-        : '<li class="bp-none">No match yet. Try a shorter part of the name. Only businesses on a live Top 10 list can get a badge.</li>';
-    });
-  });
-  res.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-slug]'); if (b) pick(b.dataset.slug); });
-  get.addEventListener('click', function (ev) { if (ev.target.closest('#bp-change')) { get.hidden = true; q.value = ''; q.focus(); window.scrollTo({ top: q.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); } });
-  document.querySelectorAll('input[name=bp-theme]').forEach(function (r) { r.addEventListener('change', draw); });
-  document.getElementById('bp-copy').addEventListener('click', function () {
-    var btn = this, label = btn.querySelector('span');
-    (navigator.clipboard ? navigator.clipboard.writeText(code.value) : Promise.reject()).then(function () { label.textContent = 'Copied!'; }, function () { code.select(); label.textContent = 'Press Ctrl+C to copy'; })
-      .finally(function () { setTimeout(function () { label.textContent = 'Copy code'; }, 2000); });
-  });
-  var pre = new URLSearchParams(location.search).get('b');
-  if (pre) load().then(function () { pick(pre); });
-})();
-</script>
+
 </Base>

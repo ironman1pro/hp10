@@ -1,7 +1,7 @@
 // Page HTML + SEO data for every page type. Markup and copy follow homepros10-prototype/index.html.
 import { BRAND, SITE_URL, SOCIAL_PROFILES, RULES, titleYear } from '../config';
 import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
-import { licenseFor, FMCSA } from '../data/licenses';
+import { licenseFor, LOCAL_NOTE, FMCSA } from '../data/licenses';
 import { fallbackPhoto, fallbackCount, small, type Photo } from '../data/fallbacks';
 import { STATES, STATE, miles, type State, type City, type Hood } from './places';
 import {
@@ -114,8 +114,8 @@ export function pHome(): Page {
       '<div class="hero-in">' +
         // Trust badge: businesses we checked (rounded down to the thousand, so it's never overstated)
         `<p class="hero-badge">${svg('shield')}<span><b>${fmt(Math.floor(m.quality.checked / 1000) * 1000)}+</b> businesses checked</span></p>` +
-        '<h1>Find a great pro near&nbsp;you.</h1>' +
-        '<p class="hero-sub">The 10 best-rated home pros in your neighborhood.<br>Pick a service and your area.</p>' +
+        '<h1>Find the top 10 home pros near&nbsp;you.</h1>' +
+        '<p class="hero-sub">Plumbers, electricians, roofers and more, ranked by Google rating and review count. Checked every&nbsp;week.</p>' +
         '<form class="searchbar" id="hero-search" role="search" novalidate>' +
           '<div class="sb-field sb-svcwrap" id="sb-svc-field">' +
             `<button type="button" class="sb-trigger" id="sb-svc" data-find="cat" aria-haspopup="dialog"><span class="sb-ico" id="sb-svc-ico">${svg('search')}</span><span class="sb-txt"><small>What do you need?</small><b id="sb-svc-label" class="ph">Pick a service</b></span>${svg('chev', 'chev')}</button>` +
@@ -445,7 +445,7 @@ export function pList(l: List): Page {
   const ext = (a: { name: string; url: string }) => `<a href="${a.url}" target="_blank" rel="noopener">${esc(a.name)}${svg('ext', 'ext')}</a>`;
   const tip = (icon: string, title: string, text: string, cls = '') => `<li class="tip${cls}"><span class="tip-ic">${svg(icon)}</span><div><b>${title}</b><p>${text}</p></div></li>`;
   const tips = [
-    tip('shield', 'Check the license.', lic ? `In ${esc(st.name)}, look them up with the ${ext(lic)}.` : `Ask which licenses and permits they hold for work in ${esc(city.name)}, and check with the city if the job needs a permit.`, ' tip-key'),
+    tip('shield', 'Check the license.', lic ? `In ${esc(st.name)}, look them up with the ${ext(lic)}.` : LOCAL_NOTE[st.slug] ? esc(LOCAL_NOTE[st.slug]) : `Ask which licenses and permits they hold for work in ${esc(city.name)}, and check with the city if the job needs a permit.`, ' tip-key'),
     s.slug === 'movers' ? tip('movers', 'Moving to another state?', `The mover needs a USDOT number. Check it at ${ext(FMCSA)}.`, ' tip-wide') : '',
     tip('umbrella', 'Ask for proof of insurance.', 'Liability insurance covers damage to your home if something goes wrong.'),
     tip('doc', 'Get 2 or 3 written quotes.', 'Compare what each one includes, not just the price.'),
@@ -613,11 +613,11 @@ export function pPro(b: Business): Page {
           `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}<li><a class="mini-all" href="${href(listSegs(main))}">${nwLast('See all 10 best ' + rankPhrase(main).replace(' in all of ', ' in '), svg('arrow'))}</a></li></ul></section>` : '') +
         (alsoIn.length ? `<section class="section"><h2>More top 10s in ${esc(city.name)}</h2><ul class="chips also-in">${alsoIn.map((x) => chip([...cSegs(city), x.slug], x.title.replace('Garage Door Companies', 'Garage Doors').replace(' Companies', '').replace(' Contractors', ''), x.slug)).join('')}</ul></section>` : '') +
         (nearby.length || !main ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the ${ranked ? 'other ' : ''}top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
-        `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a> \u00b7 ` : ''}<a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
+        `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a>` : `<a href="/badges/featured/?b=${esc(b.slug)}">Get your Featured badge</a>`} \u00b7 <a href="${esc('/contact/?topic=fix&business=' + encodeURIComponent(b.name) + '&page=' + encodeURIComponent(abs(segs)))}">Fix or remove your listing</a></p>` +
       '</div>' +
     '</div>' +
     crumbs(trail) +
-    // Phones: a call bar slides up once the main Call button scrolls away
+    // Phones and tablets: a call bar at the bottom whenever the main Call button is off screen
     `<div class="callbar" id="callbar" hidden><a class="call" href="${telHref(b.phone)}" aria-label="Call ${esc(b.name)}, ${esc(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a>` +
     `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(b.name)}">${svg('route')}<span>Directions</span></a></div>` +
     '</div>';

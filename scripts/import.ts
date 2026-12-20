@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { serviceForCategory, SERVICES } from '../src/data/services';
 import { stateByAbbr, STATES, cityByName, hoodFor, type State, type City } from '../src/lib/places';
+import { aliasOf } from '../src/data/city-aliases';
 import { parseWeek } from '../src/lib/hours';
 import { photosFrom } from '../src/lib/photos';
 import { HOOD_RADIUS_MILES } from '../src/config';
@@ -51,6 +52,8 @@ const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', '
 const newCities: string[] = [];
 const townCount = new Map<string, number>(); // filled by a first pass over the raw files
 function addCity(st: State, name: string): City | null {
+  // A neighborhood of a big city we haven't scraped yet ("Astoria" is in Queens): wait for that city instead
+  if (aliasOf(st.slug, name)) return null;
   const slug = slugify(name);
   if (!slug || RESERVED.has(slug) || st.cityBy[slug]) return st.cityBy[slug] || null;
   const raw = JSON.parse(fs.readFileSync('data/config/places.json', 'utf8'));

@@ -956,9 +956,9 @@ a.fchip{text-decoration:none}
 .compare-line a{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .compare-line svg{width:16px;height:16px;vertical-align:-3px;margin-left:4px} /* the arrow follows the last word */
 .callbar{display:none}
-@media (max-width:700px){
+@media (max-width:959px){
   .callbar:not([hidden]){display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--surface);border-top:2px solid var(--edge);box-shadow:0 -6px 18px rgba(0,0,0,.08);animation:cb-up .18s ease-out}
-  .callbar .call{flex:1 1 60%;min-height:50px;padding:8px 12px}
+  .callbar .call{flex:1 1 60%;min-height:50px;padding:8px 12px;justify-content:center}
   .callbar .call small{font-weight:600;opacity:.85}
   .callbar .btn{flex:1 1 40%;justify-content:center;min-height:50px}
   body.has-callbar .site-foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -1030,9 +1030,12 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
   .pro-head .meta{font-size:15px}
   .pro-card{padding:14px;gap:10px}
 }
-/* Business page on phones: photo first (short, so the Call button stays close), then name and the contact card */
-@media (max-width:639px){
+/* Business page on phones and tablets: photo first, then name and the contact card (the call bar stays at the bottom) */
+@media (max-width:959px){
   .pro-grid{grid-template-areas:"media" "head" "card" "body";gap:14px}
+  .pro-media .gal-main,.pro-media .biz-photo{aspect-ratio:16/9}
+}
+@media (max-width:639px){
   .pro-media .gal-main,.pro-media .biz-photo{aspect-ratio:2/1}
   .pro-head .meta>span:last-child{display:none} /* "Mover in Houston": the rank line above already says it */
   .pro-head .r-tags{margin-top:2px}
@@ -1081,3 +1084,5 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
   .find-btn svg{width:16px;height:16px}
 }
 @media (max-width:370px){.head .logo{font-size:21px}.find-btn{padding-inline:9px}}
+.bp-rank.is-feat{background:linear-gradient(135deg,#F2F5F7,#BFC9CF 55%,#8E9BA3);color:#14212B}
+.bp-rank.is-feat svg{display:block}

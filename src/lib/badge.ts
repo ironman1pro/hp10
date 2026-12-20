@@ -1,114 +1,149 @@
-// "Top 10" badges as SVG. Business owners put them on their website, linking back to their list.
-// Three styles: dark and light (horizontal, 300x104) and seal (round, 180x180). System fonts only, so they render anywhere.
+// Badges as SVG. Business owners put them on their website, linking back to us.
+//   Top 10 (gold): businesses on a live Top 10 list.   Featured (silver): listed on the site, not in a Top 10.
+// Three styles each: dark and light (horizontal, 300x104) and seal (round, 180x180).
+// A badge is an <img> on someone else's site, so it can't load web fonts. The text is drawn as shapes
+// from the site's own fonts (Archivo and Public Sans, glyphs in src/data/badge-glyphs.json), so it looks
+// the same on every device.
+import GLYPHS from '../data/badge-glyphs.json';
+
+type Font = { upm: number; g: Record<string, [number, string]>; kern: Record<string, number> };
+const FONTS = GLYPHS as unknown as Record<'display' | 'label' | 'body', Font>;
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-// One family everywhere (system fonts only: a badge is an <img>, so it can't load web fonts)
-const F = "'Helvetica Neue',Helvetica,'Segoe UI',Roboto,Arial,sans-serif", FB = F;
-const r1 = (n: number) => Math.round(n * 10) / 10;
-const rad = (d: number) => (d * Math.PI) / 180;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+// Letters the glyph file doesn't have (accents and the like) are drawn without the accent
+const clean = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Width in px of a line of text. */
+function measure(font: Font, str: string, size: number, ls = 0) {
+  const chars = [...clean(str)], k = size / font.upm;
+  let w = 0;
+  chars.forEach((c, i) => { w += (font.g[c]?.[0] ?? font.g[' '][0]) * k + (font.kern[c + chars[i + 1]] || 0) * k + (i < chars.length - 1 ? ls : 0); });
+  return w;
+}
+
+/** Largest size (up to `size`) at which the text fits in `max` px. */
+const fit = (font: Font, str: string, size: number, max: number, ls = 0) => {
+  const w = measure(font, str, size, ls);
+  return w <= max ? size : r2(size * (max / w));
+};
+
+/** A line of text as one <g> of glyph paths. anchor: start, middle or end, like SVG text. */
+function text(font: Font, str: string, x: number, y: number, size: number, fill: string, o: { ls?: number; anchor?: 'start' | 'middle' | 'end' } = {}) {
+  const ls = o.ls || 0, k = size / font.upm, chars = [...clean(str)];
+  const w = measure(font, str, size, ls);
+  const x0 = o.anchor === 'middle' ? x - w / 2 : o.anchor === 'end' ? x - w : x;
+  let pen = 0, out = '';
+  chars.forEach((c, i) => {
+    const gl = font.g[c] || font.g[' '];
+    if (gl[1]) out += `<path transform="translate(${r2(pen / k)} 0)" d="${gl[1]}"/>`;
+    pen += gl[0] * k + (font.kern[c + chars[i + 1]] || 0) * k + ls;
+  });
+  return `<g fill="${fill}" transform="translate(${r2(x0)} ${r2(y)}) scale(${r2(k * 10000) / 10000} ${-r2(k * 10000) / 10000})">${out}</g>`;
+}
 
 /**
- * One laurel branch: a curved stem around (cx, cy) from angle a0 (bottom) to a1 (tip), with pairs of
- * pointed leaves that get smaller toward the tip. Angles in degrees, 0 = right, 90 = down.
+ * Text around a circle (center cx, cy; baseline radius r). top: reads left to right across the top, letters
+ * pointing out. Bottom: reads left to right across the bottom, letters pointing in.
  */
-function branch(cx: number, cy: number, r: number, a0: number, a1: number, n: number, fill: string, size = 1) {
-  const pt = (a: number, rr = r) => [cx + rr * Math.cos(rad(a)), cy + rr * Math.sin(rad(a))];
-  const [sx, sy] = pt(a0), [ex, ey] = pt(a1);
-  const sweep = a1 > a0 ? 1 : 0;
-  let out = `<path d="M${r1(sx)} ${r1(sy)} A${r} ${r} 0 0 ${sweep} ${r1(ex)} ${r1(ey)}" fill="none" stroke="${fill}" stroke-width="${r1(1.6 * size)}" stroke-linecap="round"/>`;
-  const leaf = (x: number, y: number, ang: number, len: number) =>
-    `<path d="M0 0C${r1(len * 0.3)} ${r1(-len * 0.32)} ${r1(len * 0.75)} ${r1(-len * 0.3)} ${r1(len)} 0C${r1(len * 0.75)} ${r1(len * 0.3)} ${r1(len * 0.3)} ${r1(len * 0.32)} 0 0Z" fill="${fill}" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(ang)})"/>`;
-  const dir = a1 > a0 ? 1 : -1;
-  for (let i = 0; i < n; i++) {
-    const t = 0.08 + (0.86 * i) / (n - 1);
-    const a = a0 + (a1 - a0) * t;
-    const [x, y] = pt(a);
-    const tangent = a + 90 * dir; // direction of travel toward the tip
-    const len = 11 * size * (1 - 0.38 * t);
-    out += leaf(x, y, tangent - 38 * dir, len) + leaf(x, y, tangent + 38 * dir, len * 0.92); // outer, inner
+function arc(font: Font, str: string, cx: number, cy: number, r: number, size: number, fill: string, ls: number, top: boolean) {
+  const k = size / font.upm, chars = [...clean(str)];
+  const total = measure(font, str, size, ls);
+  let pen = 0, out = '';
+  chars.forEach((c, i) => {
+    const gl = font.g[c] || font.g[' '];
+    const adv = gl[0] * k;
+    const mid = pen + adv / 2 - total / 2; // distance along the arc from its middle
+    const a = top ? -Math.PI / 2 + mid / r : Math.PI / 2 - mid / r;
+    const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    const rot = (a * 180) / Math.PI + (top ? 90 : -90);
+    if (gl[1]) out += `<path transform="translate(${r2(x)} ${r2(y)}) rotate(${r2(rot)}) scale(${r2(k * 10000) / 10000} ${-r2(k * 10000) / 10000}) translate(${r2(-gl[0] / 2)} 0)" d="${gl[1]}"/>`;
+    pen += adv + (font.kern[c + chars[i + 1]] || 0) * k + ls;
+  });
+  return `<g fill="${fill}">${out}</g>`;
+}
+
+const D = FONTS.display, L = FONTS.label, B = FONTS.body;
+
+// Colors. Gold for Top 10, silver for Featured.
+const NAVY = '#0F1A21';
+const grad = (id: string, stops: string[]) =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.map((c, i) => `<stop offset="${[0, 0.55, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const GOLD = ['#F1DFA6', '#D2AE5C', '#A9823A'], SILVER = ['#F2F5F7', '#BFC9CF', '#8E9BA3'];
+
+/** Small five-point star (the seal's side marks). */
+function star(cx: number, cy: number, r: number, fill: string) {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 ? r * 0.45 : r, a = ((-90 + i * 36) * Math.PI) / 180;
+    d += `${i ? 'L' : 'M'}${r2(cx + rr * Math.cos(a))} ${r2(cy + rr * Math.sin(a))}`;
   }
-  // Leaf at the tip
-  return out + leaf(ex, ey, a1 + 90 * dir, 9 * size * 0.62);
+  return `<path d="${d}Z" fill="${fill}"/>`;
 }
 
-const gold = (id: string) =>
-  `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE48A"/><stop offset=".5" stop-color="#FFC400"/><stop offset="1" stop-color="#D99A00"/></linearGradient>`;
-
-/** Gold medal with TOP over a big 10. */
-function medal(cx: number, cy: number, r: number, gid: string) {
-  const k = r / 30;
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${gid})" stroke="#B07D00" stroke-width="${r1(1.2 * k)}"/>` +
-    `<circle cx="${cx}" cy="${cy}" r="${r1(r - 4 * k)}" fill="none" stroke="#14212B" stroke-opacity=".2" stroke-width="${r1(1 * k)}"/>` +
-    `<text x="${cx}" y="${r1(cy - 9.5 * k)}" text-anchor="middle" font-family="${FB}" font-weight="800" font-size="${r1(7.5 * k)}" letter-spacing="${r1(1.6 * k)}" fill="#14212B">TOP</text>` +
-    `<text x="${cx}" y="${r1(cy + 15 * k)}" text-anchor="middle" font-family="${FB}" font-weight="800" font-size="${r1(28 * k)}" letter-spacing="${r1(-1.2 * k)}" fill="#14212B">10</text>`;
-}
-
-/** Five small stars in a row, centered on cx. */
-function stars(cx0: number, y: number, s: number, fill: string) {
-  const x = cx0 - 5.6 * s; // the row is 11.2 star-radii wide
-  const star = (cx: number) => {
-    let d = '';
-    for (let i = 0; i < 10; i++) {
-      const rr = i % 2 ? s * 0.42 : s, a = rad(-90 + i * 36);
-      d += `${i ? 'L' : 'M'}${r1(cx + rr * Math.cos(a))} ${r1(y + rr * Math.sin(a))}`;
-    }
-    return `<path d="${d}Z" fill="${fill}"/>`;
-  };
-  let out = '';
-  for (let i = 0; i < 5; i++) out += star(x + s + i * s * 2.3);
-  return out;
-}
+/** Award rosette with ribbon tails (the Featured mark). Drawn in lines, about 24px tall at k = 1. */
+const rosette = (cx: number, cy: number, k: number, stroke: string) =>
+  `<g transform="translate(${cx} ${cy}) scale(${k})" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">` +
+  '<circle cx="0" cy="-3" r="10"/><circle cx="0" cy="-3" r="5.5" stroke-width="1.4"/><path d="M-6 5L-9 16L-4 13L-1 17L1 7"/><path d="M6 5L9 16L4 13L1 17"/></g>';
 
 export type BadgeTheme = 'dark' | 'light' | 'seal';
+export type BadgeKind = 'top' | 'featured';
 export const BADGE_SIZE: Record<BadgeTheme, [number, number]> = { dark: [300, 104], light: [300, 104], seal: [180, 180] };
 
-export function badgeSvg(o: { title: string; place: string; year: string | number; theme: BadgeTheme }) {
+export interface BadgeData { title: string; place: string; year: string | number; theme: BadgeTheme; kind?: BadgeKind }
+
+export function badgeSvg(o: BadgeData) {
   return o.theme === 'seal' ? seal(o) : bar(o);
 }
 
-function bar(o: { title: string; place: string; year: string | number; theme: BadgeTheme }) {
-  // Award plaque: a gold ribbon tab on the left (TOP / 10 / stars), the list on the right.
-  const dark = o.theme === 'dark';
-  const fg = dark ? '#FFFFFF' : '#14212B', mut = dark ? '#AEBCC3' : '#56646C', accent = dark ? '#FFC400' : '#9A6F00';
-  const id = `hp10${o.theme}`;
-  const label = `${o.title} in ${o.place}, ${o.year}`;
-  const tx = 106, MAXW = 300 - tx - 16;
-  const tFs = r1(Math.min(19, MAXW / (o.title.length * 0.56))), pFs = r1(Math.min(12.5, MAXW / (('in ' + o.place).length * 0.5)));
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="104" viewBox="0 0 300 104" role="img" aria-label="Top 10 ${esc(label)}, HomePros10">
-<defs>${gold(id + 'g')}<clipPath id="${id}c"><rect width="300" height="104" rx="14"/></clipPath></defs>
-<g clip-path="url(#${id}c)">
-<rect width="300" height="104" fill="${dark ? '#14212B' : '#FFFFFF'}"/>
-<path d="M0 0H82L94 52L82 104H0Z" fill="url(#${id}g)"/>
-<path d="M82 0L94 52L82 104" fill="none" stroke="#14212B" stroke-opacity=".18"/>
-<text x="45" y="34" text-anchor="middle" font-family="${F}" font-weight="900" font-size="14" letter-spacing="2" fill="#14212B">TOP</text>
-<text x="43" y="70" text-anchor="middle" font-family="${F}" font-weight="800" font-size="40" letter-spacing="-2" fill="#14212B">10</text>
-${stars(44, 84, 3.4, '#14212B')}
-</g>
-<rect x=".5" y=".5" width="299" height="103" rx="13.5" fill="none" stroke="${dark ? '#000' : '#D3D9D5'}" stroke-opacity="${dark ? '.5' : '1'}"/>
-<text x="${tx}" y="28" font-family="${F}" font-weight="700" font-size="9" letter-spacing="1.2" fill="${accent}">BEST OF ${o.year}</text>
-<text x="${tx}" y="51" font-family="${F}" font-weight="700" font-size="${tFs}" letter-spacing="-.2" fill="${fg}">${esc(o.title)}</text>
-<text x="${tx}" y="68" font-family="${F}" font-size="${pFs}" fill="${mut}">in ${esc(o.place)}</text>
-<line x1="${tx}" y1="77" x2="284" y2="77" stroke="${fg}" stroke-opacity=".12"/>
-<text x="${tx}" y="91" font-family="${F}" font-size="9.5" fill="${mut}">Ranked by <tspan font-weight="800" font-size="10.5" fill="${fg}">HomePros</tspan><tspan font-weight="800" font-size="10.5" fill="${accent}">10</tspan></text>
+const labelOf = (o: BadgeData) =>
+  (o.kind === 'featured' ? `${o.title} in ${o.place}, featured on HomePros10, ${o.year}` : `Top 10 ${o.title} in ${o.place}, ${o.year}, HomePros10`);
+
+function bar(o: BadgeData) {
+  const dark = o.theme === 'dark', feat = o.kind === 'featured';
+  const id = `hp10${feat ? 'f' : 't'}${o.theme}`;
+  const fg = dark ? '#FFFFFF' : '#14212B', mut = dark ? '#A9B6BD' : '#5E6C74';
+  const acc = feat ? (dark ? '#C3CDD3' : '#7D8A92') : (dark ? '#D9B866' : '#A07C33');
+  const g = `url(#${id}g)`;
+  const TX = 114, MAXW = 300 - TX - 16;
+  const tFs = fit(D, o.title, 25, MAXW), pFs = fit(B, o.place, 12.5, MAXW);
+  const foot = feat ? `HOMEPROS10 \u00b7 ${o.year}` : `HOMEPROS10 \u00b7 BEST OF ${o.year}`;
+  const left = feat
+    ? rosette(50, 44, 1.05, acc) + text(L, 'FEATURED', 50, 80, 10.5, acc, { ls: 1.6, anchor: 'middle' })
+    : text(L, 'TOP', 50, 36, 11, acc, { ls: 3.5, anchor: 'middle' }) + text(D, '10', 50, 80, 50, g, { ls: -2, anchor: 'middle' });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="104" viewBox="0 0 300 104" role="img" aria-label="${esc(labelOf(o))}">
+<defs>${grad(id + 'g', feat ? SILVER : GOLD)}</defs>
+<rect x=".5" y=".5" width="299" height="103" rx="12" fill="${dark ? NAVY : '#FFFFFF'}" stroke="${dark ? NAVY : '#E2DDD0'}"/>
+<rect x="6" y="6" width="288" height="92" rx="8" fill="none" stroke="${g}" stroke-width=".9" opacity="${dark ? 0.7 : 0.9}"/>
+${left}
+<path d="M97 22V82" stroke="${acc}" stroke-width=".9" opacity=".6"/>
+${text(D, o.title, TX, 46, tFs, fg)}
+${text(B, o.place, TX, 64, pFs, mut)}
+${text(L, foot, TX, 85, fit(L, foot, 9.5, MAXW, 1.8), acc, { ls: 1.8 })}
 </svg>`;
 }
 
-function seal(o: { title: string; place: string; year: string | number }) {
-  // Stamp: wide gold ring with the service on top and city + year below; big gold 10 in the dark center.
-  const top = o.title.toUpperCase();
-  const bottom = `${o.place} \u00b7 ${o.year}`.toUpperCase();
-  const id = 'hp10seal';
-  const topFs = r1(Math.min(11, 130 / (top.length * 0.8))), botFs = r1(Math.min(10, 128 / (bottom.length * 0.78)));
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Top 10 ${esc(o.title)} in ${esc(o.place)}, ${o.year}, HomePros10">
-<defs>${gold(id + 'g')}<path id="${id}T" d="M 17 90 A 73 73 0 0 1 163 90"/><path id="${id}B" d="M 10 90 A 80 80 0 0 0 170 90"/></defs>
-<circle cx="90" cy="90" r="89" fill="url(#${id}g)"/>
-<circle cx="90" cy="90" r="86" fill="none" stroke="#14212B" stroke-opacity=".25"/>
-<circle cx="90" cy="90" r="64" fill="#14212B"/>
-<text font-family="${F}" font-weight="800" font-size="${topFs}" letter-spacing="${r1(topFs * 0.16)}" fill="#14212B"><textPath href="#${id}T" startOffset="50%" text-anchor="middle">${esc(top)}</textPath></text>
-<text font-family="${F}" font-weight="700" font-size="${botFs}" letter-spacing="${r1(botFs * 0.14)}" fill="#14212B"><textPath href="#${id}B" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
-<circle cx="15" cy="91" r="2.2" fill="#14212B"/><circle cx="165" cy="91" r="2.2" fill="#14212B"/>
-<text x="91" y="66" text-anchor="middle" font-family="${F}" font-weight="900" font-size="13" letter-spacing="2.2" fill="#FFC400">TOP</text>
-<text x="89" y="102" text-anchor="middle" font-family="${F}" font-weight="800" font-size="38" letter-spacing="-2" fill="url(#${id}g)">10</text>
-${stars(90, 111, 3.2, '#FFC400')}
-<text x="90" y="129" text-anchor="middle" font-family="${F}" font-weight="800" font-size="10" fill="#FFFFFF">HomePros<tspan fill="#FFC400">10</tspan></text>
+function seal(o: BadgeData) {
+  const feat = o.kind === 'featured';
+  const id = `hp10${feat ? 'f' : 't'}seal`, g = `url(#${id}g)`;
+  const acc = feat ? '#C3CDD3' : '#D9B866';
+  const top = o.title.toUpperCase(), bottom = `${o.place} \u00b7 ${o.year}`.toUpperCase();
+  // Each arc gets at most about 125 degrees, clear of the marks at the sides
+  const tFs = fit(L, top, 12.5, 68 * 2.25, 2.6), bFs = fit(L, bottom, 11, 75 * 2.15, 2.4);
+  const mid = feat
+    ? rosette(90, 75, 1.2, acc) + text(L, 'FEATURED', 90, 108, 11, '#FFFFFF', { ls: 1.8, anchor: 'middle' }) + text(L, 'HOMEPROS10', 90, 121, 8.5, acc, { ls: 1.6, anchor: 'middle' })
+    : text(L, 'TOP', 90, 66, 10, acc, { ls: 3.2, anchor: 'middle' }) + text(D, '10', 90, 108, 46, g, { ls: -2, anchor: 'middle' }) + text(L, 'HOMEPROS10', 90, 124, 8.5, '#FFFFFF', { ls: 1.6, anchor: 'middle' });
+  const sides = feat
+    ? `<circle cx="23" cy="90" r="1.8" fill="${acc}"/><circle cx="157" cy="90" r="1.8" fill="${acc}"/>`
+    : star(23, 90, 3, acc) + star(157, 90, 3, acc);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="${esc(labelOf(o))}">
+<defs>${grad(id + 'g', feat ? SILVER : GOLD)}</defs>
+<circle cx="90" cy="90" r="88" fill="${NAVY}"/>
+<circle cx="90" cy="90" r="82" fill="none" stroke="${g}" stroke-width="1"/>
+<circle cx="90" cy="90" r="56" fill="none" stroke="${g}" stroke-width=".8" opacity=".8"/>
+${arc(L, top, 90, 90, 68, tFs, acc, 2.6, true)}
+${arc(L, bottom, 90, 90, 75, bFs, acc, 2.4, false)}
+${sides}
+${mid}
 </svg>`;
 }

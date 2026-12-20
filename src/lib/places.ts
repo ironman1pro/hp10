@@ -2,6 +2,7 @@
 // To add a city: add it to that file (name, slug, area code, center lat/lng). Neighborhoods are optional.
 import placesJson from '../../data/config/places.json';
 import { SERVICES } from '../data/services';
+import { CITY_ALIASES, aliasOf } from '../data/city-aliases';
 
 export interface Hood { slug: string; name: string; zips: string[]; lat: number; lng: number; city: City }
 export interface City { auto?: boolean; tier?: 'big' | 'small'; slug: string; name: string; areaCode: string; aliases: string[]; lat: number; lng: number; neighborhoods: Hood[]; state: State; hoodBy: Record<string, Hood> }
@@ -14,7 +15,7 @@ type RawState = Omit<State, 'cities' | 'cityBy'> & { cities: RawCity[] };
 export const STATES: State[] = (placesJson as { states: RawState[] }).states.map((rs) => {
   const st = { ...rs, cities: [], cityBy: {} } as unknown as State;
   for (const rc of rs.cities) {
-    const city = { ...rc, aliases: rc.aliases || [], neighborhoods: [], hoodBy: {}, state: st } as unknown as City;
+    const city = { ...rc, aliases: [...new Set([...(rc.aliases || []), ...(CITY_ALIASES[rs.slug]?.[rc.name] || [])])], neighborhoods: [], hoodBy: {}, state: st } as unknown as City;
     for (const rh of rc.neighborhoods || []) {
       const h = { ...rh, city } as Hood;
       city.neighborhoods.push(h);
@@ -28,9 +29,13 @@ export const STATES: State[] = (placesJson as { states: RawState[] }).states.map
 export const STATE: Record<string, State> = Object.fromEntries(STATES.map((s) => [s.slug, s]));
 export const stateByAbbr = (abbr: string) => STATES.find((s) => s.abbr.toLowerCase() === (abbr || '').toLowerCase().trim()) || null;
 
+/** A city of the state by name. Other names from src/data/city-aliases.ts count too ("Astoria" is Queens). */
 export function cityByName(st: State, name: string): City | null {
   const n = (name || '').toLowerCase().trim();
-  return st.cities.find((c) => c.name.toLowerCase() === n) || null;
+  const exact = st.cities.find((c) => c.name.toLowerCase() === n);
+  if (exact && !exact.auto) return exact;
+  const owner = aliasOf(st.slug, name);
+  return (owner && st.cities.find((c) => c.name === owner)) || exact || null;
 }
 
 export function miles(a: [number, number], b: [number, number]) {

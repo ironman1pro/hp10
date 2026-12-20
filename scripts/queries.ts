@@ -3,17 +3,22 @@
 // Writes queries.txt and prints NAME=<st>-<city> for the file name of the results.
 import fs from 'node:fs';
 import { SERVICES, SPECIALTIES } from '../src/data/services';
+import { aliasOf } from '../src/data/city-aliases';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const PLACES = 'data/config/places.json';
 const places = JSON.parse(fs.readFileSync(PLACES, 'utf8'));
 
-const stIn = (arg('--state') || '').trim(), cityIn = (arg('--city') || '').trim();
+const stIn = (arg('--state') || '').trim();
+let cityIn = (arg('--city') || '').trim();
 if (!stIn || !cityIn) throw new Error('Give a state and a city: --state TX --city "San Antonio"');
 
 const st = places.states.find((s: any) => s.abbr.toLowerCase() === stIn.toLowerCase() || s.slug === stIn.toLowerCase() || s.name.toLowerCase() === stIn.toLowerCase());
 if (!st) throw new Error(`State "${stIn}" is not set up yet. Add it to ${PLACES} (name, abbr, slug, tz) first.`);
+// Another name for a city ("Manhattan" is New York, "Van Nuys" is Los Angeles): scrape the city itself
+const owner = aliasOf(st.slug, cityIn);
+if (owner) { console.error(`"${cityIn}" is part of ${owner}: scraping ${owner}.`); cityIn = owner; }
 let city = st.cities.find((c: any) => c.name.toLowerCase() === cityIn.toLowerCase() || c.slug === slugify(cityIn));
 if (!city) {
   const slug = slugify(cityIn);

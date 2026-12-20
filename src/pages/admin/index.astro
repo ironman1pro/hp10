@@ -25,7 +25,7 @@ const cities = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) =>
 const onSite = m.pros.length;
 // For the "Scrape a new city" form: suggestions per state, and the cities already live (so they aren't suggested again)
 const liveNames = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => `${st.abbr}|${c.name.toLowerCase()}`));
-const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveNames });
+const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveNames, states: STATES.map((s) => [s.abbr, s.name]) });
 ---
 <!doctype html>
 <html lang="en">
@@ -105,6 +105,31 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .toast.err{background:var(--warn);color:#fff}
   .empty{padding:24px 0;text-align:center;color:var(--muted)}
   .pc-note{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+  .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:0 0 14px}
+  .seg button{font:inherit;font-weight:700;font-size:14.5px;border:0;background:none;color:var(--muted);padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
+  .seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .pc-state{max-width:320px;margin-bottom:12px}
+  .pc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
+  .pc-acts{display:flex;gap:6px}
+  .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+  .pick-grid.states{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .pick{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-height:52px;cursor:pointer}
+  .pick:hover:not([disabled]){border-color:var(--edge)}
+  .pick .box{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;color:transparent}
+  .pick[aria-pressed=true]{border-color:var(--edge);background:var(--accent-soft)}
+  .pick[aria-pressed=true] .box{background:var(--accent);border-color:var(--edge);color:var(--accent-ink)}
+  .pick .t{display:grid;gap:1px;min-width:0}
+  .pick b{font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pick[disabled]{opacity:.55;cursor:default;background:var(--soft)}
+  .pc-more{margin-top:14px}
+  .pc-per{display:flex;align-items:center;gap:8px;font-weight:600}
+  .stepper{display:inline-flex;align-items:center;gap:6px}
+  .stepper output{min-width:22px;text-align:center;font-weight:800}
+  .pc-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+  .pc-sum{font-size:14.5px;color:var(--muted);min-width:0;flex:1}
+  .pc-sum b{color:var(--ink)}
+  @media (max-width:640px){.pick-grid{grid-template-columns:1fr 1fr}.pc-foot .primary{width:100%}}
   .pc-note.warn{color:var(--warn);font-weight:600}
   .pc-note b{color:var(--ink)}
   .wk-row{display:flex;justify-content:space-between;align-items:center;gap:12px 18px;flex-wrap:wrap}
@@ -131,18 +156,36 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   <!-- ===== Cities ===== -->
   <section id="p-cities" role="tabpanel" aria-labelledby="t-cities">
     <div class="panel">
-      <h2>Scrape a new city</h2>
-      <p class="hint">One city a night (about 9 PM Central). Its lists go live by themselves when it's done.</p>
-      <form id="plan-add" class="form-row" data-ideas={ideas} autocomplete="off">
-        <label class="f">State
-          <select name="state" id="pc-state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
-        <label class="f f-city">City
-          <select id="pc-pick" required></select></label>
-        <button class="primary" type="submit">Add city</button>
-        <label class="f f-other" id="pc-other-l" hidden>City name
-          <input id="pc-other" placeholder="e.g. Round Rock" maxlength="40"></label>
+      <h2>Scrape new cities</h2>
+      <p class="hint">One city a night (about 9 PM Central). Each city's lists go live by themselves when it's done.</p>
+      <form id="plan-add" data-ideas={ideas} autocomplete="off">
+        <div class="seg" role="tablist" aria-label="What to add">
+          <button type="button" role="tab" id="pm-cities" aria-selected="true">Cities in a state</button>
+          <button type="button" role="tab" id="pm-states" aria-selected="false">Whole states</button>
+        </div>
+
+        <div id="pc-cities">
+          <label class="f pc-state">State
+            <select id="pc-state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
+          <div class="pc-bar"><span class="muted" id="pc-count"></span><span class="pc-acts">
+            <button type="button" class="mini-btn" data-pick="top3">Top 3</button><button type="button" class="mini-btn" data-pick="all">All</button><button type="button" class="mini-btn" data-pick="none">None</button></span></div>
+          <div class="pick-grid" id="pc-list" role="group" aria-label="Cities, biggest first"></div>
+          <label class="f pc-more"><span>Other cities <span class="muted" style="font-weight:400">(optional, separated by commas)</span></span>
+            <input id="pc-other" placeholder="e.g. Round Rock, Georgetown" maxlength="400"></label>
+        </div>
+
+        <div id="pc-states" hidden>
+          <div class="pc-bar"><span class="muted">Tap the states to add. Their biggest cities are picked for you.</span>
+            <label class="pc-per">Cities per state
+              <span class="stepper"><button type="button" class="mini-btn" data-per="-1" aria-label="Fewer">−</button><output id="pc-per">3</output><button type="button" class="mini-btn" data-per="1" aria-label="More">+</button></span></label></div>
+          <div class="pick-grid states" id="ps-list" role="group" aria-label="States"></div>
+        </div>
+
+        <div class="pc-foot">
+          <div class="pc-sum" id="pc-sum" aria-live="polite"></div>
+          <button class="primary" type="submit" id="pc-go" disabled>Add cities</button>
+        </div>
       </form>
-      <p class="pc-note" id="pc-note" aria-live="polite"></p>
     </div>
 
     <div class="panel wk">

@@ -68,7 +68,7 @@ export const rightType = (b: { service: string; category: string }) => serviceFo
 export const nearCity = (b: { lat: number; lng: number }, city: City) =>
   !b.lat || !b.lng || !city.lat || !city.lng || miles([b.lat, b.lng], [city.lat, city.lng]) <= RULES.maxMiles;
 const GENERIC_SITES = /(^|\.)(facebook|instagram|google|business\.site|yelp|linktr\.ee|wixsite|square\.site|godaddysites|nextdoor|angi|homeadvisor|thumbtack|bbb|yellowpages|sites\.google)\b/;
-const STOP = new Set(['llc', 'inc', 'co', 'company', 'corp', 'corporation', 'ltd', 'the', 'and', 'tx', 'fl', 'az', 'nc', 'ga']);
+const STOP = new Set(['llc', 'inc', 'co', 'company', 'corp', 'corporation', 'ltd', 'the', 'and', ...STATES.map((x) => x.abbr.toLowerCase())]);
 /** Keys that identify the same business across locations: phone, website, brand name (without "of Dallas", "- North" ...). */
 function sameKeys(b: Business, city: City): string[] {
   const keys = ['p:' + b.phone.replace(/\D/g, '')];

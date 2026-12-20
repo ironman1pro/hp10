@@ -372,8 +372,8 @@ function mountCallbar() {
   if (!bar || !main || !('IntersectionObserver' in window)) return;
   new IntersectionObserver((es) => {
     const e = es[0];
-    // Show only once the Call button has scrolled off the top, not before the visitor reaches it
-    const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+    // Phones and tablets: the photo comes first, so show the bar whenever the main Call button is off screen
+    const show = !e.isIntersecting;
     bar.hidden = !show; document.body.classList.toggle('has-callbar', show);
   }, { threshold: 0 }).observe(main);
 }

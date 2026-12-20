@@ -30,6 +30,32 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       }, `Admin: add ${city}, ${state} to the scrape plan`);
       return json({ ok: true, message: `Added ${city}, ${state}. It will be deep-scraped on an upcoming night.`, plan });
     }
+    // Several cities at once (several cities in a state, or the top cities of whole states), saved in one commit
+    if (action === 'add-many') {
+      const raw = Array.isArray(b.cities) ? (b.cities as Record<string, unknown>[]) : [];
+      const want = raw.map((c) => ({ state: String(c.state || '').trim().toUpperCase(), city: String(c.city || '').trim(), tier: c.tier === 'big' ? 'big' as const : 'small' as const }));
+      if (!want.length) return json({ error: 'Pick at least one city.' }, 400);
+      if (want.length > 100) return json({ error: 'At most 100 cities at a time.' }, 400);
+      const bad = want.find((c) => !/^[A-Z]{2}$/.test(c.state) || !/^[A-Za-z][A-Za-z .'-]{1,39}$/.test(c.city));
+      if (bad) return json({ error: `"${bad.city}, ${bad.state}" isn't a valid city name.` }, 400);
+      let added: string[] = [], skipped: string[] = [];
+      const plan = await editJsonFile<Task[]>(env, PATH, (cur) => {
+        const list = cur || [];
+        added = []; skipped = [];
+        let n = Math.max(0, ...list.map((t) => parseInt(t.id.slice(1), 10) || 0));
+        const today = new Date().toISOString().slice(0, 10);
+        for (const c of want) {
+          const dup = list.some((t) => t.state === c.state && t.city.toLowerCase() === c.city.toLowerCase() && (t.status === 'pending' || t.status === 'running'));
+          if (dup) { skipped.push(`${c.city}, ${c.state}`); continue; }
+          list.push({ id: 'p' + String(++n).padStart(3, '0'), state: c.state, city: c.city, services: 'all', neighborhoods: true, specialties: true, depth: 10, tier: c.tier, status: 'pending', added: today });
+          added.push(`${c.city}, ${c.state}`);
+        }
+        return list;
+      }, `Admin: add ${want.length === 1 ? want[0].city + ', ' + want[0].state : want.length + ' cities'} to the scrape plan`);
+      const message = (added.length ? `Added ${added.length} ${added.length === 1 ? 'city' : 'cities'}. One is scraped each night.` : 'Nothing added.') +
+        (skipped.length ? ` Already in the queue: ${skipped.join('; ')}.` : '');
+      return json({ ok: true, message, added, skipped, plan });
+    }
     const id = String(b.id || '');
     if (!/^p\d{3,}$/.test(id)) return json({ error: 'Unknown task.' }, 400);
     const plan = await editJsonFile<Task[]>(env, PATH, (cur) => {

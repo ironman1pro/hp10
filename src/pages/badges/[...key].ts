@@ -1,22 +1,29 @@
-// One badge per live list in 3 styles: /badges/tx/austin/plumbers/dark.svg, light.svg, seal.svg
+// Badges in 3 styles (dark.svg, light.svg, seal.svg):
+//   Top 10 (gold), one per live list:              /badges/tx/austin/plumbers/dark.svg
+//   Featured (silver), per city and service of a business with a page that isn't on a Top 10:
+//                                                   /badges/featured/tx/austin/plumbers/dark.svg
+// Featured badges are shared per city and service (not one per business), so the site stays well under
+// Cloudflare's file limit.
 import type { APIRoute } from 'astro';
 import { model } from '../../lib/model';
-import { badgeSvg, type BadgeTheme } from '../../lib/badge';
+import { badgeSvg, type BadgeTheme, type BadgeKind } from '../../lib/badge';
+import { featuredBadges } from '../../lib/featured';
 
 const titleOf = (l: ReturnType<typeof model>['live'][number]) => (l.kind === 'spec' ? l.spec!.title : l.kind === 'h24' ? '24-Hour ' + l.svc.title : l.svc.title);
 const placeOf = (l: ReturnType<typeof model>['live'][number]) => (l.hood ? l.hood.name + ', ' : '') + l.city.name + ', ' + l.state.abbr;
 
+type Props = { title: string; place: string; theme: BadgeTheme; kind: BadgeKind };
 export function getStaticPaths() {
   const m = model();
   const themes = ['dark', 'light', 'seal'] as const;
+  const each = (key: string, title: string, place: string, kind: BadgeKind) => themes.map((theme) => ({ params: { key: `${key}/${theme}.svg` }, props: { title, place, theme, kind } }));
   return [
-    // Neutral example for the badge page
-    ...themes.map((theme) => ({ params: { key: `example/${theme}.svg` }, props: { title: 'Your Service', place: 'Your City, ST', theme } })),
-    ...[...m.live, ...m.h24].flatMap((l) => themes.map((theme) => ({
-      params: { key: `${l.key}/${theme}.svg` },
-      props: { title: titleOf(l), place: placeOf(l), theme },
-    }))),
+    // Neutral examples for the badge pages
+    ...each('example', 'Your Service', 'Your City, ST', 'top'),
+    ...each('example-featured', 'Your Service', 'Your City, ST', 'featured'),
+    ...[...m.live, ...m.h24].flatMap((l) => each(l.key, titleOf(l), placeOf(l), 'top')),
+    ...featuredBadges().flatMap((f) => each(f.key, f.title, f.place, 'featured')),
   ];
 }
 export const GET: APIRoute = ({ props }) =>
-  new Response(badgeSvg({ ...(props as { title: string; place: string; theme: BadgeTheme }), year: new Date().getFullYear() }), { headers: { 'Content-Type': 'image/svg+xml' } });
+  new Response(badgeSvg({ ...(props as Props), year: new Date().getFullYear() }), { headers: { 'Content-Type': 'image/svg+xml' } });
