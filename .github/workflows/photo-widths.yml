@@ -1,0 +1,30 @@
+# Runs on GitHub Actions, by hand (Actions tab > "Record photo widths" > Run workflow).
+# Photos stored before Dec 2026 have no recorded width. This reads each stored photo's size (a few bytes per photo)
+# and saves it in data/photos.json, so the site only rotates sharp photos. Safe to run again; new photos record it themselves.
+name: Record photo widths
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  widths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Read photo widths
+        run: npx tsx scripts/photos.ts widths
+      - name: Save
+        run: bash scripts/save-data.sh "Record photo widths" "npx tsx scripts/photos.ts widths"
