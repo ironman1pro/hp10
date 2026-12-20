@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       state:
-        description: 'State (TX, FL, AZ, NC or GA)'
+        description: 'State, 2 letters (e.g. TX, NY)'
         required: false
         default: 'TX'
       city:
