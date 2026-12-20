@@ -42,6 +42,9 @@ export const PHOTO_BASE = 'https://photos.homepros10.com';
 /** City lists (e.g. Plumbers in Austin) go live as soon as they have 10 businesses, without waiting in the queue. */
 export const CITY_LISTS_RIGHT_AWAY = true;
 
+/** New cities scraped per day, one after another (the scrape plan in the admin). Raise it once runs look healthy. */
+export const PLAN_PER_DAY = 4;
+
 /** How many list pages the daily job publishes (expansion: neighborhood lists). */
 export const LISTS_PER_DAY = 10;
 

@@ -1,6 +1,6 @@
-// GET -> the scrape plan. POST {action: add|remove|up|down|retry, ...} -> edits data/scrape-plan.json with a commit.
+// GET -> the scrape plan. POST {action: start} -> scrapes the next city now. POST {action: add|remove|up|down|retry, ...} -> edits data/scrape-plan.json with a commit.
 import type { Env } from '../../../functions-lib/auth';
-import { json, fail, editJsonFile, readJsonFile } from '../../../functions-lib/github';
+import { json, fail, editJsonFile, readJsonFile, gh } from '../../../functions-lib/github';
 
 type Task = { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; tier?: 'big' | 'small'; status: string; added: string; ran?: string; note?: string };
 const PATH = 'data/scrape-plan.json';
@@ -13,6 +13,16 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   try {
     const b = (await request.json()) as Record<string, unknown>;
     const action = String(b.action || '');
+    if (action === 'start') {
+      // Starts the scrape plan now instead of waiting for the night. It then keeps going, one city after another.
+      const g = gh(env);
+      const r = (await g.call('/actions/workflows/scrape-plan.yml/runs?per_page=5')) as { workflow_runs: { status: string }[] };
+      if (r.workflow_runs.some((x) => x.status !== 'completed')) return json({ error: 'A city is already being scraped. The next one starts by itself when it finishes.' }, 409);
+      const plan = await readJsonFile<Task[]>(env, PATH);
+      if (!(plan || []).some((t) => t.status === 'pending')) return json({ error: 'Nothing is waiting. Add a city first.' }, 400);
+      await g.call('/actions/workflows/scrape-plan.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: await g.defaultBranch(), inputs: {} }) });
+      return json({ ok: true, message: 'Started. The first city takes about 1 to 3 hours, then the next one starts by itself.' });
+    }
     if (action === 'add') {
       const state = String(b.state || '').trim().toUpperCase(), city = String(b.city || '').trim();
       const services = String(b.services || 'all').trim().toLowerCase();

@@ -5,7 +5,7 @@ import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '../../styles/site.css';
-import { BRAND } from '../../config';
+import { BRAND, PLAN_PER_DAY } from '../../config';
 import { SERVICES } from '../../data/services';
 import { STATES } from '../../lib/places';
 import { model, cityList } from '../../lib/model';
@@ -157,7 +157,7 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   <section id="p-cities" role="tabpanel" aria-labelledby="t-cities">
     <div class="panel">
       <h2>Scrape new cities</h2>
-      <p class="hint">One city a night (about 9 PM Central). Each city's lists go live by themselves when it's done.</p>
+      <p class="hint">Cities are scraped one after another, up to {PLAN_PER_DAY} a day, starting about 9 PM Central (or right away with <b>Start now</b> below). Each city's lists go live by themselves when it's done.</p>
       <form id="plan-add" data-ideas={ideas} autocomplete="off">
         <div class="seg" role="tablist" aria-label="What to add">
           <button type="button" role="tab" id="pm-cities" aria-selected="true">Cities in a state</button>
@@ -196,7 +196,7 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
     </div>
 
     <div class="panel">
-      <h2>Coming up</h2>
+      <div class="wk-row"><h2>Coming up</h2><button class="primary" type="button" id="plan-start" hidden>Start now</button></div>
       <div class="now" id="now" hidden><span class="dot"></span><span id="now-txt"></span></div>
       <ol class="rows" id="plan"><li class="muted">Loading…</li></ol>
     </div>

@@ -2,6 +2,7 @@
 // Kept light: opening the page makes 2 small requests (plan, runs); the Businesses tab adds 2 more (changes, hand-added).
 // The business table itself is a static file built with the site.
 import { SERVICES } from '../data/services';
+import { PLAN_PER_DAY } from '../config';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -43,10 +44,12 @@ type Task = { id: string; state: string; city: string; status: string; note?: st
 type Run = { name: string; status: string; conclusion: string | null; started: string; url: string; title: string; quick: boolean };
 let PLAN: Task[] = [], RUNS: Run[] = [];
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' CT';
+// Cities run one after another, PLAN_PER_DAY a day: the i-th one waiting runs on day floor(i / PLAN_PER_DAY)
 const dayLabel = (i: number) => {
-  if (i === 0) return 'Tonight';
-  if (i === 1) return 'Tomorrow night';
-  return new Date(Date.now() + i * 864e5).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
+  const d = Math.floor(i / PLAN_PER_DAY);
+  if (d === 0) return i === 0 ? 'Next up: tonight, or now with Start now' : 'Right after the one above';
+  if (d === 1) return 'Tomorrow night';
+  return new Date(Date.now() + d * 864e5).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
 };
 function drawPlan() {
   queueMicrotask(() => refreshPicker()); // the picker skips queued cities
@@ -58,6 +61,9 @@ function drawPlan() {
   $('now').hidden = !running;
   if (running) $('now-txt').innerHTML = `<b>${running.name.startsWith('Weekly') ? 'Weekly update running' : 'Scraping now' + (cur ? ': ' + esc(cur.city) + ', ' + esc(cur.state) : '')}</b> <span class="muted">· started ${esc(when(running.started))} · ${running.name.startsWith('Weekly') ? 'usually about 20 minutes' : 'usually 1–3 hours'}</span>`;
   const next = cur ? waiting.slice(1) : waiting;
+  // "Start now": only when a city is waiting and nothing is being scraped
+  const start = $<HTMLButtonElement>('plan-start');
+  start.hidden = !waiting.length || !!cur;
   $('plan').innerHTML = (next.map((t, i) =>
     `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b><small>${dayLabel(cur ? i + 1 : i)}</small></span><span class="acts">` +
     (i > 0 ? `<button type="button" class="mini-btn" data-plan="up" data-id="${t.id}" aria-label="Move ${esc(t.city)} up">↑</button>` : '') +
@@ -101,6 +107,18 @@ $('wk-run').addEventListener('click', (ev) => {
 Promise.allSettled([api('plan'), api('runs')]).then(([p, r]) => {
   if (r.status === 'fulfilled') { RUNS = r.value.runs || []; drawRuns(); drawWeekly(r.value.weekly || null); } else $('runs').innerHTML = `<li class="msg err">${esc(r.reason.message)}</li>`;
   if (p.status === 'fulfilled') { PLAN = p.value.plan || []; drawPlan(); } else $('plan').innerHTML = `<li class="msg err">${esc(p.reason.message)}</li>`;
+});
+$('plan-start').addEventListener('click', (ev) => {
+  const b = ev.currentTarget as HTMLButtonElement;
+  busy(b, async () => {
+    try {
+      const j = await api('plan', { action: 'start' }); toast(j.message);
+      // Shows "Scraping now" right away (the run list itself refreshes on the next page load)
+      RUNS = [{ name: 'Scrape plan', status: 'queued', conclusion: null, started: new Date().toISOString(), url: '', title: '', quick: true }, ...RUNS];
+      drawPlan();
+    } catch (e) { toast((e as Error).message, false); }
+    return '';
+  });
 });
 $('plan').addEventListener('click', (ev) => {
   const b = (ev.target as HTMLElement).closest('button[data-plan]') as HTMLButtonElement | null; if (!b) return;
@@ -177,9 +195,9 @@ function drawSummary() {
   go.disabled = !list.length;
   go.textContent = list.length ? `Add ${list.length} ${list.length === 1 ? 'city' : 'cities'}` : 'Add cities';
   const names = list.map((c) => c.city + (MODE === 'states' ? ', ' + c.state : ''));
-  const nights = list.length + PLAN.filter((t) => t.status === 'pending').length;
+  const nights = Math.ceil((list.length + PLAN.filter((t) => t.status === 'pending').length) / PLAN_PER_DAY);
   $('pc-sum').innerHTML = !list.length ? (MODE === 'states' ? 'Pick one or more states.' : 'Pick cities above, or type them in.')
-    : `<b>${esc(names.slice(0, 8).join(', '))}${names.length > 8 ? ` and ${names.length - 8} more` : ''}</b><br>Scraped one a night: the last one is done in about ${nights} night${nights === 1 ? '' : 's'}.`;
+    : `<b>${esc(names.slice(0, 8).join(', '))}${names.length > 8 ? ` and ${names.length - 8} more` : ''}</b><br>Scraped one after another, up to ${PLAN_PER_DAY} a day: ${nights <= 1 ? 'all done within about a day' : `the last one is done in about ${nights} days`}.`;
 }
 $('pm-cities').addEventListener('click', () => setMode('cities'));
 $('pm-states').addEventListener('click', () => { drawStates(); setMode('states'); });

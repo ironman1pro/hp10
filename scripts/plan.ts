@@ -1,8 +1,12 @@
 // The scrape plan: a list of scrapes that run one per night (data/scrape-plan.json), managed from the admin page.
 //   npx tsx scripts/plan.ts next            -> prints the next pending task as GITHUB_OUTPUT lines (or HAS_TASK=no)
 //   npx tsx scripts/plan.ts finish <id> <done|failed> [note]
+//   npx tsx scripts/plan.ts more            -> MORE=yes when another city should start now (one is waiting and fewer than
+//                                              PLAN_PER_DAY ran today), so cities are scraped one after another
 import fs from 'node:fs';
 import { dayOf } from '../src/lib/day';
+import { PLAN_PER_DAY } from '../src/config';
+import { aliasOf } from '../src/data/city-aliases';
 
 export interface PlanTask { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; tier?: 'big' | 'small'; status: 'pending' | 'running' | 'done' | 'failed'; added: string; ran?: string; note?: string }
 const FILE = 'data/scrape-plan.json';
@@ -26,10 +30,16 @@ if (cmd === 'next') {
   if (t.status === 'done' && t.tier) {
     const P = 'data/config/places.json', places = JSON.parse(fs.readFileSync(P, 'utf8'));
     const st = places.states.find((s: any) => s.abbr.toLowerCase() === t.state.toLowerCase());
-    const c = st?.cities.find((x: any) => x.name.toLowerCase() === t.city.toLowerCase());
+    const name = (st && aliasOf(st.slug, t.city)) || t.city; // "Manhattan" was scraped as New York
+    const c = st?.cities.find((x: any) => x.name.toLowerCase() === name.toLowerCase());
     if (c && !c.tier) { c.tier = t.tier; delete c.auto; fs.writeFileSync(P, JSON.stringify(places, null, 1) + '\n'); console.log(`${t.city} is now a ${t.tier} city: its lists can go live`); }
   }
   console.log(`Plan task ${id} (${t.city}, ${t.state}): ${t.status}`);
+} else if (cmd === 'more') {
+  const ranToday = plan.filter((x) => x.ran === dayOf()).length;
+  const waiting = plan.some((x) => x.status === 'pending');
+  console.error(`${ranToday} of ${PLAN_PER_DAY} cities scraped today, ${waiting ? 'more waiting' : 'none waiting'}`);
+  console.log(`MORE=${waiting && ranToday < PLAN_PER_DAY ? 'yes' : 'no'}`);
 } else {
-  console.log('Usage: plan.ts next | finish <id> <done|failed> [note]');
+  console.log('Usage: plan.ts next | finish <id> <done|failed> [note] | more');
 }
