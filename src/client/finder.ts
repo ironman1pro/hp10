@@ -488,6 +488,11 @@ function rowPhotoBroke(img: HTMLImageElement) { // list rows: swap a broken phot
 document.addEventListener('error', (ev) => { const t = ev.target as HTMLElement; if (t.tagName === 'IMG' && !rowPhotoBroke(t as HTMLImageElement)) photoBroke(t as HTMLImageElement); }, true);
 document.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((img) => { if (img.complete && img.naturalWidth === 0) rowPhotoBroke(img); });
 document.querySelectorAll<HTMLImageElement>('[data-gallery] img').forEach((img) => { if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) photoBroke(img); });
+// Photos that have loaded: stop the loading shimmer behind them (CSS .ph-ok)
+const PH_BOX = '.r-photo, .gal button, .gal-one .gal-main, .biz-photo';
+const photoLoaded = (img: HTMLImageElement) => img.closest(PH_BOX)?.classList.add('ph-ok');
+document.addEventListener('load', (ev) => { const t = ev.target as HTMLElement; if (t.tagName === 'IMG') photoLoaded(t as HTMLImageElement); }, true);
+document.querySelectorAll<HTMLImageElement>('img').forEach((img) => { if (img.complete && img.naturalWidth > 0) photoLoaded(img); });
 
 // ---------- business photos: lightbox ----------
 function lightbox(gal: HTMLElement, start: number) {

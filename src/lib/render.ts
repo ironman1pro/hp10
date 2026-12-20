@@ -114,7 +114,7 @@ export function pHome(): Page {
       '<div class="hero-in">' +
         // Trust badge: businesses we checked (rounded down to the thousand, so it's never overstated)
         `<p class="hero-badge">${svg('shield')}<span><b>${fmt(Math.floor(m.quality.checked / 1000) * 1000)}+</b> businesses checked</span></p>` +
-        '<h1>Find the top 10 home pros near&nbsp;you.</h1>' +
+        '<h1>Find the <span class="hl">top&nbsp;10 home&nbsp;pros</span> near&nbsp;you.</h1>' +
         '<p class="hero-sub">Plumbers, electricians, roofers and more, ranked by Google rating and review count. Checked every&nbsp;week.</p>' +
         '<form class="searchbar" id="hero-search" role="search" novalidate>' +
           '<div class="sb-field sb-svcwrap" id="sb-svc-field">' +

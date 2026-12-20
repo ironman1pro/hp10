@@ -2,6 +2,7 @@
 // (no review text or reviewer names; photo links only, never the files). File name: data/raw/<today>-<name>.jsonl
 //   npx tsx scripts/ingest.ts results.json tx-austin
 import fs from 'node:fs';
+import { dayOf } from '../src/lib/day';
 
 const [input, name = 'scrape'] = process.argv.slice(2);
 if (!input || !fs.existsSync(input)) throw new Error('Usage: npx tsx scripts/ingest.ts <scraper-output.json> <name>');
@@ -21,7 +22,7 @@ const out = rows.map((r) => {
   return JSON.stringify(o);
 });
 if (!out.length) { console.error('The scraper returned 0 businesses (blocked or no results). Nothing saved.'); process.exit(1); }
-const file = `data/raw/${new Date().toISOString().slice(0, 10)}-${name}.jsonl`;
+const file = `data/raw/${dayOf()}-${name}.jsonl`;
 fs.mkdirSync('data/raw', { recursive: true });
 fs.writeFileSync(file, out.join('\n') + (out.length ? '\n' : ''));
 console.log(`Saved ${out.length} records to ${file}`);

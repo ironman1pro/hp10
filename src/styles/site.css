@@ -82,6 +82,9 @@ h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretc
 .hero-img{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;max-width:100%}
 .hero-in{padding-top:18px}
 .hero h1{font-size:clamp(2.3rem,6.4vw,4.4rem);line-height:1.02;margin:0 0 22px;text-wrap:balance}
+/* "top 10 home pros": a yellow marker stroke on the light hero (phones), yellow words on the photo (desktop) */
+.hero h1 .hl{background:linear-gradient(transparent 60%,var(--accent) 60%,var(--accent) 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .06em}
+:root[data-theme="dark"] .hero h1 .hl{background:none;color:var(--accent);padding:0} /* light text on a yellow stroke would be hard to read */
 .hero-sub{font-size:1.1rem;color:var(--muted);margin:0 0 26px;max-width:52ch}
 @media (min-width:820px){
   .hero{min-height:540px;display:flex;align-items:flex-end;border-radius:22px}
@@ -90,6 +93,7 @@ h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretc
   .hero-in{position:relative;z-index:2;padding:40px;max-width:820px}
   .hero h1,.hero .hero-sub{color:var(--on-hero)}
   .hero .hero-sub{opacity:.9}
+  .hero h1 .hl{background:none;color:var(--accent);padding:0}
 }
 .searchbar{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,1.3fr) auto;align-items:stretch;background:var(--surface);color:var(--ink);border:2px solid var(--edge);border-radius:18px;box-shadow:5px 5px 0 var(--edge);padding:6px;gap:6px}
 .sb-field{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border-radius:12px;background:transparent;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;width:100%}
@@ -1086,3 +1090,12 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 @media (max-width:370px){.head .logo{font-size:21px}.find-btn{padding-inline:9px}}
 .bp-rank.is-feat{background:linear-gradient(135deg,#F2F5F7,#BFC9CF 55%,#8E9BA3);color:#14212B}
 .bp-rank.is-feat svg{display:block}
+/* Photos while they load: no description text flashing in the box (some browsers draw the alt text until the
+   image arrives), just a soft shimmer that the photo covers when it's ready */
+.r-photo img,.gal img,.biz-photo img{color:transparent;font-size:0}
+.r-photo,.gal button,.gal-one .gal-main,.biz-photo{background:var(--soft) linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%) 0 0/250% 100% no-repeat;animation:ph-load 1.4s ease-in-out infinite}
+:root[data-theme="dark"] :is(.r-photo,.gal button,.gal-one .gal-main,.biz-photo){background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%)}
+/* loaded (src/client/finder.ts) */
+:is(.r-photo,.gal button,.gal-one .gal-main,.biz-photo).ph-ok{animation:none;background-image:none}
+@keyframes ph-load{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.r-photo,.gal button,.gal-one .gal-main,.biz-photo{animation:none}}

@@ -14,9 +14,10 @@ import { model } from '../src/lib/model';
 import { parseWeek } from '../src/lib/hours';
 import { CHECK_DAYS } from '../src/config';
 import { PUBLIC_REPO } from './usage.mjs';
+import { dayOf } from '../src/lib/day';
 
 const FILE = 'data/checks.json';
-const today = new Date().toISOString().slice(0, 10);
+const today = dayOf();
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 type Check = { d: string; chg?: string; gone?: boolean; closedSeen?: string; miss?: number; title?: string; category?: string; categories?: string[];
   phone?: string; website?: string; rating?: number; reviews?: number; hours?: unknown };

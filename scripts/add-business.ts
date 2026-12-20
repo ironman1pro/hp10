@@ -9,11 +9,12 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { SERVICE, serviceForCategory } from '../src/data/services';
 import { stateByAbbr, STATES } from '../src/lib/places';
+import { dayOf } from '../src/lib/day';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const input = (arg('--input') ?? process.env.INPUT ?? '').trim();
 const service = (arg('--service') ?? process.env.SERVICE ?? '').trim();
-const today = new Date().toISOString().slice(0, 10);
+const today = dayOf();
 const FILE = 'data/added-businesses.json';
 const isUrl = (s: string) => /^https?:\/\//i.test(s);
 const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);

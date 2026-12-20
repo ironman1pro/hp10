@@ -12,8 +12,9 @@ import { execSync } from 'node:child_process';
 import { SITE_URL, INDEXNOW_KEY, INDEXABLE, NOTIFY_SEARCH_ENGINES } from '../src/config';
 import { allPages } from '../src/lib/render';
 import { href } from '../src/lib/urls';
+import { dayOf } from '../src/lib/day';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = dayOf();
 const changedToday = () => allPages().filter((p) => p.lastmod === today).map((p) => SITE_URL + href(p.segs));
 // "snapshot" runs at the start of a job: the pages already changed today were sent by an earlier job, so this job
 // only sends what it changed itself (each change goes out once).

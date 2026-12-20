@@ -11,9 +11,10 @@ import fs from 'node:fs';
 import { LISTS_PER_DAY, SAMPLE_DATA, SITE_URL, CITY_LISTS_RIGHT_AWAY } from '../src/config';
 import { model, type List } from '../src/lib/model';
 import { stateByAbbr, STATES, cityByName } from '../src/lib/places';
+import { dayOf } from '../src/lib/day';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
-const today = new Date().toISOString().slice(0, 10);
+const today = dayOf();
 
 if (SAMPLE_DATA) {
   console.log('SAMPLE_DATA is on in src/config.ts, so every list is shown and the queue is not used. Nothing to publish.');

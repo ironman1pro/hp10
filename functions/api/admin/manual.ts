@@ -37,7 +37,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     if (mapsUrl && !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)\S*$/.test(mapsUrl)) return json({ error: 'Google Maps link must be a google.com/maps or maps.app.goo.gl link.' }, 400);
     const m: Manual = { id: `manual-${slug(name)}-${city}-${st}`, name, service, st, city, street: String(b.street || '').trim().slice(0, 120), zip,
       phone: `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`, rating: Math.round(rating * 10) / 10, reviews,
-      ...(website ? { website } : {}), ...(mapsUrl ? { mapsUrl } : {}), added: new Date().toISOString().slice(0, 10) };
+      ...(website ? { website } : {}), ...(mapsUrl ? { mapsUrl } : {}), added: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) };
     const manual = await editJsonFile<Manual[]>(env, PATH, (cur) => [...(cur || []).filter((x) => x.id !== m.id), m], `Admin: add ${name} (${service}, ${city})`);
     return json({ ok: true, message: `Added ${name}. It shows on the lists it ranks on after the rebuild (a few minutes).`, manual });
   } catch (e) { return fail(e); }

@@ -2,6 +2,7 @@
 //   npx tsx scripts/plan.ts next            -> prints the next pending task as GITHUB_OUTPUT lines (or HAS_TASK=no)
 //   npx tsx scripts/plan.ts finish <id> <done|failed> [note]
 import fs from 'node:fs';
+import { dayOf } from '../src/lib/day';
 
 export interface PlanTask { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; tier?: 'big' | 'small'; status: 'pending' | 'running' | 'done' | 'failed'; added: string; ran?: string; note?: string }
 const FILE = 'data/scrape-plan.json';
@@ -18,7 +19,7 @@ if (cmd === 'next') {
   const t = plan.find((x) => x.id === id);
   if (!t) throw new Error('No plan task ' + id);
   t.status = status === 'done' ? 'done' : 'failed';
-  t.ran = new Date().toISOString().slice(0, 10);
+  t.ran = dayOf();
   if (note.length) t.note = note.join(' ');
   save();
   // A city added from the admin carries its size: once deep-scraped, give it the tier so its lists can go live

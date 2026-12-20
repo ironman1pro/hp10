@@ -13,9 +13,10 @@ import { parseWeek } from '../src/lib/hours';
 import { photosFrom } from '../src/lib/photos';
 import { HOOD_RADIUS_MILES } from '../src/config';
 import type { Business } from '../src/lib/model';
+import { dayOf } from '../src/lib/day';
 
 const RAW = 'data/raw', OUT = 'data/businesses.json';
-const today = new Date().toISOString().slice(0, 10);
+const today = dayOf();
 
 const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 

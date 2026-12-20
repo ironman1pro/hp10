@@ -21,12 +21,13 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { AwsClient } from 'aws4fetch';
 import { photosFrom } from '../src/lib/photos';
+import { dayOf } from '../src/lib/day';
 
 export type PhotoRec = { v: string; n: number; d: string };
 const FILE = 'data/photos.json';
 const SIZES = [1200, 800, 320];
 const REFRESH_DAYS = 90;
-const today = new Date().toISOString().slice(0, 10);
+const today = dayOf();
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const readJson = <T>(f: string, fb: T): T => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) as T; } catch { return fb; } };
