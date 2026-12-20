@@ -27,7 +27,8 @@ const ROSETTE = '<svg viewBox="-12 -15 24 34" width="18" height="24" fill="none"
     <div class="bp-styles" role="radiogroup" aria-label="Badge style">
       <label class="bp-style"><input type="radio" name="bp-theme" value="dark" checked><img id="bp-dark" width="300" height="104" alt="Dark badge"><span>Dark</span></label>
       <label class="bp-style"><input type="radio" name="bp-theme" value="light"><img id="bp-light" width="300" height="104" alt="Light badge"><span>Light</span></label>
-      <label class="bp-style"><input type="radio" name="bp-theme" value="seal"><img id="bp-seal" width="110" height="110" alt="Round seal badge"><span>Round</span></label>
+      <label class="bp-style"><input type="radio" name="bp-theme" value="seal"><img id="bp-seal" width="110" height="110" alt="Round badge, dark"><span>Round dark</span></label>
+      <label class="bp-style"><input type="radio" name="bp-theme" value="seal-light"><img id="bp-seal-light" width="110" height="110" alt="Round badge, light"><span>Round light</span></label>
     </div>
 
     <h2><span class="bp-n">3</span>Copy the code and paste it on your site</h2>
@@ -63,7 +64,7 @@ const ROSETTE = '<svg viewBox="-12 -15 24 34" width="18" height="24" fill="none"
     if (!cur) return;
     var f = feat(cur), url = f ? SITE + '/pro/' + cur[0] + '/' : SITE + '/' + cur[3] + '/', img = SITE + badgeBase(cur) + theme() + '.svg';
     var alt = f ? cur[1] + ', featured on ' + BRAND : 'Top 10 ' + cur[4] + ' in ' + cur[2] + ' on ' + BRAND;
-    var size = theme() === 'seal' ? [150, 150] : [300, 104];
+    var size = theme().indexOf('seal') === 0 ? [150, 150] : [300, 104];
     document.getElementById('bp-dl').href = badgeBase(cur) + theme() + '.svg';
     document.getElementById('bp-dl').setAttribute('download', (f ? 'featured' : 'top-10') + '-badge-' + theme() + '.svg');
     var link = document.getElementById('bp-link'); link.href = url; link.textContent = f ? 'your page on ' + BRAND : 'your Top 10 list';
@@ -78,7 +79,7 @@ const ROSETTE = '<svg viewBox="-12 -15 24 34" width="18" height="24" fill="none"
     if (!mine(cur)) { location.href = elsewhere(cur); return; }
     document.getElementById('bp-picked').innerHTML = mark(cur) + '<span><b>' + esc(cur[1]) + '</b><small>' + (feat(cur) ? 'Featured \u00b7 ' : '') + esc(cur[4]) + ' in ' + esc(cur[2]) + '</small></span><button type="button" class="textbtn" id="bp-change">Change</button>';
     res.innerHTML = ''; q.value = cur[1];
-    ['dark', 'light', 'seal'].forEach(function (t) { document.getElementById('bp-' + t).src = badgeBase(cur) + t + '.svg'; });
+    ['dark', 'light', 'seal', 'seal-light'].forEach(function (t) { document.getElementById('bp-' + t).src = badgeBase(cur) + t + '.svg'; });
     get.hidden = false; draw(); get.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   q.addEventListener('focus', load, { once: true });

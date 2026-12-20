@@ -810,7 +810,7 @@ a.fchip{text-decoration:none}
 .bp-picked > span:nth-child(2){flex:1;min-width:0}
 .bp-picked .textbtn{font-weight:700}
 .bp-styles{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-@media (min-width:640px){.bp-styles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:640px){.bp-styles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bp-style{position:relative;display:grid;gap:8px;justify-items:center;align-content:space-between;text-align:center;padding:12px;border:2px solid var(--line);border-radius:16px;cursor:pointer;font-weight:700;background:var(--soft)}
 .bp-style:hover{border-color:var(--muted)}
 .bp-style:has(input:checked){border-color:var(--edge);background:var(--surface);box-shadow:3px 3px 0 var(--edge)}

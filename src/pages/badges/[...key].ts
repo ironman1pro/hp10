@@ -1,4 +1,4 @@
-// Badges in 3 styles (dark.svg, light.svg, seal.svg):
+// Badges in 4 styles (dark.svg, light.svg, seal.svg, seal-light.svg):
 //   Top 10 (gold), one per live list:              /badges/tx/austin/plumbers/dark.svg
 //   Featured (silver), per city and service of a business with a page that isn't on a Top 10:
 //                                                   /badges/featured/tx/austin/plumbers/dark.svg
@@ -15,7 +15,7 @@ const placeOf = (l: ReturnType<typeof model>['live'][number]) => (l.hood ? l.hoo
 type Props = { title: string; place: string; theme: BadgeTheme; kind: BadgeKind };
 export function getStaticPaths() {
   const m = model();
-  const themes = ['dark', 'light', 'seal'] as const;
+  const themes = ['dark', 'light', 'seal', 'seal-light'] as const;
   const each = (key: string, title: string, place: string, kind: BadgeKind) => themes.map((theme) => ({ params: { key: `${key}/${theme}.svg` }, props: { title, place, theme, kind } }));
   return [
     // Neutral examples for the badge pages
