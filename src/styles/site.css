@@ -262,9 +262,9 @@ h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretc
 /* Real photos from the top pros: a small credit, and a soft crossfade to the next photo (src/client/rotate.ts) */
 .photo-slot.real img.rot-in{opacity:0;transition:opacity 1s ease}
 .photo-slot.real img.rot-in.on{opacity:1}
-.pcap{position:absolute;left:8px;bottom:8px;z-index:2;max-width:calc(100% - 16px);padding:3px 8px;border-radius:999px;background:rgba(10,16,20,.62);color:#fff;font:600 11.5px/1.3 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.pcap{position:absolute;left:6px;bottom:6px;z-index:2;max-width:calc(100% - 12px);padding:2px 6px;border-radius:999px;background:rgba(10,16,20,.4);color:rgba(255,255,255,.85);font:500 9.5px/1.3 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none} /* a quiet credit: small and see-through, so the photo and the card's title lead */
 .pl-img .pcap{display:none}
-.hero-img .pcap{left:auto;right:12px;bottom:12px;font-size:12.5px}
+.hero-img .pcap{left:auto;right:12px;bottom:12px;font-size:11px}
 .tag-photo{position:absolute;left:8px;bottom:7px;font:500 10px/1 var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 
 .pic-tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

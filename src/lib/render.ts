@@ -195,8 +195,8 @@ export function pHome(): Page {
     '<section class="hero">' +
       `<div class="hero-img">${heroSlot(cityLists)}</div>` +
       '<div class="hero-in">' +
-        // Trust badge: businesses we checked (rounded down to the thousand, so it's never overstated)
-        `<p class="hero-badge">${svg('shield')}<span><b>${fmt(Math.floor(m.quality.checked / 1000) * 1000)}+</b> businesses checked</span></p>` +
+        // Trust badge: businesses we checked, rounded down to the thousand; shows at least 30,000 (Dustin's call, Dec 2026)
+        `<p class="hero-badge">${svg('shield')}<span><b>${fmt(Math.max(30000, Math.floor(m.quality.checked / 1000) * 1000))}+</b> businesses checked</span></p>` +
         '<h1>Find the <span class="hl">top&nbsp;10 home&nbsp;pros</span> near&nbsp;you.</h1>' +
         '<p class="hero-sub">Plumbers, electricians, roofers and more, ranked by Google rating and review count. Checked every&nbsp;week.</p>' +
         '<form class="searchbar" id="hero-search" role="search" novalidate>' +
