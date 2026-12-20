@@ -48,25 +48,74 @@ export function slot(src: string, alt: string, v: number, opts: { eager?: boolea
   return `<span class="photo-slot v${v % 4}"><img src="${esc(src)}" srcset="${srcset(src)}" sizes="${opts.sizes || '(min-width:780px) 200px, 45vw'}" width="${hero ? 1600 : 960}" height="${hero ? 900 : 640}" alt="${esc(alt)}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></span>`;
 }
 // ---------- real photos from the top pros (they fade one slot at a time: src/client/rotate.ts) ----------
-type Pic = { b: string; n: string; p: string }; // stored photo base URL, business name, place
-/** First photos of the #1-3 businesses on these lists: every list's #1 first, then the #2s, then the #3s. */
-function pickPics(lists: (List | null | undefined)[], max = 4): Pic[] {
+type Pic = { b: string; n: string; p: string; k?: number }; // stored photo base URL, business name, place, k: 1 = known sharp
+/** Sharp enough for a photo card: card files are 800px wide, so the original must be at least that (scripts/photos.ts). */
+const CARD_MIN = 800;
+/** One photo per business: its first photo at least `min` wide when widths are recorded (k: 1), skipping businesses
+ *  with none; without recorded widths, its first photo, checked by the page before it's shown (src/client/rotate.ts). */
+function sharpPic(b: Business, place: string, min: number): Pic | null {
+  if (!b.gphotos?.length) return null;
+  if (!b.gw) return { b: b.gphotos[0], n: b.name, p: place };
+  const i = b.gw.findIndex((w) => w >= min);
+  return i < 0 ? null : { b: b.gphotos[i], n: b.name, p: place, k: 1 };
+}
+/** Photos of the #1-3 businesses on these lists: every list's #1 first, then the #2s, then the #3s. Unchecked photos get
+ *  a few spares, since the page drops any that turn out too small. */
+function pickPics(lists: (List | null | undefined)[], max = 4, min = CARD_MIN): Pic[] {
   const ls = lists.filter((l): l is List => !!l), out: Pic[] = [], seen = new Set<string>();
-  for (let r = 0; r < 3 && out.length < max; r++)
+  const full = () => out.filter((x) => x.k).length >= max || out.length >= max + 3;
+  for (let r = 0; r < 3 && !full(); r++)
     for (const l of ls) {
       const b = l.items[r];
-      if (!b || !b.gphotos?.length || seen.has(b.id)) continue;
-      seen.add(b.id); out.push({ b: b.gphotos[0], n: b.name, p: l.hood ? l.hood.name : l.city.name });
-      if (out.length >= max) break;
+      if (!b || seen.has(b.id)) continue;
+      const pic = sharpPic(b, l.hood ? l.hood.name : l.city.name, min);
+      if (!pic) continue;
+      seen.add(b.id); out.push(pic);
+      if (full()) break;
     }
-  return out;
+  // Known-sharp photos first
+  return [...out.filter((x) => x.k), ...out.filter((x) => !x.k)].slice(0, Math.max(max, out.filter((x) => !x.k).length ? max + 3 : max));
 }
 /** A photo slot showing real photos (with a small credit), or the stock photo when there are none yet. */
 function picSlot(pics: Pic[], src: string, alt: string, v: number, opts: { eager?: boolean; sizes?: string; big?: boolean } = {}) {
   if (!pics.length) return slot(src, alt, v, opts);
   const [w1, w2] = opts.big ? [800, 1200] : [320, 800], p = pics[0];
-  return `<span class="photo-slot real v${v % 4}"${pics.length > 1 ? ` data-rot="${esc(JSON.stringify(pics))}" data-w="${w1},${w2}"` : ''}>` +
+  const check = pics.length > 1 || !p.k; // rotates, or its photo still needs checking
+  return `<span class="photo-slot real v${v % 4}"${check ? ` data-rot="${esc(JSON.stringify(pics))}" data-w="${w1},${w2}"` : ''}>` +
     `<img src="${esc(p.b)}-${w1}.webp" srcset="${esc(p.b)}-${w1}.webp ${w1}w, ${esc(p.b)}-${w2}.webp ${w2}w" sizes="${opts.sizes || '(min-width:780px) 300px, 50vw'}" alt="Photo from ${esc(p.n)}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>` +
+    `<span class="pcap">${esc(p.n)} \u00b7 ${esc(p.p)}</span></span>`;
+}
+/** Homepage hero: up to 10 sharp photos (at least 1200px wide) from the top 3 businesses on the biggest lists, one per business.
+ *  Photos whose width was recorded (scripts/photos.ts) are kept only when wide enough. Older photos have no recorded width,
+ *  so they go in as spares and the page checks them before showing them (src/client/rotate.ts). */
+const HERO_MIN = 1200, HERO_MAX = 10;
+function heroPics(lists: List[]): Pic[] {
+  // Mix the trades: the biggest list of each service in turn, then each service's next biggest, and so on
+  const bySvc = new Map<string, List[]>();
+  for (const l of [...lists].sort((a, b) => b.found - a.found)) bySvc.set(l.svc.slug, [...(bySvc.get(l.svc.slug) || []), l]);
+  const sorted: List[] = [], groups = [...bySvc.values()];
+  for (let i = 0; groups.some((g) => i < g.length); i++) for (const g of groups) if (g[i]) sorted.push(g[i]);
+  const seen = new Set<string>();
+  const wide: Pic[] = [], unknown: Pic[] = [];
+  for (let r = 0; r < 3; r++)
+    for (const l of sorted) {
+      const b = l.items[r];
+      if (!b || seen.has(b.id)) continue;
+      const place = l.hood ? l.hood.name : l.city.name;
+      const pic = sharpPic(b, place, HERO_MIN); // known wide (k: 1), unchecked, or none wide enough
+      if (!pic) continue;
+      seen.add(b.id); (pic.k ? wide : unknown).push(pic);
+    }
+  // Every known-sharp photo first; spares fill up to 3x the target, since some will turn out too small
+  const w = wide.slice(0, HERO_MAX);
+  return [...w, ...(w.length < HERO_MAX ? unknown.slice(0, HERO_MAX * 3 - w.length) : [])];
+}
+function heroSlot(lists: List[]) {
+  const pics = heroPics(lists);
+  if (!pics.length) return slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:820px) 1100px, 100vw' });
+  const p = pics[0], ok = !!p.k;
+  return `<span class="photo-slot real v0" data-hero="${esc(JSON.stringify(pics))}">` +
+    `<img src="${esc(p.b)}-${HERO_MIN}.webp" width="1200" height="800" alt="Photo from ${esc(p.n)}" fetchpriority="high"${ok ? '' : ' class="wait"'}>` +
     `<span class="pcap">${esc(p.n)} \u00b7 ${esc(p.p)}</span></span>`;
 }
 const back = (segs: string[], label: string) => `<a class="back" href="${href(segs)}">${svg('back')}${esc(label)}</a>`;
@@ -134,7 +183,7 @@ export function pHome(): Page {
   }
   const html = '<div class="wrap home">' +
     '<section class="hero">' +
-      `<div class="hero-img">${picSlot(pickPics(popular, 6), HERO.photo, HERO.alt, 0, { eager: true, big: true, sizes: '(min-width:820px) 1100px, 100vw' })}</div>` +
+      `<div class="hero-img">${heroSlot(cityLists)}</div>` +
       '<div class="hero-in">' +
         // Trust badge: businesses we checked (rounded down to the thousand, so it's never overstated)
         `<p class="hero-badge">${svg('shield')}<span><b>${fmt(Math.floor(m.quality.checked / 1000) * 1000)}+</b> businesses checked</span></p>` +

@@ -1112,3 +1112,5 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .bp-res a.bp-other:hover{background:var(--soft)}
 .bp-res a.bp-other>span:not(.bp-rank){flex:1;min-width:0}
 .bp-res a.bp-other em{font-style:normal;font-weight:700;font-size:14px;color:var(--link);white-space:nowrap}
+/* Hero photo waiting for its sharpness check (src/client/rotate.ts); the slot's colour shows meanwhile */
+.hero-img img.wait{opacity:0;transition:opacity .6s ease}

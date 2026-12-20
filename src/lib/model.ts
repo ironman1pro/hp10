@@ -33,6 +33,7 @@ export interface Business {
   photo?: string; // only from overrides (the business's own photo)
   features?: string[]; // Google "About" details that are switched on: "Onsite services", "Veteran-owned"...
   gphotos?: string[]; // Stored photo URLs (R2, base without the size; gsize() adds it), owner photos first, max 5 (scripts/photos.ts)
+  gw?: number[]; // original width of each stored photo, when recorded (photos stored before Dec 2026 have none)
 }
 
 export interface List {
@@ -125,7 +126,7 @@ function build() {
   const overrides = readJson<Record<string, Override>>('data/overrides.json', {});
   const publish = readJson<PublishState>('data/publish-state.json', { lists: {} });
   const rankHistory = readJson<RankHistory>('data/rank-history.json', {}); // from scripts/rank-history.ts
-  const photos = readJson<Record<string, { v: string; n: number }>>('data/photos.json', {}); // from scripts/photos.ts
+  const photos = readJson<Record<string, { v: string; n: number; w?: number[] }>>('data/photos.json', {}); // from scripts/photos.ts
 
   // Added in the admin from a Google Maps link (data/added-businesses.json): always get a page, ranked or not
   const added = new Map(readJson<{ id: string; added: string }[]>('data/added-businesses.json', []).map((x) => [x.id, x.added || '']));
@@ -141,8 +142,11 @@ function build() {
     if (o?.photo) b.photo = o.photo;
     // Photos: only the ones stored in R2 (Google's own photo links stop working soon after a scrape)
     const ph = photos[b.id];
-    if (o?.noPhotos || !GOOGLE_PHOTOS || !ph?.n) delete b.gphotos;
-    else b.gphotos = Array.from({ length: ph.n }, (_, i) => `${PHOTO_BASE}/p/${b.id}/${ph.v}/${i + 1}`);
+    if (o?.noPhotos || !GOOGLE_PHOTOS || !ph?.n) { delete b.gphotos; delete b.gw; }
+    else {
+      b.gphotos = Array.from({ length: ph.n }, (_, i) => `${PHOTO_BASE}/p/${b.id}/${ph.v}/${i + 1}`);
+      if (ph.w?.length === ph.n) b.gw = ph.w; else delete b.gw;
+    }
     if (!STATE[b.st]?.cityBy[b.city] || !SERVICE[b.service]) continue;
     if (added.has(b.id)) addedPages.push(b);
     quality.checked++;

@@ -23,7 +23,7 @@ import { AwsClient } from 'aws4fetch';
 import { photosFrom } from '../src/lib/photos';
 import { dayOf } from '../src/lib/day';
 
-export type PhotoRec = { v: string; n: number; d: string };
+export type PhotoRec = { v: string; n: number; d: string; w?: number[] }; // w: original width of each photo (the hero only uses wide ones)
 const FILE = 'data/photos.json';
 const SIZES = [1200, 800, 320];
 const REFRESH_DAYS = 90;
@@ -122,15 +122,20 @@ async function sync(files: string[]) {
       if (!links.length) { if (!prev?.n) updates[id] = { v: '', n: 0, d: today }; n.none++; continue; }
       const v = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       let count = 0;
+      const widths: number[] = [];
       try {
         for (const link of links) {
           const img = await download(link);
           if (!img) continue;
           const i = count + 1;
+          const meta = await sharp(img).metadata();
+          const sideways = (meta.orientation || 1) >= 5; // rotated 90 degrees: width and height swap
+          const ow = (sideways ? meta.height : meta.width) || 0;
           for (const w of SIZES) {
             const webp = await sharp(img).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: w <= 320 ? 70 : 74 }).toBuffer();
             await store.put(`p/${id}/${v}/${i}-${w}.webp`, webp);
           }
+          widths.push(ow);
           count++;
         }
       } catch (e) {
@@ -138,7 +143,7 @@ async function sync(files: string[]) {
         n.failed++; continue;
       }
       if (!count) { n.failed++; continue; } // links already expired: keep what it had, try again next week
-      updates[id] = { v, n: count, d: today };
+      updates[id] = { v, n: count, d: today, w: widths };
       n.stored++; n.photos += count;
       // The new photos are stored: remove the old version
       if (prev?.v && prev.n) for (let i = 1; i <= prev.n; i++) for (const w of SIZES) await store.del(`p/${id}/${prev.v}/${i}-${w}.webp`).catch(() => {});
@@ -148,6 +153,49 @@ async function sync(files: string[]) {
   console.log(`Photos: stored ${n.photos} photos for ${n.stored} businesses · ${n.none} have no photos on Google · ${n.failed} couldn't be downloaded (tried again next time).`);
   if (outFile) writeRecs(outFile, updates);
   else writeRecs(FILE, { ...readJson<Record<string, PhotoRec>>(FILE, {}), ...updates });
+}
+
+/** Width of a WebP from its first bytes (VP8, VP8L and VP8X headers). */
+function webpWidth(b: Uint8Array): number {
+  const t = String.fromCharCode(...b.slice(12, 16));
+  if (t === 'VP8X') return 1 + (b[24] | (b[25] << 8) | (b[26] << 16));
+  if (t === 'VP8 ') return (b[26] | (b[27] << 8)) & 0x3fff;
+  if (t === 'VP8L') return 1 + ((b[21] | (b[22] << 8)) & 0x3fff);
+  return 0;
+}
+/** For photos stored before widths were recorded: read each one's stored 1200px file (just its first bytes) and record
+ *  how wide it really is. A small original isn't enlarged when stored, so this is the original's width (up to 1200).
+ *  Safe to run again: only businesses without widths are looked at. Needs no secrets (the photos are public). */
+async function widths() {
+  const { PHOTO_BASE } = await import('../src/config');
+  const recs = readJson<Record<string, PhotoRec>>(FILE, {});
+  const todo = Object.entries(recs).filter(([, r]) => r.n && r.v && r.w?.length !== r.n).map(([id]) => id);
+  console.log(`Photo widths: ${todo.length} businesses to check.`);
+  const n = { done: 0, failed: 0 };
+  let next = 0;
+  const one = async (url: string) => {
+    for (let t = 0; t < 3; t++) {
+      try {
+        const res = await fetch(url, { headers: { Range: 'bytes=0-63' }, signal: AbortSignal.timeout(15000) });
+        if (res.status === 404) return 0;
+        if (res.ok) return webpWidth(new Uint8Array(await res.arrayBuffer()));
+      } catch { /* retry */ }
+      await new Promise((r) => setTimeout(r, 600 * (t + 1)));
+    }
+    return -1;
+  };
+  const worker = async () => {
+    while (next < todo.length) {
+      const id = todo[next++], r = recs[id];
+      const w = await Promise.all(Array.from({ length: r.n }, (_, i) => one(`${PHOTO_BASE}/p/${id}/${r.v}/${i + 1}-1200.webp`)));
+      if (w.some((x) => x < 0)) { n.failed++; continue; } // try again next run
+      r.w = w; n.done++;
+      if (n.done % 250 === 0) { writeRecs(FILE, recs); console.log(`  ${n.done} done`); }
+    }
+  };
+  await Promise.all(Array.from({ length: 12 }, worker));
+  writeRecs(FILE, recs);
+  console.log(`Photo widths: recorded for ${n.done} businesses · ${n.failed} couldn't be read (run again later).`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -169,4 +217,5 @@ else if (cmd === 'needs') {
   }
   writeRecs(FILE, recs);
   console.log(`Photos: ${k} businesses updated in ${FILE}.`);
-} else console.log('Usage: photos.ts sync <results...> [--need f] [--out f] | needs [--ids f] --out f | merge <parts...>');
+} else if (cmd === 'widths') await widths();
+else console.log('Usage: photos.ts sync <results...> [--need f] [--out f] | needs [--ids f] --out f | merge <parts...> | widths');
