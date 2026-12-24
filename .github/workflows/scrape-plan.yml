@@ -1,6 +1,6 @@
 # Runs on GitHub Actions. Takes the next task in data/scrape-plan.json (managed from the admin page) and, when it's
-# done, starts itself again for the next one: cities are scraped one after another, up to PLAN_PER_DAY a day
-# (src/config.ts). Starts every night, or right away with "Start now" in the admin. Each run: scrape one city (optionally with neighborhoods and specialties), import, publish city lists right away,
+# done, starts itself again for the next one: new cities follow the weekly limit set in
+# the admin (data/settings.json); cities that are already live can be re-scraped any day. Starts every night, or right away with "Start now" in the admin. Each run: scrape one city (optionally with neighborhoods and specialties), import, publish city lists right away,
 # and add the new neighborhood/specialty lists to the 10-a-day queue.
 name: Scrape plan (one city per run)
 
@@ -17,6 +17,7 @@ permissions:
 concurrency:
   group: data-writes
   cancel-in-progress: false
+  queue: max # jobs wait in line instead of cancelling each other
 
 jobs:
   run:
@@ -24,6 +25,7 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -34,6 +36,16 @@ jobs:
       - run: npm ci
       - name: Note pages already changed today (each change is sent to search engines once)
         run: npx tsx scripts/ping.ts snapshot
+
+      - name: A new city that was waiting for its turn goes live first (weekly limit, src/lib/city-pace.ts)
+        if: steps.gate.outputs.RUN == 'yes'
+        id: rel
+        run: |
+          npm run -s publish-lists -- --release
+          if git diff --quiet -- data/publish-state.json; then echo "OUT=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          npm run -s url-history && npm run -s rank-history
+          bash scripts/save-data.sh "New city live" "npm run -s publish-lists -- --release && npm run -s url-history && npm run -s rank-history"
+          echo "OUT=yes" >> "$GITHUB_OUTPUT"
 
       - name: Pick the next task
         id: t
@@ -90,7 +102,7 @@ jobs:
           bash scripts/save-data.sh "Scrape plan: ${{ steps.t.outputs.CITY }}, ${{ steps.t.outputs.STATE }}" "npm run -s import && npx tsx scripts/plan.ts finish ${{ steps.t.outputs.ID }} done && npm run -s publish-lists -- --city '${{ steps.t.outputs.STATE }}/${{ steps.t.outputs.CITY }}' && npm run -s publish-lists -- --city '${{ steps.t.outputs.STATE }}/${{ steps.t.outputs.CITY }}' && npm run -s url-history && npm run -s rank-history && node scripts/once-a-day.mjs mark plan && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
 
       - name: Tell search engines about today's changes (Bing via IndexNow; Google sitemap if set up)
-        if: steps.save.outputs.pushed == 'yes'
+        if: steps.save.outputs.pushed == 'yes' || steps.rel.outputs.OUT == 'yes'
         env:
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
         run: npx tsx scripts/ping.ts

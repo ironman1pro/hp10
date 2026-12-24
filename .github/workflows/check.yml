@@ -25,6 +25,7 @@ permissions:
 concurrency:
   group: data-writes
   cancel-in-progress: false
+  queue: max # jobs wait in line instead of cancelling each other
 
 jobs:
   plan:
@@ -36,6 +37,7 @@ jobs:
       parts: ${{ steps.split.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - name: Once a week
         id: gate
         run: node scripts/once-a-day.mjs check check >> "$GITHUB_OUTPUT"
@@ -108,6 +110,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version

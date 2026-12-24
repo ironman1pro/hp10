@@ -34,6 +34,7 @@ permissions:
 concurrency:
   group: data-writes
   cancel-in-progress: false
+  queue: max # jobs wait in line instead of cancelling each other
 
 jobs:
   plan:
@@ -42,6 +43,7 @@ jobs:
       cities: ${{ steps.c.outputs.cities }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - id: c
         env:
           ONLY: ${{ inputs.cities }}
@@ -59,6 +61,7 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.cities) }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -85,6 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version

@@ -1,0 +1,95 @@
+# New listings and "Scan again" requests (the forms on /free-listing/). Started by the form itself (functions-lib/instant.ts), and once a night for anything
+# left over. Takes up to 20 waiting requests, looks them all up on Google
+# Maps in one go, saves them in one commit (one site build), and tells each sender's status page how it went.
+# When nothing is waiting it stops after one small request, before installing anything.
+name: Listings (new and scanned again)
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: 'yes = only requests that were never looked up yet'
+        required: false
+        default: 'no'
+
+permissions:
+  contents: write
+  actions: write # to count this run's GitHub minutes (scripts/usage.mjs) and start a city that waited for this run
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+  queue: max # jobs wait in line instead of cancelling each other
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      JOBS_KEY: ${{ secrets.JOBS_KEY }}
+      SITE: https://homepros10.com
+      FRESH: ${{ inputs.fresh }}
+    steps:
+      - name: Anything waiting?
+        id: w
+        run: |
+          N=0
+          if [ -n "$JOBS_KEY" ]; then N=$(curl -fsS -m 20 --retry 3 -A homepros10-jobs -H "Authorization: Bearer $JOBS_KEY" "$SITE/api/jobs/listings$([ "$FRESH" = yes ] && echo "?fresh=1")" | jq '.requests | length'); else echo "JOBS_KEY is not set yet."; fi
+          if [ -z "$N" ]; then echo "::error::The site did not answer. Is JOBS_KEY the same in Cloudflare and GitHub?"; exit 1; fi
+          echo "$N waiting"; echo "N=$N" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.w.outputs.N != '0'
+        with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
+      - uses: actions/setup-node@v4
+        if: steps.w.outputs.N != '0'
+        with: { node-version-file: .node-version, cache: npm }
+      - name: Enough free GitHub minutes left this month? If not, the requests stay in line
+        if: steps.w.outputs.N != '0'
+        id: g
+        run: node scripts/usage.mjs left >> "$GITHUB_OUTPUT"
+      - name: Look them up on Google Maps
+        if: steps.g.outputs.OK == 'yes'
+        id: p
+        run: |
+          npm ci
+          npx tsx scripts/ping.ts snapshot
+          npx tsx scripts/listing-requests.ts pull
+          bash scripts/run-scraper.sh 20 -depth 1 -c 2 -exit-on-inactivity 1m
+          npx tsx scripts/listing-requests.ts apply
+      - name: Rebuild the lists
+        if: steps.p.outputs.ADDED > 0
+        run: npm run -s import && npm run -s url-history && npm run -s rank-history
+      - name: Store photos
+        if: steps.p.outputs.ADDED > 0
+        continue-on-error: true # a photo problem never holds up a listing; the weekly update fills gaps
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: npx tsx scripts/photos.ts sync out/results.json --need out/photo-needs.json
+      - name: Save
+        id: save
+        if: steps.p.outputs.ADDED > 0
+        env:
+          CARRY: data/added-businesses.json data/photos.json data/checks.json
+        run: |
+          GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
+          bash scripts/save-data.sh "Listings: ${{ steps.p.outputs.ADDED }} added or scanned again" "npm run -s import && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+      - name: Tell search engines, once the new build is live
+        if: steps.save.outputs.pushed == 'yes'
+        continue-on-error: true
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+        run: npx tsx scripts/ping.ts
+      # Only after the save worked: if anything above failed, the requests simply stay in line for the night
+      - name: Tell the senders
+        if: steps.g.outputs.OK == 'yes'
+        run: npx tsx scripts/listing-requests.ts answer
+      - name: Start the next planned city, if one is due (it may have waited for this run)
+        if: ${{ !cancelled() && steps.g.outputs.OK == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/next-city.sh
