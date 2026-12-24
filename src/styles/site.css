@@ -1117,6 +1117,8 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 }
 .home{padding-top:8px}
 @media (max-width:819px){.home .hero-img{aspect-ratio:16/10}}
+/* The homepage headline at its normal width: the narrow style of the other headings looked squeezed over a photo */
+.home .hero h1{font-stretch:100%;letter-spacing:-.022em}
 /* Hero from small laptops and tablets up: the photo is the background of the whole hero, edge to edge. A dark shade on the left
    and at the bottom keeps the words readable; the right side stays clear. */
 @media (min-width:820px){
@@ -1124,7 +1126,7 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
   .home .hero-img{inset:0;aspect-ratio:auto;border-radius:0}
   .home .hero-img::after{background:linear-gradient(90deg,rgba(12,20,26,.9) 0%,rgba(12,20,26,.8) 26%,rgba(12,20,26,.4) 47%,rgba(12,20,26,0) 66%),linear-gradient(0deg,rgba(12,20,26,.72) 0%,rgba(12,20,26,.3) 24%,rgba(12,20,26,0) 42%)}
   .home .hero-in{display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:none;padding:28px 30px 24px}
-  .home .hero h1{max-width:7.6em;font-size:clamp(2.5rem,5.2vw,3.7rem);margin:0 0 16px}
+  .home .hero h1{max-width:8.4em;font-size:clamp(2.5rem,5.2vw,3.7rem);margin:0 0 16px}
   .home .hero-sub{max-width:21em;margin:0 0 24px}
   .home .searchbar{width:100%;margin-top:auto;border-color:transparent;box-shadow:0 10px 30px rgba(0,0,0,.28)}
   .home .hero-img .pcap{top:14px;right:14px;bottom:auto;z-index:3}
