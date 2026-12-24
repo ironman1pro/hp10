@@ -1,9 +1,10 @@
-// GET -> the scrape plan. POST {action: start} -> scrapes the next city now. POST {action: add|remove|up|down|retry, ...} -> edits data/scrape-plan.json with a commit.
+// GET -> the scrape plan. POST {action: start} -> scrapes the next city now. POST {action: pace, perWeek} -> how many new cities a week. POST {action: add|remove|up|down|retry, ...} -> edits data/scrape-plan.json with a commit.
 import type { Env } from '../../../functions-lib/auth';
+import { nextOpenDay, mayGoLive, perWeekOf, paceText, MAX_PER_WEEK, type Settings } from '../../../src/lib/city-pace';
 import { json, fail, editJsonFile, readJsonFile, gh } from '../../../functions-lib/github';
 
 type Task = { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; tier?: 'big' | 'small'; status: string; added: string; ran?: string; note?: string };
-const PATH = 'data/scrape-plan.json';
+const PATH = 'data/scrape-plan.json', SETTINGS = 'data/settings.json';
 
 export const onRequestGet = async ({ env }: { env: Env }) => {
   try { return json({ plan: await readJsonFile<Task[]>(env, PATH) }); } catch (e) { return fail(e); }
@@ -19,9 +20,22 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       const r = (await g.call('/actions/workflows/scrape-plan.yml/runs?per_page=5')) as { workflow_runs: { status: string }[] };
       if (r.workflow_runs.some((x) => x.status !== 'completed')) return json({ error: 'A city is already being scraped. The next one starts by itself when it finishes.' }, 409);
       const plan = await readJsonFile<Task[]>(env, PATH);
-      if (!(plan || []).some((t) => t.status === 'pending')) return json({ error: 'Nothing is waiting. Add a city first.' }, 400);
+      const waiting = (plan || []).filter((t) => t.status === 'pending');
+      if (!waiting.length) return json({ error: 'Nothing is waiting. Add a city first.' }, 400);
+      // The weekly limit: same rule and same data as the job itself (src/lib/city-pace.ts)
+      const [{ lists }, set] = await Promise.all([readJsonFile<{ lists: Record<string, string> }>(env, 'data/publish-state.json'), readJsonFile<Settings>(env, SETTINGS)]);
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }), n = perWeekOf(set);
+      const guess = (t: Task) => `${t.state.toLowerCase()}/${t.city.toLowerCase().replace(/['\u2019.]/g, '').replace(/[^a-z0-9]+/g, '-')}`;
+      if (!waiting.some((t) => mayGoLive(guess(t), lists, today, n))) return json({ error: n === 0 ? 'New cities are paused. Change the number per week first.' : `${paceText(n)}. The next one can start on ${new Date(nextOpenDay(lists, n) + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}, and it starts by itself.` }, 409);
       await g.call('/actions/workflows/scrape-plan.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: await g.defaultBranch(), inputs: {} }) });
       return json({ ok: true, message: 'Started. The first city takes about 1 to 3 hours, then the next one starts by itself.' });
+    }
+    if (action === 'pace') {
+      // New cities per week, 0 = paused. The jobs read it the next time they run
+      const n = b.perWeek;
+      if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > MAX_PER_WEEK) return json({ error: `Pick a number from 0 to ${MAX_PER_WEEK}.` }, 400);
+      await editJsonFile<Settings>(env, SETTINGS, (cur) => ({ ...cur, citiesPerWeek: n }), `Admin: ${n ? `${n} new ${n === 1 ? 'city' : 'cities'} a week` : 'pause new cities'}`);
+      return json({ ok: true, perWeek: n, message: `Saved. ${paceText(n)}.` });
     }
     if (action === 'add') {
       const state = String(b.state || '').trim().toUpperCase(), city = String(b.city || '').trim();
@@ -38,7 +52,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         list.push({ id: 'p' + String(n).padStart(3, '0'), state, city, services, neighborhoods: true, specialties: true, depth: 10, tier, status: 'pending', added: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) });
         return list;
       }, `Admin: add ${city}, ${state} to the scrape plan`);
-      return json({ ok: true, message: `Added ${city}, ${state}. It will be deep-scraped on an upcoming night.`, plan });
+      return json({ ok: true, message: `Added ${city}, ${state}. It goes live by itself when its turn comes.`, plan });
     }
     // Several cities at once (several cities in a state, or the top cities of whole states), saved in one commit
     if (action === 'add-many') {
@@ -62,7 +76,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         }
         return list;
       }, `Admin: add ${want.length === 1 ? want[0].city + ', ' + want[0].state : want.length + ' cities'} to the scrape plan`);
-      const message = (added.length ? `Added ${added.length} ${added.length === 1 ? 'city' : 'cities'}. One is scraped each night.` : 'Nothing added.') +
+      const message = (added.length ? `Added ${added.length} ${added.length === 1 ? 'city' : 'cities'}. They go live by themselves, in this order.` : 'Nothing added.') +
         (skipped.length ? ` Already in the queue: ${skipped.join('; ')}.` : '');
       return json({ ok: true, message, added, skipped, plan });
     }

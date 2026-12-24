@@ -6,17 +6,28 @@
 import fs from 'node:fs';
 import { dayOf } from '../src/lib/day';
 import { PLAN_PER_DAY } from '../src/config';
+import { citiesPerWeek } from '../src/lib/settings';
 import { aliasOf } from '../src/data/city-aliases';
+import { stateByAbbr, cityByName } from '../src/lib/places';
+import { mayGoLive, nextOpenDay, paceText } from '../src/lib/city-pace';
 
 export interface PlanTask { id: string; state: string; city: string; services: string; neighborhoods: boolean; specialties: boolean; depth?: number; tier?: 'big' | 'small'; status: 'pending' | 'running' | 'done' | 'failed'; added: string; ran?: string; note?: string }
 const FILE = 'data/scrape-plan.json';
 const plan: PlanTask[] = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
 const save = () => fs.writeFileSync(FILE, JSON.stringify(plan, null, 1) + '\n');
+const lists: Record<string, string> = fs.existsSync('data/publish-state.json') ? JSON.parse(fs.readFileSync('data/publish-state.json', 'utf8')).lists : {};
+/** "tx/austin" for a task, or '' when the site doesn't know the city yet (then it is a new one). */
+const keyOf = (t: PlanTask) => { const st = stateByAbbr(t.state), c = st && cityByName(st, aliasOf(st.slug, t.city) || t.city); return st && c ? `${st.slug}/${c.slug}` : ''; };
+/** The next task that may run today: a new city only when its turn is open, a live one (re-scrape) any day. */
+const nextTask = () => plan.find((t) => t.status === 'pending' && mayGoLive(keyOf(t), lists, dayOf(), citiesPerWeek()));
 const [cmd, id, status, ...note] = process.argv.slice(2);
 
 if (cmd === 'next') {
-  const t = plan.find((x) => x.status === 'pending');
-  if (!t) { console.log('HAS_TASK=no'); process.exit(0); }
+  const t = nextTask();
+  if (!t) {
+    if (plan.some((x) => x.status === 'pending')) console.error(`Waiting. ${paceText(citiesPerWeek())}${citiesPerWeek() ? `, next on ${nextOpenDay(lists, citiesPerWeek())}` : ''}.`);
+    console.log('HAS_TASK=no'); process.exit(0);
+  }
   console.log(['HAS_TASK=yes', `ID=${t.id}`, `STATE=${t.state}`, `CITY=${t.city}`, `SERVICES=${t.services}`,
     `HOODS=${t.neighborhoods ? 'yes' : 'no'}`, `SPECIALTIES=${t.specialties ? 'yes' : 'no'}`, `DEPTH=${t.depth || 5}`].join('\n'));
 } else if (cmd === 'finish') {
@@ -37,7 +48,7 @@ if (cmd === 'next') {
   console.log(`Plan task ${id} (${t.city}, ${t.state}): ${t.status}`);
 } else if (cmd === 'more') {
   const ranToday = plan.filter((x) => x.ran === dayOf()).length;
-  const waiting = plan.some((x) => x.status === 'pending');
+  const waiting = !!nextTask();
   console.error(`${ranToday} of ${PLAN_PER_DAY} cities scraped today, ${waiting ? 'more waiting' : 'none waiting'}`);
   console.log(`MORE=${waiting && ranToday < PLAN_PER_DAY ? 'yes' : 'no'}`);
 } else {

@@ -1,0 +1,31 @@
+// POST: a contact message. Saved in the forms database and shown in the admin inbox.
+import type { Env } from '../../../functions-lib/auth';
+import { q } from '../../../functions-lib/db';
+import { json } from '../../../functions-lib/github';
+import { clean, oneLine, isEmail, sha, readForm, guard, looksSpam } from '../../../functions-lib/forms';
+
+const TOPICS = ['fix', 'remove', 'question', 'other'];
+
+export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
+  try {
+    const f = await readForm(request, env);
+    if ('stop' in f) return f.stop;
+    const b = f.body;
+    const topic = TOPICS.includes(String(b.topic)) ? String(b.topic) : 'other';
+    const name = oneLine(b.name, 80), email = oneLine(b.email, 160).toLowerCase(), business = oneLine(b.business, 120), message = clean(b.message, 4000);
+    const page = oneLine(b.page, 300);
+    if (name.length < 2) return json({ error: 'Please enter your name.', field: 'name' }, 400);
+    if (!isEmail(email)) return json({ error: 'Please check your email address.', field: 'email' }, 400);
+    if ((topic === 'fix' || topic === 'remove') && business.length < 2) return json({ error: 'Which business is this about?', field: 'business' }, 400);
+    if (message.length < 10) return json({ error: 'Please write a little more.', field: 'message' }, 400);
+    const no = await guard(request, env, b, 'contact', 5);
+    if (no) return no;
+    const hash = await sha(['contact', email, topic, business, message].join('|').toLowerCase());
+    const now = Math.floor(Date.now() / 1000);
+    // The same message twice within a day (double click, back button) is saved once
+    await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, topic, name, email, business, page, message, hash)
+      SELECT ?1, 'contact', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE NOT EXISTS (SELECT 1 FROM inbox WHERE hash = ?10 AND created > ?11)`)
+      .bind(crypto.randomUUID(), looksSpam(message, name) ? 'spam' : 'new', now, topic, name, email, business, page.startsWith(new URL(request.url).origin + '/') ? page : '', message, hash, now - 86400).run());
+    return json({ ok: true });
+  } catch (e) { console.error('contact form', e); return json({ error: 'Sorry, that didn\'t go through. Please try again in a minute.' }, 500); }
+};

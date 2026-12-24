@@ -1,16 +1,16 @@
 import { SITE_URL } from '../config';
-import { allPages } from './render';
+import { allPages, dataChanged } from './render';
 import { href } from './urls';
 import { latest } from './model';
 
 export interface Entry { loc: string; lastmod?: string }
 
 /** Sitemap files: "main" (home, trust pages, service hubs), one per state, one per state for business pages.
- *  Only live pages are listed. Each <lastmod> is the page's last real change (see listChanged/proChanged in model.ts),
+ *  Only live pages that may be indexed (INDEX_PAGES in src/config.ts) are listed. Each <lastmod> is the page's last real change (see listChanged/proChanged in model.ts),
  *  so it only moves when the content really changed, and search engines keep trusting it. */
 export function sitemapFiles(): Record<string, Entry[]> {
-  const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }, { loc: SITE_URL + '/sitemap/' }, { loc: SITE_URL + '/badges/' }, { loc: SITE_URL + '/badges/featured/' }] };
-  for (const p of allPages()) (files[p.sitemap] ||= []).push({ loc: SITE_URL + href(p.segs), lastmod: p.lastmod });
+  const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/data/', lastmod: dataChanged() }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }, { loc: SITE_URL + '/free-listing/' }, { loc: SITE_URL + '/sitemap/' }, { loc: SITE_URL + '/badges/' }, { loc: SITE_URL + '/badges/featured/' }] };
+  for (const p of allPages()) if (p.index !== false) (files[p.sitemap] ||= []).push({ loc: SITE_URL + href(p.segs), lastmod: p.lastmod });
   return files;
 }
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { SAMPLE_DATA, GOOGLE_PHOTOS, PHOTO_BASE, HOODS_LIVE, RULES } from '../config';
 import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, specialtyOnly, type Service, type Specialty } from '../data/services';
 import { STATES, STATE, miles, type State, type City, type Hood } from './places';
-import { is247, type Week } from './hours';
+import { is247, opensWeekend, type Week } from './hours';
 
 export interface Business {
   id: string; // Google place_id
@@ -36,7 +36,11 @@ export interface Business {
   gw?: number[]; // original width of each stored photo, when recorded (photos stored before Dec 2026 have none)
 }
 
+/** The whole local market, not only the Top 10 (city lists): medians and shares in %. */
+export interface Market { all: Business[]; rating: number; reviews: number; top: number; h24: number; weekend: number }
+
 export interface List {
+  market?: Market;
   key: string; // "tx/austin/plumbers", "tx/austin/zilker/plumbers" or "tx/austin/plumbers/24-hour"
   kind: 'city' | 'hood' | 'h24' | 'spec';
   spec?: Specialty; // for kind 'spec'
@@ -86,10 +90,18 @@ function oneEach(sorted: Business[], city: City): Business[] {
   for (const b of sorted) { const k = sameKeys(b, city); if (k.some((x) => seen.has(x))) continue; k.forEach((x) => seen.add(x)); out.push(b); }
   return out;
 }
+export const median = (v: number[]) => { const a = [...v].sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+function marketOf(all: Business[]): Market | undefined {
+  const timed = all.filter((b) => b.hours); // shares of opening hours count only businesses that list hours
+  if (all.length < 20 || timed.length < 10) return undefined;
+  const pct = (n: number, of: number) => (100 * n) / of;
+  return { all, rating: median(all.map((b) => b.rating)), reviews: median(all.map((b) => b.reviews)), top: pct(all.filter((b) => b.rating >= 4.8).length, all.length),
+    h24: pct(timed.filter((b) => is247(b.hours)).length, timed.length), weekend: pct(timed.filter((b) => opensWeekend(b.hours)).length, timed.length) };
+}
 /** Candidates (after the checks) -> the Top 10 (only businesses with enough reviews). */
 function top10(sorted: Business[], city: City) {
   const all = oneEach(sorted, city);
-  return { found: all.length, items: all.filter((b) => b.reviews >= RULES.minReviews).slice(0, 10),
+  return { all, found: all.length, items: all.filter((b) => b.reviews >= RULES.minReviews).slice(0, 10),
     merged: sorted.length - all.length, few: all.filter((b) => b.reviews < RULES.minReviews).length };
 }
 /** All 10 on the list are strong (quality exception for 30-39 candidates). */
@@ -178,10 +190,10 @@ function build() {
     for (const svc of SERVICES) for (const hood of areas) {
       const key = hood ? `${st.slug}/${city.slug}/${hood.slug}/${svc.slug}` : `${st.slug}/${city.slug}/${svc.slug}`;
       // Specialty-only businesses (e.g. duct cleaners) stay off the main Top 10s
-      const { found, items, merged, few } = top10((hood ? nearHood(st, svc, hood) : (groups.get(key) || []).sort(byScore)).filter((b) => !specialtyOnly(b.category)), city);
+      const { all, found, items, merged, few } = top10((hood ? nearHood(st, svc, hood) : (groups.get(key) || []).sort(byScore)).filter((b) => !specialtyOnly(b.category)), city);
       if (!hood && city.tier) { quality.merged += merged; quality.few += few; }
       const checked = items.reduce((m, b) => (b.checked < m ? b.checked : m), items[0]?.checked || '');
-      lists.push({ key, kind: hood ? 'hood' : 'city', svc, state: st, city, hood, found, items, checked,
+      lists.push({ ...(hood ? {} : { market: marketOf(all) }), key, kind: hood ? 'hood' : 'city', svc, state: st, city, hood, found, items, checked,
         published: SAMPLE_DATA ? checked || null : publish.lists[key] || null });
     }
   }

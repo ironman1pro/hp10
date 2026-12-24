@@ -22,6 +22,7 @@ import sharp from 'sharp';
 import { AwsClient } from 'aws4fetch';
 import { photosFrom } from '../src/lib/photos';
 import { dayOf } from '../src/lib/day';
+import { pinnedPhotos } from '../src/lib/homepage-photos';
 
 export type PhotoRec = { v: string; n: number; d: string; w?: number[] }; // w: original width of each photo (the hero only uses wide ones)
 const FILE = 'data/photos.json';
@@ -39,7 +40,7 @@ const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.char
 const ageDays = (d: string) => (Date.parse(today) - Date.parse(d)) / 864e5;
 
 /** Does this business need photos (none yet, or due for the ~90-day refresh)? */
-export const needsPhotos = (id: string, rec?: PhotoRec) => !rec || !rec.n || ageDays(rec.d) >= REFRESH_DAYS + (hash(id) % 28);
+export const needsPhotos = (id: string, rec?: PhotoRec) => !rec || !rec.n || (!pinnedPhotos().has(id) && ageDays(rec.d) >= REFRESH_DAYS + (hash(id) % 28)); // photos chosen for the homepage stay as they are
 
 function readRows(files: string[]): any[] {
   const rows: any[] = [];

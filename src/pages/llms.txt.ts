@@ -30,8 +30,10 @@ Link to the specific list page, for example "${lists[0] ? `${listTitle(lists[0])
 ## Method
 
 - [How we rank](${SITE_URL}/how-we-rank/): the formula, rules and data source
+- [Home service ratings by city](${SITE_URL}/data/): typical rating, review count, hours and Top 10 score for each trade and city, with a CSV
 - [About](${SITE_URL}/about/)
-- [Contact](${SITE_URL}/contact/): fix or remove a listing
+- [For businesses](${SITE_URL}/free-listing/): add a business for free, or refresh a listing from Google
+- [Contact](${SITE_URL}/contact/)
 - [Full lists in plain text](${SITE_URL}/llms-full.txt)
 
 ## Services

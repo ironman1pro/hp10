@@ -63,7 +63,7 @@ const MODE = mode;
   function draw() {
     if (!cur) return;
     var f = feat(cur), url = f ? SITE + '/pro/' + cur[0] + '/' : SITE + '/' + cur[3] + '/', img = SITE + badgeBase(cur) + theme() + '.svg';
-    var alt = f ? cur[1] + ', featured on ' + BRAND : 'Top 10 ' + cur[4] + ' in ' + cur[2] + ' on ' + BRAND;
+    var alt = cur[1] + (f ? ', featured on ' : ', Top 10 on ') + BRAND; // the business's own name, never keywords (Google's rule for badges)
     var size = theme().indexOf('seal') === 0 ? [150, 150] : [300, 104];
     document.getElementById('bp-dl').href = badgeBase(cur) + theme() + '.svg';
     document.getElementById('bp-dl').setAttribute('download', (f ? 'featured' : 'top-10') + '-badge-' + theme() + '.svg');

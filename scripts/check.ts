@@ -61,7 +61,9 @@ if (process.argv[2] === 'pick') {
   const closedNow = [...got.values()].filter((r) => permClosed(r.status)).length;
   const found = got.size;
   console.log(`Asked ${asked.length} · found the right business for ${found} · said closed: ${closedNow}`);
-  if (!asked.length || !found) { console.log('Nothing to apply.'); out('CHANGED', 'no'); process.exit(0); }
+  const outcome: Record<string, { s: 'same' | 'updated' | 'missing' | 'odd' | 'closed'; f?: string[] }> = {}; // for "Scan again" (scripts/listing-requests.ts)
+  const report = () => fs.writeFileSync('out/check-result.json', JSON.stringify(outcome));
+  if (!asked.length || !found) { report(); console.log('Nothing to apply.'); out('CHANGED', 'no'); process.exit(0); }
   // Every result was verified (same place ID). Businesses we couldn't reach keep their data and go first next week.
   // Many "closed" at once means a Google glitch, not real closures: then closures are ignored this week.
   const ignoreClosed = closedNow > Math.max(3, Math.floor(found * 0.02));
@@ -72,17 +74,18 @@ if (process.argv[2] === 'pick') {
   for (const id of asked) {
     const b = byId.get(id), r = got.get(id), prev = checks[id];
     if (!b) continue;
-    if (!r) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.missing++; continue; }
+    if (!r) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.missing++; outcome[id] = { s: 'missing' }; continue; }
     // Closed for good: first sighting is only noted; removed when seen again 5+ days later
-    if (permClosed(r.status) && ignoreClosed) { n.odd++; continue; } // keep as is this week
+    if (permClosed(r.status) && ignoreClosed) { n.odd++; outcome[id] = { s: 'odd' }; continue; } // keep as is this week
     if (permClosed(r.status)) {
+      outcome[id] = { s: 'closed' };
       if (prev?.closedSeen && daysBetween(prev.closedSeen, today) >= 5) { checks[id] = { d: today, gone: true, closedSeen: prev.closedSeen }; n.removed++; }
       else { checks[id] = { ...(prev || { d: '' }), closedSeen: prev?.closedSeen || today, miss: 0 }; n.strike++; }
       continue;
     }
     const rating = Number(r.review_rating) || 0, reviews = Number(r.review_count) || 0;
     // Odd data (a half-loaded page): keep what we have
-    if (!(rating >= 1 && rating <= 5) || !(reviews >= 1) || reviews < b.reviews * 0.5 || !r.title) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.odd++; continue; }
+    if (!(rating >= 1 && rating <= 5) || !(reviews >= 1) || reviews < b.reviews * 0.5 || !r.title) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.odd++; outcome[id] = { s: 'odd' }; continue; }
     const c: Check = { d: today, rating, reviews, title: String(r.title).trim() };
     const phone = phoneFmt(r.phone); if (phone) c.phone = phone;
     // Categories are not updated: the scraped ones are kept (they decide which lists a business is on)
@@ -98,8 +101,11 @@ if (process.argv[2] === 'pick') {
     const real = diff.phone || diff.name || diff.hours || diff.website;
     if (real) c.chg = today; else if (prev?.chg) c.chg = prev.chg;
     for (const [k, v] of Object.entries(diff)) if (v) (n as Record<string, number>)[k]++;
-    if (Object.values(diff).some(Boolean)) n.updated++; else n.same++;
+    const f = Object.entries(diff).filter(([, v]) => v).map(([k]) => k);
+    outcome[id] = { s: f.length ? 'updated' : 'same', f };
+    if (f.length) n.updated++; else n.same++;
   }
+  report();
   // Forget businesses that are no longer in the data at all
   for (const id of Object.keys(checks)) if (!byId.has(id)) delete checks[id];
   fs.writeFileSync(FILE, JSON.stringify(Object.fromEntries(Object.entries(checks).sort(([a], [b]) => a.localeCompare(b)))) + '\n');

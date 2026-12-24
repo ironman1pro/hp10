@@ -1,11 +1,14 @@
 ---
 // Admin page. Only served after password login (functions/admin/_middleware.ts). Not indexed, not in sitemaps.
-// Two tabs: Cities (scrape new cities, see what's running) and Businesses (edit, remove, add).
+// Four parts: Overview (what needs you, what runs by itself), Inbox, Cities and Businesses. src/client/admin.ts does the work.
 import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
 import '@fontsource/public-sans/latin-700.css';
 import '../../styles/site.css';
-import { BRAND, PLAN_PER_DAY } from '../../config';
+import { BRAND, TURNSTILE_SITE_KEY } from '../../config';
+import { goLiveDays, MAX_PER_WEEK } from '../../lib/city-pace';
+import { svg } from '../../lib/icons';
+import { citiesPerWeek } from '../../lib/settings';
 import { SERVICES } from '../../data/services';
 import { STATES } from '../../lib/places';
 import { model, cityList } from '../../lib/model';
@@ -23,6 +26,8 @@ const cities = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) =>
     svcs: SERVICES.filter((s) => cityList(st, c, s)).length, biz: biz.size, last };
 })).filter((c) => c.lists);
 const onSite = m.pros.length;
+// Baked in at build time (every publish triggers a build), so the admin can show exact dates without another request
+const pace = JSON.stringify({ days: goLiveDays(m.publish.lists), perWeek: citiesPerWeek() });
 // For the "Scrape a new city" form: suggestions per state, and the cities already live (so they aren't suggested again)
 const liveNames = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => `${st.abbr}|${c.name.toLowerCase()}`));
 const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveNames, states: STATES.map((s) => [s.abbr, s.name]) });
@@ -36,14 +41,6 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
 <title>Admin | {BRAND}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style is:global>
-  .adm{padding-top:16px;padding-bottom:80px;max-width:1040px}
-  .adm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-  .adm h1{font-size:28px;margin:0}
-  .adm .sub{color:var(--muted);margin:2px 0 0;font-size:14px}
-  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:0 0 18px;position:sticky;top:0;background:var(--bg);z-index:5}
-  .tab{font:700 16px var(--font-body);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 16px;color:var(--muted);cursor:pointer;min-height:48px}
-  .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
-  .tab .ct{font-weight:600;font-size:13px;background:var(--soft);border-radius:99px;padding:2px 8px;margin-left:6px}
   .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
   .panel h2{font-size:19px;margin:0 0 4px}
   .hint{color:var(--muted);margin:0 0 14px;font-size:14.5px}
@@ -83,7 +80,7 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .city{border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink);display:grid;gap:2px}
   .city:hover{border-color:var(--edge)}
   .city small{color:var(--muted);font-size:13px}
-  .tool{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin:0 0 12px}
+  .tool{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin:0 0 12px}
   @media (max-width:800px){.tool{grid-template-columns:1fr 1fr}.tool .q{grid-column:1/-1}.tool .primary{grid-column:1/-1}}
   .count{color:var(--muted);font-size:14px;margin:0 0 6px}
   .biz{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -137,29 +134,133 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .wk-row{display:flex;justify-content:space-between;align-items:center;gap:12px 18px;flex-wrap:wrap}
   .wk-row .hint{margin:4px 0 0}
   .wk-row a{color:inherit}
+  /* ---------- layout ---------- */
+  .adm-shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+  .side{background:var(--foot-bg);color:var(--foot-fg);padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+  .side .logo{color:#fff;padding:0 12px 18px;font-size:1.35rem}
+  .side .tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:600 15px var(--font-body);background:none;border:0;border-radius:10px;padding:0 12px;min-height:44px;color:var(--foot-fg);cursor:pointer}
+  .side .tab:hover{background:rgba(255,255,255,.07);color:#fff}
+  .side .tab[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
+  .side .tab svg{width:19px;height:19px}
+  .side .ct{margin-left:auto;min-width:22px;text-align:center;font-size:12.5px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 7px}
+  .side .tab[aria-selected=true] .ct{background:var(--accent-ink);color:var(--accent)}
+  .side .ct:empty{display:none}
+  .side-end{margin-top:auto;display:grid;gap:2px}
+  .side-end a{color:var(--foot-fg);text-decoration:none;font-size:14px;padding:0 12px;min-height:40px;display:flex;align-items:center;border-radius:10px}
+  .side-end a:hover{background:rgba(255,255,255,.07);color:#fff}
+  .side :focus-visible{outline-color:#fff}
+  .adm{padding:26px clamp(16px,3vw,36px) 80px;max-width:1080px;width:100%}
+  .adm h1{font-size:28px;margin:0 0 4px}
+  .adm .sub{color:var(--muted);margin:0 0 20px;font-size:14.5px}
+  .sec-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  @media (max-width:860px){
+    .adm-shell{display:block}
+    .side{position:sticky;top:0;z-index:20;height:auto;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px;gap:4px}
+    .side .logo,.side-end{display:none}
+    .side .tab{flex-direction:column;justify-content:center;padding:6px 2px;gap:2px;font-size:13px;min-height:52px;position:relative}
+    .side .ct{position:absolute;top:3px;left:calc(50% + 8px);margin:0}
+    .sec-title{margin-bottom:14px}
+    .sec-title .sub{margin-bottom:0}
+    .adm{padding-top:18px}
+  }
+  .m-only{display:none}
+  @media (max-width:860px){.m-only{display:flex;gap:8px;margin-top:20px}}
+  /* overview */
+  .ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:0 0 16px}
+  .ov button{font:inherit;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;display:grid;gap:2px;align-content:start}
+  .ov button:hover{border-color:var(--edge)}
+  .ov .k{font-size:14px;color:var(--muted)}
+  .ov .v{font:800 26px/1.15 var(--font-display);font-stretch:74%}
+  .ov .d{font-size:14px;color:var(--muted)}
+  .ov .need{border-color:var(--edge);background:var(--accent-soft)}
+  .pace{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+  .pace>div:first-child{flex:1 1 300px}
+  .pace .hint{margin:2px 0 0}
+  .pace .acts{flex-basis:100%;margin:0}
+  .pace .acts[hidden]{display:none}
+  .nums button{min-width:40px;padding-inline:8px}
+  @media (max-width:860px){.nums{display:grid;grid-template-columns:repeat(4,1fr);width:100%}}
+  /* inbox */
+  .msgs{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+  .msgs>li+li{border-top:1px solid var(--line)}
+  .msgs summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:13px 16px}
+  .msgs summary::-webkit-details-marker{display:none}
+  .msgs summary:hover{background:var(--soft)}
+  .msgs .who{font-weight:700;overflow-wrap:anywhere}
+  .msgs .pre{grid-column:1/-1;color:var(--muted);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msgs details[open] .pre{display:none}
+  .msgs time{color:var(--muted);font-size:13.5px;white-space:nowrap}
+  .msgs .body{padding:12px 16px 16px}
+  .msgs .text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px;max-width:70ch}
+  .msgs .meta2{color:var(--muted);font-size:14px;margin:0 0 10px;overflow-wrap:anywhere}
+  .setup{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin:0 0 16px}
+  .setup b{display:block}
 </style>
 </head>
 <body>
-<header class="wrap head">
+<div class="adm-shell">
+<nav class="side" aria-label="Admin">
   <a class="logo" href="/">HomePros<span class="ten">10</span></a>
-  <span style="display:flex;gap:8px"><a class="find-btn" href="/" target="_blank">View site</a><a class="find-btn" href="/api/admin/logout">Log out</a></span>
-</header>
-<main class="wrap adm">
-  <div class="adm-head">
-    <div><h1>Admin</h1>
-    <p class="sub">{cities.length} cities · {onSite.toLocaleString('en-US')} businesses on the site · {pages.toLocaleString('en-US')} pages · built {new Date(builtAt).toUTCString().slice(5, 22)} UTC</p></div>
-  </div>
+  <button class="tab" type="button" id="t-home" aria-controls="p-home"><Fragment set:html={svg('ten')} />Overview</button>
+  <button class="tab" type="button" id="t-inbox" aria-controls="p-inbox"><Fragment set:html={svg('chat')} />Inbox<span class="ct" id="ct-inbox"></span></button>
+  <button class="tab" type="button" id="t-cities" aria-controls="p-cities"><Fragment set:html={svg('city')} />Cities</button>
+  <button class="tab" type="button" id="t-biz" aria-controls="p-biz"><Fragment set:html={svg('search')} />Businesses</button>
+  <div class="side-end"><a href="/" target="_blank">View site</a><a href="/api/admin/logout">Log out</a></div>
+</nav>
+<main class="adm" data-pace={pace} data-forms={TURNSTILE_SITE_KEY ? '1' : ''}>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-cities" aria-controls="p-cities" aria-selected="true">Cities</button>
-    <button class="tab" role="tab" id="t-biz" aria-controls="p-biz" aria-selected="false">Businesses<span class="ct">{onSite.toLocaleString('en-US')}</span></button>
-  </div>
+  <!-- ===== Overview ===== -->
+  <section id="p-home" aria-labelledby="h-home">
+    <h1 id="h-home">Overview</h1>
+    <p class="sub">{cities.length} cities, {onSite.toLocaleString('en-US')} businesses, {pages.toLocaleString('en-US')} pages. Site last built <time id="built" datetime={builtAt}></time>.</p>
+    <div class="now" id="now" hidden><span class="dot"></span><span id="now-txt"></span></div>
+    <div class="ov" id="ov" aria-live="polite"><p class="muted">Loading…</p></div>
+    <div class="panel">
+      <div class="wk-row">
+        <div><h2>Weekly update</h2><p class="hint" id="wk-status">Runs by itself every Tuesday.</p></div>
+        <button class="ghost" type="button" id="wk-run">Run it now</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Recent jobs</h2>
+      <ul class="rows" id="runs"><li class="muted">Loading…</li></ul>
+    </div>
+    <div class="m-only"><a class="mini-btn" href="/" target="_blank">View site</a><a class="mini-btn" href="/api/admin/logout">Log out</a></div>
+  </section>
+
+  <!-- ===== Inbox ===== -->
+  <section id="p-inbox" aria-labelledby="h-inbox" hidden>
+    <h1 id="h-inbox">Inbox</h1>
+    <p class="sub">Messages from the contact page, new listings and scans. Listings and scans are done by themselves, usually within minutes.</p>
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-box="new" aria-selected="true">New</button><button type="button" data-box="done" aria-selected="false">Done</button><button type="button" data-box="spam" aria-selected="false">Spam</button><button type="button" data-box="listings" aria-selected="false">Listings and scans</button>
+    </div>
+    <div id="msgs" aria-live="polite"></div>
+  </section>
 
   <!-- ===== Cities ===== -->
-  <section id="p-cities" role="tabpanel" aria-labelledby="t-cities">
+  <section id="p-cities" aria-labelledby="h-cities" hidden>
+    <h1 id="h-cities">Cities</h1>
+    <p class="sub">New cities go live by themselves, at the pace you set here.</p>
+
     <div class="panel">
-      <h2>Scrape new cities</h2>
-      <p class="hint">Cities are scraped one after another, up to {PLAN_PER_DAY} a day, starting about 9 PM Central (or right away with <b>Start now</b> below). Each city's lists go live by themselves when it's done.</p>
+      <div class="pace">
+        <div><h2 id="pace-h">New cities per week</h2><p class="hint" id="pace-hint"></p></div>
+        <div class="seg nums" id="pace" role="group" aria-labelledby="pace-h">
+          <button type="button" data-n="0">Pause</button>{Array.from({ length: MAX_PER_WEEK }, (_, i) => <button type="button" data-n={i + 1}>{i + 1}</button>)}
+        </div>
+        <p class="acts" id="pace-acts" hidden><button class="primary" type="button" id="pace-save">Save</button><button class="ghost" type="button" id="pace-undo">Cancel</button></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="wk-row"><h2>Coming up</h2><button class="primary" type="button" id="plan-start" hidden>Start now</button></div>
+      <ol class="rows" id="plan"><li class="muted">Loading…</li></ol>
+    </div>
+
+    <div class="panel">
+      <h2>Add cities</h2>
+      <p class="hint">Pick as many as you like. They wait in line and go live by themselves, in order.</p>
       <form id="plan-add" data-ideas={ideas} autocomplete="off">
         <div class="seg" role="tablist" aria-label="What to add">
           <button type="button" role="tab" id="pm-cities" aria-selected="true">Cities in a state</button>
@@ -190,46 +291,31 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
       </form>
     </div>
 
-    <div class="panel wk">
-      <div class="wk-row">
-        <div><h2>Weekly update</h2><p class="hint" id="wk-status">Runs by itself every Tuesday. Loading the last run…</p></div>
-        <button class="primary" type="button" id="wk-run">Run weekly update now</button>
-      </div>
-    </div>
-
     <div class="panel">
-      <div class="wk-row"><h2>Coming up</h2><button class="primary" type="button" id="plan-start" hidden>Start now</button></div>
-      <div class="now" id="now" hidden><span class="dot"></span><span id="now-txt"></span></div>
-      <ol class="rows" id="plan"><li class="muted">Loading…</li></ol>
-    </div>
-
-    <div class="panel" style="margin-top:16px">
       <h2>Live cities</h2>
       <p class="hint">Tap a city to see its businesses.</p>
       <div class="city-grid">
         {cities.map((c) => <button type="button" class="city" data-city={c.id} style="font:inherit;text-align:left;background:var(--surface);cursor:pointer"><b>{c.name}, {c.abbr}</b><small>{c.biz.toLocaleString('en-US')} businesses · {c.lists} lists</small><small>Scraped {c.last}</small></button>)}
       </div>
     </div>
-    <div class="panel" style="margin-top:16px">
-      <h2>Recent scrapes</h2>
-      <ul class="rows" id="runs"><li class="muted">Loading…</li></ul>
-    </div>
   </section>
 
   <!-- ===== Businesses ===== -->
-  <section id="p-biz" role="tabpanel" aria-labelledby="t-biz" hidden>
+  <section id="p-biz" aria-labelledby="h-biz" hidden>
+    <div class="sec-title"><div><h1 id="h-biz">Businesses</h1><p class="sub">Ratings, phone numbers and hours come from Google every week. Change one only when Google is wrong.</p></div>
+      <button class="primary" type="button" id="add-open">Add business</button></div>
     <div class="tool">
       <input class="q" id="q" type="search" placeholder="Search name or phone" autocomplete="off" aria-label="Search businesses">
       <select id="f-city" aria-label="City"><option value="">All cities</option>{cities.map((c) => <option value={c.id}>{c.name}, {c.abbr}</option>)}</select>
       <select id="f-svc" aria-label="Service"><option value="">All services</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select>
       <select id="f-show" aria-label="Show"><option value="">On the site</option><option value="changed">Changed by you</option><option value="removed">Removed</option><option value="manual">Added by hand</option></select>
-      <button class="primary" type="button" id="add-open">+ Add business</button>
     </div>
     <p class="count" id="count" aria-live="polite">Loading…</p>
     <ul class="rows" id="biz"></ul>
     <div class="more-wrap"><button class="ghost" type="button" id="more" hidden>Show more</button></div>
   </section>
 </main>
+</div>
 
 <dialog class="modal" id="edit" aria-labelledby="e-name">
   <form class="m-in" id="edit-form" method="dialog">

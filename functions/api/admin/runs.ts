@@ -3,7 +3,7 @@ import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
 
 type Run = { name: string; path: string; status: string; conclusion: string | null; run_started_at: string; updated_at: string; html_url: string; display_title: string };
-const SCRAPES = ['.github/workflows/scrape-plan.yml', '.github/workflows/scrape.yml', '.github/workflows/scrape-all.yml', '.github/workflows/check.yml', '.github/workflows/add-business.yml'];
+const SCRAPES = ['.github/workflows/scrape-plan.yml', '.github/workflows/scrape.yml', '.github/workflows/scrape-all.yml', '.github/workflows/check.yml', '.github/workflows/add-business.yml', '.github/workflows/listings.yml'];
 
 export const onRequestGet = async ({ env }: { env: Env }) => {
   try {

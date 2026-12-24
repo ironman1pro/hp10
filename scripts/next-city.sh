@@ -3,10 +3,8 @@
 # up to PLAN_PER_DAY a day (scripts/plan.ts more decides). Run from a workflow with GH_TOKEN set
 # and permission actions: write.
 #
-# Every data-writing workflow shares one queue (concurrency group "data-writes"), and GitHub keeps
-# only ONE run waiting in it: a newer waiting run cancels the older one. So if something is already
-# waiting (an added business, the daily publish, the weekly update), this starts nothing. That run
-# calls this script when it ends, and the next city starts then.
+# Every data-writing workflow shares one line (concurrency group "data-writes", queue: max). A city takes hours, so if anything
+# else is already waiting (an added business, the weekly update), it goes first and calls this script when it ends.
 set -u
 eval "$(npx tsx scripts/plan.ts more)"
 [ "${MORE:-}" = "yes" ] || exit 0

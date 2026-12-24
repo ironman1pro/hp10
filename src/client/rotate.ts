@@ -2,7 +2,7 @@
 // Calm on purpose: every few seconds ONE slot that is on screen fades (about 1s) to its next photo.
 // The next photo is downloaded and decoded first, so there is never a blank flash. Nothing moves
 // while the tab is in the background, and nothing moves at all for visitors who prefer reduced motion.
-type Pic = { b: string; n: string; p: string; k?: number }; // k: 1 = known sharp (width recorded when stored)
+type Pic = { b: string; n: string; p: string; k?: number; o?: string }; // o: which part to keep when cropped, k: 1 = known sharp (width recorded when stored)
 // Sharp enough: the file the browser picked (e.g. "...-800.webp") really is that wide. A small original isn't enlarged
 // when stored, so a narrower file means a low-res photo.
 const sharp = (img: HTMLImageElement) => {
@@ -27,7 +27,8 @@ if (slots.length) {
       if (bad.has(p.b)) continue;
       const img = old.cloneNode() as HTMLImageElement;
       img.removeAttribute('fetchpriority'); img.loading = 'eager'; img.classList.remove('wait');
-      img.srcset = `${p.b}-${w1}.webp ${w1}w, ${p.b}-${w2}.webp ${w2}w`; img.src = `${p.b}-${w1}.webp`; img.alt = 'Photo from ' + p.n;
+      img.srcset = `${p.b}-${w1}.webp ${w1}w, ${p.b}-${w2}.webp ${w2}w`; img.src = `${p.b}-${w1}.webp`; if (old.alt) img.alt = 'Photo from ' + p.n;
+      img.style.objectPosition = p.o || '';
       const ok = await img.decode().then(() => !!p.k || sharp(img), () => false);
       if (!ok) { bad.add(p.b); continue; }
       at.set(el, i);
@@ -52,67 +53,47 @@ if (slots.length) {
     const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target as HTMLElement) : seen.delete(e.target as HTMLElement))), { threshold: 0.5 });
     slots.forEach((s) => io.observe(s));
     let turn = 0;
+    const pace = document.querySelector('.home') ? 2000 : 3000; // the homepage tiles take turns a little faster
     setInterval(() => {
       if (busy || document.hidden || !seen.size) return;
-      const list = slots.filter((s) => seen.has(s) && picsOf(s).filter((p) => !bad.has(p.b)).length > 1);
+      const list = slots.filter((s) => seen.has(s) && !s.closest('.pic-tile:hover, .pic-tile:focus-visible') && picsOf(s).filter((p) => !bad.has(p.b)).length > 1); // never while someone is about to tap it
       if (!list.length) return;
       busy = true;
       step(list[turn++ % list.length]).finally(() => { busy = false; });
-    }, 3000);
+    }, pace);
   }
 }
 
-// Homepage hero (heroSlot in src/lib/render.ts): its own loop, a new photo every 5 seconds, up to 10 photos.
-// Only sharp photos are shown: each one is loaded at 1200px and dropped if it turns out narrower (a small original
-// isn't enlarged when stored, so its "1200" file is smaller). Photos already known to be wide (k: 1) skip that test.
+// Homepage hero (heroSlot in src/lib/render.ts): a new real photo every 7 seconds. The next one is loaded first, so there
+// is never a blank flash. It stands still for visitors who prefer reduced motion, and while the pointer or focus is on the hero.
 type HeroPic = Pic;
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) {
-  const MIN = 1200, MAX = 10, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let pics: HeroPic[] = []; try { pics = JSON.parse(hero.dataset.hero || '[]'); } catch { /* keep the first photo */ }
-  const url = (p: HeroPic) => `${p.b}-${MIN}.webp`;
-  const good: HeroPic[] = [], bad = new Set<string>();
-  // Load a photo and check it's sharp enough; resolves with the ready <img>, or null.
-  const load = (p: HeroPic, like: HTMLImageElement) => {
-    const img = like.cloneNode() as HTMLImageElement;
-    img.removeAttribute('fetchpriority'); img.classList.remove('wait', 'on'); img.loading = 'eager';
-    img.src = url(p); img.alt = 'Photo from ' + p.n;
-    return img.decode().then(() => (p.k || sharp(img) ? img : null), () => null);
-  };
-  const caption = (p: HeroPic) => { const c = hero.querySelector('.pcap'); if (c) c.textContent = `${p.n} \u00b7 ${p.p}`; };
-  let next = 1, shown = 0, busy = false;
-  // The next sharp photo after the current one: first new candidates (until 10 are found), then round the found ones.
-  const pick = async (like: HTMLImageElement): Promise<[HeroPic, HTMLImageElement] | null> => {
-    while (good.length < MAX && next < pics.length) {
-      const p = pics[next++]; if (bad.has(p.b)) continue;
-      const img = await load(p, like); if (img) { good.push(p); return [p, img]; }
-      bad.add(p.b);
-    }
-    if (good.length < 2) return null;
-    shown = (shown + 1) % good.length;
-    const p = good[shown], img = await load(p, like);
-    return img ? [p, img] : null;
-  };
+  let at = 0, busy = false;
   const swap = async () => {
-    const old = hero.querySelector('img'); if (busy || !old) return;
+    const old = hero.querySelector('img');
+    if (busy || !old) return;
     busy = true;
-    const got = await pick(old).catch(() => null);
-    if (!got) { old.classList.remove('wait'); busy = false; return; }
-    const [p, img] = got;
-    img.classList.add('rot-in'); old.after(img); caption(p);
-    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
-    setTimeout(() => { old.remove(); img.classList.remove('rot-in', 'on'); busy = false; }, 1100);
-    shown = good.indexOf(p);
+    for (let t = 1; t < pics.length; t++) {
+      const i = (at + t) % pics.length, p = pics[i], img = old.cloneNode() as HTMLImageElement;
+      img.removeAttribute('fetchpriority');
+      img.srcset = `${p.b}-800.webp 800w, ${p.b}-1200.webp 1200w`; img.src = `${p.b}-1200.webp`;
+      img.alt = 'Photo from ' + p.n; img.style.objectPosition = p.o || '';
+      if (!(await img.decode().then(() => true, () => false))) continue; // this one didn't load: try the next
+      at = i;
+      img.classList.add('rot-in'); old.after(img);
+      const c = hero.querySelector('.pcap'); if (c) c.textContent = `${p.n} \u00b7 ${p.p}`;
+      requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
+      await new Promise((r) => setTimeout(r, 1100));
+      old.remove(); img.classList.remove('rot-in', 'on');
+      break;
+    }
+    busy = false;
   };
-  // First photo: shown at once when known to be sharp; otherwise checked first and replaced if it's too small.
-  const first = hero.querySelector('img'), p0 = pics[0];
-  if (first && p0) {
-    const ready = first.complete ? Promise.resolve() : new Promise((r) => first.addEventListener('load', r, { once: true }));
-    ready.then(() => {
-      if (p0.k || sharp(first)) { good.push(p0); first.classList.remove('wait'); }
-      else { bad.add(p0.b); swap(); }
-    });
-    first.addEventListener('error', () => { bad.add(p0.b); swap(); }, { once: true });
-  }
-  if (!still) setInterval(() => { if (!document.hidden) swap(); }, 5000);
+  const first = hero.querySelector('img');
+  if (first?.complete && !first.naturalWidth) swap(); else first?.addEventListener('error', () => swap(), { once: true });
+  const box = hero.closest<HTMLElement>('.hero');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => { if (!document.hidden && !box?.matches(':hover, :focus-within')) swap(); }, 7000);
 }

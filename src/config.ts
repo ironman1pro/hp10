@@ -6,8 +6,14 @@ export const SITE_URL = 'https://homepros10.com';
 
 export const BRAND = 'HomePros10';
 
-/** Contact form endpoint (Formspree). Free plan: 50 messages a month. */
-export const CONTACT_FORM = 'https://formspree.io/f/mnpvbekq';
+/**
+ * Forms run on Cloudflare: Turnstile (spam check) + a D1 database + functions/api/forms/. Setup: README -> Forms.
+ * Paste the Turnstile *site* key here (it is public; the secret key goes in Cloudflare only). While it is empty, the
+ * contact form keeps using Formspree and the free listing form stays hidden, so nothing breaks before the setup is done.
+ */
+export const TURNSTILE_SITE_KEY = '';
+/** Only used while TURNSTILE_SITE_KEY is empty. */
+export const FORMSPREE_FALLBACK = 'https://formspree.io/f/mnpvbekq';
 
 /** Your social profile URLs (Facebook, Instagram, LinkedIn, X...). Helps Google and AI engines trust the brand. */
 export const SOCIAL_PROFILES: string[] = [];
@@ -24,6 +30,18 @@ export const SAMPLE_DATA = false;
  * Turn on once SITE_URL is your real domain and that domain is connected in Cloudflare.
  */
 export const ALLOW_INDEXING = true;
+
+/**
+ * Which page types search engines may index. false = the page still works for visitors but is noindex and left out of the sitemaps.
+ * City Top 10s, city, state and service pages are always indexed. Turned off in Dec 2026: Google dropped the site after about
+ * 4,700 near-identical pages went live at once. Turn one back on only when those pages have content of their own.
+ */
+export const INDEX_PAGES = {
+  businesses: false, // /pro/... (a business with its own description, written in the admin, is indexed anyway)
+  neighborhoods: false, // neighborhood pages and their Top 10s
+  specialties: false, // drain cleaning, AC repair...
+  h24: true, // 24-hour lists, when at least RULES.h24Different of the 10 aren't on the city's main Top 10
+};
 
 /** Google Search Console "HTML tag" verification code (just the content="..." value). Empty = no tag. */
 export const GOOGLE_SITE_VERIFICATION = '';
@@ -42,7 +60,10 @@ export const PHOTO_BASE = 'https://photos.homepros10.com';
 /** City lists (e.g. Plumbers in Austin) go live as soon as they have 10 businesses, without waiting in the queue. */
 export const CITY_LISTS_RIGHT_AWAY = true;
 
-/** New cities scraped per day, one after another (the scrape plan in the admin). Raise it once runs look healthy. */
+/** "Scan again" on the owners' page: how many times a week one business can be looked up again on Google (functions/api/forms/scan.ts). */
+export const SCANS_PER_WEEK = 3;
+
+/** Scrapes per day from the plan. Only matters for re-scraping cities that are already live: new ones follow the weekly limit set in the admin (src/lib/city-pace.ts). */
 export const PLAN_PER_DAY = 4;
 
 /** How many list pages the daily job publishes (expansion: neighborhood lists). */
@@ -83,6 +104,7 @@ export const RULES = {
   hoodMiles: 5,
   hoodNearBonus: 0.04, // score bonus per mile closer, so each neighborhood gets its own Top 10
   hoodDifferent: 5, // at least this many of the 10 must differ from the city's Top 10 (no near-copies)
+  h24Different: 4, // a 24-hour list is indexed only when 4+ of its 10 aren't on the city's Top 10
   specDifferent: 4, // a specialty list (drain cleaning...) needs 4+ businesses not on the city's Top 10, or it's a near-copy
 };
 

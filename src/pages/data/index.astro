@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import { pData } from '../../lib/render';
+const page = pData();
+---
+<Base seo={page.seo}><Fragment set:html={page.html} /></Base>

@@ -1,8 +1,9 @@
-// Admin page script. Two tabs: Cities and Businesses. Talks to /api/admin/* (Cloudflare Pages Functions, password login).
-// Kept light: opening the page makes 2 small requests (plan, runs); the Businesses tab adds 2 more (changes, hand-added).
+// Admin page script: Overview, Inbox, Cities, Businesses. Talks to /api/admin/* (Cloudflare Pages Functions, password login).
+// Kept light: opening the page makes 1 request (home); the Inbox adds 1, the Businesses tab 2. Nothing refreshes by itself.
 // The business table itself is a static file built with the site.
 import { SERVICES } from '../data/services';
-import { PLAN_PER_DAY } from '../config';
+import { turns, openAfter, perWeekOf } from '../lib/city-pace';
+import { dayOf } from '../lib/day';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -29,28 +30,41 @@ async function busy<T>(btn: HTMLButtonElement | null, fn: () => Promise<T>) {
 }
 
 // ---------- tabs ----------
-const TABS: Record<string, [string, string]> = { cities: ['t-cities', 'p-cities'], businesses: ['t-biz', 'p-biz'] };
+const TABS: Record<string, [string, string]> = { overview: ['t-home', 'p-home'], inbox: ['t-inbox', 'p-inbox'], cities: ['t-cities', 'p-cities'], businesses: ['t-biz', 'p-biz'] };
 function showTab(name: string) {
-  if (!TABS[name]) name = 'cities';
+  if (!TABS[name]) name = 'overview';
   for (const [k, [t, p]] of Object.entries(TABS)) { $(t).setAttribute('aria-selected', String(k === name)); $(p).hidden = k !== name; }
   if (name === 'businesses') loadBiz();
+  if (name === 'inbox') loadBox(BOX);
+  window.scrollTo({ top: 0 });
   history.replaceState(null, '', '#' + name);
 }
-$('t-cities').addEventListener('click', () => showTab('cities'));
-$('t-biz').addEventListener('click', () => showTab('businesses'));
+for (const [k, [t]] of Object.entries(TABS)) $(t).addEventListener('click', () => showTab(k));
 
 // ================= Cities =================
 type Task = { id: string; state: string; city: string; status: string; note?: string };
 type Run = { name: string; status: string; conclusion: string | null; started: string; url: string; title: string; quick: boolean };
 let PLAN: Task[] = [], RUNS: Run[] = [];
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' CT';
-// Cities run one after another, PLAN_PER_DAY a day: the i-th one waiting runs on day floor(i / PLAN_PER_DAY)
-const dayLabel = (i: number) => {
-  const d = Math.floor(i / PLAN_PER_DAY);
-  if (d === 0) return i === 0 ? 'Next up: tonight, or now with Start now' : 'Right after the one above';
-  if (d === 1) return 'Tomorrow night';
-  return new Date(Date.now() + d * 864e5).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
-};
+// The weekly limit (src/lib/city-pace.ts). `days` = when the latest cities went live, from the last build; the number itself comes fresh with 'home'.
+const PACE = JSON.parse(document.querySelector<HTMLElement>('.adm')!.dataset.pace || '{"days":[],"perWeek":1}') as { days: string[]; perWeek: number };
+let WANT = PACE.perWeek; // picked but maybe not saved yet: the dates below follow it right away
+const turn = (i: number) => turns(i + 1, PACE.days, dayOf(), WANT)[i] || ''; // '' = paused
+function drawPace() {
+  document.querySelectorAll<HTMLElement>('#pace button').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.n) === WANT)));
+  $('pace-hint').textContent = WANT === 0 ? 'Paused. Cities stay in line, and live cities still update every week.' : WANT === 1 ? 'Safest for Google. Recommended while the site recovers.'
+    : `At least ${Math.floor(7 / WANT)} day${Math.floor(7 / WANT) === 1 ? '' : 's'} apart.${WANT > 2 ? ' Riskier: a jump in new pages is likely what hurt the site in November.' : ''}`;
+  $('pace-acts').hidden = WANT === PACE.perWeek;
+}
+$('pace').addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-n]'); if (b) { WANT = Number(b.dataset.n); drawPace(); drawPlan(); } });
+$('pace-undo').addEventListener('click', () => { WANT = PACE.perWeek; drawPace(); drawPlan(); });
+$('pace-save').addEventListener('click', (ev) => busy(ev.currentTarget as HTMLButtonElement, async () => {
+  try { const j = await api('plan', { action: 'pace', perWeek: WANT }); PACE.perWeek = WANT = j.perWeek; drawPace(); drawPlan(); toast(j.message); } catch (e) { toast((e as Error).message, false); }
+}));
+drawPace();
+const dayText = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', ...(d.slice(0, 4) !== dayOf().slice(0, 4) ? { year: 'numeric' } : {}) });
+const isLive = (t: Task) => LIVE.has(`${t.state}|${norm(t.city)}`); // a re-scrape: not held back by the weekly limit
+const dayLabel = (d: string) => (!d ? 'Paused' : d === dayOf() ? 'Tonight, or now with Start now' : dayText(d));
 function drawPlan() {
   queueMicrotask(() => refreshPicker()); // the picker skips queued cities
   const running = RUNS.find((r) => r.status !== 'completed');
@@ -61,16 +75,19 @@ function drawPlan() {
   $('now').hidden = !running;
   if (running) $('now-txt').innerHTML = `<b>${running.name.startsWith('Weekly') ? 'Weekly update running' : 'Scraping now' + (cur ? ': ' + esc(cur.city) + ', ' + esc(cur.state) : '')}</b> <span class="muted">· started ${esc(when(running.started))} · ${running.name.startsWith('Weekly') ? 'usually about 20 minutes' : 'usually 1–3 hours'}</span>`;
   const next = cur ? waiting.slice(1) : waiting;
+  let nth = cur && !isLive(cur) ? 1 : 0;
+  const day = next.map((t) => (isLive(t) ? dayOf() : turn(nth++)));
   // "Start now": only when a city is waiting and nothing is being scraped
   const start = $<HTMLButtonElement>('plan-start');
-  start.hidden = !waiting.length || !!cur;
+  start.hidden = !!running || WANT !== PACE.perWeek || !next.length || !day.includes(dayOf());
   $('plan').innerHTML = (next.map((t, i) =>
-    `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b><small>${dayLabel(cur ? i + 1 : i)}</small></span><span class="acts">` +
+    `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b><small>${dayLabel(day[i])}${isLive(t) ? ' (update of a live city)' : ''}</small></span><span class="acts">` +
     (i > 0 ? `<button type="button" class="mini-btn" data-plan="up" data-id="${t.id}" aria-label="Move ${esc(t.city)} up">↑</button>` : '') +
     `<button type="button" class="mini-btn" data-plan="remove" data-id="${t.id}">Remove</button></span></li>`).join('') +
     failed.map((t) => `<li><span><b>${esc(t.city)}, ${esc(t.state)}</b><small class="danger">Failed${t.note ? ': ' + esc(t.note) : ''}</small></span><span class="acts">` +
       `<button type="button" class="mini-btn" data-plan="retry" data-id="${t.id}">Retry</button><button type="button" class="mini-btn" data-plan="remove" data-id="${t.id}">Remove</button></span></li>`).join(''))
-    || `<li class="muted">${cur ? 'Nothing else waiting.' : 'Nothing waiting. Add a city above.'}</li>`;
+    || `<li class="muted">${cur ? 'Nothing else waiting.' : `Nothing waiting. ${WANT ? `The next new city can go live ${openAfter(PACE.days, WANT) > dayOf() ? 'from ' + dayText(turn(0)) : 'any time'}.` : 'New cities are paused.'}`}</li>`;
+  drawOverview();
 }
 // "Add a business: <whatever was pasted>": the link can be very long, so show the business name from a
 // Google Maps link (…/maps/place/<Name>/…), else the site and a shortened path, else the text as typed.
@@ -94,14 +111,14 @@ function drawRuns() {
     const pill = r.status !== 'completed' ? '<span class="tag run">Running</span>' : r.conclusion === 'success' ? '<span class="tag good">Done</span>'
       : r.conclusion === 'cancelled' ? '<span class="tag">Stopped</span>' : '<span class="tag bad">Failed</span>';
     return `<li><span class="run-name">${runLabel(r.name)}<small>${esc(when(r.started))}</small></span><span class="acts">${pill}<a class="mini-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Log</a></span></li>`;
-  }).join('') : '<li class="muted">No scrapes yet.</li>';
+  }).join('') : '<li class="muted">No jobs yet.</li>';
 }
 // ---------- weekly update: last run + "Run now" ----------
 type Weekly = { status: string; conclusion: string | null; started: string; url: string } | null;
 function drawWeekly(w: Weekly) {
   const btn = $<HTMLButtonElement>('wk-run'), running = !!w && w.status !== 'completed';
   const state = !w ? 'No run yet.' : running ? '<b>Running now</b> (about 20 minutes)'
-    : w.conclusion === 'success' ? '✅ Done' : w.conclusion === 'cancelled' ? 'Stopped' : '❌ Failed';
+    : w.conclusion === 'success' ? 'done' : w.conclusion === 'cancelled' ? 'stopped' : '<b class="danger">failed</b>';
   // Next scheduled run: Tuesday 08:41 UTC (see .github/workflows/check.yml). If today's run already happened, next week.
   const now = new Date(), next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 8, 41));
   next.setUTCDate(next.getUTCDate() + ((2 - next.getUTCDay() + 7) % 7));
@@ -109,21 +126,97 @@ function drawWeekly(w: Weekly) {
   if (ranToday || (next < now && !(now.getUTCDay() === 2 && !ranToday))) next.setUTCDate(next.getUTCDate() + 7);
   const nextTxt = next < now ? 'today (any moment, GitHub sometimes starts late)' : next.toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT';
   $('wk-status').innerHTML = `Next run: <b>${esc(nextTxt)}</b><br>Last run: ${w ? esc(when(w.started)) + ' · ' : ''}${state}${w ? ` · <a href="${esc(w.url)}" target="_blank" rel="noopener">Log</a>` : ''}`;
-  btn.disabled = running; btn.textContent = running ? 'Running…' : 'Run weekly update now'; delete btn.dataset.sure;
+  btn.disabled = running; btn.textContent = running ? 'Running…' : 'Run it now'; delete btn.dataset.sure;
 }
 $('wk-run').addEventListener('click', (ev) => {
   const b = ev.currentTarget as HTMLButtonElement;
-  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Start it'; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Run weekly update now'; } }, 4000); return; }
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Start it'; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Run it now'; } }, 4000); return; }
   busy(b, async () => {
     try { const j = await api('update', {}); toast(j.message); return j.url as string; }
-    catch (e) { toast((e as Error).message, false); delete b.dataset.sure; b.textContent = 'Run weekly update now'; return ''; }
+    catch (e) { toast((e as Error).message, false); delete b.dataset.sure; b.textContent = 'Run it now'; return ''; }
   }).then((url) => { if (url) drawWeekly({ status: 'queued', conclusion: null, started: new Date().toISOString(), url }); });
 });
 
-Promise.allSettled([api('plan'), api('runs')]).then(([p, r]) => {
-  if (r.status === 'fulfilled') { RUNS = r.value.runs || []; drawRuns(); drawWeekly(r.value.weekly || null); } else $('runs').innerHTML = `<li class="msg err">${esc(r.reason.message)}</li>`;
-  if (p.status === 'fulfilled') { PLAN = p.value.plan || []; drawPlan(); } else $('plan').innerHTML = `<li class="msg err">${esc(p.reason.message)}</li>`;
+// ================= Overview =================
+type Counts = { messages: number; spam: number; listings: number; listed: number; scans?: number } | null;
+let INBOX: Counts = null, INBOX_ERR = '', WEEK: Weekly = null, READY = false;
+function drawOverview() {
+  if (!READY) return;
+  const waiting = PLAN.filter((t) => t.status === 'pending'), failed = PLAN.filter((t) => t.status === 'failed').length, fresh = waiting.filter((t) => !isLive(t));
+  $('ct-inbox').textContent = INBOX?.messages ? String(INBOX.messages) : '';
+  const card = (tab: string, k: string, v: string, d: string, need = false) => `<button type="button" data-go="${tab}"${need ? ' class="need"' : ''}><span class="k">${k}</span><span class="v">${v}</span><span class="d">${d}</span></button>`;
+  const forms = document.querySelector<HTMLElement>('.adm')!.dataset.forms;
+  $('ov').innerHTML =
+    (INBOX ? card('inbox', 'New messages', String(INBOX.messages), INBOX.messages ? 'Waiting for a reply' : 'All answered', INBOX.messages > 0) +
+      card('inbox:listings', 'Listings and scans', String(INBOX.listings), INBOX.listings ? 'Being done now' : `${INBOX.listed} added, ${INBOX.scans || 0} scanned lately`)
+      : card('inbox', 'Messages', forms ? 'Unavailable' : 'Not set up', forms ? esc(INBOX_ERR || 'Connect the forms database') : 'Still using Formspree', !!forms)) +
+    card('cities', 'Next new city', fresh.length ? esc(fresh[0].city) : 'None', fresh.length ? `${dayLabel(turn(0)).replace(/,.*with Start now/, '')}${fresh.length > 1 ? `, then ${fresh.length - 1} more` : ''}` : 'Add one when you\u2019re ready') +
+    (failed ? card('cities', 'Needs a look', String(failed), failed === 1 ? 'A city failed. You can retry it' : 'Cities failed. You can retry them', true) : '') +
+    (WEEK?.conclusion === 'failure' ? card('overview', 'Weekly update', 'Failed', 'Run it again below', true) : '');
+}
+$('ov').addEventListener('click', (ev) => {
+  const go = (ev.target as HTMLElement).closest<HTMLElement>('[data-go]')?.dataset.go?.split(':'); if (!go) return;
+  if (go[0] === 'inbox') BOX = go[1] || 'new';
+  showTab(go[0]);
 });
+{ const b = $('built') as HTMLTimeElement; b.textContent = when(b.dateTime); }
+api('home').then((h) => {
+  READY = true;
+  if (typeof h.perWeek === 'number') { const same = WANT === PACE.perWeek; PACE.perWeek = perWeekOf({ citiesPerWeek: h.perWeek }); if (same) WANT = PACE.perWeek; drawPace(); }
+  if (h.runs) { RUNS = h.runs; WEEK = h.weekly; drawRuns(); drawWeekly(h.weekly); } else { $('runs').innerHTML = `<li class="msg err">${esc(h.runsError || 'Could not load the jobs.')}</li>`; $<HTMLButtonElement>('wk-run').disabled = true; }
+  INBOX = h.inbox; INBOX_ERR = h.inboxError || '';
+  if (h.plan) { PLAN = h.plan; drawPlan(); } else { $('plan').innerHTML = `<li class="msg err">${esc(h.planError || 'Could not load the queue.')}</li>`; drawOverview(); }
+}).catch((e) => { for (const x of ['ov', 'runs', 'plan']) $(x).innerHTML = `<li class="msg err" style="list-style:none">${esc((e as Error).message)}</li>`; });
+
+// ================= Inbox =================
+type Msg = { id: string; kind?: string; status: string; created: number; topic?: string; name?: string; email?: string; business?: string; page?: string; message?: string; link?: string; slug?: string; note?: string };
+let BOX = 'new', MSGS: Msg[] = [];
+const TOPIC: Record<string, string> = { fix: 'Still wrong after a scan', remove: 'Remove a business', question: 'Question', other: 'Other' };
+const NONE: Record<string, string> = { new: 'No new messages.', done: 'Nothing here yet.', spam: 'No spam.', listings: 'No new listings or scans yet.' };
+const ago = (t: number) => new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function drawBox() {
+  document.querySelectorAll<HTMLElement>('[data-box]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.box === BOX)));
+  if (!MSGS.length) { $('msgs').innerHTML = `<p class="empty">${NONE[BOX]}</p>`; return; }
+  $('msgs').innerHTML = `<ul class="msgs">${MSGS.map((m) => {
+    if (BOX === 'listings') {
+      const tag = m.status === 'live' ? `<span class="tag good">${m.kind === 'scan' ? 'Scanned' : 'Added'}</span>` : m.status === 'rejected' ? `<span class="tag bad">${m.kind === 'scan' ? 'Not scanned' : 'Not added'}</span>` : '<span class="tag run">In line</span>';
+      return `<li><details><summary><span class="who">${esc(m.business || (m.kind === 'scan' ? (m.slug || '').replace(/-/g, ' ') : addedLabel(m.link || '')))}</span><span>${tag}</span><span class="pre">${esc(m.note || ago(m.created))}</span></summary><div class="body">` +
+        `<p class="meta2">Sent ${ago(m.created)}${m.note ? `<br>${esc(m.note)}` : ''}</p><p class="acts">${m.link ? `<a class="mini-btn" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Google Maps</a>` : ''}${m.slug ? `<a class="mini-btn" href="/pro/${esc(m.slug)}/" target="_blank">See page</a>` : ''}<button type="button" class="mini-btn danger" data-msg="delete" data-id="${m.id}">Delete</button></p></div></details></li>`;
+    }
+    const about = [TOPIC[m.topic || 'other'], m.business].filter(Boolean).join(': ');
+    const mail = `mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent('Re: your message to HomePros10')}&body=${encodeURIComponent(`\n\n> ${(m.message || '').slice(0, 800).replace(/\n/g, '\n> ')}`)}`;
+    return `<li><details><summary><span class="who">${esc(m.name)}</span><time>${ago(m.created)}</time><span class="pre">${esc(about)}. ${esc((m.message || '').slice(0, 160))}</span></summary><div class="body">` +
+      `<p class="meta2">${esc(about)} · ${esc(m.email)}${m.page ? ` · <a href="${esc(m.page)}" target="_blank" rel="noopener">Page they were on</a>` : ''}</p><p class="text">${esc(m.message)}</p><p class="acts">` +
+      `<a class="primary" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(mail)}">Reply by email</a>` +
+      (m.business ? `<button type="button" class="mini-btn" data-find-biz="${esc(m.business)}">Find business</button>` : '') +
+      (BOX === 'new' ? `<button type="button" class="mini-btn" data-msg="done" data-id="${m.id}">Mark done</button><button type="button" class="mini-btn" data-msg="spam" data-id="${m.id}">Spam</button>` : `<button type="button" class="mini-btn" data-msg="new" data-id="${m.id}">Move to New</button>`) +
+      `<button type="button" class="mini-btn danger" data-msg="delete" data-id="${m.id}">Delete</button></p></div></details></li>`;
+  }).join('')}</ul>`;
+}
+async function loadBox(box: string) {
+  BOX = box; MSGS = [];
+  document.querySelectorAll<HTMLElement>('[data-box]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.box === box)));
+  $('msgs').innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    const j = await api('messages?box=' + box); if (BOX !== box) return;
+    if (j.setup) { $('msgs').innerHTML = '<div class="setup"><b>The forms aren\u2019t connected yet</b>Follow the 4 steps under \u201cForms\u201d in the README. Until then, messages still go to Formspree.</div>'; return; }
+    MSGS = j.items; INBOX = j.counts; drawBox(); drawOverview();
+  } catch (e) { $('msgs').innerHTML = `<p class="msg err">${esc((e as Error).message)}</p>`; }
+}
+document.querySelector('.seg[aria-label=Show]')!.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-box]'); if (b) loadBox(b.dataset.box!); });
+$('msgs').addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement, f = t.closest<HTMLElement>('[data-find-biz]'), b = t.closest('button[data-msg]') as HTMLButtonElement | null;
+  if (f) { $<HTMLInputElement>('q').value = f.dataset.findBiz!; for (const x of ['f-city', 'f-svc', 'f-show']) $<HTMLSelectElement>(x).value = ''; showTab('businesses'); if (BIZ.length) draw(true); return; }
+  if (!b) return;
+  const action = b.dataset.msg!, id = b.dataset.id!;
+  if (action === 'delete' && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Delete'; return; }
+  busy(b, async () => {
+    try { const j = await api('messages', { id, action }); MSGS = MSGS.filter((m) => m.id !== id); INBOX = j.counts; drawBox(); drawOverview(); toast({ delete: 'Deleted.', done: 'Marked done.', spam: 'Moved to Spam.', new: 'Moved to New.' }[action]!); }
+    catch (e) { toast((e as Error).message, false); }
+  });
+});
+
+// ---------- the city queue ----------
 $('plan-start').addEventListener('click', (ev) => {
   const b = ev.currentTarget as HTMLButtonElement;
   busy(b, async () => {
@@ -141,7 +234,7 @@ $('plan').addEventListener('click', (ev) => {
   const action = b.dataset.plan!;
   if (action === 'remove' && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure?'; return; }
   busy(b, async () => {
-    try { PLAN = (await api('plan', { action, id: b.dataset.id })).plan; drawPlan(); toast(action === 'remove' ? 'Removed.' : action === 'retry' ? 'It will run on an upcoming night.' : 'Moved up.'); }
+    try { PLAN = (await api('plan', { action, id: b.dataset.id })).plan; drawPlan(); toast(action === 'remove' ? 'Removed.' : action === 'retry' ? 'Back in line.' : 'Moved up.'); }
     catch (e) { toast((e as Error).message, false); }
   });
 });
@@ -211,9 +304,10 @@ function drawSummary() {
   go.disabled = !list.length;
   go.textContent = list.length ? `Add ${list.length} ${list.length === 1 ? 'city' : 'cities'}` : 'Add cities';
   const names = list.map((c) => c.city + (MODE === 'states' ? ', ' + c.state : ''));
-  const nights = Math.ceil((list.length + PLAN.filter((t) => t.status === 'pending').length) / PLAN_PER_DAY);
+  const ahead = PLAN.filter((t) => t.status === 'pending' && !isLive(t)).length;
   $('pc-sum').innerHTML = !list.length ? (MODE === 'states' ? 'Pick one or more states.' : 'Pick cities above, or type them in.')
-    : `<b>${esc(names.slice(0, 8).join(', '))}${names.length > 8 ? ` and ${names.length - 8} more` : ''}</b><br>Scraped one after another, up to ${PLAN_PER_DAY} a day: ${nights <= 1 ? 'all done within about a day' : `the last one is done in about ${nights} days`}.`;
+    : `<b>${esc(names.slice(0, 8).join(', '))}${names.length > 8 ? ` and ${names.length - 8} more` : ''}</b><br>` +
+      (!WANT ? 'New cities are paused, so they wait in line.' : list.length === 1 ? `Goes live around ${dayText(turn(ahead))}.` : `The first goes live around ${dayText(turn(ahead))}, the last around ${dayText(turn(ahead + list.length - 1))}.`);
 }
 $('pm-cities').addEventListener('click', () => setMode('cities'));
 $('pm-states').addEventListener('click', () => { drawStates(); setMode('states'); });
@@ -349,7 +443,7 @@ async function remove(id: string, btn: HTMLButtonElement | null) {
 }
 function restore(id: string, btn: HTMLButtonElement) {
   const r = byId(id); if (!r) return;
-  if (r[9] && !FIXES[id]?.hide) { toast('To bring this one back, add it again with + Add business.', false); return; }
+  if (r[9] && !FIXES[id]?.hide) { toast('To bring this one back, add it again with Add business.', false); return; }
   const { hide: _hide, ...rest } = FIXES[id] || {};
   saveFix({ ...rest, id }, btn, `Restored ${r[1]}. Back on the site in a few minutes.`);
 }

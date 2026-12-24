@@ -2,6 +2,9 @@
 // The password lives only in Cloudflare (Pages → Settings → Variables and Secrets → ADMIN_PASSWORD, type Secret).
 // After login the browser gets a signed cookie, valid 7 days. Changing the password signs everyone out.
 export interface Env {
+  DB?: import('./db').D1; // D1 database for the forms and the login limit
+  TURNSTILE_SECRET?: string; // Turnstile secret key (the site key is public, in src/config.ts)
+  JOBS_KEY?: string; // 32+ characters, also saved as a GitHub Actions secret: lets the nightly job read listing requests
   ADMIN_PASSWORD?: string; // at least 16 characters
   GITHUB_TOKEN?: string; // fine-grained token: this repo only, Actions + Contents read/write
   GITHUB_REPO?: string; // "owner/repo", defaults to ironman1pro/housepros10

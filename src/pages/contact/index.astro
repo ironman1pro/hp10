@@ -1,13 +1,16 @@
 ---
+// Contact: the things people can do by themselves come first, then a short support form.
 import Base from '../../layouts/Base.astro';
-import { BRAND, SITE_URL, CONTACT_FORM } from '../../config';
+import { BRAND, SITE_URL, TURNSTILE_SITE_KEY, FORMSPREE_FALLBACK } from '../../config';
 import { crumbs } from '../../lib/render';
+import { svg } from '../../lib/icons';
 
+const live = !!TURNSTILE_SITE_KEY;
 const trail: [string, string[]][] = [['Home', []], ['Contact', ['contact']]];
 const seo = {
   segs: ['contact'], title: `Contact ${BRAND}`,
-  desc: `Questions, or a listing to fix or remove? Send ${BRAND} a message and we'll get back to you.`,
-  h1: 'Contact us', index: true, ctx: { cat: null, place: null },
+  desc: `Update your listing, add your business for free, get your badge, or send ${BRAND} a message.`,
+  h1: 'How can we help?', index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
     { '@context': 'https://schema.org', '@type': 'ContactPage', name: `Contact ${BRAND}`, url: SITE_URL + '/contact/' },
@@ -15,48 +18,49 @@ const seo = {
 };
 ---
 <Base seo={seo}>
-<div class="wrap narrow">
-  <header class="page-head"><h1 class="title">Contact us</h1>
-    <p class="lead">Own a business on one of our lists and something is wrong? Want it removed? Or just have a question? Send us a message.</p></header>
-  <form class="cform" id="cform" action={CONTACT_FORM} method="POST">
-    <label class="f">What is this about?
-      <select name="topic" id="c-topic">
-        <option>Fix my listing (phone, hours, photos)</option>
-        <option>Remove my business</option>
-        <option>Add my business</option>
-        <option>Question or feedback</option>
-        <option>Other</option>
-      </select></label>
-    <div class="cgrid">
-      <label class="f">Your name<input name="name" autocomplete="name" required></label>
-      <label class="f">Your email<input name="email" type="email" autocomplete="email" required></label>
+<div class="wrap">
+  <header class="band"><h1>How can we help?</h1>
+    <p class="lead">Own a business? You can do most things yourself, right now. For anything else, write to us below.</p></header>
+  <ul class="ways">
+    <li><a href="/free-listing/"><Fragment set:html={svg('refresh')} /><b>Update my listing</b><span>Wrong phone, hours or photos? Scan your Google profile again.</span><em>Find my business</em></a></li>
+    <li><a href="/free-listing/?add"><Fragment set:html={svg('plus')} /><b>Add my business</b><span>Free. All you need is your Google Maps link.</span><em>Add it</em></a></li>
+    <li><a href="/badges/"><Fragment set:html={svg('star')} /><b>Get my badge</b><span>Show customers you're listed, on your own website.</span><em>Pick a badge</em></a></li>
+  </ul>
+
+  <section class="support" id="support" aria-labelledby="sup-h">
+    <div><h2 id="sup-h">Write to support</h2><p>We usually reply within 2 business days, by email.</p>
+      <div class="faq sup-faq">
+        <details><summary>Can you change my rating or a review?</summary><p>No. Ratings and review counts come from Google, and only Google can change them.</p></details>
+        <details><summary>Can I pay to rank higher?</summary><p>No. Every list uses the same formula. <a href="/how-we-rank/">How we rank</a></p></details>
+      </div></div>
+    <div>
+      <form class="cform" data-contact data-action={live ? 'contact' : undefined} action={live ? '/api/forms/contact' : FORMSPREE_FALLBACK} method="post" novalidate={live}>
+        <fieldset class="topics"><legend>What is it about?</legend><div>
+          <label><input type="radio" name="topic" value="question" checked>A question</label>
+          <label><input type="radio" name="topic" value="fix">Still wrong after a scan</label>
+          <label><input type="radio" name="topic" value="remove">Remove my business</label>
+          <label><input type="radio" name="topic" value="other">Something else</label>
+        </div></fieldset>
+        <p class="c-tip" data-for="fix" hidden>Haven't scanned yet? That fixes most things in minutes. <a href="/free-listing/">Scan my listing</a></p>
+        <label class="f" id="c-biz-row">Business name<input name="business" maxlength="120" autocomplete="organization"></label>
+        <div class="cgrid">
+          <label class="f">Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+          <label class="f">Your email<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
+        </div>
+        <label class="f">Message<textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+        <input type="hidden" name="page">
+        <div class="sr" aria-hidden="true"><label>Leave this empty<input name={live ? 'company_url' : '_gotcha'} tabindex="-1" autocomplete="off"></label></div>
+        {live && <div data-ts={TURNSTILE_SITE_KEY}></div>}
+        <button class="call" type="submit">Send message</button>
+        <p class="cmsg" role="status"></p>
+        {live && <p class="f-note">We use your email only to reply, and delete messages after 180 days. Protected by Cloudflare Turnstile.</p>}
+      </form>
+      <div class="f-done" id="c-done" tabindex="-1" hidden><h2>Thanks, we got your message</h2><p>We usually reply within 2 business days. Keep an eye on your inbox.</p></div>
     </div>
-    <label class="f">Business name (if it's about a listing)<input name="business" id="c-biz"></label>
-    <input type="hidden" name="page" id="c-page">
-    <label class="f">Message<textarea name="message" rows="5" required></textarea></label>
-    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">
-    <input type="hidden" name="_subject" value="HomePros10 contact form">
-    <button class="call" type="submit"><span>Send message</span></button>
-    <p class="cmsg" id="cmsg" role="status"></p>
-  </form>
+  </section>
   <Fragment set:html={crumbs(trail)} />
 </div>
-<script is:inline>
-(function () {
-  var q = new URLSearchParams(location.search), f = document.getElementById('cform');
-  if (q.get('business')) document.getElementById('c-biz').value = q.get('business');
-  if (q.get('page')) document.getElementById('c-page').value = q.get('page');
-  var t = q.get('topic'), sel = document.getElementById('c-topic');
-  if (t) for (var i = 0; i < sel.options.length; i++) if (sel.options[i].text.toLowerCase().indexOf(t) === 0) sel.selectedIndex = i;
-  f.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var btn = f.querySelector('button'), msg = document.getElementById('cmsg');
-    btn.disabled = true; msg.textContent = 'Sending…'; msg.className = 'cmsg';
-    fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) throw 0; f.reset(); msg.textContent = 'Thanks! Your message was sent. We usually reply within 2 business days.'; msg.className = 'cmsg ok'; })
-      .catch(function () { msg.textContent = 'Sorry, that didn’t go through. Please try again in a minute.'; msg.className = 'cmsg err'; })
-      .finally(function () { btn.disabled = false; });
-  });
-})();
+<script>
+  import '../../client/forms';
 </script>
 </Base>

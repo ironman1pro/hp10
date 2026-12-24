@@ -33,6 +33,13 @@ npm run dev
 
 Open http://localhost:4321. To build the full site like Cloudflare does: `npm run build`, then `npm run preview`.
 
+## Keep the code private
+
+The repo should be **private**: GitHub → repo → Settings → General → Danger Zone → Change visibility. The website never names the repo, but a
+public repo can be found with GitHub's own search. A private repo has 2,000 free GitHub minutes a month; the jobs count them in
+`data/usage.json` and hold back in time (new cities from 1,400, new listings and scans from 1,800, the weekly update from 1,900). For a public
+repo, set `PUBLIC_REPO = true` in `scripts/usage.mjs`.
+
 ## Put it online (Cloudflare Pages, free)
 
 1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, then pick this GitHub repo.
@@ -41,9 +48,13 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 4. Add your domain under the project's **Custom domains** tab, and put the domain in `SITE_URL` in `src/config.ts`.
 5. In Cloudflare, go to **Security → Bots** for your domain and make sure AI crawlers are **not** blocked. New domains often block them by default, and that keeps you out of ChatGPT, Claude and Perplexity answers.
 
-## Scrape plan (one task per night)
+## New cities: a weekly limit
 
-`data/scrape-plan.json` is a to-do list of scrapes. Every night (~9:41 PM Central) the **Scrape plan** workflow runs the next pending task: one city, optionally with neighborhood ZIPs and specialty searches. City lists go live right away; neighborhood and specialty lists join the 10-a-day queue. Manage it from the admin page (add, reorder, remove, retry). A failed task is marked failed and the plan moves on the next night.
+`data/scrape-plan.json` is the line of cities. How many go live a week is set in **Admin → Cities → New cities per week** (0 to 7, saved in
+`data/settings.json`; 0 pauses new cities). The limit is exact: never more than that many in any 7 days in a row, spread out over the
+week. The rule lives in `src/lib/city-pace.ts`, reads the real go-live dates from `data/publish-state.json`, and covers every way in: the
+nightly job, **Start now** in the admin and the GitHub buttons. A city scraped by hand too early waits and is released by the nightly
+job on its day. Updating a live city is not held back. 1 a week is the safe choice while the site recovers in Google.
 
 ## The buttons (GitHub → Actions tab)
 
@@ -51,9 +62,10 @@ Open http://localhost:4321. To build the full site like Cloudflare does: `npm ru
 |---|---|
 | **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. |
 | **Publish lists** | By hand only. New lists normally go live with their city (the city scrape publishes all of them). |
-| **Scrape plan** | Runs every night by itself: deep-scrapes the next city added from the admin page. |
+| **Scrape plan** | Runs every night by itself: scrapes the next city when its turn has come. |
+| **Listings (new and scanned again)** | Runs by itself as soon as a request comes in (and every night for leftovers): adds the businesses people sent through `/free-listing/`. |
 
-**Automatic jobs:** the weekly update (Tuesday) and the nightly scrape plan (only does work when a city is waiting). Broken photos fall back in the browser.
+**Automatic jobs:** the weekly update (Tuesday), the nightly scrape plan and the nightly free listings (both stop right away when nothing is waiting). Broken photos fall back in the browser.
 
 **Weekly update** (`.github/workflows/check.yml`, `scripts/check.ts`): every Tuesday (UTC) every business on the site is
 looked up on its own Google Maps listing (by place ID, no searching). The businesses are split into 10 parts that run
@@ -101,9 +113,13 @@ which is served at `https://photos.homepros10.com` (`PHOTO_BASE` in `src/config.
 - **Setup (done once):** GitHub repo → Settings → Secrets and variables → Actions: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Without them the jobs skip photos (no error) and pages show stock photos.
 
+**Homepage photos** are real photos from listed businesses, chosen by hand in `data/homepage-photos.json` (hero and service
+tiles). Those businesses' photos are left out of the 90-day refresh so a chosen photo never changes by itself. The pictures in
+`public/images/` are only a fallback for businesses without a photo.
+
 ## Add a business from Google Maps
 
-Admin → Businesses → **+ Add business** → paste its Google Maps link (or type its name and city). The service is detected
+Admin → Businesses → **Add business** → paste its Google Maps link (or type its name and city). The service is detected
 from its Google category unless you pick one. This starts the **Add a business** job (`.github/workflows/add-business.yml`,
 `scripts/add-business.ts`): it looks the business up on Google Maps, saves it, stores its photos and gives it its own page
 in about 10 minutes. The page shows even if it isn't on a Top 10 (then it's a plain listing, no rank), and the weekly update
@@ -112,13 +128,13 @@ site, use **Remove** in the admin. Only businesses in the covered states with a 
 
 ## Admin page (`/admin/`)
 
-A simple admin page with two tabs, protected by a password that only lives in Cloudflare:
+Four parts, protected by a password that only lives in Cloudflare (10 wrong tries lock an address out for 15 minutes once the forms database is connected):
 
-- **Cities:** add a city to scrape (one per night, about 9 PM Central; its lists go live by themselves), see what's
-  scraping now, what's coming up (reorder or remove), recent scrapes with their logs, and every live city.
-- **Businesses:** every business on the site, with search and city/service filters. **Edit** (phone, description,
-  hide photos), **Remove** (the next business moves up; **Restore** brings it back), and **+ Add business** for one
-  the scrape missed (`data/manual-businesses.json`). Filters show the ones you changed, removed or added by hand.
+- **Overview:** new messages, free listings, the next new city, the weekly update and recent jobs.
+- **Inbox:** contact messages (reply by email, mark done, spam, delete) and what became of each free listing request.
+- **Cities:** how many new cities go live a week, what's coming up with exact dates, add cities, and every live city.
+- **Businesses:** search and filter, **Edit** (phone, description, hide photos), **Remove** (the next business moves up;
+  **Restore** brings it back) and **Add business**.
 
 Everything else (scrapes and publishing) runs by itself from GitHub → Actions.
 
@@ -137,7 +153,39 @@ Everything else (scrapes and publishing) runs by itself from GitHub → Actions.
 
 If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays locked. Changing the password signs out every browser.
 
-**Cloudflare usage stays tiny.** Only `/admin/*` and `/api/admin/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. The free plan allows 100,000 function requests a day; opening the admin page uses 2 and nothing refreshes by itself. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the automatic jobs use about 20. So group several fixes together if you're making many changes in one day.
+**Cloudflare usage stays tiny.** Only `/admin/*`, `/api/admin/*`, `/api/forms/*` and `/api/jobs/*` run code (see `public/_routes.json`); every public page is a plain static file and uses no function requests. Opening the admin makes 1 data request, the Inbox 1 more, and nothing refreshes by itself. The one thing to keep an eye on is builds: each **Save** in "Fix a business" makes a commit, and every commit triggers a site build. The free plan allows 500 builds a month; the automatic jobs use about 20. So group several fixes together if you're making many changes in one day.
+
+## Business owners' page and forms
+
+`/free-listing/` ("For businesses") is where owners do everything themselves: find their business, see what customers see, **scan it
+again**, add a new one, and get the badge. `/contact/` points there first and keeps a short support form for the rest.
+
+**Scan again** (`functions/api/forms/scan.ts`): owners change their details on Google, then ask for a fresh scan. Each business gets 3 in any
+7 days (`SCANS_PER_WEEK` in `src/config.ts`); scans Google didn't answer don't count. A scan updates name, phone, hours, website, rating,
+review count and photos, with the same safety rules as the weekly update (`scripts/check.ts`). Nothing typed by a visitor reaches a page, so no
+proof of ownership is needed. New listings and scans share the same job and its limit of 5 instant starts a day; the rest run at night.
+
+The forms run on Cloudflare only: a Pages Function receives the form, **Turnstile** checks the sender is a person, and a **D1** database
+keeps the messages. Until step 4 is done, the contact page keeps using Formspree, and adding and scanning stay hidden.
+
+1. **Database.** Cloudflare → Storage & Databases → D1 → Create, name it `homepros10-forms`. Then the Pages project → Settings →
+   Bindings → Add → D1 database, variable name `DB`. The tables create themselves.
+2. **Turnstile.** Cloudflare → Turnstile → Add widget, hostname `homepros10.com`, mode Managed. In the Pages project add the *secret*
+   key as a Secret named `TURNSTILE_SECRET`.
+3. **Job key.** Make a random password of at least 32 characters. Add it as `JOBS_KEY` in two places: a Secret in the Pages project, and
+   GitHub → Settings → Secrets and variables → Actions.
+4. **Turn it on.** Put the Turnstile *site* key (it's public) in `TURNSTILE_SITE_KEY` in `src/config.ts` and push.
+
+**Against spam:** Turnstile checked on the server, a hidden trap field, requests only from our own pages, a size limit, daily limits per
+visitor and in total, no double sends, and link-filled messages go to Spam. Visitor addresses are never stored, only a daily scrambled
+code. Messages are deleted after 180 days, spam after 30.
+
+**Free listings** (`.github/workflows/listings.yml`, `scripts/listing-requests.ts`): the sender only gives a Google Maps link. That
+starts the job right away: the page is usually live in about 10 minutes, or later when a city scrape is running first. Up to 20
+are looked up together and saved in one commit. If it can't
+start right away (over 5 starts a day, or GitHub is down), the nightly run takes it. Every detail comes from Google, the usual rules decide if it's listed, and the
+service must match its Google category. The sender's status page shows the result and offers the badge. A link back is always optional
+and never changes a ranking: Google treats required links as link spam.
 
 ## Your domain: homepros10.com
 
@@ -186,6 +234,17 @@ Branded 1200x630 cards for social links live in `public/share/` (city lists, cit
 its card automatically; a list without its own card uses its trade card. After adding cities, make the new ones with
 `npx tsx scripts/share-cards.ts` (only missing cards are made) and commit `public/share/`.
 
+## Data page
+
+`/data/` and `/data/home-pros-by-city.csv` are calculated from the site's own data on every build (`pData` in `src/lib/render.ts`). Nothing is written by hand.
+
+## Which pages search engines may index
+
+`INDEX_PAGES` in `src/config.ts`. City Top 10s and the city, state and service pages are indexed. A city's 24-hour list is indexed when at least 4 of its 10
+aren't on the main Top 10. Business pages, neighborhood pages, specialty lists and the other 24-hour lists are live for visitors but `noindex` and left out of the sitemaps, because Google dropped
+the site in Nov 2026 after about 4,700 near-identical pages went live at once. A business page is indexed by itself once it has its
+own description (Admin → Businesses → Edit).
+
 ## Indexing (automatic)
 
 Nothing to do by hand once Search Console and Bing are set up.
@@ -211,6 +270,7 @@ Nothing to do by hand once Search Console and Bing are set up.
 | `npm run report` | Page counts per type, queue size, hidden neighborhood lists |
 | `npm run publish-lists` | Publish the next batch by hand (`-- --count 25` for more) |
 | `npm run sample` | Regenerate the sample data |
+| `npx tsx --test tests/*.test.ts` | Check the city limit, the forms and the admin login |
 
 ## Fixing a business
 

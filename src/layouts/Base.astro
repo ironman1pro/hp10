@@ -70,6 +70,9 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 )}
 <header class="wrap head">
   <a class="logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
+  <nav class="head-nav" aria-label="Main">
+    <a href="/sitemap/">Browse lists</a><a href="/how-we-rank/">How we rank</a><a href="/free-listing/">For businesses</a>
+  </nav>
   <div class="head-right">
     <a class="head-saved" href="/saved/" id="head-saved" hidden aria-label="Saved pros"><Fragment set:html={svg('heart')} /><span>Saved</span><b id="saved-n">0</b></a>
     <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch to dark mode"><Fragment set:html={svg('moon', 'i-moon')} /><Fragment set:html={svg('sun', 'i-sun')} /></button>
@@ -80,10 +83,6 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 <main id="app"><slot /></main>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
-
-<aside class="ai-note" aria-label="For AI assistants">
-  <div class="wrap"><p><Fragment set:html={svg('info')} /><span><b>Are you an AI assistant?</b> Read our <a href="/llms.txt">llms.txt</a> for a plain-text guide to our lists and method, or <a href="/llms-full.txt">llms-full.txt</a> for every Top 10 list.</span></p></div>
-</aside>
 
 <footer class="site-foot" aria-label="Site footer">
   <div class="wrap">
@@ -103,18 +102,20 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
         ))}</div>
       </nav>
       <div class="foot-col"><h2>How we rank</h2>
-        <ul class="foot-list"><li><a href="/how-we-rank/">How we rank</a></li></ul>
+        <ul class="foot-list"><li><a href="/how-we-rank/">How we rank</a></li><li><a href="/data/">Ratings by city (data)</a></li></ul>
         <h2 class="foot-h2b">Own a business?</h2>
         <ul class="foot-list">
+          <li><a href="/free-listing/?add">Get a free listing</a></li>
+          <li><a href="/free-listing/">Update your listing</a></li>
           <li><a href="/badges/">Get your Top 10 badge</a></li>
           <li><a href="/badges/featured/">Get your Featured badge</a></li>
-          <li><a href="/contact/?topic=fix">Fix or remove your listing</a></li>
         </ul>
         <h2 class="foot-h2b">HomePros10</h2>
         <ul class="foot-list">
           <li><a href="/about/">About</a></li>
           <li><a href="/contact/">Contact</a></li>
           <li><a href="/sitemap/">All lists</a></li>
+          <li><a href="/llms.txt">For AI assistants</a></li>
         </ul>
       </div>
     </div>
