@@ -8,7 +8,7 @@ const $ = (id: string) => document.getElementById(id)!;
 const root = $('own'), LIVE = !!root.dataset.live, MAX = Number(root.dataset.max);
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const icon = (n: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20">${P[n]}</svg>`;
-const show = (id: string, on: boolean) => { $(id).hidden = !on; };
+const show = (id: string, on: boolean) => { document.documentElement.classList.remove('own-go'); $(id).hidden = !on; };
 const go = (el: HTMLElement) => { el.focus({ preventScroll: true }); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 16, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 const url = (q: string) => history.replaceState(null, '', location.pathname + q);
 
@@ -50,20 +50,28 @@ root.addEventListener('click', (ev) => {
 function home(on: boolean) { show('o-home', on); show('o-band', on); show('o-status', false); show('o-biz', false); show('o-add', false); if (on) res.innerHTML = ''; }
 
 // ---------- one business ----------
-type Facts = { phone: string; hours: string[]; address: string; rating: string; checked: string };
+type Facts = { phone: string; hours: string[]; address: string; site: string; rating: string; reviews: string; checked: string; photo: string };
 /** What customers see, read from the public page itself, so this can never disagree with it. */
 async function facts(slug: string): Promise<Facts | null> {
   const r = await fetch(`/pro/${slug}/`, { cache: 'no-cache' }).catch(() => null);
   if (!r?.ok) return null;
   const d = new DOMParser().parseFromString(await r.text(), 'text/html'), text = (s: string) => d.querySelector(s)?.textContent?.trim() || '';
   const lines = (n: number) => [...(d.querySelectorAll('.pro-card .pc-row')[n]?.querySelectorAll('.pc-line') || [])].map((x) => x.textContent!.trim());
-  return { phone: text('.pro-card .call small'), hours: lines(0), address: lines(1).join(', '), rating: text('.pro-head .meta b') ? `${text('.pro-head .meta b')} stars ${text('.pro-head .meta b + span')}` : '', checked: text('.pro-fine time') };
+  let site = '';
+  try { site = new URL(d.querySelector('.pc-quick a[rel*=nofollow]')?.getAttribute('href') || '').hostname.replace(/^www\./, ''); } catch { /* no website */ }
+  const photo = d.querySelector('.gal-main')?.getAttribute('data-main') || '';
+  return { phone: text('.pro-card .call small'), hours: lines(0), address: lines(1).join(', '), site, rating: text('.pro-head .meta b'), reviews: text('.pro-head .meta b + span'), checked: text('.pro-fine time'),
+    photo: photo.startsWith('https://photos.homepros10.com/') ? photo : '' }; // only the business's own photo
 }
-const factsHtml = (f: Facts | null) => {
-  if (!f) return '<p>The details couldn’t load. Please reload the page.</p>';
-  const row = (k: string, v: string) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
-  return `<dl class="facts">${row('Phone', esc(f.phone))}${row('Hours', f.hours.map((h) => `<span>${esc(h)}</span>`).join(''))}${row('Address', esc(f.address))}${row('Rating', esc(f.rating))}${row('Last check', f.checked ? `<span>${esc(f.checked)}</span><small>We do this every week</small>` : '')}</dl>`;
-};
+function paintFacts(f: Facts | null) {
+  const box = document.getElementById('o-facts'); if (!box) return;
+  if (!f) { box.innerHTML = '<p>The details couldn’t load. Please reload the page.</p>'; return; }
+  const row = (k: string, v: string) => `<div><dt>${k}</dt><dd>${v || '<em>Not on Google</em>'}</dd></div>`;
+  box.innerHTML = `<dl class="facts">${row('Phone', esc(f.phone))}${row('Hours', f.hours.map((h) => `<span>${esc(h)}</span>`).join(''))}${row('Address', esc(f.address))}${row('Website', esc(f.site))}</dl>`;
+  if (f.checked) $('o-checked').textContent = `Checked on Google ${f.checked}. We check every week.`;
+  if (f.rating) $('o-rate').innerHTML = `<span class="stars" aria-hidden="true"><i style="width:${Number(f.rating) * 20}%"></i></span><b>${esc(f.rating)}</b> <span>${esc(f.reviews)}</span>`;
+  if (f.photo) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = () => { const ph = $('o-photo'); ph.append(i); ph.hidden = false; }; i.src = f.photo; }
+}
 async function open(slug: string, status = false) {
   const all = await load().catch(() => null), r = all?.find((x) => x[0] === slug);
   if (!r) { if (!status) { home(true); input.focus(); } return; }
@@ -71,13 +79,16 @@ async function open(slug: string, status = false) {
   show('o-home', false); show('o-band', false); show('o-add', false); if (!status) { show('o-status', false); url('?b=' + slug); }
   const box = $('o-biz'); box.hidden = false;
   const support = `/contact/?topic=fix&business=${encodeURIComponent(r[1])}&page=${encodeURIComponent(`${location.origin}/pro/${slug}/`)}#support`;
-  box.innerHTML = status ? favor(r) : `<div class="own-grid"><section class="ocard"><h1>${esc(r[1])}</h1><p class="own-rank">${r[5] ? `#${r[5]} of the 10 best ${low(r[4])} in ${esc(r[2])}` : `${esc(r[4])} in ${esc(r[2])}`} · <a href="/pro/${esc(slug)}/">See page</a></p><div id="o-facts"><p>Loading…</p></div>` +
-    `<div class="upd"><h2>Something wrong?</h2><p>Change it on your <a href="https://business.google.com/" target="_blank" rel="noopener">Google profile</a> first. We copy it every week, or you can update now.</p>` +
-    `<div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></div>` +
-    `<p class="own-help"><button type="button" class="textbtn" data-again>Not my business</button><a href="${esc(support)}">Contact us</a></p></section>${favor(r)}</div>`;
+  box.innerHTML = status ? favor(r) : `<header class="ocard lst"><div class="lst-ph" id="o-photo" hidden></div><div class="lst-in">` +
+    `<p class="lst-tag">${icon('check')}${r[5] ? `#${r[5]} of the 10 best ${low(r[4])} in ${esc(r[2])}` : `Listed on ${BRAND}`}</p>` +
+    `<h1>${esc(r[1])}</h1><p class="lst-meta"><span id="o-rate"></span><span>${esc(r[4])} in ${esc(r[2])}</span></p>` +
+    `<div class="lst-go"><a class="btn" href="/pro/${esc(slug)}/">See my page</a><button type="button" class="textbtn" data-again>Not my business</button></div></div></header>` +
+    `<div class="own-grid"><section class="ocard"><h2>What customers see</h2><p id="o-checked">Copied from Google every week.</p><div id="o-facts"><p>Loading…</p></div><p class="fix-help">Wrong address or service? <a href="${esc(support)}">Contact us</a></p></section>` +
+    `<section class="ocard"><h2>Something wrong?</h2><p>Fix it in two steps.</p><ol class="fix"><li><b>Change it on Google</b><p>We copy your details from there.</p><a class="btn" href="https://business.google.com/" target="_blank" rel="noopener">Open my Google profile</a></li>` +
+    `<li><b>Update your page here</b><p>It takes about 10 minutes.</p><div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></li></ol></section></div>${favor(r)}`;
   wireFavor(r);
   if (status) return;
-  facts(slug).then((f) => { const x = document.getElementById('o-facts'); if (x) x.innerHTML = factsHtml(f); });
+  facts(slug).then((f) => { if (new URLSearchParams(location.search).get('b') === slug) paintFacts(f); });
   if (LIVE) scanBox(slug);
   window.scrollTo({ top: 0 }); box.focus({ preventScroll: true });
 }
@@ -162,12 +173,12 @@ const badgeCode = (r: Row, look: Look) => {
 };
 const low = (t: string) => esc(t.toLowerCase().replace(/hvac/, 'HVAC'));
 function favor(r: Row) {
-  return `<section class="ocard favor" id="o-favor" aria-labelledby="o-fav-h"><div class="ft"><img id="o-img" alt="Your badge"></div>` +
-    `<div class="looks" role="group" aria-label="Badge style"><button type="button" data-look="dark">Dark</button><button type="button" data-look="light">Light</button><button type="button" data-look="seal">Round</button></div>` +
-    `<h2 id="o-fav-h">Could you do us a small favor?</h2>` +
+  return `<section class="ocard favor" id="o-favor" aria-labelledby="o-fav-h"><div class="fv-b"><div class="ft"><img id="o-img" alt="Your badge"></div>` +
+    `<div class="looks" role="group" aria-label="Badge style"><button type="button" data-look="dark">Dark</button><button type="button" data-look="light">Light</button><button type="button" data-look="seal">Round</button></div></div>` +
+    `<div class="fv-t"><h2 id="o-fav-h">Could you do us a small favor?</h2>` +
     `<p>Add this badge to your website. It helps neighbors find us, and it helps you: ${r[5] ? `visitors see you’re one of the 10 best ${low(r[4])} in ${esc(r[2])}.` : 'visitors see you’re listed in an independent directory.'}</p>` +
     `<div class="acts"><button type="button" class="call" id="o-copy">${icon('copy')}<span>Copy my badge</span></button><a class="btn" id="o-mail">${icon('mail')}Email it to my web person</a></div>` +
-    `<div class="paste" id="o-paste" tabindex="-1" hidden></div><p class="fine">Optional. It doesn’t change your ranking.</p></section>`;
+    `<div class="paste" id="o-paste" tabindex="-1" hidden></div><p class="fine">Optional. It doesn’t change your ranking.</p></div></section>`;
 }
 function wireFavor(r: Row) {
   const box = $('o-favor'), img = $('o-img') as HTMLImageElement, copy = $('o-copy'), paste = $('o-paste');

@@ -23,6 +23,8 @@ const seo = {
 ---
 <Base seo={seo}>
 <div class="wrap" id="own" data-live={live ? '1' : ''} data-max={SCANS_PER_WEEK}>
+  {/* A link to one business opens on that business: no flash of the search first (owners.ts takes the class off) */}
+  <script is:inline>if(/[?&](b|id|add)\b/.test(location.search)){var d=document.documentElement;d.classList.add('own-go');setTimeout(function(){d.classList.remove('own-go')},8000)}</script>
   <header class="band" id="o-band">
     <h1>Find your business</h1>
     <p class="lead">Update your listing, get your badge, or add your business. It's free.</p>
