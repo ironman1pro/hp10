@@ -124,7 +124,7 @@ from its Google category unless you pick one. This starts the **Add a business**
 `scripts/add-business.ts`): it looks the business up on Google Maps, saves it, stores its photos and gives it its own page
 in about 10 minutes. The page shows even if it isn't on a Top 10 (then it's a plain listing, no rank), and the weekly update
 keeps it fresh like every other business. Added businesses are listed in `data/added-businesses.json`. To take one off the
-site, use **Remove** in the admin. Only businesses in the covered states with a phone number on Google can be added.
+site, use **Remove** in the admin. Any US business in one of the 10 trades with a phone number on Google can be added, in any state (`src/data/states.ts`). Top 10 lists are still only made for the cities you add.
 
 ## Admin page (`/admin/`)
 
@@ -141,7 +141,7 @@ Everything else (scrapes and publishing) runs by itself from GitHub → Actions.
 **One-time setup:**
 
 1. **GitHub token.** Go to GitHub → Settings → Developer settings → Fine-grained tokens → **Generate new token**.
-   - Repository access: **Only select repositories** → `housepros10`.
+   - Repository access: **Only select repositories** → `hp10`.
    - Permissions: **Actions: Read and write**, **Contents: Read and write**.
    - Copy the token.
 2. **Pick an admin password** of at least 16 characters. A password manager can generate one.

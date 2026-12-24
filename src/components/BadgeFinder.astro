@@ -1,29 +1,22 @@
 ---
 import { ROSETTE } from '../lib/rosette';
-// The badge finder (search, pick a style, copy the code). Used by /badges/ (mode top: gold Top 10 badge) and
-// /badges/featured/ (mode featured: silver badge for businesses with a page that aren't on a Top 10 list).
-// Each page offers only its own badge; a business of the other kind is shown with a link to its page.
+// The badge finder: search, pick a style, copy the code. Gold Top 10 badge for businesses on a list, silver Featured badge for the rest.
 import { BRAND, SITE_URL } from '../config';
 import { svg } from '../lib/icons';
-interface Props { mode: 'top' | 'featured' }
-const { mode } = Astro.props;
-const MODE = mode;
 ---
   <section class="bp-card" aria-labelledby="bp-h1">
-    <h2 id="bp-h1"><span class="bp-n">1</span>Find your business</h2>
+    <h2 id="bp-h1">What's your business called?</h2>
     <div class="bp-search">
       <Fragment set:html={svg('search')} />
-      <input id="bp-q" type="search" placeholder={mode === 'featured' ? 'Your business name' : "Your business name, e.g. Austin's Greatest Plumbing"} autocomplete="off" aria-label="Business name">
+      <input id="bp-q" type="search" placeholder="Start typing the name" autocomplete="off" aria-label="Business name">
     </div>
     <ul class="bp-res" id="bp-res" aria-live="polite"></ul>
-    <p class="bp-hint" id="bp-hint">{mode === 'featured'
-      ? <>For businesses with a page on {BRAND} that aren't on a Top 10 list. On a Top 10 list? <a href="/badges/">Get the gold Top 10 badge</a>.</>
-      : <>Only businesses on a live Top 10 list show up here. Have a page on {BRAND} but not on a list? <a href="/badges/featured/">Get the Featured badge</a>.</>}</p>
+    <p class="bp-hint" id="bp-hint">Not listed yet? <a href="/free-listing/?add">Add your business for free</a>.</p>
   </section>
 
   <section class="bp-card" id="bp-get" hidden aria-labelledby="bp-h2">
     <div class="bp-picked" id="bp-picked"></div>
-    <h2 id="bp-h2"><span class="bp-n">2</span>Pick a style</h2>
+    <h2 id="bp-h2">Pick a style</h2>
     <div class="bp-styles" role="radiogroup" aria-label="Badge style">
       <label class="bp-style"><input type="radio" name="bp-theme" value="dark" checked><img id="bp-dark" width="300" height="104" alt="Dark badge"><span>Dark</span></label>
       <label class="bp-style"><input type="radio" name="bp-theme" value="light"><img id="bp-light" width="300" height="104" alt="Light badge"><span>Light</span></label>
@@ -31,7 +24,7 @@ const MODE = mode;
       <label class="bp-style"><input type="radio" name="bp-theme" value="seal-light"><img id="bp-seal-light" width="110" height="110" alt="Round badge, light"><span>Round light</span></label>
     </div>
 
-    <h2><span class="bp-n">3</span>Copy the code and paste it on your site</h2>
+    <h2>Copy it to your website</h2>
     <textarea id="bp-code" readonly rows="3" aria-label="Badge code"></textarea>
     <div class="bp-actions">
       <button class="call" type="button" id="bp-copy"><Fragment set:html={svg('copy')} /><span>Copy code</span></button>
@@ -50,10 +43,11 @@ const MODE = mode;
     </details>
   </section>
 
-<script is:inline define:vars={{ SITE: SITE_URL, BRAND, ROSETTE, MODE }}>
+<script is:inline define:vars={{ SITE: SITE_URL, BRAND, ROSETTE }}>
 (function () {
   var rows = null, q = document.getElementById('bp-q'), res = document.getElementById('bp-res'), get = document.getElementById('bp-get'), code = document.getElementById('bp-code'), hint = document.getElementById('bp-hint'), cur = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019\u2018`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function load() { return rows ? Promise.resolve(rows) : fetch('/badges/businesses.json').then(function (r) { return r.json(); }).then(function (j) { rows = j; return j; }); }
   function theme() { return document.querySelector('input[name=bp-theme]:checked').value; }
   // Row: [slug, name, place, badge key, title, rank]. Rank 0 = Featured (has a page, not on a Top 10 list).
@@ -70,13 +64,9 @@ const MODE = mode;
     var link = document.getElementById('bp-link'); link.href = url; link.textContent = f ? 'your page on ' + BRAND : 'your Top 10 list';
     code.value = '<a href="' + url + '" target="_blank" rel="noopener" title="' + esc(alt) + '"><img src="' + img + '" alt="' + esc(alt) + '" width="' + size[0] + '" height="' + size[1] + '"></a>';
   }
-  function mine(r) { return MODE === 'featured' ? feat(r) : !feat(r); }
   function line(r) { return '<span><b>' + esc(r[1]) + '</b><small>' + (feat(r) ? 'Featured \u00b7 ' : '') + esc(r[4]) + ' in ' + esc(r[2]) + '</small></span>'; }
-  // The other page, for a business that gets the other badge
-  function elsewhere(r) { return (feat(r) ? '/badges/featured/' : '/badges/') + '?b=' + encodeURIComponent(r[0]); }
   function pick(slug) {
     cur = rows.find(function (r) { return r[0] === slug; }); if (!cur) return;
-    if (!mine(cur)) { location.href = elsewhere(cur); return; }
     document.getElementById('bp-picked').innerHTML = mark(cur) + '<span><b>' + esc(cur[1]) + '</b><small>' + (feat(cur) ? 'Featured \u00b7 ' : '') + esc(cur[4]) + ' in ' + esc(cur[2]) + '</small></span><button type="button" class="textbtn" id="bp-change">Change</button>';
     res.innerHTML = ''; q.value = cur[1];
     ['dark', 'light', 'seal', 'seal-light'].forEach(function (t) { document.getElementById('bp-' + t).src = badgeBase(cur) + t + '.svg'; });
@@ -84,15 +74,12 @@ const MODE = mode;
   }
   q.addEventListener('focus', load, { once: true });
   q.addEventListener('input', function () {
-    var s = q.value.trim().toLowerCase();
+    var s = plain(q.value);
     if (s.length < 2) { res.innerHTML = ''; hint.hidden = false; return; }
     load().then(function (all) {
-      var hit = all.filter(function (r) { return (r[1] + ' ' + r[2]).toLowerCase().indexOf(s) >= 0; });
-      var own = hit.filter(mine).slice(0, 12), other = hit.filter(function (r) { return !mine(r); }).slice(0, Math.max(0, 6 - own.length));
-      hint.hidden = true;
-      res.innerHTML = own.map(function (r) { return '<li><button type="button" data-slug="' + esc(r[0]) + '">' + mark(r) + line(r) + '</button></li>'; }).join('') +
-        other.map(function (r) { return '<li><a class="bp-other" href="' + elsewhere(r) + '">' + mark(r) + line(r) + '<em>' + (feat(r) ? 'Get the Featured badge' : 'On a Top 10 list: get the gold badge') + ' \u2192</em></a></li>'; }).join('') ||
-        '<li class="bp-none">No match yet. Try a shorter part of the name.' + (MODE === 'featured' ? ' Only businesses with a page on ' + BRAND + ' can get a badge.' : ' Only businesses on a live Top 10 list can get this badge.') + '</li>';
+      var hit = all.filter(function (r) { return plain(r[1] + ' ' + r[2]).indexOf(s) >= 0; });
+      hint.hidden = hit.length > 0;
+      res.innerHTML = hit.slice(0, 8).map(function (r) { return '<li><button type="button" data-slug="' + esc(r[0]) + '">' + mark(r) + line(r) + '</button></li>'; }).join('') || '<li class="bp-none">We don\u2019t have that one. Check the spelling.</li>';
     });
   });
   res.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-slug]'); if (b) pick(b.dataset.slug); });

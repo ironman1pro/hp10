@@ -1,55 +1,27 @@
 ---
-// "Get your Top 10 badge": business owners find their business and copy their personalized badge code.
+// "Get your badge": business owners find their business and copy their badge code.
 import Base from '../../layouts/Base.astro';
 import { BRAND, SITE_URL } from '../../config';
 import { crumbs } from '../../lib/render';
-import { model } from '../../lib/model';
-import { svg } from '../../lib/icons';
 import BadgeFinder from '../../components/BadgeFinder.astro';
 
-const trail: [string, string[]][] = [['Home', []], ['Badges', ['badges']]];
-const ex = model().live.find((l) => l.kind === 'city') || model().live[0];
-const exSrc = '/badges/example';
+const trail: [string, string[]][] = [['Home', []], ['Badge', ['badges']]];
 const seo = {
-  segs: ['badges'], title: `Get Your Top 10 Badge | ${BRAND}`,
-  desc: `Is your business on a ${BRAND} Top 10 list? Add a free badge to your website and show customers you're one of the best-rated in your area.`,
-  h1: 'Get your Top 10 badge', index: true, ctx: { cat: null, place: null },
+  segs: ['badges'], title: `Get Your Free Badge | ${BRAND}`,
+  desc: `Listed on ${BRAND}? Add a free badge to your website. Find your business, copy one line of code, done.`,
+  h1: 'Get your free badge', index: true, ctx: { cat: null, place: null },
   ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
 };
 ---
 <Base seo={seo}>
 <div class="wrap narrow badge-page">
-  <header class="bp-hero">
-    <p class="rk-eyebrow"><Fragment set:html={svg('star')} />For business owners</p>
-    <h1 class="title">Show customers you're one of the 10 best.</h1>
-    <p class="lead">On one of our Top 10 lists? Add a free badge to your website. It links to your list, so customers can see where you rank.</p>
-    <div class="bp-show">
-      <img src={`${exSrc}/dark.svg`} width="300" height="104" alt="Example badge, dark: Top 10 Your Service in Your City">
-      <img src={`${exSrc}/light.svg`} width="300" height="104" alt="Example badge, light">
-      <img src={`${exSrc}/seal.svg`} width="120" height="120" alt="Example badge, round dark">
-      <img src={`${exSrc}/seal-light.svg`} width="120" height="120" alt="Example badge, round light">
-    </div>
-    <ol class="bp-steps">
-      <li><b>Find your business</b><span>Search by name.</span></li>
-      <li><b>Pick a style</b><span>Dark or light, wide or round.</span></li>
-      <li><b>Paste it on your site</b><span>Copy one line of code.</span></li>
-    </ol>
+  <header class="page-head with-pic">
+    <div><h1 class="title">Get your free badge</h1>
+      <p class="lead">Show visitors to your website that you're on {BRAND}. Copy one line of code and paste it in.</p></div>
+    <img src="/badges/example/seal.svg" width="150" height="150" alt="Example badge">
   </header>
-
-  <BadgeFinder mode="top" />
-
-  <section class="bp-faq">
-    <h2>Questions</h2>
-    <div class="faq">
-      <details><summary>Is the badge free?</summary><p>Yes. Always free, no sign-up.</p></details>
-      <details><summary>Does the year update by itself?</summary><p>Yes. The badge shows the current year automatically, so you never need to change the code.</p></details>
-      <details><summary>How do I get on a list?</summary><p>Lists are ranked from Google ratings and review counts. We can't add businesses to a list by hand, but more great reviews help.</p></details>
-      <details><summary>My business has a page but isn't in a Top 10. Can I get a badge?</summary><p>Yes, the silver Featured badge. <a href="/badges/featured/">Get it on the Featured badge page</a>.</p></details>
-    </div>
-  </section>
-
-  <p class="owner-line">Something wrong with your listing? <a href="/free-listing/">Update it from Google</a>.</p>
+  <BadgeFinder />
+  <p class="own-help">The year on the badge updates by itself. Something wrong in your listing? <a href="/free-listing/">Update it</a>.</p>
   <Fragment set:html={crumbs(trail)} />
 </div>
-
 </Base>

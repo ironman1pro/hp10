@@ -30,7 +30,7 @@ const onSite = m.pros.length;
 const pace = JSON.stringify({ days: goLiveDays(m.publish.lists), perWeek: citiesPerWeek() });
 // For the "Scrape a new city" form: suggestions per state, and the cities already live (so they aren't suggested again)
 const liveNames = STATES.flatMap((st) => st.cities.filter((c) => c.tier).map((c) => `${st.abbr}|${c.name.toLowerCase()}`));
-const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveNames, states: STATES.map((s) => [s.abbr, s.name]) });
+const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveNames, states: STATES.filter((s) => !s.extra).map((s) => [s.abbr, s.name]) });
 ---
 <!doctype html>
 <html lang="en">
@@ -269,7 +269,7 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
 
         <div id="pc-cities">
           <label class="f pc-state">State
-            <select id="pc-state">{STATES.map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
+            <select id="pc-state">{STATES.filter((s) => !s.extra).map((s) => <option value={s.abbr}>{s.name}</option>)}</select></label>
           <div class="pc-bar"><span class="muted" id="pc-count"></span><span class="pc-acts">
             <button type="button" class="mini-btn" data-pick="top3">Top 3</button><button type="button" class="mini-btn" data-pick="all">All</button><button type="button" class="mini-btn" data-pick="none">None</button></span></div>
           <div class="pick-grid" id="pc-list" role="group" aria-label="Cities, biggest first"></div>

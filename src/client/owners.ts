@@ -18,24 +18,32 @@ type Row = [string, string, string, string, string, number];
 let rows: Promise<Row[]> | null = null;
 const load = (fresh = false) => (rows = !fresh && rows ? rows : fetch('/badges/businesses.json', fresh ? { cache: 'no-cache' } : {}).then((r): Promise<Row[]> => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { rows = null; throw e; }));
 const input = $('o-q') as HTMLInputElement, res = $('o-res');
-const addRow = `<li><button type="button" class="add" data-add>${icon('plus')}<span>Not here? Add my business for free</span></button></li>`;
+const addRow = `<li><button type="button" class="add" data-add>${icon('plus')}<span>Add my business</span></button></li>`;
+/** "Austin's A&B Plumbing, LLC" and "austins a b plumbing llc" are the same to someone typing. */
+const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’‘`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 let turn = 0;
 input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });
 input.addEventListener('input', async () => {
-  const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean), me = ++turn;
+  const words = plain(input.value).split(' ').filter(Boolean), me = ++turn;
   if (words.join('').length < 2) { res.innerHTML = ''; return; }
   const all = await load().catch(() => null);
   if (me !== turn) return;
   if (!all) { res.innerHTML = '<li class="none">The search couldn’t load. Please try again.</li>'; return; }
-  const hits = all.filter((r) => { const t = (r[1] + ' ' + r[2]).toLowerCase(); return words.every((x) => t.includes(x)); });
-  const first = (r: Row) => (r[1].toLowerCase().startsWith(words[0]) ? 0 : 1);
+  const hits = all.filter((r) => { const t = plain(r[1] + ' ' + r[2]); return words.every((x) => t.includes(x)); });
+  const first = (r: Row) => (plain(r[1]).startsWith(words[0]) ? 0 : 1);
   res.innerHTML = (hits.length ? hits.sort((a, b) => first(a) - first(b)).slice(0, 6).map((r) => `<li><button type="button" data-b="${esc(r[0])}"><span><b>${esc(r[1])}</b><small>${esc(r[4])} in ${esc(r[2])}</small></span><span class="me">This is me</span></button></li>`).join('')
-    : '<li class="none"><b>We don’t have that one yet.</b>Check the spelling, or add it below.</li>') + addRow;
+    : '<li class="none"><b>We don’t have that one yet.</b>Check the spelling, or add it.</li>') + addRow;
 });
 root.addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-b]');
   if (b) { open(b.dataset.b!); return; }
   if (t.closest('[data-add]')) { res.innerHTML = ''; home(false); show('o-add', true); url('?add'); go($('o-add')); $('o-add').querySelector<HTMLElement>('input')?.focus({ preventScroll: true }); return; }
+  const cp = t.closest<HTMLElement>('[data-copylink]');
+  if (cp) {
+    const f = cp.parentElement!.querySelector('input')!, l = cp.querySelector('span')!; f.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(f.value) : Promise.reject()).catch(() => { f.select(); if (!document.execCommand('copy')) throw 0; }).then(() => { l.textContent = 'Copied'; }, () => { l.textContent = 'Select and copy'; }); setTimeout(() => { l.textContent = 'Copy'; }, 3000);
+    return;
+  }
   if (t.closest('[data-again]')) { home(true); url(''); input.value = ''; window.scrollTo({ top: 0 }); input.focus(); }
 });
 /** The start (search) or one of the steps: only one thing on screen at a time. */
@@ -54,7 +62,7 @@ async function facts(slug: string): Promise<Facts | null> {
 const factsHtml = (f: Facts | null) => {
   if (!f) return '<p>The details couldn’t load. Please reload the page.</p>';
   const row = (k: string, v: string) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
-  return `<dl class="facts">${row('Phone', esc(f.phone))}${row('Hours', f.hours.map((h) => `<span>${esc(h)}</span>`).join(''))}${row('Address', esc(f.address))}${row('Rating', esc(f.rating))}${row('Checked', f.checked ? `<span>${esc(f.checked)}</span><small>We check every week, automatically</small>` : '')}</dl>`;
+  return `<dl class="facts">${row('Phone', esc(f.phone))}${row('Hours', f.hours.map((h) => `<span>${esc(h)}</span>`).join(''))}${row('Address', esc(f.address))}${row('Rating', esc(f.rating))}${row('Last check', f.checked ? `<span>${esc(f.checked)}</span><small>We do this every week</small>` : '')}</dl>`;
 };
 async function open(slug: string, status = false) {
   const all = await load().catch(() => null), r = all?.find((x) => x[0] === slug);
@@ -63,12 +71,10 @@ async function open(slug: string, status = false) {
   show('o-home', false); show('o-band', false); show('o-add', false); if (!status) { show('o-status', false); url('?b=' + slug); }
   const box = $('o-biz'); box.hidden = false;
   const support = `/contact/?topic=fix&business=${encodeURIComponent(r[1])}&page=${encodeURIComponent(`${location.origin}/pro/${slug}/`)}#support`;
-  box.innerHTML = (status ? '' : `<div class="ocard own-top"><div><h1>${esc(r[1])}</h1><p>${r[5] ? `#${r[5]} of the 10 best ${esc(r[4].toLowerCase().replace(/hvac/, 'HVAC'))} in ${esc(r[2])}` : `Listed in ${esc(r[2])}`}</p></div><a class="btn" href="/pro/${esc(slug)}/">See my page</a><button type="button" class="textbtn" data-again>Not my business</button></div>` +
-    `<div class="own-grid"><section class="ocard"><h2>What customers see</h2><div id="o-facts"><p>Loading…</p></div></section>` +
-    `<section class="ocard"><h2>Something wrong?</h2><p>Fix it on Google and we’ll pick it up in our weekly check. Want it sooner? Scan it yourself.</p><ol class="fix">` +
-    `<li><div><b>Fix it on Google</b><p>Google can take a while to show a change. Check it on Google Maps first.</p><a class="btn" href="https://business.google.com/" target="_blank" rel="noopener">Open my Google profile${icon('ext')}</a></div></li>` +
-    `<li><div><b>Scan now, or wait for the weekly check</b><p>A scan usually updates your page in about 10 minutes.</p><div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></div></li></ol></section></div>`) +
-    favor(r) + (status ? '' : `<p class="own-help">Still not right after a scan? <a href="${esc(support)}">Write to support</a>.</p>`);
+  box.innerHTML = status ? favor(r) : `<div class="own-grid"><section class="ocard"><h1>${esc(r[1])}</h1><p class="own-rank">${r[5] ? `#${r[5]} of the 10 best ${low(r[4])} in ${esc(r[2])}` : `${esc(r[4])} in ${esc(r[2])}`} · <a href="/pro/${esc(slug)}/">See page</a></p><div id="o-facts"><p>Loading…</p></div>` +
+    `<div class="upd"><h2>Something wrong?</h2><p>Change it on your <a href="https://business.google.com/" target="_blank" rel="noopener">Google profile</a> first. We copy it every week, or you can update now.</p>` +
+    `<div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></div>` +
+    `<p class="own-help"><button type="button" class="textbtn" data-again>Not my business</button><a href="${esc(support)}">Contact us</a></p></section>${favor(r)}</div>`;
   wireFavor(r);
   if (status) return;
   facts(slug).then((f) => { const x = document.getElementById('o-facts'); if (x) x.innerHTML = factsHtml(f); });
@@ -84,10 +90,10 @@ function scanBox(slug: string) {
   const form = slot.querySelector('form')!, left = form.querySelector<HTMLElement>('.left')!, btn = form.querySelector('button')!;
   (form.elements.namedItem('b') as HTMLInputElement).value = slug;
   const paint = (s: { left: number; next: number }) => {
-    left.innerHTML = `<span aria-hidden="true">${Array.from({ length: MAX }, (_, i) => `<i${i < s.left ? ' class="on"' : ''}></i>`).join('')}</span>` + (s.left ? `${s.left} of ${MAX} scans left this week` : `No scans left. Next one: ${esc(dayOfNext(s.next))}`);
+    left.innerHTML = `<span aria-hidden="true">${Array.from({ length: MAX }, (_, i) => `<i${i < s.left ? ' class="on"' : ''}></i>`).join('')}</span>` + (s.left ? `${s.left} of ${MAX} updates left this week` : `No updates left. Next one: ${esc(dayOfNext(s.next))}`);
     btn.disabled = !s.left;
   };
-  left.textContent = `Every business gets ${MAX} scans a week`;
+  left.textContent = `${MAX} updates a week`;
   fetch('/api/forms/scan?b=' + slug).then((r) => (r.ok ? r.json() : null)).then((s: Left | null) => { if (!s) return; if (s.active) { watch(s.active); return; } paint(s); }).catch(() => {});
   wire(form, (a) => { if (a.id) watch(a.id, true); }, (a) => { if (a.next) paint({ left: 0, next: a.next }); });
 }
@@ -104,7 +110,7 @@ async function step(id: string, first = false) {
   if (watching !== id) return;
   const box = $('o-status'), again = '<button type="button" class="btn" data-again>Back to search</button>';
   const say = (h: string, p: string, more = '', good = false) => { box.classList.toggle('good', good); box.innerHTML = `<h2>${h}</h2><p>${p}</p>${more}`; };
-  const later = (ms: number) => { if (polls++ >= 60) return; const next = () => { if (document.hidden) document.addEventListener('visibilitychange', next, { once: true }); else step(id); }; setTimeout(next, ms); };
+  const later = (ms: number) => { if (polls++ >= 90) return; const next = () => { if (document.hidden) document.addEventListener('visibilitychange', next, { once: true }); else step(id); }; setTimeout(next, ms); };
   if (first) { home(false); box.hidden = false; say('Checking…', ''); }
   const r = await fetch('/api/forms/listing?id=' + encodeURIComponent(id), { cache: 'no-store' }).catch(() => null);
   if (watching !== id) return;
@@ -112,22 +118,36 @@ async function step(id: string, first = false) {
   if (!r?.ok) { if (first) say('We couldn’t check right now', 'Your request is safe. This page tries again by itself.'); later(60000); return; }
   const s = (await r.json()) as State, scan = s.kind === 'scan', page = s.slug ? `<a class="call" href="/pro/${esc(s.slug)}/">See my page</a>` : '';
   if (s.status === 'live') {
-    say(scan ? 'Your page is up to date' : `${esc(s.business)} is listed`, scan ? esc(s.note) + ' We’ll keep checking it every week.' : 'Your page is on the site now. We check it against Google every week.', `<p class="acts">${page}${again}</p>`, true);
+    delete box.dataset.stage;
+    say(scan ? 'Your page is up to date' : `${esc(s.business)} is listed`, scan ? esc(s.note) : 'We’ll keep it up to date from Google every week.', `<p class="acts">${page}${again}</p>`, true);
     if (!first) go(box);
     if (s.slug) { await load(true).catch(() => {}); open(s.slug, true); }
     return;
   }
   if (s.status === 'rejected') {
     const biz = s.business || '';
-    say(scan ? 'This scan didn’t go through' : 'We couldn’t add this one', esc(s.note || 'Google Maps didn’t show a business we can list for this link.') + (scan ? ' It doesn’t count toward your weekly scans.' : ''),
-      `<p class="acts">${again}<a class="btn" href="/contact/?topic=${scan ? 'fix' : 'other'}&amp;business=${encodeURIComponent(biz)}#support">Write to support</a></p>`);
+    say(scan ? 'This update didn’t go through' : 'We couldn’t add this one', esc(s.note || 'Google Maps didn’t show a business we can list for this link.') + (scan ? ' It doesn’t count toward your weekly updates.' : ''),
+      `<p class="acts">${again}<a class="btn" href="/contact/?topic=${scan ? 'fix' : 'other'}&amp;business=${encodeURIComponent(biz)}#support">Contact us</a></p>`);
+    return;
+  }
+  // A new listing: a link to keep right away, and the page's own address as soon as the business is saved (minutes before it opens)
+  if (!scan && !s.tries) {
+    const stage = s.slug ? 'saved' : Date.now() / 1000 - s.created > 3600 ? 'slow' : 'sent';
+    if (first || box.dataset.stage !== stage) {
+      box.dataset.stage = stage;
+      const link = s.slug ? `${location.origin}/pro/${s.slug}/` : `${location.origin}/free-listing/?id=${id}`;
+      say(s.slug ? `${esc(s.business)} is added` : 'Got it. Your page is on its way',
+        s.slug ? 'This is your page. It opens in a few minutes.' : stage === 'slow' ? 'This is taking longer than usual. It’s still in line, and it should be done by tomorrow. No need to send it again.' : 'It’s usually live within an hour.',
+        `<label class="keep"><span>${s.slug ? 'Your page' : 'Save this link. It shows your page as soon as it’s ready.'}</span><span class="keep-row"><input readonly value="${esc(link)}" aria-label="Your link"><button type="button" class="btn" data-copylink>${icon('copy')}<span>Copy</span></button></span></label>`, !!s.slug);
+    }
+    later(polls < 40 ? 30000 : 60000);
     return;
   }
   if (first || s.tries) {
     const slow = s.tries > 0 || Date.now() / 1000 - s.created > 1800;
-    say(scan ? 'Scanning your Google profile' : 'We’re adding your business',
-      s.tries ? 'Google didn’t answer the first time. We’ll try again tonight, so there’s nothing you need to do.' : slow ? 'This is taking longer than usual. It’s still in line, so there’s no need to send it again.' : 'This usually takes about 10 minutes. Keep this page open, or bookmark it and come back.',
-      `<ol class="prog"><li class="ok">Request received</li><li class="now">${scan ? 'Reading Google and updating your page' : 'Reading Google and building your page'}</li><li>Done</li></ol>`);
+    say(scan ? 'Updating your page' : 'We’re adding your business',
+      s.tries ? 'Google didn’t answer the first time. We’ll try again tonight, so there’s nothing you need to do.' : slow ? 'This is taking longer than usual. It’s still in line, so there’s no need to send it again.' : 'Usually about 10 minutes. You can leave this page open or come back later.',
+      `<ol class="prog"><li class="ok">Request received</li><li class="now">${scan ? 'Copying from Google' : 'Building your page from Google'}</li><li>Done</li></ol>`);
     // The wait is a good moment for the favor: a listed business already has its badge
     if (scan && s.slug && first) open(s.slug, true);
   }
@@ -140,24 +160,20 @@ const badgeCode = (r: Row, look: Look) => {
   const alt = esc(`${r[1]}, ${r[5] ? 'Top 10' : 'featured'} on ${BRAND}`), px = look === 'seal' ? [150, 150] : [300, 104];
   return `<a href="${SITE_URL}/${r[5] ? r[3] : 'pro/' + r[0]}/" target="_blank" rel="noopener" title="${alt}"><img src="${SITE_URL}/badges/${r[3]}/${look}.svg" alt="${alt}" width="${px[0]}" height="${px[1]}"></a>`;
 };
+const low = (t: string) => esc(t.toLowerCase().replace(/hvac/, 'HVAC'));
 function favor(r: Row) {
-  const what = r[4].toLowerCase().replace(/hvac/, 'HVAC');
-  return `<section class="ocard favor" id="o-favor" aria-labelledby="o-fav-h"><div>` +
-    `<h2 id="o-fav-h">${r[5] ? 'You made the Top 10. Can we ask a small favor?' : 'Can we ask a small favor?'}</h2>` +
-    `<p class="why">${BRAND} is free, and nobody can pay to rank. If you find it useful, please add this badge to your website. It helps your neighbors find us.</p>` +
-    `<p class="why"><b>It can help your site too:</b> ${r[5] ? `visitors see you’re one of the 10 best ${esc(what)} in ${esc(r[2])}, ranked from real Google reviews.` : 'visitors see that an independent directory lists you, one more reason to call.'}</p>` +
-    `<div class="acts"><button type="button" class="call" id="o-copy">${icon('copy')}<span>Copy my badge</span></button>` +
-    `<a class="btn" id="o-mail">${icon('mail')}Email it to my web person</a></div>` +
-    `<div class="paste" id="o-paste" tabindex="-1" hidden></div>` +
-    `<p class="fine">Always your choice. It never changes your ranking.</p></div>` +
-    `<div><div class="site-mock" role="img" aria-label="Your badge in the footer of a website"><div class="bar"><i></i><i></i><i></i><span>${esc(r[1])}</span></div><div class="pg"><i style="width:62%"></i><i style="width:88%"></i><i style="width:74%"></i></div><div class="ft"><img id="o-img" alt=""></div></div>` +
-    `<div class="looks" role="group" aria-label="Badge style"><button type="button" data-look="dark">Dark</button><button type="button" data-look="light">Light</button><button type="button" data-look="seal">Round</button></div></div></section>`;
+  return `<section class="ocard favor" id="o-favor" aria-labelledby="o-fav-h"><div class="ft"><img id="o-img" alt="Your badge"></div>` +
+    `<div class="looks" role="group" aria-label="Badge style"><button type="button" data-look="dark">Dark</button><button type="button" data-look="light">Light</button><button type="button" data-look="seal">Round</button></div>` +
+    `<h2 id="o-fav-h">Could you do us a small favor?</h2>` +
+    `<p>Add this badge to your website. It helps neighbors find us, and it helps you: ${r[5] ? `visitors see you’re one of the 10 best ${low(r[4])} in ${esc(r[2])}.` : 'visitors see you’re listed in an independent directory.'}</p>` +
+    `<div class="acts"><button type="button" class="call" id="o-copy">${icon('copy')}<span>Copy my badge</span></button><a class="btn" id="o-mail">${icon('mail')}Email it to my web person</a></div>` +
+    `<div class="paste" id="o-paste" tabindex="-1" hidden></div><p class="fine">Optional. It doesn’t change your ranking.</p></section>`;
 }
 function wireFavor(r: Row) {
   const box = $('o-favor'), img = $('o-img') as HTMLImageElement, copy = $('o-copy'), paste = $('o-paste');
   let look: Look = 'dark';
   const draw = () => {
-    img.src = `/badges/${r[3]}/${look}.svg`; img.width = look === 'seal' ? 130 : 270; img.parentElement!.classList.toggle('dk', look === 'light');
+    img.src = `/badges/${r[3]}/${look}.svg`; img.width = look === 'seal' ? 130 : 280; img.parentElement!.classList.toggle('dk', look === 'light');
     box.querySelectorAll<HTMLElement>('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === look)));
     ($('o-mail') as HTMLAnchorElement).href = `mailto:?subject=${encodeURIComponent(`Please add this badge to our website`)}&body=${encodeURIComponent(`Hi,\n\nCould you add our ${BRAND} badge to our website? The footer is a good spot. Just paste this code:\n\n${badgeCode(r, look)}\n\nThank you!`)}`;
     const t = paste.querySelector('textarea'); if (t) t.value = badgeCode(r, look);
@@ -165,7 +181,7 @@ function wireFavor(r: Row) {
   box.querySelectorAll<HTMLElement>('[data-look]').forEach((b) => b.addEventListener('click', () => { look = b.dataset.look as Look; draw(); }));
   copy.addEventListener('click', async () => {
     const ok = await (navigator.clipboard ? navigator.clipboard.writeText(badgeCode(r, look)).then(() => true, () => false) : Promise.resolve(false));
-    paste.innerHTML = `<b>${ok ? 'Copied, thank you! Now paste it in your website’s footer:' : 'Copy this code and paste it in your website’s footer:'}</b><ul><li><b style="display:inline">WordPress:</b> Custom HTML block</li><li><b style="display:inline">Wix:</b> Add, Embed code, Embed HTML</li><li><b style="display:inline">Squarespace:</b> Code block</li><li><b style="display:inline">Anything else:</b> email it to your web person</li></ul>${ok ? '' : '<textarea readonly rows="3" aria-label="Badge code"></textarea>'}`;
+    paste.innerHTML = `<b>${ok ? 'Copied, thank you! Paste it in your website’s footer:' : 'Copy this code and paste it in your website’s footer:'}</b><ul><li><b style="display:inline">WordPress:</b> Custom HTML block</li><li><b style="display:inline">Wix:</b> Add, Embed code, Embed HTML</li><li><b style="display:inline">Squarespace:</b> Code block</li><li><b style="display:inline">Anything else:</b> email it to your web person</li></ul>${ok ? '' : '<textarea readonly rows="3" aria-label="Badge code"></textarea>'}`;
     paste.hidden = false; draw(); const t = paste.querySelector('textarea'); if (t) t.select();
     copy.querySelector('span')!.textContent = ok ? 'Copied' : 'Copy my badge'; setTimeout(() => { copy.querySelector('span')!.textContent = 'Copy my badge'; }, 4000);
   });

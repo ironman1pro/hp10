@@ -4,6 +4,7 @@ import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
 import { licenseFor, LOCAL_NOTE, FMCSA } from '../data/licenses';
 import { fallbackPhoto, fallbackCount, small, type Photo } from '../data/fallbacks';
 import { STATES, STATE, miles, type State, type City, type Hood } from './places';
+import { tzAt } from '../data/states';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
   liveCitiesForService, latest, otherTrades, h24List, rankChanges, liveSpecs, listChanged, rankScore, median, proChanged, type Business, type List, type Market,
@@ -107,10 +108,10 @@ function homePic(x: HomePhoto | undefined): Pic | null {
 function heroSlot(lists: List[]) {
   const picked = homePhotos().hero.map(homePic).filter((x): x is Pic => !!x);
   const pics = picked.length ? picked : pickPics(lists, 5, 1200).filter((x) => x.k);
-  if (!pics.length) return slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:1040px) 740px, 100vw' });
+  if (!pics.length) return slot(HERO.photo, HERO.alt, 0, { eager: true, sizes: '(min-width:1040px) 1010px, 100vw' });
   const p = pics[0];
   return `<span class="photo-slot real v0" data-hero="${esc(JSON.stringify(pics))}">` +
-    `<img src="${esc(p.b)}-1200.webp" srcset="${esc(p.b)}-800.webp 800w, ${esc(p.b)}-1200.webp 1200w" sizes="(min-width:1040px) 740px, 100vw"${p.o ? ` style="object-position:${esc(p.o)}"` : ''} alt="Photo from ${esc(p.n)}" fetchpriority="high">` +
+    `<img src="${esc(p.b)}-1200.webp" srcset="${esc(p.b)}-800.webp 800w, ${esc(p.b)}-1200.webp 1200w" sizes="(min-width:1040px) 1010px, 100vw"${p.o ? ` style="object-position:${esc(p.o)}"` : ''} alt="Photo from ${esc(p.n)}" fetchpriority="high">` +
     `<span class="pcap">${esc(p.n)} \u00b7 ${esc(p.p)}</span></span>`;
 }
 /** Homepage service tile: a few real, hand-picked photos that fade from one to the next (src/client/rotate.ts);
@@ -122,6 +123,12 @@ function tileSlot(s: Service, i: number) {
     `<img src="${esc(p.b)}-800.webp" srcset="${esc(p.b)}-320.webp 320w, ${esc(p.b)}-800.webp 800w" sizes="(min-width:780px) 200px, 45vw"${p.o ? ` style="object-position:${esc(p.o)}"` : ''} alt="" loading="lazy" decoding="async">` +
     `<span class="pcap">${esc(p.n)} \u00b7 ${esc(p.p)}</span></span>`;
 }
+/** The same real photos for the service popup on every page (src/client/finder.ts): service -> [photo, business, place, position]. */
+let popup: string | undefined;
+export const popupPics = () => (popup ??= JSON.stringify(Object.fromEntries(SERVICES.flatMap((s) => {
+  const p = (homePhotos().tiles[s.slug] || []).map(homePic).find((x) => !!x);
+  return p ? [[s.slug, [p.b, p.n, p.p, p.o || '']]] : [];
+}))));
 const back = (segs: string[], label: string) => `<a class="back" href="${href(segs)}">${svg('back')}${esc(label)}</a>`;
 export const crumbs = (trail: Trail) =>
   '<nav class="crumbs" aria-label="Breadcrumb">You are here: ' +
@@ -449,7 +456,7 @@ function saveBtn(b: Business, svc: Service, cls: string, label = '') {
   const top = (model().ranksBy.get(b.id) || []).slice().sort((x, y) => x.rank - y.rank)[0];
   const other = otherTrades(b).map((x) => SERVICE[x].trade);
   const data = { id: b.id, n: b.name, u: href(pSegs(b)), r: b.rating, v: b.reviews, p: b.phone, w: b.website, s: svc.title, c: `${city.name}, ${st.abbr}`,
-    k: top?.rank || 0, l: top ? cap(rankPhrase(top.list).replace(' in all of ', ' in ')) : '', z: b.zip, tz: st.tz, h: b.hours,
+    k: top?.rank || 0, l: top ? cap(rankPhrase(top.list).replace(' in all of ', ' in ')) : '', z: b.zip, tz: tzAt(st, b.lat, b.lng), h: b.hours,
     t: other.length ? 'Also does: ' + andList(other) : svc.trade + ' specialist',
     i: b.gphotos?.length && !b.photo ? gsize(b.gphotos[0], 320, 240) : b.photo || small(fbOf(b, svc).src),
     f: small(fbOf(b, svc).src) };
@@ -580,7 +587,7 @@ export function pList(l: List): Page {
       (h24 ? `<a class="fchip" href="${href(listSegs(h24))}">${svg('clock')}10 best open 24 hours${svg('next')}</a>` : '') +
       (isH || sp ? `<a class="fchip" href="${href([...cSegs(city), s.slug])}">${svg('back')}All ${esc(s.low)} in ${esc(city.name)}</a>` : '') +
       '<span class="count" id="open-count" aria-live="polite"></span></div>' +
-    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, st.tz, s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
+    `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, tzAt(st, b.lat, b.lng), s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
     '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
     `<div class="share-cta"><p><b>Know someone who needs ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}?</b> Send them this list.</p>${shareBtn(h1Text, 'Share this list', 'share-big')}</div>` +
     '<div class="more">' +
@@ -729,7 +736,7 @@ export function pPro(b: Business): Page {
   const rankHtml = ranks.slice(0, 4).map(rankLi).join('') + (ranks.length > 4
     ? `<li class="ranks-more"><details><summary>Show ${ranks.length - 4} more list${ranks.length - 4 === 1 ? '' : 's'}</summary><ul class="ranks">${ranks.slice(4).map(rankLi).join('')}</ul></details></li>` : '');
   const cats = b.categories.filter((c) => c && c !== b.category);
-  const status = `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${st.tz}">${esc(hoursLines(b.hours)[0])}</span>`;
+  const status = `<span class="status" data-hours='${esc(JSON.stringify(b.hours))}' data-tz="${tzAt(st, b.lat, b.lng)}">${esc(hoursLines(b.hours)[0])}</span>`;
   const media = b.photo
     ? `<div class="gal gal-one"><span class="gal-main photo-slot v0"><img src="${esc(b.photo)}" alt="${esc(b.name)}" fetchpriority="high"></span></div>`
     : b.gphotos?.length
@@ -756,7 +763,7 @@ export function pPro(b: Business): Page {
   const nearby = !main ? [] : main.items.filter((x) => x.id !== b.id).map((x) => ({ x, rank: main.items.indexOf(x) + 1, mi: b.lat && x.lat ? miles([b.lat, b.lng], [x.lat, x.lng]) : 999 }))
     .sort((p, q) => p.mi - q.mi).slice(0, 3);
   const alsoIn = liveServicesInCity(city).filter((x) => x !== s);
-  const html = '<div class="wrap pro">' + (ranked && main ? back(listSegs(main), 'Back to the list') : !ranked ? back(cSegs(city), `Home pros in ${city.name}`) : back(trail[trail.length - 2][1], 'Back')) +
+  const html = '<div class="wrap pro">' + (ranked && main ? back(listSegs(main), 'Back to the list') : !ranked && liveServicesInCity(city).length ? back(cSegs(city), `Home pros in ${city.name}`) : back(trail[trail.length - 2][1], trail.length > 2 ? 'Back' : 'Home')) +
     '<div class="pro-grid">' +
       `<header class="biz pro-head">${ranked ? `<a class="pro-kicker" href="${href(listSegs(topRank.list))}">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(rankPhrase(topRank.list).replace(' in all of ', ' in '))}</span>${svg('next')}</a>` : `<p class="pro-kicker is-feat"><span class="feat-mark">${ROSETTE}</span><span>Featured on ${BRAND}</span></p>`}` +
         `<h1>${esc(b.name)}</h1>` +
@@ -778,7 +785,7 @@ export function pPro(b: Business): Page {
           `<li><a href="${href(pSegs(x))}">${medal(rank)}<span><b>${esc(x.name)}</b><small>${x.rating.toFixed(1)} ★ · ${fmt(x.reviews)} reviews${mi < 50 ? ` · ${mi < 1 ? 'under 1' : Math.round(mi)} mi away` : ''}</small></span></a></li>`).join('')}<li><a class="mini-all" href="${href(listSegs(main))}">${nwLast('See all 10 best ' + rankPhrase(main).replace(' in all of ', ' in '), svg('arrow'))}</a></li></ul></section>` : '') +
         (alsoIn.length ? `<section class="section"><h2>More top 10s in ${esc(city.name)}</h2><ul class="chips also-in">${alsoIn.map((x) => chip([...cSegs(city), x.slug], x.title.replace('Garage Door Companies', 'Garage Doors').replace(' Companies', '').replace(' Contractors', ''), x.slug)).join('')}</ul></section>` : '') +
         (!ranked || nearby.length || !main ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the ${ranked ? 'other ' : ''}top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
-        `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a>` : `<a href="/badges/featured/?b=${esc(b.slug)}">Get your Featured badge</a>`} \u00b7 <a href="/free-listing/?b=${esc(b.slug)}">Update your listing</a></p>` +
+        `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a>` : `<a href="/badges/?b=${esc(b.slug)}">Get your badge</a>`} \u00b7 <a href="/free-listing/?b=${esc(b.slug)}">Update your listing</a></p>` +
       '</div>' +
     '</div>' +
     crumbs(trail) +
@@ -839,6 +846,5 @@ export function footerData() {
   return {
     services: SERVICES.filter((s) => STATES.some((st) => liveCitiesForService(st, s).length)),
     states: sts.map((st) => ({ st, cities: liveCities(st) })),
-    stat: [plural(sts.length, 'state', 'states'), plural(cities.length, 'city', 'cities'), hoods.length ? plural(hoods.length, 'neighborhood', 'neighborhoods') : ''].filter(Boolean).join(' · '),
   };
 }

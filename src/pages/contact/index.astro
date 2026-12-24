@@ -10,7 +10,7 @@ const trail: [string, string[]][] = [['Home', []], ['Contact', ['contact']]];
 const seo = {
   segs: ['contact'], title: `Contact ${BRAND}`,
   desc: `Update your listing, add your business for free, get your badge, or send ${BRAND} a message.`,
-  h1: 'How can we help?', index: true, ctx: { cat: null, place: null },
+  h1: 'Contact us', index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
     { '@context': 'https://schema.org', '@type': 'ContactPage', name: `Contact ${BRAND}`, url: SITE_URL + '/contact/' },
@@ -18,30 +18,25 @@ const seo = {
 };
 ---
 <Base seo={seo}>
-<div class="wrap">
-  <header class="band"><h1>How can we help?</h1>
-    <p class="lead">Own a business? You can do most things yourself, right now. For anything else, write to us below.</p></header>
-  <ul class="ways">
-    <li><a href="/free-listing/"><Fragment set:html={svg('refresh')} /><b>Update my listing</b><span>Wrong phone, hours or photos? Scan your Google profile again.</span><em>Find my business</em></a></li>
-    <li><a href="/free-listing/?add"><Fragment set:html={svg('plus')} /><b>Add my business</b><span>Free. All you need is your Google Maps link.</span><em>Add it</em></a></li>
-    <li><a href="/badges/"><Fragment set:html={svg('star')} /><b>Get my badge</b><span>Show customers you're listed, on your own website.</span><em>Pick a badge</em></a></li>
+<div class="wrap narrow">
+  <header class="page-head"><h1 class="title">Contact us</h1></header>
+  <h2 class="mini-h">Own a business? Do it yourself in a minute</h2>
+  <ul class="quick">
+    <li><a href="/free-listing/"><Fragment set:html={svg('refresh')} /><span><b>Update my listing</b><small>Phone, hours, photos, website</small></span><Fragment set:html={svg('next')} /></a></li>
+    <li><a href="/free-listing/?add"><Fragment set:html={svg('plus')} /><span><b>Add my business</b><small>Free, with your Google Maps link</small></span><Fragment set:html={svg('next')} /></a></li>
+    <li><a href="/badges/"><Fragment set:html={svg('star')} /><span><b>Get my badge</b><small>For your website</small></span><Fragment set:html={svg('next')} /></a></li>
   </ul>
 
   <section class="support" id="support" aria-labelledby="sup-h">
-    <div><h2 id="sup-h">Write to support</h2><p>We usually reply within 2 business days, by email.</p>
-      <div class="faq sup-faq">
-        <details><summary>Can you change my rating or a review?</summary><p>No. Ratings and review counts come from Google, and only Google can change them.</p></details>
-        <details><summary>Can I pay to rank higher?</summary><p>No. Every list uses the same formula. <a href="/how-we-rank/">How we rank</a></p></details>
-      </div></div>
-    <div>
+    <h2 class="mini-h" id="sup-h">Anything else? Send us a message</h2>
       <form class="cform" data-contact data-action={live ? 'contact' : undefined} action={live ? '/api/forms/contact' : FORMSPREE_FALLBACK} method="post" novalidate={live}>
         <fieldset class="topics"><legend>What is it about?</legend><div>
           <label><input type="radio" name="topic" value="question" checked>A question</label>
-          <label><input type="radio" name="topic" value="fix">Still wrong after a scan</label>
+          <label><input type="radio" name="topic" value="fix">Listing still wrong</label>
           <label><input type="radio" name="topic" value="remove">Remove my business</label>
           <label><input type="radio" name="topic" value="other">Something else</label>
         </div></fieldset>
-        <p class="c-tip" data-for="fix" hidden>Haven't scanned yet? That fixes most things in minutes. <a href="/free-listing/">Scan my listing</a></p>
+        <p class="c-tip" data-for="fix" hidden>Did you <a href="/free-listing/">update it from Google</a> first? That fixes most things in minutes.</p>
         <label class="f" id="c-biz-row">Business name<input name="business" maxlength="120" autocomplete="organization"></label>
         <div class="cgrid">
           <label class="f">Your name<input name="name" autocomplete="name" maxlength="80" required></label>
@@ -53,10 +48,9 @@ const seo = {
         {live && <div data-ts={TURNSTILE_SITE_KEY}></div>}
         <button class="call" type="submit">Send message</button>
         <p class="cmsg" role="status"></p>
-        {live && <p class="f-note">We use your email only to reply, and delete messages after 180 days. Protected by Cloudflare Turnstile.</p>}
+        {live && <p class="f-note">We usually reply within 2 business days. We use your email only to reply, and delete messages after 180 days.</p>}
       </form>
-      <div class="f-done" id="c-done" tabindex="-1" hidden><h2>Thanks, we got your message</h2><p>We usually reply within 2 business days. Keep an eye on your inbox.</p></div>
-    </div>
+      <div class="f-done" id="c-done" tabindex="-1" hidden><h2>Message sent</h2><p>We usually reply within 2 business days.</p></div>
   </section>
   <Fragment set:html={crumbs(trail)} />
 </div>

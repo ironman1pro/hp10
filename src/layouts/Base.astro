@@ -8,7 +8,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../styles/site.css';
 import { BRAND, SITE_URL, SAMPLE_DATA, INDEXABLE, GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION } from '../config';
-import { footerData, type Seo } from '../lib/render';
+import { footerData, popupPics, type Seo } from '../lib/render';
 import { href } from '../lib/urls';
 import { svg } from '../lib/icons';
 import fs from 'node:fs';
@@ -82,7 +82,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 
 <main id="app"><slot /></main>
 
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog class="sheet" id="sheet" data-pics={popupPics()} aria-labelledby="sheet-title"></dialog>
 
 <footer class="site-foot" aria-label="Site footer">
   <div class="wrap">
@@ -91,7 +91,6 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
         <a class="logo foot-logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
         <p>The 10 best-rated home pros in your city. Pick a service, pick your area, call.</p>
         <button type="button" class="foot-find" data-find="cat"><Fragment set:html={svg('search')} />Find a pro</button>
-        <p class="foot-stat">{foot.stat}</p>
       </div>
       <nav class="foot-col" aria-label="Services"><h2>Services</h2>
         <ul class="foot-list two">{foot.services.map((s) => <li><a href={href([s.slug])}>{s.title}</a></li>)}</ul>
@@ -105,10 +104,9 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
         <ul class="foot-list"><li><a href="/how-we-rank/">How we rank</a></li><li><a href="/data/">Ratings by city (data)</a></li></ul>
         <h2 class="foot-h2b">Own a business?</h2>
         <ul class="foot-list">
-          <li><a href="/free-listing/?add">Get a free listing</a></li>
+          <li><a href="/free-listing/?add">Add your business</a></li>
           <li><a href="/free-listing/">Update your listing</a></li>
-          <li><a href="/badges/">Get your Top 10 badge</a></li>
-          <li><a href="/badges/featured/">Get your Featured badge</a></li>
+          <li><a href="/badges/">Get your badge</a></li>
         </ul>
         <h2 class="foot-h2b">HomePros10</h2>
         <ul class="foot-list">

@@ -2,17 +2,21 @@
 // To add a city: add it to that file (name, slug, area code, center lat/lng). Neighborhoods are optional.
 import placesJson from '../../data/config/places.json';
 import { SERVICES } from '../data/services';
+import { US_STATES } from '../data/states';
 import { CITY_ALIASES, aliasOf } from '../data/city-aliases';
 
 export interface Hood { slug: string; name: string; zips: string[]; lat: number; lng: number; city: City }
 export interface City { auto?: boolean; tier?: 'big' | 'small'; slug: string; name: string; areaCode: string; aliases: string[]; lat: number; lng: number; neighborhoods: Hood[]; state: State; hoodBy: Record<string, Hood> }
-export interface State { slug: string; name: string; abbr: string; tz: string; cities: City[]; cityBy: Record<string, City> }
+export interface State { extra?: boolean; slug: string; name: string; abbr: string; tz: string; cities: City[]; cityBy: Record<string, City> }
 
 type RawHood = Omit<Hood, 'city'>;
 type RawCity = Omit<City, 'state' | 'hoodBy' | 'neighborhoods'> & { neighborhoods?: RawHood[] };
 type RawState = Omit<State, 'cities' | 'cityBy'> & { cities: RawCity[] };
 
-export const STATES: State[] = (placesJson as { states: RawState[] }).states.map((rs) => {
+const raw = (placesJson as { states: RawState[] }).states;
+/** The states set up in places.json, then every other US state (extra: true) for businesses that only have their own page. */
+const all: RawState[] = [...raw, ...US_STATES.filter(([a]) => !raw.some((s) => s.abbr === a)).map(([abbr, name, tz]) => ({ slug: abbr.toLowerCase(), name, abbr, tz, extra: true, cities: [] }))];
+export const STATES: State[] = all.map((rs) => {
   const st = { ...rs, cities: [], cityBy: {} } as unknown as State;
   for (const rc of rs.cities) {
     const city = { ...rc, aliases: [...new Set([...(rc.aliases || []), ...(CITY_ALIASES[rs.slug]?.[rc.name] || [])])], neighborhoods: [], hoodBy: {}, state: st } as unknown as City;

@@ -3,6 +3,7 @@
 // everything on the page comes from the business's own Google listing, and the same rules apply as in the admin's "Add a business".
 //   npx tsx scripts/listing-requests.ts pull      -> out/requests.json + queries.txt (COUNT=n for GITHUB_OUTPUT)
 //   npx tsx scripts/listing-requests.ts apply     -> checks each result, saves the good ones, writes out/answers.json
+//   npx tsx scripts/listing-requests.ts saved     -> right after the commit: tells new senders their page address (it opens after the build)
 //   npx tsx scripts/listing-requests.ts answer    -> after the commit: adds each page address and tells the site
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -17,7 +18,7 @@ const read = <T>(f: string, fb: T): T => { try { return JSON.parse(fs.readFileSy
 const add = (args: string[], r: Req) => spawnSync('npx', ['tsx', 'scripts/add-business.ts', ...args], { env: { ...process.env, INPUT: r.link, SERVICE: r.service, GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '' }, encoding: 'utf8', timeout: 120000 });
 const why = (o: string) => (o.match(/\*\*Not added:\*\* (.+)/) || [])[1] || '';
 const tidy = (s: string) => s.replace(/Couldn't tell which service (.+) is \(its Google category is "(.+)"\)\..*/, '$1 is a "$2" on Google, which isn\'t one of the 10 services we list.')
-  .replace(/ is in (.+) the site doesn't cover \(.*/, ' is in $1, which we don\'t cover yet.');
+  .replace(/ is in (.+) the site doesn't cover.*/, ' doesn\'t have a US address on Google. We only list businesses in the US.');
 const [cmd] = process.argv.slice(2);
 fs.mkdirSync('out/req', { recursive: true });
 
@@ -71,7 +72,7 @@ if (cmd === 'pull') {
       const r = res[q.place!] || { s: 'missing' };
       if (r.s === 'updated') answers.push({ id: q.id, status: 'live', place: q.place, business: q.name, note: `Updated from Google: ${list(r.f || [])}.` });
       else if (r.s === 'same') answers.push({ id: q.id, status: 'live', place: q.place, business: q.name, note: 'Your page already matches what Google shows.' });
-      else if (r.s === 'closed') answers.push({ id: q.id, status: 'rejected', business: q.name, note: 'Google shows this business as permanently closed. If that\'s wrong, reopen it in your Google profile, then scan again.' });
+      else if (r.s === 'closed') answers.push({ id: q.id, status: 'rejected', business: q.name, note: 'Google shows this business as permanently closed. If that\'s wrong, reopen it in your Google profile, then update again.' });
       else answers.push({ id: q.id, status: 'retry', business: q.name, note: 'Google didn\'t show the full listing.' });
     }
   }
@@ -98,11 +99,16 @@ if (cmd === 'pull') {
   fs.writeFileSync('out/photo-needs.json', JSON.stringify(Object.fromEntries(answers.filter((x) => x.status === 'live' && x.place && !pinnedPhotos().has(x.place)).map((x) => [x.place, recs[x.place!] || null]))));
   fs.writeFileSync('out/answers.json', JSON.stringify(answers));
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `ADDED=${answers.filter((x) => x.status === 'live' || /permanently closed/.test(x.note || '')).length}\n`);
+} else if (cmd === 'saved') {
+  const { model } = await import('../src/lib/model');
+  const bySlug = new Map(model().pros.map((b) => [b.id, b.slug])), fresh = new Set(read<Req[]>('out/requests.json', []).filter((x) => x.kind !== 'scan').map((x) => x.id));
+  const results = read<Answer[]>('out/answers.json', []).filter((a) => a.status === 'live' && fresh.has(a.id) && bySlug.has(a.place || '')).map((a) => ({ id: a.id, status: 'saved', slug: bySlug.get(a.place!), business: a.business }));
+  if (results.length) { const r = await fetch(API, { method: 'POST', headers, body: JSON.stringify({ results }), signal: AbortSignal.timeout(20000) }); console.log(`Page address sent for ${results.length}: ${r.status}`); }
 } else if (cmd === 'answer') {
   const { model } = await import('../src/lib/model');
   const bySlug = new Map(model().pros.map((b) => [b.id, b.slug]));
   // "live" only when the page really exists after the import
-  const results = read<Answer[]>('out/answers.json', []).map((a) => (a.status !== 'live' ? a : bySlug.has(a.place || '') ? { ...a, slug: bySlug.get(a.place!) } : { id: a.id, status: 'rejected' as const, business: a.business, note: 'We don\'t cover its city yet.' }));
+  const results = read<Answer[]>('out/answers.json', []).map((a) => (a.status !== 'live' ? a : bySlug.has(a.place || '') ? { ...a, slug: bySlug.get(a.place!) } : { id: a.id, status: 'rejected' as const, business: a.business, note: 'We couldn\'t tell its city from its Google address. Please contact us.' }));
   // Only say "listed" once the page really opens (the site takes a few minutes to rebuild)
   for (const r of results.filter((x) => x.status === 'live')) {
     const url = `${process.env.SITE || SITE_URL}/pro/${(r as Answer).slug}/`;

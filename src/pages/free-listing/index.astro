@@ -10,33 +10,28 @@ import { svg } from '../../lib/icons';
 const live = !!TURNSTILE_SITE_KEY;
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['free-listing']]];
 const faq: [string, string][] = [
-  ['Is it really free?', `Yes. ${BRAND} is a free directory. There are no paid listings and no paid rankings.`],
-  ['Can you change my details for me?', 'We copy what your Google profile shows, so the way to change something here is to change it on Google. Then scan again and your page follows.'],
-  ['What does a scan update?', 'Name, phone, hours, website, rating, review count and photos. If your address or type of service is wrong here, write to support.'],
-  [`Why only ${SCANS_PER_WEEK} scans a week?`, 'You rarely need one. We already check every business on Google once a week and update its page, so scans are only for changes that can\u2019t wait.'],
-  ['Can someone else scan my business?', 'Yes, but a scan can only copy what Google shows. Nobody can type anything into your listing.'],
-  ['Will this get me on a Top 10?', 'Every business is ranked the same way, by Google rating and number of reviews. You join a Top 10 when your score is one of the ten highest. A scan or a badge never changes that.'],
-  ['Who can be listed?', `Home service businesses in ${liveStateNames()} that are on Google Maps with a phone number: ${SERVICES.map((s) => s.low).join(', ')}.`],
+  ['What does an update change?', 'Your name, phone, hours, website, rating, review count and photos, copied from your Google profile. If your address or service is wrong here, contact us.'],
+  ['Who can be listed?', `Any US business in one of these trades that is on Google Maps with a phone number: ${SERVICES.map((s) => s.low).join(', ')}. You get your own page in any state. Top 10 lists cover ${liveStateNames()} for now.`],
+  ['How do I get on a Top 10?', 'Your city needs a Top 10 list, and you need strong Google reviews. Lists are ranked by rating and number of reviews, and nobody can pay to move up.'],
 ];
 const seo = {
   segs: ['free-listing'], title: `Free Listing for Home Service Businesses | ${BRAND}`,
   desc: `Add your home service business to ${BRAND} for free, or update your listing from Google in minutes. No account, no payment.`,
-  h1: 'Your business on HomePros10', index: true, ctx: { cat: null, place: null },
+  h1: 'Find your business', index: true, ctx: { cat: null, place: null },
   ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
 };
 ---
 <Base seo={seo}>
 <div class="wrap" id="own" data-live={live ? '1' : ''} data-max={SCANS_PER_WEEK}>
   <header class="band" id="o-band">
-    <img class="band-seal" src="/badges/example/seal.svg" width="210" height="210" alt="">
-    <h1>Your business on {BRAND}</h1>
-    <p class="lead">Check your listing, update it from Google, or add it for free. No account needed.</p>
+    <h1>Find your business</h1>
+    <p class="lead">Update your listing, get your badge, or add your business. It's free.</p>
     <div class="own-search">
-      <label for="o-q">What's your business called?</label>
-      <div class="own-q"><Fragment set:html={svg('search')} /><input id="o-q" type="search" placeholder="Start typing the name" autocomplete="off" spellcheck="false" aria-controls="o-res"></div>
+      <label class="sr" for="o-q">Business name</label>
+      <div class="own-q"><Fragment set:html={svg('search')} /><input id="o-q" type="search" placeholder="Your business name" autocomplete="off" spellcheck="false" aria-controls="o-res"></div>
       <ul class="own-res" id="o-res" aria-live="polite"></ul>
     </div>
-    <p class="own-alt" id="o-alt">Not listed yet? <button type="button" data-add>Add it for free</button></p>
+    <p class="own-alt" id="o-alt">Not listed? <button type="button" data-add>Add it for free</button></p>
   </header>
 
   <section class="ocard own-status" id="o-status" tabindex="-1" aria-live="polite" hidden></section>
@@ -45,13 +40,13 @@ const seo = {
   {live && <template id="o-scan"><form class="scan-form" action="/api/forms/scan" method="post" data-action="scan" data-busy="Starting…" novalidate>
     <input type="hidden" name="b"><div class="sr" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
     <div data-ts={TURNSTILE_SITE_KEY}></div>
-    <button class="call" type="submit"><Fragment set:html={svg('refresh')} />Scan my Google profile</button>
+    <button class="call" type="submit"><Fragment set:html={svg('refresh')} />Update now from Google</button>
     <p class="left"></p><p class="cmsg" role="status"></p></form></template>}
 
   <section class="ocard" id="o-add" aria-labelledby="o-add-h" hidden>
     <button type="button" class="textbtn" data-again>Back to search</button>
     <h2 id="o-add-h">Add your business</h2>
-    <p>Paste its Google Maps link. We fill in the rest from Google.</p>
+    <p>Paste your Google Maps link. We do the rest, and your page is usually live within an hour.</p>
     {live ? (
     <form class="cform" style="border:0;padding:0;margin-top:18px" action="/api/forms/listing" method="post" data-action="listing" novalidate>
       <label class="f">Google Maps link<input name="link" inputmode="url" maxlength="2000" placeholder="https://maps.app.goo.gl/…" autocomplete="off" aria-describedby="o-how" required></label>
@@ -61,21 +56,14 @@ const seo = {
       <div data-ts={TURNSTILE_SITE_KEY}></div>
       <button class="call" type="submit">Add my business</button>
       <p class="cmsg" role="status"></p>
-      <p class="f-note">Protected by Cloudflare Turnstile.</p>
     </form>) : <p style="margin-top:14px">For now, <a href="/contact/?topic=other">send us its Google Maps link</a> and we'll add it.</p>}
   </section>
 
-  <div id="o-home">
-    <ol class="how3">
-      <li><Fragment set:html={svg('search')} /><b>Find it</b><span>Search your name to see what customers see.</span></li>
-      <li><Fragment set:html={svg('refresh')} /><b>Keep it right</b><span>We check your Google profile every week and update your page for you. Can't wait? Scan it now.</span></li>
-      <li><Fragment set:html={svg('star')} /><b>Show it off</b><span>Add a free badge to your own website.</span></li>
-    </ol>
-  </div>
+  <p class="own-note" id="o-home"><Fragment set:html={svg('check')} />We check every listing on Google each week, so yours stays up to date by itself.</p>
 
-  <section class="own-faq" aria-labelledby="o-faq"><h2 id="o-faq">Questions</h2>
+  <section class="own-faq" aria-labelledby="o-faq"><h2 id="o-faq" class="sr">Questions</h2>
     <div class="faq">{faq.map((q) => <details><summary>{q[0]}</summary><p>{q[1]}</p></details>)}</div>
-    <p class="own-help">Something else? <a href="/contact/#support">Write to support</a>.</p>
+    <p class="own-help">Need help? <a href="/contact/#support">Contact us</a>.</p>
   </section>
   <Fragment set:html={crumbs(trail)} />
 </div>

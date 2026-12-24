@@ -79,7 +79,7 @@ if (cmd === 'query') {
   if (/permanently|closed/i.test(r.status || '') && !/open/i.test(r.status || '')) stop(`${r.title} is marked as closed on Google.`);
   const ca = r.complete_address || {};
   const st = stateByAbbr(ca.state) || STATES.find((s) => s.name.toLowerCase() === String(ca.state || '').toLowerCase()) || stateByAbbr((String(r.address || '').match(/,\s*([A-Z]{2})\s+\d{5}/) || [])[1] || '');
-  if (!st) stop(`${r.title} is in ${ca.state || 'a state'} the site doesn't cover (${STATES.map((s) => s.abbr).join(', ')}).`);
+  if (!st) stop(`${r.title} is in ${ca.state || 'a state'} the site doesn't cover. Only US businesses can be added.`);
   if (!(ca.city || r.address)) stop(`${r.title} has no address on Google, so it can't be placed in a city.`);
   if (String(r.phone || '').replace(/\D/g, '').length < 10) stop(`${r.title} has no phone number on Google.`);
   const svc = service || [r.category, ...(r.categories || [])].filter(Boolean).map(serviceForCategory).find(Boolean) || '';

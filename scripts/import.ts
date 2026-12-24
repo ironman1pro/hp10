@@ -58,7 +58,8 @@ function addCity(st: State, name: string): City | null {
   const slug = slugify(name);
   if (!slug || RESERVED.has(slug) || st.cityBy[slug]) return st.cityBy[slug] || null;
   const raw = JSON.parse(fs.readFileSync('data/config/places.json', 'utf8'));
-  const rs = raw.states.find((x: any) => x.slug === st.slug);
+  let rs = raw.states.find((x: any) => x.slug === st.slug);
+  if (!rs) { rs = { slug: st.slug, name: st.name, abbr: st.abbr, tz: st.tz, extra: true, cities: [] }; raw.states.push(rs); } // first business in this state
   rs.cities.push({ slug, name, areaCode: '', aliases: [], lat: 0, lng: 0, neighborhoods: [], auto: true });
   fs.writeFileSync('data/config/places.json', JSON.stringify(raw, null, 1) + '\n');
   const city = { slug, name, areaCode: '', aliases: [], lat: 0, lng: 0, neighborhoods: [], hoodBy: {}, state: st } as unknown as City;
@@ -107,7 +108,7 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
   if (!st) return skip('state not covered');
   const cityName = ca.city || (addr.split(',').slice(-2, -1)[0] || '').trim();
   let city = cityByName(st, cityName);
-  if (!city && cityName && ADD_CITIES && (pinned || (townCount.get(st.slug + '|' + cityName.toLowerCase().trim()) || 0) >= MIN_NEW_CITY)) city = addCity(st, cityName);
+  if (!city && cityName && ADD_CITIES && (pinned || (townCount.get(st.slug + '|' + cityName.toLowerCase().trim()) || 0) >= MIN_NEW_CITY)) city = addCity(st, (pinned && aliasOf(st.slug, cityName)) || cityName);
   if (!city) return skip('city not covered');
   const zip = String(ca.postal_code || (addr.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\d{5})/) || [])[1] || '').slice(0, 5);
   const lat = Number(e.latitude) || 0, lng = Number(e.longitude ?? e.longtitude) || 0;

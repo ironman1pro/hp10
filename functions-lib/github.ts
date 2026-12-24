@@ -5,7 +5,7 @@ export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 /** "owner/repo". Kept server-side only: nothing the public site serves names the repository. */
-export const repoOf = (env: Env) => env.GITHUB_REPO || 'ironman1pro/housepros10';
+export const repoOf = (env: Env) => env.GITHUB_REPO || 'ironman1pro/hp10';
 
 export function gh(env: Env) {
   const repo = repoOf(env);

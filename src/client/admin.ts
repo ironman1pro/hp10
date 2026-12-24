@@ -171,7 +171,7 @@ api('home').then((h) => {
 // ================= Inbox =================
 type Msg = { id: string; kind?: string; status: string; created: number; topic?: string; name?: string; email?: string; business?: string; page?: string; message?: string; link?: string; slug?: string; note?: string };
 let BOX = 'new', MSGS: Msg[] = [];
-const TOPIC: Record<string, string> = { fix: 'Still wrong after a scan', remove: 'Remove a business', question: 'Question', other: 'Other' };
+const TOPIC: Record<string, string> = { fix: 'Listing still wrong', remove: 'Remove a business', question: 'Question', other: 'Other' };
 const NONE: Record<string, string> = { new: 'No new messages.', done: 'Nothing here yet.', spam: 'No spam.', listings: 'No new listings or scans yet.' };
 const ago = (t: number) => new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 function drawBox() {

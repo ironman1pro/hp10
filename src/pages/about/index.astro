@@ -2,11 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, SITE_URL } from '../../config';
 import { crumbs } from '../../lib/render';
+import { svg } from '../../lib/icons';
 
 const trail: [string, string[]][] = [['Home', []], ['About', ['about']]];
 const seo = {
   segs: ['about'], title: `About ${BRAND}`,
-  desc: `${BRAND} lists the 10 best-rated home service businesses in every city we cover, ranked by Google rating and review count.`,
+  desc: `${BRAND} lists the 10 best-rated home service businesses in every city we cover, ranked by Google rating and review count. Free, with no paid rankings.`,
   h1: `About ${BRAND}`, index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
@@ -15,18 +16,15 @@ const seo = {
 };
 ---
 <Base seo={seo}>
-<div class="wrap narrow prose">
+<div class="wrap narrow">
   <header class="page-head"><h1 class="title">About {BRAND}</h1>
-    <p class="lead">A simple way to find a good plumber, electrician, roofer or other home pro near you.</p></header>
-
-  <h2>What we do</h2>
-  <p>For every city we cover, we list the 10 best-rated businesses for each home service. You pick a service and your area, see the 10 best, and call.</p>
-
-  <h2>Where the data comes from</h2>
-  <p>Ratings, review counts, addresses, phone numbers and hours come from public Google Maps listings. We re-check them regularly and show the date on every list. See <a href="/how-we-rank/">how we rank</a> for the full method.</p>
-
-  <h2>Contact</h2>
-  <p>Own a listed business? <a href="/free-listing/">Update or add your listing</a>. Anything else? <a href="/contact/">Contact us</a>.</p>
+    <p class="lead">Pick a service and your city, see the 10 best-rated local pros, and call one. That's it.</p></header>
+  <ul class="plain">
+    <li><b>Ranked by customers.</b> We use Google ratings and review counts. <a href="/how-we-rank/">See the formula</a></li>
+    <li><b>Checked every week.</b> Ratings, phone numbers and hours come from Google Maps.</li>
+    <li><b>Free for everyone.</b> No sign-up, and businesses can't pay to rank.</li>
+  </ul>
+  <p class="acts-row"><button type="button" class="call" data-find="cat"><Fragment set:html={svg('search')} /><span>Find a pro</span></button><a class="btn" href="/free-listing/">I own a business</a></p>
   <Fragment set:html={crumbs(trail)} />
 </div>
 </Base>

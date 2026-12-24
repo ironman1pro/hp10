@@ -7,7 +7,7 @@ export interface Env {
   JOBS_KEY?: string; // 32+ characters, also saved as a GitHub Actions secret: lets the nightly job read listing requests
   ADMIN_PASSWORD?: string; // at least 16 characters
   GITHUB_TOKEN?: string; // fine-grained token: this repo only, Actions + Contents read/write
-  GITHUB_REPO?: string; // "owner/repo", defaults to ironman1pro/housepros10
+  GITHUB_REPO?: string; // "owner/repo", defaults to ironman1pro/hp10
 }
 
 export const COOKIE = 'hp10_admin';

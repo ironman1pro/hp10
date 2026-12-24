@@ -19,14 +19,10 @@ const sA = score(A), sB = score(B);
 const bar = (x: number) => Math.max(4, Math.round(((x - 3.5) / 1.5) * 100)); // 3.5–5.0 mapped to the bar
 
 const faq: [string, string][] = [
-  ['How is the score calculated?', 'Score = (rating × reviews + 4.3 × 60) ÷ (reviews + 60). Businesses with few reviews are pulled toward an average of 4.3 stars; the more reviews a business has, the more its own rating counts.'],
-  ['Why does a 4.9 beat a 5.0?', 'A 5.0 from 8 reviews could change with the next review. A 4.9 from 400 reviews is proven by many customers, so it scores higher.'],
-  ['Which businesses can be listed?', `Businesses whose main Google category is the trade itself, with an address within ${RULES.maxMiles} miles of the city center, a phone number and at least ${RULES.minReviews} Google reviews. Closed businesses, duplicates (the same phone, website or brand) and stores or storage units are left out.`],
-  ['How many businesses are compared?', `A city list only goes live after we compare at least ${RULES.bigCity} businesses in a big city or ${RULES.smallCity} in a smaller one (${RULES.spec} for specialty and 24-hour lists). In big cities we search every part of town, often finding hundreds per trade.`],
-  ['Why do specialists rank a little higher?', `People looking for a plumber usually want a plumbing company, not a company that does everything. So each other trade a business lists on Google (for example HVAC or electrical work) lowers its score by ${TRADE_PENALTY}, up to ${TRADE_PENALTY_MAX} in total. Related work like drain cleaning counts as the same trade.`],
-  ['How are neighborhood lists made?', `They compare every business of the trade within ${RULES.hoodMiles} miles of the neighborhood (at least ${RULES.hood}), with a small edge for the closest ones, so each neighborhood gets its own Top 10. A neighborhood list only goes live when at least ${RULES.hoodDifferent} of its 10 differ from the city list.`],
-  ['How current is the data?', 'Every list shows the date its ratings, review counts, phone numbers and hours were checked on Google Maps.'],
-  ['Can businesses pay to be listed or ranked higher?', 'No. There are no paid placements. The order comes only from the formula on this page.'],
+  ['Which businesses can be listed?', `Businesses whose main Google category is the trade itself, within ${RULES.maxMiles} miles of the city center, with a phone number and at least ${RULES.minReviews} Google reviews. Closed businesses, duplicates and stores are left out.`],
+  ['How many businesses do you compare?', `At least ${RULES.bigCity} per trade in a big city, ${RULES.smallCity} in a smaller one and ${RULES.spec} for specialty and 24-hour lists. Often it is hundreds.`],
+  ['Why do specialists rank a little higher?', `If you need a plumber, you usually want a plumbing company. So each other trade a business lists on Google lowers its score by ${TRADE_PENALTY}, up to ${TRADE_PENALTY_MAX} in total.`],
+  ['How are neighborhood lists made?', `They compare businesses within ${RULES.hoodMiles} miles of the neighborhood, with a small edge for the closest ones. One goes live only when at least ${RULES.hoodDifferent} of its 10 differ from the city list.`],
 ];
 const seo = {
   segs: ['how-we-rank'], title: `How We Rank Home Service Pros | ${BRAND}`,
@@ -37,34 +33,11 @@ const seo = {
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) },
   ],
 };
-const steps = [
-  ['search', 'Find', 'We search Google Maps for each service across every part of each city we cover.'],
-  ['check', 'Check', `We keep real trade businesses near the city with a phone number and ${RULES.minReviews}+ reviews. Closed businesses, duplicates and stores are left out.`],
-  ['star', 'Score', 'Every business gets one score from its star rating and number of reviews.'],
-  ['check', 'Favor specialists', `Companies that also list other trades lose a little: ${TRADE_PENALTY} per extra trade, at most ${TRADE_PENALTY_MAX}.`],
-  ['ten', 'Publish', `The 10 highest scores make the list. A list only goes live after we compare at least ${RULES.bigCity} businesses (${RULES.smallCity} in smaller cities).`],
-  ['refresh', 'Dated', 'Each list shows the date its data was checked on Google Maps.'],
-];
 ---
 <Base seo={seo}>
 <div class="wrap rank-page">
-  <header class="rk-hero">
-    <p class="rk-eyebrow"><Fragment set:html={svg('ten')} />How we rank</p>
-    <h1 class="title">Every list is 10 businesses, ranked the same way.</h1>
-    <p class="lead">We use public Google ratings and review counts, and one simple formula. Here is exactly how it works.</p>
-  </header>
-
-  <section class="rk-formula" aria-labelledby="f-h">
-    <h2 id="f-h" class="sr">The formula</h2>
-    <div class="rk-eq">
-      <span class="rk-term"><b>Score</b></span><span class="rk-op">=</span>
-      <span class="rk-frac">
-        <span class="rk-num">(<i>rating</i> × <i>reviews</i>) + (4.3 × 60)</span>
-        <span class="rk-den"><i>reviews</i> + 60</span>
-      </span>
-    </div>
-    <p>In plain words: a business with only a few reviews starts near an average of <b>4.3 stars</b>. The more reviews it has, the more its own rating counts. Specialists get a small edge: <b>−{TRADE_PENALTY}</b> for each other trade a business lists, up to −{TRADE_PENALTY_MAX}. Highest score wins.</p>
-  </section>
+  <header class="page-head"><h1 class="title">How we rank</h1>
+    <p class="lead">Google star rating, weighted by how many reviews back it up. Same formula for everyone. Nobody can pay to move up.</p></header>
 
   <section class="rk-sec" aria-labelledby="c-h">
     <h2 id="c-h">Why a 4.9 can beat a 5.0</h2>
@@ -84,7 +57,19 @@ const steps = [
         <p class="rk-score">Score <b>{sB.toFixed(2)}</b></p>
       </div>
     </div>
-    <p class="rk-note">A perfect rating from a handful of customers could change with the next review. A near-perfect rating from hundreds of customers is proven.</p>
+    <p class="rk-note">Eight happy customers is a good start. Four hundred is proof.</p>
+  </section>
+
+  <section class="rk-formula" aria-labelledby="f-h">
+    <h2 id="f-h">The formula</h2>
+    <div class="rk-eq">
+      <span class="rk-term"><b>Score</b></span><span class="rk-op">=</span>
+      <span class="rk-frac">
+        <span class="rk-num">(<i>rating</i> × <i>reviews</i>) + (4.3 × 60)</span>
+        <span class="rk-den"><i>reviews</i> + 60</span>
+      </span>
+    </div>
+    <p>With few reviews, a score stays close to an average <b>4.3 stars</b>. The more reviews, the more the business's own rating counts.</p>
   </section>
 
   <section class="rk-sec" aria-labelledby="t-h">
@@ -103,32 +88,12 @@ const steps = [
     </div>
   </section>
 
-  <section class="rk-sec" aria-labelledby="s-h">
-    <h2 id="s-h">From Google Maps to a Top 10</h2>
-    <ol class="rk-steps">
-      {steps.map(([ico, t, d], i) => (
-        <li><span class="rk-step-ico" set:html={svg(ico)}></span><div><b><span class="rk-n">{i + 1}</span>{t}</b><p>{d}</p></div></li>
-      ))}
-    </ol>
-  </section>
-
-  {exTop && (
-    <section class="rk-sec" aria-labelledby="l-h">
-      <h2 id="l-h">See it on a real list</h2>
-      <a class="rk-livecard" href={`/${ex.key}/`}>
-        <span class="rk-lc-txt"><small>{exWhere}</small><b>10 Best {ex.svc.title}</b><span>#1 today: {exTop.name}, {exTop.rating.toFixed(1)} ★ from {exTop.reviews.toLocaleString('en-US')} reviews (score {rankScore(exTop).toFixed(2)})</span></span>
-        <span class="rk-go" set:html={svg('arrow')}></span>
-      </a>
-    </section>
-  )}
-
   <section class="rk-sec" aria-labelledby="q-h">
     <h2 id="q-h">Questions</h2>
     <div class="faq">{faq.map((q) => <details><summary>{q[0]}</summary><p>{q[1]}</p></details>)}</div>
-    <p class="rk-fine">Ratings and review counts come from Google Maps. We don't copy review text. Own a listed business? <a href="/free-listing/">Update your listing</a>.{checked && <> Lists last checked {longDate(checked)}.</>}</p>
+    <p class="rk-fine">{checked && <>All data comes from Google Maps and is checked every week. Last check: {longDate(checked)}. </>}Your own business? <a href="/free-listing/">Update your listing</a>.</p>
   </section>
 
-  <div class="rk-cta"><button type="button" class="call" data-find="cat"><Fragment set:html={svg('search')} /><span>Find a pro near you</span></button></div>
   <Fragment set:html={crumbs(trail)} />
 </div>
 <script is:inline>

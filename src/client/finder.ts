@@ -220,11 +220,19 @@ function makePicker(input: HTMLInputElement, list: HTMLElement, pre: string, onC
 const sheet = $('sheet') as HTMLDialogElement;
 let STACK: { s: string; e?: Entry }[] = [];
 
+// Real photos of listed businesses (popupPics in src/lib/render.ts); the stock picture only when there is none or it doesn't load
+let PICS: Record<string, [string, string, string, string]> = {}; try { PICS = JSON.parse(sheet.dataset.pics || '{}'); } catch { /* stock pictures */ }
 function picTile(slug: string, i: number) {
-  const c = SERVICE[slug], on = SEL.cat === slug;
-  const img = c.photo.replace('.webp', '-480w.webp');
-  return '<button type="button" class="pic-tile' + (on ? ' on' : '') + '" data-pickcat="' + slug + '" aria-pressed="' + on + '"><span class="pic"><span class="photo-slot v' + (i % 4) + '"><img src="' + img + '" alt="' + esc(c.alt) + '" width="480" height="320"></span></span><span class="txt"><b>' + esc(c.btn) + '</b><small>' + esc(c.hint) + '</small></span></button>';
+  const c = SERVICE[slug], on = SEL.cat === slug, p = PICS[slug];
+  const stock = c.photo.replace('.webp', '-480w.webp');
+  const pic = p ? '<span class="photo-slot real v' + (i % 4) + '"><img src="' + esc(p[0]) + '-800.webp" srcset="' + esc(p[0]) + '-320.webp 320w, ' + esc(p[0]) + '-800.webp 800w" sizes="(min-width:640px) 240px, 45vw" alt=""' + (p[3] ? ' style="object-position:' + esc(p[3]) + '"' : '') + ' data-stock="' + stock + '"><span class="pcap">' + esc(p[1]) + ' \u00b7 ' + esc(p[2]) + '</span></span>'
+    : '<span class="photo-slot v' + (i % 4) + '"><img src="' + stock + '" alt="" width="480" height="320"></span>';
+  return '<button type="button" class="pic-tile' + (on ? ' on' : '') + '" data-pickcat="' + slug + '" aria-pressed="' + on + '"><span class="pic">' + pic + '</span><span class="txt"><b>' + esc(c.btn) + '</b><small>' + esc(c.hint) + '</small></span></button>';
 }
+sheet.addEventListener('error', (ev) => {
+  const img = ev.target as HTMLImageElement, stock = img.dataset?.stock; if (!stock) return;
+  delete img.dataset.stock; img.removeAttribute('srcset'); img.style.objectPosition = ''; img.src = stock; img.parentElement?.querySelector('.pcap')?.remove();
+}, true);
 async function openFinder(step: string) {
   await loadIndex();
   STACK = [{ s: step }]; GEO = { state: 'idle', msg: '' };

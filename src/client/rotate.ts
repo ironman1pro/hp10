@@ -1,5 +1,5 @@
 // Real photos on the home, state, city and neighborhood pages (picSlot in src/lib/render.ts).
-// Calm on purpose: every few seconds ONE slot that is on screen fades (about 1s) to its next photo.
+// Calm on purpose: every few seconds ONE slot that is on screen fades (about half a second) to its next photo.
 // The next photo is downloaded and decoded first, so there is never a blank flash. Nothing moves
 // while the tab is in the background, and nothing moves at all for visitors who prefer reduced motion.
 type Pic = { b: string; n: string; p: string; k?: number; o?: string }; // o: which part to keep when cropped, k: 1 = known sharp (width recorded when stored)
@@ -34,7 +34,7 @@ if (slots.length) {
       at.set(el, i);
       img.classList.add('rot-in'); old.after(img); caption(el, p);
       requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
-      await new Promise((r) => setTimeout(r, hideOld ? 0 : 1100));
+      await new Promise((r) => setTimeout(r, hideOld ? 0 : 650));
       old.remove(); img.classList.remove('rot-in', 'on');
       return;
     }
@@ -48,12 +48,12 @@ if (slots.length) {
     if (first.complete) check(); else first.addEventListener('load', check, { once: true });
     first.addEventListener('error', () => { bad.add(p0.b); step(el); }, { once: true });
   }
-  // Calm on purpose: every 3 seconds ONE slot that is on screen fades (about 1s) to its next photo.
+  // Calm on purpose: every couple of seconds ONE slot that is on screen fades (about half a second) to its next photo.
   if (!still) {
     const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target as HTMLElement) : seen.delete(e.target as HTMLElement))), { threshold: 0.5 });
     slots.forEach((s) => io.observe(s));
     let turn = 0;
-    const pace = document.querySelector('.home') ? 2000 : 3000; // the homepage tiles take turns a little faster
+    const pace = document.querySelector('.home') ? 1300 : 2200; // the homepage tiles take turns a little faster
     setInterval(() => {
       if (busy || document.hidden || !seen.size) return;
       const list = slots.filter((s) => seen.has(s) && !s.closest('.pic-tile:hover, .pic-tile:focus-visible') && picsOf(s).filter((p) => !bad.has(p.b)).length > 1); // never while someone is about to tap it
@@ -64,8 +64,8 @@ if (slots.length) {
   }
 }
 
-// Homepage hero (heroSlot in src/lib/render.ts): a new real photo every 7 seconds. The next one is loaded first, so there
-// is never a blank flash. It stands still for visitors who prefer reduced motion, and while the pointer or focus is on the hero.
+// Homepage hero (heroSlot in src/lib/render.ts): a new real photo every 4.5 seconds. The next one is loaded first, so there
+// is never a blank flash. It stands still for visitors who prefer reduced motion, and while someone is using the search bar.
 type HeroPic = Pic;
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) {
@@ -85,7 +85,7 @@ if (hero) {
       img.classList.add('rot-in'); old.after(img);
       const c = hero.querySelector('.pcap'); if (c) c.textContent = `${p.n} \u00b7 ${p.p}`;
       requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
-      await new Promise((r) => setTimeout(r, 1100));
+      await new Promise((r) => setTimeout(r, 650));
       old.remove(); img.classList.remove('rot-in', 'on');
       break;
     }
@@ -93,7 +93,7 @@ if (hero) {
   };
   const first = hero.querySelector('img');
   if (first?.complete && !first.naturalWidth) swap(); else first?.addEventListener('error', () => swap(), { once: true });
-  const box = hero.closest<HTMLElement>('.hero');
+  const box = document.getElementById('hero-search');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => { if (!document.hidden && !box?.matches(':hover, :focus-within')) swap(); }, 7000);
+    setInterval(() => { if (!document.hidden && !box?.matches(':hover, :focus-within')) swap(); }, 4500);
 }

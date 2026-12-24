@@ -11,7 +11,7 @@ export const BRAND = 'HomePros10';
  * Paste the Turnstile *site* key here (it is public; the secret key goes in Cloudflare only). While it is empty, the
  * contact form keeps using Formspree and the free listing form stays hidden, so nothing breaks before the setup is done.
  */
-export const TURNSTILE_SITE_KEY = '';
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAHAWxDTCQcNzeDu6';
 /** Only used while TURNSTILE_SITE_KEY is empty. */
 export const FORMSPREE_FALLBACK = 'https://formspree.io/f/mnpvbekq';
 
