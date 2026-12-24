@@ -176,6 +176,10 @@ keeps the messages. Until step 4 is done, the contact page keeps using Formspree
    GitHub → Settings → Secrets and variables → Actions.
 4. **Turn it on.** Put the Turnstile *site* key (it's public) in `TURNSTILE_SITE_KEY` in `src/config.ts` and push.
 
+**Email for each message (optional, free).** In Cloudflare: Email Service → Email Routing → Destination addresses: add and confirm your address.
+Email Service → Email Sending → Onboard Domain: `homepros10.com`. Create an API token with only *Email Sending: Edit*. Then add to the Pages
+project: `EMAIL_TO` (your address), `CF_ACCOUNT_ID`, and `EMAIL_TOKEN` (as a Secret), and redeploy. Messages are always kept in the admin inbox too.
+
 **Against spam:** Turnstile checked on the server, a hidden trap field, requests only from our own pages, a size limit, daily limits per
 visitor and in total, no double sends, and link-filled messages go to Spam. Visitor addresses are never stored, only a daily scrambled
 code. Messages are deleted after 180 days, spam after 30.

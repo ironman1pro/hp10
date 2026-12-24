@@ -1,12 +1,13 @@
-// POST: a contact message. Saved in the forms database and shown in the admin inbox.
+// POST: a contact message. Saved in the forms database, shown in the admin inbox and emailed to the owner.
 import type { Env } from '../../../functions-lib/auth';
 import { q } from '../../../functions-lib/db';
+import { mailOwner } from '../../../functions-lib/mail';
 import { json } from '../../../functions-lib/github';
 import { clean, oneLine, isEmail, sha, readForm, guard, looksSpam } from '../../../functions-lib/forms';
 
 const TOPICS = ['fix', 'remove', 'question', 'other'];
 
-export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
+export const onRequestPost = async ({ request, env, waitUntil }: { request: Request; env: Env; waitUntil?: (p: Promise<unknown>) => void }) => {
   try {
     const f = await readForm(request, env);
     if ('stop' in f) return f.stop;
@@ -23,9 +24,12 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const hash = await sha(['contact', email, topic, business, message].join('|').toLowerCase());
     const now = Math.floor(Date.now() / 1000);
     // The same message twice within a day (double click, back button) is saved once
-    await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, topic, name, email, business, page, message, hash)
+    const from = page.startsWith(new URL(request.url).origin + '/') ? page : '', spam = looksSpam(message, name);
+    const r = await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, topic, name, email, business, page, message, hash)
       SELECT ?1, 'contact', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE NOT EXISTS (SELECT 1 FROM inbox WHERE hash = ?10 AND created > ?11)`)
-      .bind(crypto.randomUUID(), looksSpam(message, name) ? 'spam' : 'new', now, topic, name, email, business, page.startsWith(new URL(request.url).origin + '/') ? page : '', message, hash, now - 86400).run());
+      .bind(crypto.randomUUID(), spam ? 'spam' : 'new', now, topic, name, email, business, from, message, hash, now - 86400).run());
+    // Emailed once, after the answer is sent; repeats and spam are not
+    if (r.meta?.changes && !spam) { const go = mailOwner(env, new URL(request.url).hostname, { topic, name, email, business, message, page: from }); if (waitUntil) waitUntil(go); else await go; }
     return json({ ok: true });
   } catch (e) { console.error('contact form', e); return json({ error: 'Sorry, that didn\'t go through. Please try again in a minute.' }, 500); }
 };

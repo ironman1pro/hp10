@@ -5,6 +5,9 @@ export interface Env {
   DB?: import('./db').D1; // D1 database for the forms and the login limit
   TURNSTILE_SECRET?: string; // Turnstile secret key (the site key is public, in src/config.ts)
   JOBS_KEY?: string; // 32+ characters, also saved as a GitHub Actions secret: lets the nightly job read listing requests
+  EMAIL_TO?: string; // where contact messages are emailed (functions-lib/mail.ts); must be a verified address in Cloudflare
+  EMAIL_TOKEN?: string; // Cloudflare API token with only Email Sending: Edit
+  CF_ACCOUNT_ID?: string;
   ADMIN_PASSWORD?: string; // at least 16 characters
   GITHUB_TOKEN?: string; // fine-grained token: this repo only, Actions + Contents read/write
   GITHUB_REPO?: string; // "owner/repo", defaults to ironman1pro/hp10
