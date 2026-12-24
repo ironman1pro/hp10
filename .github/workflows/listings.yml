@@ -78,6 +78,10 @@ jobs:
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Listings: ${{ steps.p.outputs.ADDED }} added or scanned again" "npm run -s import && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
+      - name: Give new senders their page address while the site rebuilds
+        if: steps.save.outputs.pushed == 'yes'
+        continue-on-error: true
+        run: npx tsx scripts/listing-requests.ts saved
       - name: Tell search engines, once the new build is live
         if: steps.save.outputs.pushed == 'yes'
         continue-on-error: true
