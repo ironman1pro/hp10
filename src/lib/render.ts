@@ -123,7 +123,9 @@ function tileSlot(s: Service, i: number) {
     `<img src="${esc(p.b)}-800.webp" srcset="${esc(p.b)}-320.webp 320w, ${esc(p.b)}-800.webp 800w" sizes="(min-width:780px) 200px, 45vw"${p.o ? ` style="object-position:${esc(p.o)}"` : ''} alt="" loading="lazy" decoding="async">` +
     `<span class="pcap">${esc(p.n)} \u00b7 ${esc(p.p)}</span></span>`;
 }
-/** The same real photos for the service popup on every page (src/client/finder.ts): service -> [photo, business, place, position]. */
+/** Every photo of each service tile, for the fading popup (src/pages/popup-photos.json.ts). Same order as popupPics, which holds the first one. */
+export const popupAll = () => Object.fromEntries(SERVICES.map((s) => [s.slug, (homePhotos().tiles[s.slug] || []).map(homePic).filter((x): x is Pic => !!x)]));
+/** The first photo of each, on every page so the popup opens at once (src/client/finder.ts): service -> [photo, business, place, position]. */
 let popup: string | undefined;
 export const popupPics = () => (popup ??= JSON.stringify(Object.fromEntries(SERVICES.flatMap((s) => {
   const p = (homePhotos().tiles[s.slug] || []).map(homePic).find((x) => !!x);

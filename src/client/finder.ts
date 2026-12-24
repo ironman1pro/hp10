@@ -4,6 +4,7 @@
 import { SERVICES, SERVICE } from '../data/services';
 import { svg } from '../lib/icons';
 import { openState, type Week } from '../lib/hours';
+import { rotateSlots } from './rotate';
 
 type Entry = { k: number; n: string; s: string; sub: string; u: string; z?: string; t: string; o: string; ll?: [number, number]; sv: string[]; words: string[]; ownWords: string[] };
 type Place = { u: string; s: string; k: number };
@@ -229,6 +230,20 @@ function picTile(slug: string, i: number) {
     : '<span class="photo-slot v' + (i % 4) + '"><img src="' + stock + '" alt="" width="480" height="320"></span>';
   return '<button type="button" class="pic-tile' + (on ? ' on' : '') + '" data-pickcat="' + slug + '" aria-pressed="' + on + '"><span class="pic">' + pic + '</span><span class="txt"><b>' + esc(c.btn) + '</b><small>' + esc(c.hint) + '</small></span></button>';
 }
+// More photos per service, asked for only when the popup opens (src/pages/popup-photos.json.ts). They fade like the homepage tiles.
+let more: Promise<Record<string, unknown[]>> | null = null;
+function fadeTiles() {
+  if (reduceMotion()) return;
+  (more ??= fetch('/popup-photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => { more = null; return {}; })).then((all) => {
+    const els: HTMLElement[] = [];
+    sheet.querySelectorAll<HTMLElement>('[data-pickcat]').forEach((t) => {
+      const el = t.querySelector<HTMLElement>('.photo-slot.real'), pics = all[t.dataset.pickcat!];
+      if (!el || el.dataset.rot || !(pics?.length > 1) || !el.querySelector('.pcap')) return;
+      el.dataset.rot = JSON.stringify(pics); el.dataset.w = '320,800'; els.push(el);
+    });
+    if (els.length) rotateSlots(els);
+  });
+}
 sheet.addEventListener('error', (ev) => {
   const img = ev.target as HTMLImageElement, stock = img.dataset?.stock; if (!stock) return;
   delete img.dataset.stock; img.removeAttribute('srcset'); img.style.objectPosition = ''; img.src = stock; img.parentElement?.querySelector('.pcap')?.remove();
@@ -285,6 +300,7 @@ function renderStep(dir: string) {
     '<div class="sheet-ttl"><h2 id="sheet-title">' + esc(title) + '</h2><p>' + esc(sub) + '</p></div>' +
     '<button type="button" class="x" data-close aria-label="Close">' + svg('x') + '</button></div>' +
     '<div class="sheet-body anim-' + (reduceMotion() ? 'none' : dir) + '">' + body + '</div></div>';
+  if (step === 'cat') fadeTiles();
   if (step === 'place') {
     const inp = $('sheet-input') as HTMLInputElement, x = $('sheet-x')!;
     const P = makePicker(inp, $('sheet-list')!, 'sh', (o, K) => (o.t === 'place' && o.e!.k !== 1 && areaChildren(o.e!).length ? goStep('area', o.e) : choose(o, K)));

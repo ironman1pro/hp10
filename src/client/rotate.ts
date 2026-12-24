@@ -1,4 +1,4 @@
-// Real photos on the home, state, city and neighborhood pages (picSlot in src/lib/render.ts).
+// Real photos on the home, state, city and neighborhood pages (picSlot in src/lib/render.ts) and in the service popup (finder.ts).
 // Calm on purpose: every few seconds ONE slot that is on screen fades (about half a second) to its next photo.
 // The next photo is downloaded and decoded first, so there is never a blank flash. Nothing moves
 // while the tab is in the background, and nothing moves at all for visitors who prefer reduced motion.
@@ -9,10 +9,13 @@ const sharp = (img: HTMLImageElement) => {
   const m = /-(\d+)\.webp$/.exec(img.currentSrc || img.src);
   return !!img.naturalWidth && (!m || img.naturalWidth >= +m[1] - 8);
 };
-const slots = [...document.querySelectorAll<HTMLElement>('[data-rot]')];
-if (slots.length) {
+let slots: HTMLElement[] = [];
+let add = (_: HTMLElement[]) => {};
+/** Start fading photo slots that were added after the page loaded (the service popup). */
+export const rotateSlots = (els: HTMLElement[]) => add(els);
+{
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const at = new Map<HTMLElement, number>(), bad = new Set<string>(), seen = new Set<HTMLElement>();
+  const at = new WeakMap<HTMLElement, number>(), bad = new Set<string>(), seen = new Set<HTMLElement>();
   const picsOf = (el: HTMLElement): Pic[] => { try { return JSON.parse(el.dataset.rot || '[]'); } catch { return []; } };
   const caption = (el: HTMLElement, p: Pic) => { const c = el.querySelector('.pcap'); if (c) c.textContent = `${p.n} \u00b7 ${p.p}`; };
   let busy = false;
@@ -41,27 +44,40 @@ if (slots.length) {
     old.classList.remove('wait'); // nothing sharper found: keep what's there
   };
   // Each slot's first photo: when it isn't known to be sharp, check it once it loads and replace it if it's too small.
-  for (const el of slots) {
+  const checkFirst = (el: HTMLElement) => {
     const first = el.querySelector('img'), p0 = picsOf(el)[0];
-    if (!first || !p0 || p0.k) continue;
+    if (!first || !p0 || p0.k) return;
     const check = () => { if (!sharp(first)) { bad.add(p0.b); step(el); } };
     if (first.complete) check(); else first.addEventListener('load', check, { once: true });
     first.addEventListener('error', () => { bad.add(p0.b); step(el); }, { once: true });
-  }
+  };
   // Calm on purpose: every couple of seconds ONE slot that is on screen fades (about half a second) to its next photo.
-  if (!still) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target as HTMLElement) : seen.delete(e.target as HTMLElement))), { threshold: 0.5 });
-    slots.forEach((s) => io.observe(s));
+  let started = false, io: IntersectionObserver;
+  const start = () => {
+    started = true;
+    io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target as HTMLElement) : seen.delete(e.target as HTMLElement))), { threshold: 0.5 });
     let turn = 0;
-    const pace = document.querySelector('.home') ? 1300 : 2200; // the homepage tiles take turns a little faster
+    const home = !!document.querySelector('.home'), sheet = document.getElementById('sheet') as HTMLDialogElement | null;
+    let skip = false;
     setInterval(() => {
       if (busy || document.hidden || !seen.size) return;
-      const list = slots.filter((s) => seen.has(s) && !s.closest('.pic-tile:hover, .pic-tile:focus-visible') && picsOf(s).filter((p) => !bad.has(p.b)).length > 1); // never while someone is about to tap it
+      const popup = !!sheet?.open;
+      if (!home && !popup && (skip = !skip)) return; // the homepage and popup tiles take turns faster than other pages
+      const list = slots.filter((s) => seen.has(s) && s.isConnected && popup === !!s.closest('#sheet') && !s.closest('.pic-tile:hover, .pic-tile:focus-visible') && picsOf(s).filter((p) => !bad.has(p.b)).length > 1); // never while someone is about to tap it
       if (!list.length) return;
       busy = true;
       step(list[turn++ % list.length]).finally(() => { busy = false; });
-    }, pace);
-  }
+    }, 1300);
+  };
+  add = (els) => {
+    slots.filter((s) => !s.isConnected).forEach((s) => { seen.delete(s); io?.unobserve(s); });
+    slots = [...slots.filter((s) => s.isConnected), ...els];
+    els.forEach(checkFirst);
+    if (still || !slots.length) return;
+    if (!started) start();
+    els.forEach((s) => io.observe(s));
+  };
+  add([...document.querySelectorAll<HTMLElement>('[data-rot]')]);
 }
 
 // Homepage hero (heroSlot in src/lib/render.ts): a new real photo every 4.5 seconds. The next one is loaded first, so there
