@@ -5057,6 +5057,25 @@
      "auto": true
     }
    ]
+  },
+  {
+   "slug": "id",
+   "name": "Idaho",
+   "abbr": "ID",
+   "tz": "America/Boise",
+   "extra": true,
+   "cities": [
+    {
+     "slug": "meridian",
+     "name": "Meridian",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 43.605,
+     "lng": -116.462,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   }
  ]
 }
