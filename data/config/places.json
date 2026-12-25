@@ -4400,7 +4400,18 @@
    "name": "California",
    "abbr": "CA",
    "tz": "America/Los_Angeles",
-   "cities": []
+   "cities": [
+    {
+     "slug": "irvine",
+     "name": "Irvine",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.654,
+     "lng": -117.755,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "ny",
