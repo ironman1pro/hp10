@@ -2196,6 +2196,16 @@
      "lng": -80.154,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "riviera-beach",
+     "name": "Riviera Beach",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 26.781,
+     "lng": -80.059,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -5018,6 +5028,35 @@
    "abbr": "AL",
    "tz": "America/Chicago",
    "cities": []
+  },
+  {
+   "slug": "ia",
+   "name": "Iowa",
+   "abbr": "IA",
+   "tz": "America/Chicago",
+   "extra": true,
+   "cities": [
+    {
+     "slug": "des-moines",
+     "name": "Des Moines",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.629,
+     "lng": -93.622,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "urbandale",
+     "name": "Urbandale",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.629,
+     "lng": -93.75,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   }
  ]
 }
