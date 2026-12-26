@@ -9,11 +9,13 @@ import { svg } from '../../lib/icons';
 
 const live = !!TURNSTILE_SITE_KEY;
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['free-listing']]];
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const faq: [string, string][] = [
-  ['What does an update change?', 'Your name, phone, hours, website, rating, review count and photos, copied from your Google profile. If your address or service is wrong here, contact us.'],
-  ['Who can be listed?', `Any US business in one of these trades that is on Google Maps with a phone number: ${SERVICES.map((s) => s.low).join(', ')}. You get your own page in any state. Top 10 lists cover ${liveStateNames()} for now.`],
-  ['How do I get on a Top 10?', 'Your city needs a Top 10 list, and you need strong Google reviews. Lists are ranked by rating and number of reviews, and nobody can pay to move up.'],
+  ['What does an update change?', '<p>Everything we show, copied from your Google profile:</p><ul class="cols"><li>Name</li><li>Phone</li><li>Hours</li><li>Address</li><li>Service</li><li>Website</li><li>Rating and reviews</li><li>Photos</li></ul><p>Something still wrong after an update? <a href="/contact/#support">Contact us</a>.</p>'],
+  ['Who can be listed?', `<p>Any US business that is on Google Maps with a phone number, in one of these trades:</p><ul class="cols">${SERVICES.map((s) => `<li>${cap(s.low)}</li>`).join('')}</ul><p><b>Your own page:</b> in any state.<br><b>Top 10 lists:</b> ${liveStateNames()} for now.</p>`],
+  ['How do I get on a Top 10?', '<p>Lists are ranked by rating and number of reviews, and <b>nobody can pay to move up</b>. Your city needs a Top 10 list, and you need strong Google reviews.</p>'],
 ];
+const stock = Object.fromEntries(SERVICES.map((s) => [s.title, s.photo]));
 const seo = {
   segs: ['free-listing'], title: `Free Listing for Home Service Businesses | ${BRAND}`,
   desc: `Add your home service business to ${BRAND} for free, or update your listing from Google in minutes. No account, no payment.`,
@@ -22,7 +24,7 @@ const seo = {
 };
 ---
 <Base seo={seo}>
-<div class="wrap" id="own" data-live={live ? '1' : ''} data-max={SCANS_PER_WEEK}>
+<div class="wrap" id="own" data-live={live ? '1' : ''} data-max={SCANS_PER_WEEK} data-stock={JSON.stringify(stock)}>
   {/* A link to one business opens on that business: no flash of the search first (owners.ts takes the class off) */}
   <script is:inline>if(/[?&](b|id|add)\b/.test(location.search)){var d=document.documentElement;d.classList.add('own-go');setTimeout(function(){d.classList.remove('own-go')},8000)}</script>
   <header class="band" id="o-band">
@@ -34,6 +36,7 @@ const seo = {
       <ul class="own-res" id="o-res" aria-live="polite"></ul>
     </div>
     <p class="own-alt" id="o-alt">Not listed? <button type="button" data-add>Add it for free</button></p>
+    <p class="own-last" id="o-last" hidden></p>
   </header>
 
   <section class="ocard own-status" id="o-status" tabindex="-1" aria-live="polite" hidden></section>
@@ -41,6 +44,7 @@ const seo = {
 
   {live && <template id="o-scan"><form class="scan-form" action="/api/forms/scan" method="post" data-action="scan" data-busy="Starting…" novalidate>
     <input type="hidden" name="b"><div class="sr" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
+    <label class="own-f"><span>Your email</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="you@business.com" required></label>
     <div data-ts={TURNSTILE_SITE_KEY}></div>
     <button class="call" type="submit"><Fragment set:html={svg('refresh')} />Update now from Google</button>
     <p class="left"></p><p class="cmsg" role="status"></p></form></template>}
@@ -48,12 +52,17 @@ const seo = {
   <section class="ocard" id="o-add" aria-labelledby="o-add-h" hidden>
     <button type="button" class="textbtn" data-again>Back to search</button>
     <h2 id="o-add-h">Add your business</h2>
-    <p>Paste your Google Maps link. We do the rest, and your page is usually live within an hour.</p>
+    <p>Free, no account. Your page is usually live within an hour.</p>
     {live ? (
-    <form class="cform" style="border:0;padding:0;margin-top:18px" action="/api/forms/listing" method="post" data-action="listing" novalidate>
-      <label class="f">Google Maps link<input name="link" inputmode="url" maxlength="2000" placeholder="https://maps.app.goo.gl/…" autocomplete="off" aria-describedby="o-how" required></label>
-      <p class="f-note" id="o-how">Open your business in Google Maps, tap <b>Share</b>, then <b>Copy link</b>.</p>
-      <label class="f">Main service<select name="service"><option value="">Use my Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
+    <form class="add-form" action="/api/forms/listing" method="post" data-action="listing" data-busy="Adding…" novalidate>
+      <ol class="fix">
+        <li><b>Find your business on Google Maps</b><p id="o-how">Open it, tap <strong>Share</strong>, then <strong>Copy link</strong>. <a href="https://www.google.com/maps" target="_blank" rel="noopener">Open Google Maps</a></p></li>
+        <li><b>Paste the link here</b>
+          <span class="own-link"><input name="link" inputmode="url" maxlength="2000" placeholder="https://share.google/…" autocomplete="off" aria-label="Google Maps link" aria-describedby="o-how" required><span class="tick" id="o-tick" hidden><Fragment set:html={svg('check')} /><span class="sr">Looks good</span></span><button type="button" class="btn" id="o-pastelink" hidden>Paste</button></span>
+          <details class="own-more"><summary>You do more than one trade?</summary><label class="own-f"><span>List me under</span><select name="service"><option value="">My main Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label></details></li>
+        <li><b>Your email</b>
+          <span class="own-f"><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="you@business.com" aria-label="Your email" required></span></li>
+      </ol>
       <div class="sr" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
       <div data-ts={TURNSTILE_SITE_KEY}></div>
       <button class="call" type="submit">Add my business</button>
@@ -64,7 +73,7 @@ const seo = {
   <p class="own-note" id="o-home"><Fragment set:html={svg('check')} />We check every listing on Google each week, so yours stays up to date by itself.</p>
 
   <section class="own-faq" aria-labelledby="o-faq"><h2 id="o-faq" class="sr">Questions</h2>
-    <div class="faq">{faq.map((q) => <details><summary>{q[0]}</summary><p>{q[1]}</p></details>)}</div>
+    <div class="faq">{faq.map((q) => <details><summary>{q[0]}</summary><Fragment set:html={q[1]} /></details>)}</div>
     <p class="own-help">Need help? <a href="/contact/#support">Contact us</a>.</p>
   </section>
   <Fragment set:html={crumbs(trail)} />

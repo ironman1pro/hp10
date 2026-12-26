@@ -2,10 +2,12 @@
 // Used by the Astro pages and by the scripts (publish, report), so both always agree.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SAMPLE_DATA, GOOGLE_PHOTOS, PHOTO_BASE, HOODS_LIVE, RULES } from '../config';
+import { SAMPLE_DATA, GOOGLE_PHOTOS, PHOTO_BASE, HOODS_LIVE, HOOD_RADIUS_MILES, RULES } from '../config';
 import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, specialtyOnly, type Service, type Specialty } from '../data/services';
-import { STATES, STATE, miles, type State, type City, type Hood } from './places';
+import { STATES, STATE, miles, hoodFor, type State, type City, type Hood } from './places';
 import { is247, opensWeekend, type Week } from './hours';
+import type { Override } from './override';
+export type { Override } from './override';
 
 export interface Business {
   id: string; // Google place_id
@@ -121,14 +123,29 @@ const readJson = <T>(p: string, fallback: T): T => {
 
 export type RankHistory = Record<string, { d: string; ids: string[] }[]>;
 
-export interface Override { hide?: boolean; phone?: string; description?: string; photo?: string; noPhotos?: boolean }
+const GOOGLE_CATEGORY: Record<string, string> = { plumbers: 'Plumber', electricians: 'Electrician', hvac: 'HVAC contractor', roofers: 'Roofing contractor', landscapers: 'Landscaper',
+  'house-cleaners': 'House cleaning service', painters: 'Painter', 'pest-control': 'Pest control service', 'garage-doors': 'Garage door supplier', movers: 'Moving company' };
+/** The business as the site shows it. Its page address (slug) never changes, so links keep working. */
+export function applyOverride(b: Business, o: Override): Business {
+  const out = { ...b };
+  for (const k of ['name', 'phone', 'website', 'street', 'zip', 'hours', 'description', 'photo'] as const) if (o[k] !== undefined) (out as Record<string, unknown>)[k] = o[k];
+  if (b.id.startsWith('manual-')) { if (o.rating) out.rating = o.rating; if (o.reviews) out.reviews = o.reviews; }
+  if (o.service && SERVICE[o.service] && o.service !== b.service) {
+    out.service = o.service;
+    out.category = b.categories.find((c) => serviceForCategory(c) === o.service) || GOOGLE_CATEGORY[o.service];
+    out.categories = [out.category, ...b.categories.filter((c) => c !== out.category)];
+  }
+  const [s, c] = (o.place || '').split('/'), city = STATE[s]?.cityBy[c];
+  if (city && (s !== b.st || c !== b.city)) Object.assign(out, { st: s, city: c, lat: 0, lng: 0 }); // the old map point no longer fits
+  if (city || o.zip !== undefined) out.hood = hoodFor(STATE[out.st].cityBy[out.city], out.zip, out.lat, out.lng, HOOD_RADIUS_MILES)?.slug || null;
+  return out;
+}
 export interface PublishState { lists: Record<string, string> }
 
 function build() {
   const raw = readJson<Business[]>('data/businesses.json', []);
   // Businesses added by hand in the admin join like scraped ones (rating and reviews as entered from Google)
-  const SV: Record<string, string> = { plumbers: 'Plumber', electricians: 'Electrician', hvac: 'HVAC contractor', roofers: 'Roofing contractor', landscapers: 'Landscaper',
-    'house-cleaners': 'House cleaning service', painters: 'Painter', 'pest-control': 'Pest control service', 'garage-doors': 'Garage door supplier', movers: 'Moving company' };
+  const SV = GOOGLE_CATEGORY;
   for (const x of readJson<{ id: string; name: string; service: string; st: string; city: string; street: string; zip: string; phone: string; website?: string; rating: number; reviews: number; mapsUrl?: string; added: string }[]>('data/manual-businesses.json', [])) {
     if (raw.some((r) => r.id === x.id)) continue;
     raw.push({ id: x.id, slug: x.id.replace(/^manual-/, ''), name: x.name, service: x.service, category: SV[x.service] || '', categories: [SV[x.service] || ''],
@@ -148,10 +165,8 @@ function build() {
   for (const b0 of raw) {
     const o = overrides[b0.id];
     if (o?.hide) continue;
-    const b = { ...b0 };
-    if (o?.phone) b.phone = o.phone;
-    if (o?.description) b.description = o.description;
-    if (o?.photo) b.photo = o.photo;
+    if (!STATE[b0.st]?.cityBy[b0.city]) continue;
+    const b = applyOverride(b0, o || {});
     // Photos: only the ones stored in R2 (Google's own photo links stop working soon after a scrape)
     const ph = photos[b.id];
     if (o?.noPhotos || !GOOGLE_PHOTOS || !ph?.n) { delete b.gphotos; delete b.gw; }
@@ -160,7 +175,7 @@ function build() {
       if (ph.w?.length === ph.n) b.gw = ph.w; else delete b.gw;
     }
     if (!STATE[b.st]?.cityBy[b.city] || !SERVICE[b.service]) continue;
-    if (added.has(b.id)) addedPages.push(b);
+    if (added.has(b.id) || o?.service || o?.place) addedPages.push(b); // moved by hand: it keeps its page, ranked or not
     quality.checked++;
     if (!rightType(b)) { quality.wrongType++; continue; }
     if (!nearCity(b, STATE[b.st].cityBy[b.city])) { quality.far++; continue; }
@@ -286,8 +301,10 @@ export const latest = (dates: string[]) => dates.filter(Boolean).sort().pop() ||
 // a list changes when it goes live, when its top 10 (or their order) changes, or when one of its businesses gets a new
 // name, phone, hours, website or category. New ratings and review counts alone don't count.
 let DETAIL: Record<string, { chg?: string }> | null = null; // from data/checks.json
-/** When the nightly checker last saw a real change in this business's details (name, phone, hours, website, category). */
-export const detailChanged = (b: { id: string }) => ((DETAIL ??= readJson<Record<string, { chg?: string }>>('data/checks.json', {}))[b.id]?.chg || '');
+let BY_HAND: Record<string, Override> | null = null;
+/** When this business's details (name, phone, hours, address, website, service) last changed, on Google or by hand in the admin. */
+export const detailChanged = (b: { id: string }) => latest([(DETAIL ??= readJson<Record<string, { chg?: string }>>('data/checks.json', {}))[b.id]?.chg || '',
+  (BY_HAND ??= readJson<Record<string, Override>>('data/overrides.json', {}))[b.id]?.at || '']);
 /** When the list went live or its top 10 last changed. */
 export function rankChanged(l: List): string {
   const snaps = model().rankHistory[l.key] || [];

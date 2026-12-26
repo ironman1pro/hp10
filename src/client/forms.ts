@@ -22,6 +22,8 @@ export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: 
       callback: (tok: string) => { waiting?.(tok); waiting = null; } });
   }).catch((e) => { starting = null; throw e; }));
   form.addEventListener('focusin', () => { start().catch(() => {}); }, { once: true });
+  // Fixing a field takes its error away
+  form.addEventListener('input', (ev) => { const f = ev.target as HTMLElement; if (f.getAttribute('aria-invalid')) { f.removeAttribute('aria-invalid'); say(''); } });
   const token = async () => {
     await start();
     const have = w.turnstile!.getResponse(id);

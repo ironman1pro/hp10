@@ -43,7 +43,7 @@ test('advertising goes to Spam, not lost', async () => { await send({ message: '
 test('SQL in a message is just text', async () => { await send({ message: "'); DROP TABLE inbox; -- hello there" }); assert.equal(count(), 1); });
 test('unset setup answers politely', async () => { env = {}; assert.equal((await send()).status, 503); });
 
-const add = (x = {}, o = {}) => post(listing, '/api/forms/listing', { link: 'https://maps.app.goo.gl/AbC123', service: 'plumbers', token: 'listing:1', ...x }, o);
+const add = (x = {}, o = {}) => post(listing, '/api/forms/listing', { link: 'https://maps.app.goo.gl/AbC123', service: 'plumbers', email: 'joe@example.com', token: 'listing:1', ...x }, o);
 const see = async (id: string) => (await status({ env, request: new Request(`${ORIGIN}/api/forms/listing?id=${id}`) })) as Response;
 const job = (h: any, body?: any, key = KEY) => h({ env, request: new Request(ORIGIN + '/api/jobs/listings', { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key }, body: body && JSON.stringify(body) }) }) as Promise<Response>;
 test('listing: only Google Maps links', async () => {
@@ -54,7 +54,7 @@ test('listing: whole journey, from form to live page', async () => {
   assert.equal((await (await add()).json()).id, id, 'the same link is not queued twice');
   const got = (await (await job(pull)).json()).requests; assert.equal(got.length, 1); assert.deepEqual(Object.keys(got[0]).sort(), ['id', 'kind', 'link', 'service', 'slug']);
   await job(report, { results: [{ id, status: 'live', slug: 'joe-austin-tx', business: 'Joe' }] });
-  { const { created, ...s } = await (await see(id)).json(); assert.ok(created > 0); assert.deepEqual(s, { kind: 'listing', status: 'live', slug: 'joe-austin-tx', business: 'Joe', note: '', tries: 0 }); } assert.equal((await (await job(pull)).json()).requests.length, 0); });
+  { const { created, ...s } = await (await see(id)).json(); assert.ok(created > 0); assert.deepEqual(s, { kind: 'listing', status: 'live', slug: 'joe-austin-tx', business: 'Joe', note: '', stage: 'done', tries: 0 }); } assert.equal((await (await job(pull)).json()).requests.length, 0); });
 test('listing: tries 3 nights, then says so', async () => { const { id } = await (await add()).json(); for (let i = 0; i < 3; i++) { assert.equal((await (await job(pull)).json()).requests.length, 1); await job(report, { results: [{ id, status: 'retry', note: 'n' }] }); } assert.equal((await (await see(id)).json()).status, 'rejected'); });
 test('job door: needs the key', async () => { assert.equal((await job(pull, undefined, 'wrong')).status, 401); env.JOBS_KEY = ''; assert.equal((await job(pull, undefined, '')).status, 401); env.JOBS_KEY = 'short'; assert.equal((await job(pull, undefined, 'short')).status, 401); });
 test('status needs a real id', async () => { assert.equal((await see('1')).status, 404); assert.equal((await see(crypto.randomUUID())).status, 404); });
@@ -73,7 +73,7 @@ test('login: locked after 10 wrong tries, even with the right password', async (
   assert.match(await (await go('correct horse battery')).text(), /Too many/); assert.equal((await go('correct horse battery', '8.8.8.8')).status, 303); globalThis.setTimeout = setTO; });
 
 let ip = 0;
-const rescan = (b = 'joe-austin-tx', o = {}) => post(scan, '/api/forms/scan', { b, token: 'scan:1' }, { ip: '7.7.7.' + ++ip, ...o });
+const rescan = (b = 'joe-austin-tx', o = {}) => post(scan, '/api/forms/scan', { b, email: 'joe@example.com', token: 'scan:1' }, { ip: '7.7.7.' + ++ip, ...o });
 const quota = async (b = 'joe-austin-tx') => (await (await left({ env, request: new Request(`${ORIGIN}/api/forms/scan?b=${b}`) })).json()) as { left: number; next: number; active: string };
 const finish = async (status = 'live') => { const r = await rescan(); const { id } = await r.json(); await job(report, { results: [{ id, status, slug: 'joe-austin-tx' }] }); return r.status; };
 test('scan: 3 a week per business, then refused with the date of the next one', async () => {
@@ -86,7 +86,7 @@ test('scan: one that Google did not answer does not count', async () => { for (l
 test('scan: only real pages, only from our form', async () => {
   for (const b of ['', '../x', 'A B', "x'--", 'a'.repeat(200)]) assert.equal((await rescan(b)).status, 400, b);
   env.ASSETS = { fetch: async () => new Response(null, { status: 404 }) }; assert.equal((await rescan('nobody')).status, 404); env.ASSETS = { fetch: async () => new Response(null, { status: 200 }) }; assert.equal((await rescan()).status, 200);
-  assert.equal((await post(scan, '/x', { b: 'x', token: 'listing:1' }, { ip: '8.8.8.8' })).status, 403); assert.equal(count("kind='scan'"), 1); });
+  assert.equal((await post(scan, '/x', { b: 'x', email: 'joe@example.com', token: 'listing:1' }, { ip: '8.8.8.8' })).status, 403); assert.equal(count("kind='scan'"), 1); });
 test('scan: the job gets the page name, and the status page the result', async () => { const { id } = await (await rescan()).json(); const [r] = (await (await job(pull)).json()).requests; assert.equal(r.kind, 'scan'); assert.equal(r.slug, 'joe-austin-tx');
   await job(report, { results: [{ id, status: 'live', slug: 'joe-plumbing-austin-tx', note: 'Updated from Google: phone.' }] }); const s = await (await see(id)).json(); assert.equal(s.slug, 'joe-plumbing-austin-tx'); assert.match(s.note, /phone/); });
 
@@ -96,3 +96,20 @@ test('email: one per message, reply goes to the sender, none for repeats or spam
   assert.equal(mails.length, 1); assert.equal(mails[0].to, 'me@example.com'); assert.equal(mails[0].reply_to, 'ana@example.com'); assert.equal(mails[0].from.address, 'forms@homepros10.com'); assert.equal(mails[0].subject, 'Listing still wrong: Joe'); assert.match(mails[0].text, /how often do you update/); });
 test('email: a mail problem never loses the message or shows an error', async () => { withMail({ success: false, errors: [{ message: 'no' }] }, 403); assert.equal((await send()).status, 200); assert.equal(count("status='new'"), 1); });
 test('email: off until it is set up', async () => { withMail(); delete env.EMAIL_TOKEN; assert.equal((await send()).status, 200); assert.equal(mails.length, 0); });
+
+test('adding and updating both need an email, and it never leaves the admin', async () => {
+  for (const email of ['', 'nope', 'a@b']) { const r = await add({ email }); assert.equal(r.status, 400); assert.equal((await r.json()).field, 'email'); }
+  assert.equal((await post(scan, '/api/forms/scan', { b: 'joe-austin-tx', token: 'scan:1' }, { ip: '6.6.6.6' })).status, 400);
+  const { id } = await (await add()).json(); assert.ok(!(await (await see(id)).text()).includes('joe@')); assert.ok(!(await (await job(pull)).text()).includes('joe@'), 'not in the job, whose logs others may read');
+  assert.equal((await (await inbox({ env, request: new Request(ORIGIN + '/api/admin/messages?box=listings') })).json() as any).items[0].email, 'joe@example.com'); });
+test('progress: looking, building, done, for both kinds', async () => {
+  for (const id of [(await (await add()).json()).id, (await (await rescan()).json()).id]) {
+    assert.equal((await (await see(id)).json()).stage, 'looking'); await job(report, { results: [{ id, status: 'saved', slug: 'joe-austin-tx', business: 'Joe' }] });
+    const b = await (await see(id)).json(); assert.deepEqual([b.stage, b.status, b.note, b.slug, b.business], ['building', 'new', '', 'joe-austin-tx', 'Joe']);
+    await job(report, { results: [{ id, status: 'live', slug: 'joe-austin-tx', business: 'Joe', note: 'n' }] }); assert.equal((await (await see(id)).json()).stage, 'done'); } });
+test('email: one per finished add or update, with their address, never twice', async () => { withMail();
+  const { id } = await (await add()).json(); await job(report, { results: [{ id, status: 'saved', slug: 'joe-austin-tx', business: 'Joe' }] }); assert.equal(mails.length, 0);
+  const done = { results: [{ id, status: 'live', slug: 'joe-austin-tx', business: 'Joe' }] }; await job(report, done); await job(report, done);
+  assert.equal(mails.length, 1); assert.equal(mails[0].subject, 'New business added: Joe'); assert.equal(mails[0].reply_to, 'joe@example.com'); assert.match(mails[0].text, /homepros10\.com\/pro\/joe-austin-tx/);
+  const s = (await (await rescan()).json()).id; await job(report, { results: [{ id: s, status: 'live', slug: 'joe-austin-tx', business: 'Joe', note: 'Updated from Google: phone.' }] }); assert.equal(mails[1].subject, 'Business updated: Joe');
+  const t = (await (await add({ link: 'https://share.google/x' }, { ip: '5.5.5.5' })).json()).id; for (let i = 0; i < 3; i++) await job(report, { results: [{ id: t, status: 'retry', note: 'n' }] }); assert.equal(mails.length, 3); assert.match(mails[2].subject, /not added/); });

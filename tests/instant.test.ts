@@ -19,7 +19,7 @@ beforeEach(() => { const db = new DatabaseSync(':memory:'); const st = (q: strin
     if (u.includes('/runs?')) return Response.json({ workflow_runs: runs.map((status) => ({ status })) });
     return Response.json({ default_branch: 'main' }); }) as any; });
 let n = 0;
-const send = () => listing({ env, request: new Request(ORIGIN + '/api/forms/listing', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': '9.9.9.' + ++n }, body: JSON.stringify({ link: 'https://maps.app.goo.gl/x' + n, service: '', token: 'listing:' + n }) }) });
+const send = () => listing({ env, request: new Request(ORIGIN + '/api/forms/listing', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': '9.9.9.' + ++n }, body: JSON.stringify({ email: 'joe@example.com', link: 'https://maps.app.goo.gl/x' + n, service: '', token: 'listing:' + n }) }) });
 const waiting = async (q = '') => (await (await pull({ env, request: new Request(ORIGIN + '/api/jobs/listings' + q, { headers: { Authorization: 'Bearer ' + KEY } }) })).json()).requests.length;
 test('a request starts the job at once', async () => { assert.equal((await send()).status, 200); assert.deepEqual(started, [{ ref: 'main', inputs: { fresh: 'yes' } }]); });
 test('a run that has not begun takes the next request along; a running one does not', async () => { runs = ['queued']; await send(); assert.equal(started.length, 0); runs = ['in_progress', 'completed']; await send(); assert.equal(started.length, 1); });

@@ -14,7 +14,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
   const box = new URL(request.url).searchParams.get('box') || 'new';
   try {
     const r = await q(env, (db) => (box === 'listings'
-      ? db.prepare("SELECT id, kind, status, created, link, service, slug, business, note FROM inbox WHERE kind IN ('listing', 'scan') ORDER BY created DESC LIMIT 100")
+      ? db.prepare("SELECT id, kind, status, created, email, link, service, slug, business, CASE WHEN note = '~saved' THEN '' ELSE note END AS note FROM inbox WHERE kind IN ('listing', 'scan') ORDER BY created DESC LIMIT 100")
       : db.prepare("SELECT id, status, created, topic, name, email, business, page, message FROM inbox WHERE kind = 'contact' AND status = ?1 ORDER BY created DESC LIMIT 100").bind(['done', 'spam'].includes(box) ? box : 'new')).all());
     return json({ items: r.results, counts: await counts(env) });
   } catch (e) { return fail(e); }

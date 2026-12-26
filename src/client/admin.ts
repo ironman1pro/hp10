@@ -4,6 +4,9 @@
 import { SERVICES } from '../data/services';
 import { turns, openAfter, perWeekOf } from '../lib/city-pace';
 import { dayOf } from '../lib/day';
+import { hoursLines, type Week } from '../lib/hours';
+import type { Override } from '../lib/override';
+import { PHOTO_BASE } from '../config';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -65,6 +68,9 @@ drawPace();
 const dayText = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', ...(d.slice(0, 4) !== dayOf().slice(0, 4) ? { year: 'numeric' } : {}) });
 const isLive = (t: Task) => LIVE.has(`${t.state}|${norm(t.city)}`); // a re-scrape: not held back by the weekly limit
 const dayLabel = (d: string) => (!d ? 'Paused' : d === dayOf() ? 'Tonight, or now with Start now' : dayText(d));
+/** What a running job is, and how long it usually takes */
+const job = (name: string, city = ''): [string, string] => /^Listings|^Add a business/.test(name) ? ['Adding or updating businesses', 'usually about 5 minutes'] : /^Weekly/.test(name) ? ['Weekly update running', 'usually about 20 minutes']
+  : /^Scrape/.test(name) ? ['Scraping a new city' + (city ? ': ' + city : ''), 'usually 1–3 hours'] : [name + ' is running', ''];
 function drawPlan() {
   queueMicrotask(() => refreshPicker()); // the picker skips queued cities
   const running = RUNS.find((r) => r.status !== 'completed');
@@ -73,7 +79,7 @@ function drawPlan() {
   // The nightly run takes the first waiting city, so that's the one being scraped
   const cur = running && running.name.startsWith('Scrape plan') ? waiting[0] : null;
   $('now').hidden = !running;
-  if (running) $('now-txt').innerHTML = `<b>${running.name.startsWith('Weekly') ? 'Weekly update running' : 'Scraping now' + (cur ? ': ' + esc(cur.city) + ', ' + esc(cur.state) : '')}</b> <span class="muted">· started ${esc(when(running.started))} · ${running.name.startsWith('Weekly') ? 'usually about 20 minutes' : 'usually 1–3 hours'}</span>`;
+  if (running) $('now-txt').innerHTML = `<b>${esc(job(running.name, cur ? `${cur.city}, ${cur.state}` : '')[0])}</b> <span class="muted">· started ${esc(when(running.started))}${job(running.name)[1] ? ' · ' + job(running.name)[1] : ''}</span>`;
   const next = cur ? waiting.slice(1) : waiting;
   let nth = cur && !isLive(cur) ? 1 : 0;
   const day = next.map((t) => (isLive(t) ? dayOf() : turn(nth++)));
@@ -181,7 +187,7 @@ function drawBox() {
     if (BOX === 'listings') {
       const tag = m.status === 'live' ? `<span class="tag good">${m.kind === 'scan' ? 'Scanned' : 'Added'}</span>` : m.status === 'rejected' ? `<span class="tag bad">${m.kind === 'scan' ? 'Not scanned' : 'Not added'}</span>` : '<span class="tag run">In line</span>';
       return `<li><details><summary><span class="who">${esc(m.business || (m.kind === 'scan' ? (m.slug || '').replace(/-/g, ' ') : addedLabel(m.link || '')))}</span><span>${tag}</span><span class="pre">${esc(m.note || ago(m.created))}</span></summary><div class="body">` +
-        `<p class="meta2">Sent ${ago(m.created)}${m.note ? `<br>${esc(m.note)}` : ''}</p><p class="acts">${m.link ? `<a class="mini-btn" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Google Maps</a>` : ''}${m.slug ? `<a class="mini-btn" href="/pro/${esc(m.slug)}/" target="_blank">See page</a>` : ''}<button type="button" class="mini-btn danger" data-msg="delete" data-id="${m.id}">Delete</button></p></div></details></li>`;
+        `<p class="meta2">${m.email ? `<a href="mailto:${esc(encodeURIComponent(m.email))}">${esc(m.email)}</a> · ` : ''}Sent ${ago(m.created)}${m.note ? `<br>${esc(m.note)}` : ''}</p><p class="acts">${m.link ? `<a class="mini-btn" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Google Maps</a>` : ''}${m.slug ? `<a class="mini-btn" href="/pro/${esc(m.slug)}/" target="_blank">See page</a>` : ''}<button type="button" class="mini-btn danger" data-msg="delete" data-id="${m.id}">Delete</button></p></div></details></li>`;
     }
     const about = [TOPIC[m.topic || 'other'], m.business].filter(Boolean).join(': ');
     const mail = `mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent('Re: your message to HomePros10')}&body=${encodeURIComponent(`\n\n> ${(m.message || '').slice(0, 800).replace(/\n/g, '\n> ')}`)}`;
@@ -343,9 +349,10 @@ planForm.addEventListener('submit', (ev) => {
 });
 
 // ================= Businesses =================
-// [id, name, service, "st/city", rating, reviews, phone, slug, ranks [[rank, title, key]], manual 0|1, city name]
-type Row = [string, string, string, string, number, number, string, string, [number, string, string][], number, string];
-type Fix = { hide?: boolean; noPhotos?: boolean; phone?: string; description?: string };
+// Google's version of each business (src/pages/admin/businesses.json.ts). Your own changes (FIXES) go on top.
+// [id, name, service, "st/city", rating, reviews, phone, slug, ranks [[rank, title, key]], manual 0|1, city name, [street, zip, website, hours, photo version]]
+type Row = [string, string, string, string, number, number, string, string, [number, string, string][], number, string, [string, string, string, Week | null, string]];
+type Fix = Override;
 let BIZ: Row[] = [], FIXES: Record<string, Fix> = {}, MANUAL: Set<string> | null = null, loaded: Promise<void> | null = null, LIMIT = 50;
 function loadBiz() {
   return (loaded ??= Promise.all([
@@ -359,27 +366,32 @@ function loadBiz() {
 }
 // Removed = hidden by you, or added by hand and then removed (since the last build)
 const isHand = (r: Row) => r[9] === 1 && r[0].startsWith('manual-'); // typed in by hand (not from a Google Maps link)
+const CITY: Record<string, string> = Object.fromEntries([...$<HTMLSelectElement>('f-city').options].filter((o) => o.value).map((o) => [o.value, o.text]));
+/** What the site shows: Google's version with your changes on top */
+const now = (r: Row) => { const f = FIXES[r[0]] || {}, place = f.place || r[3];
+  return { name: f.name ?? r[1], service: f.service || r[2], place, city: f.place ? CITY[place] || place : r[10], phone: f.phone || r[6], rating: f.rating || r[4], reviews: f.reviews || r[5] }; };
+const edited = (r: Row) => Object.keys(FIXES[r[0]] || {}).some((k) => k !== 'hide' && k !== 'at');
+const thumb = (r: Row, w = 320) => (r[11][4] && !FIXES[r[0]]?.noPhotos ? `<img src="${PHOTO_BASE}/p/${esc(r[0])}/${esc(r[11][4])}/1-${w}.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '');
 const isOff = (r: Row) => !!FIXES[r[0]]?.hide || (isHand(r) && !!MANUAL && !MANUAL.has(r[0]));
 function filtered() {
   const q = $<HTMLInputElement>('q').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
   const city = $<HTMLSelectElement>('f-city').value, svc = $<HTMLSelectElement>('f-svc').value, show = $<HTMLSelectElement>('f-show').value;
   return BIZ.filter((r) => {
-    if (city && r[3] !== city) return false;
-    if (svc && r[2] !== svc) return false;
-    const off = isOff(r);
-    if (show === 'removed' ? !off : show === 'changed' ? !FIXES[r[0]] || off : show === 'manual' ? !r[9] : off) return false;
-    return !q || r[1].toLowerCase().includes(q) || (digits.length >= 4 && r[6].replace(/\D/g, '').includes(digits));
+    const v = now(r), off = isOff(r);
+    if (city && v.place !== city) return false;
+    if (svc && v.service !== svc) return false;
+    if (show === 'removed' ? !off : show === 'changed' ? !edited(r) || off : show === 'manual' ? !r[9] : off) return false;
+    return !q || v.name.toLowerCase().includes(q) || r[1].toLowerCase().includes(q) || (digits.length >= 4 && (v.phone + ' ' + r[6]).replace(/[^\d ]/g, '').includes(digits));
   });
 }
 function rowHtml(r: Row) {
-  const f = FIXES[r[0]], off = isOff(r);
-  const rank = r[8][0] ? `<span class="tag">#${r[8][0][0]} ${esc(r[8][0][1])}</span>${r[8].length > 1 ? `<span class="muted">+${r[8].length - 1} more</span>` : ''}` : '<span class="muted">Not on a list yet</span>';
-  const tags = (off ? '<span class="tag bad">Removed</span>' : '') + (f && !off ? '<span class="tag run">Changed</span>' : '') + (r[9] ? '<span class="tag">Added by hand</span>' : '');
-  const name = r[7] && !off ? `<a href="/pro/${esc(r[7])}/" target="_blank">${esc(r[1])}</a>` : esc(r[1]);
-  return `<li class="biz${off ? ' off' : ''}"><span><b>${name}</b><small>${esc(SVC[r[2]] || r[2])} · ${esc(r[10])} · ${r[4].toFixed(1)}★ ${r[5].toLocaleString('en-US')} reviews · <span style="white-space:nowrap">${esc(f?.phone || r[6])}</span></small>` +
-    `<span class="where">${tags}${rank}</span></span><span class="acts">` +
-    (off ? `<button type="button" class="mini-btn" data-restore="${esc(r[0])}">Restore</button>`
-      : `<button type="button" class="mini-btn" data-edit="${esc(r[0])}">Edit</button><button type="button" class="mini-btn danger" data-del="${esc(r[0])}">Remove</button>`) + '</span></li>';
+  const off = isOff(r), v = now(r);
+  const rank = r[8][0] ? `<span class="tag">#${r[8][0][0]} ${esc(r[8][0][1])}</span>${r[8].length > 1 ? `<span class="muted">+${r[8].length - 1} more</span>` : ''}` : '<span class="muted">Own page only</span>';
+  const tags = (off ? '<span class="tag bad">Removed</span>' : '') + (edited(r) && !off ? '<span class="tag run">Edited by you</span>' : '') + (r[9] ? '<span class="tag">Added</span>' : '');
+  const body = `<span class="ph" aria-hidden="true">${thumb(r) || esc(v.name.slice(0, 1))}</span><span class="bz"><b>${esc(v.name)}</b><small>${esc(SVC[v.service] || v.service)} in ${esc(v.city)}</small>` +
+    `<small>${v.rating.toFixed(1)}★ (${v.reviews.toLocaleString('en-US')}) · <span style="white-space:nowrap">${esc(v.phone)}</span></small><span class="where">${tags}${rank}</span></span>`;
+  return `<li class="biz${off ? ' off' : ''}">` + (off ? `<div class="bz-row">${body}</div><button type="button" class="mini-btn" data-restore="${esc(r[0])}">Restore</button>`
+    : `<button type="button" class="bz-row" data-edit="${esc(r[0])}">${body}<span class="bz-go" aria-hidden="true">Edit</span></button>`) + '</li>';
 }
 function draw(reset = false) {
   if (reset) LIMIT = 50;
@@ -402,27 +414,17 @@ const openDlg = (d: HTMLDialogElement) => { try { d.showModal(); } catch { d.set
 document.addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement;
   let el: HTMLElement | null;
-  if (t.closest('[data-close]')) { (t.closest('dialog') as HTMLDialogElement | null)?.close(); return; }
+  if (t.closest('[data-close]')) { const d = t.closest('dialog') as HTMLDialogElement | null; if (d === editDlg) closeEditor(); else d?.close(); return; }
   if ((el = t.closest('[data-city]'))) {
     $<HTMLSelectElement>('f-city').value = el.dataset.city!; showTab('businesses'); draw(true); window.scrollTo({ top: 0 }); return;
   }
   if ((el = t.closest('[data-edit]'))) {
-    const r = byId(el.dataset.edit!); if (!r) return; const f = FIXES[r[0]] || {};
-    $('e-name').textContent = r[1];
-    $('e-sub').textContent = `${SVC[r[2]] || r[2]} · ${r[10]}`;
-    field(editForm, 'id').value = r[0]; field(editForm, 'phone').value = f.phone || '';
-    (editForm.elements.namedItem('description') as HTMLTextAreaElement).value = f.description || '';
-    field(editForm, 'noPhotos').checked = !!f.noPhotos;
-    $('e-undo').hidden = !FIXES[r[0]]; $('e-del').textContent = 'Remove from site'; delete $('e-del').dataset.sure;
-    openDlg(editDlg);
-  } else if ((el = t.closest('[data-del]'))) {
-    const b = el as HTMLButtonElement;
-    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 4000); return; }
-    remove(b.dataset.del!, b);
+    const r = byId(el.dataset.edit!); if (r) openEditor(r);
   } else if ((el = t.closest('[data-restore]'))) restore(el.dataset.restore!, el as HTMLButtonElement);
 });
 // Tap outside a dialog closes it
-for (const d of [editDlg, addDlg, handDlg]) d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+for (const d of [editDlg, addDlg, handDlg]) d.addEventListener('click', (ev) => { if (ev.target === d) { if (d === editDlg) closeEditor(); else d.close(); } });
+editDlg.addEventListener('cancel', (ev) => { ev.preventDefault(); closeEditor(); });
 
 async function saveFix(body: Record<string, unknown>, btn: HTMLButtonElement | null, done: string) {
   return busy(btn, async () => {
@@ -444,24 +446,130 @@ async function remove(id: string, btn: HTMLButtonElement | null) {
 function restore(id: string, btn: HTMLButtonElement) {
   const r = byId(id); if (!r) return;
   if (r[9] && !FIXES[id]?.hide) { toast('To bring this one back, add it again with Add business.', false); return; }
-  const { hide: _hide, ...rest } = FIXES[id] || {};
+  const { hide: _hide, at: _at, ...rest } = FIXES[id] || {};
   saveFix({ ...rest, id }, btn, `Restored ${r[1]}. Back on the site in a few minutes.`);
 }
+
+// ---------- the editor ----------
+// Every field shows what's on the site. Only what differs from Google is saved, so everything else keeps updating by itself.
+let CUR: Row | null = null, HOURS: Week | null = null, OPENED = '';
+const TEXT = ['name', 'phone', 'website', 'street', 'zip', 'service', 'place', 'rating', 'reviews'] as const;
+type TextKey = (typeof TEXT)[number];
+const G = (r: Row): Record<TextKey, string> => ({ name: r[1], phone: r[6], website: r[11][2], street: r[11][0], zip: r[11][1], service: r[2], place: r[3], rating: String(r[4]), reviews: String(r[5]) });
+const ctl = (n: string) => editForm.elements.namedItem(n) as HTMLInputElement;
+const same = (k: TextKey, a: string, b: string) => {
+  const n = (s: string) => (k === 'phone' ? s.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '') : k === 'website' ? s.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').toLowerCase() : s.trim().replace(/\s+/g, ' '));
+  return n(a) === n(b);
+};
+const wk = (w: Week | null) => JSON.stringify(w);
+const DAYS = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']] as const;
+const hhmm = (m: number) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const mins = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+function drawHours() {
+  const w = HOURS || [[], [], [], [], [], [], []];
+  $('e-days').innerHTML = DAYS.map(([i, n]) => {
+    const d = w[i], all = d.length === 1 && d[0][0] === 0 && d[0][1] >= 1440, kind = !d.length ? 'closed' : all ? 'all' : 'open';
+    const opt = (v: string, t: string) => `<option value="${v}"${v === kind ? ' selected' : ''}>${t}</option>`;
+    return `<div class="day" data-day="${i}"><span>${n}</span><select aria-label="${n}">${opt('open', 'Open')}${opt('all', '24 hours')}${opt('closed', 'Closed')}</select><span class="slots">${kind !== 'open' ? '' :
+      d.map(([o, c]) => `<span class="slot"><input type="time" value="${hhmm(o)}" aria-label="${n} opens" required><i>to</i><input type="time" value="${hhmm(c)}" aria-label="${n} closes" required></span>`).join('')}</span></div>`;
+  }).join('');
+}
+/** The hours as set in the form; null = still "not listed" */
+function readHours(): Week | null {
+  const w: Week = [[], [], [], [], [], [], []];
+  document.querySelectorAll<HTMLElement>('#e-days .day').forEach((el) => {
+    const i = Number(el.dataset.day), kind = el.querySelector('select')!.value;
+    if (kind === 'all') w[i] = [[0, 1440]];
+    if (kind === 'open') el.querySelectorAll('.slot').forEach((s) => { const [o, c] = [...s.querySelectorAll('input')].map((x) => mins(x.value || '')); if (!isNaN(o) && !isNaN(c)) w[i].push([o, c <= o ? c + 1440 : c]); });
+  });
+  return w.some((d) => d.length) ? w : null;
+}
+/** Everything that differs from Google right now */
+function changes(): Fix {
+  const r = CUR!, g = G(r), o: Record<string, unknown> = {};
+  for (const k of TEXT) { if ((k === 'rating' || k === 'reviews') && !isHand(r)) continue; const v = ctl(k).value; if (!same(k, v, g[k])) o[k] = k === 'rating' || k === 'reviews' ? Number(v) : v.trim(); }
+  if (HOURS && wk(HOURS) !== wk(r[11][3])) o.hours = HOURS;
+  const d = ctl('description').value.trim(); if (d) o.description = d;
+  if (ctl('noPhotos').checked) o.noPhotos = true;
+  return o as Fix;
+}
+/** Shows, next to each changed field, what Google says and a way back to it */
+function paint() {
+  const r = CUR!, g = G(r), o = changes() as Record<string, unknown>, from = isHand(r) ? 'First entered' : 'Google says';
+  const text = (k: string) => (k === 'service' ? SVC[g.service] || g.service : k === 'place' ? CITY[g.place] || r[10] : k === 'hours' ? (r[11][3] ? hoursLines(r[11][3]).join('; ') : 'no hours') : g[k as TextKey] || 'nothing');
+  document.querySelectorAll<HTMLElement>('#edit-form [data-for]').forEach((el) => {
+    const k = el.dataset.for!, on = o[k] !== undefined;
+    el.innerHTML = on ? `<span>${from}: <b>${esc(text(k))}</b></span><button type="button" class="undo" data-back="${k}">Use this</button>` : '';
+    el.closest('.fld')?.classList.toggle('is-ed', on);
+  });
+  const n = Object.keys(o).length;
+  $('e-hours').textContent = HOURS ? hoursLines(HOURS).join('; ') : 'Not listed';
+  $('e-count').textContent = JSON.stringify(o) !== OPENED ? 'Not saved yet' : n ? `${n} ${n === 1 ? 'detail' : 'details'} set by you` : isHand(r) ? '' : 'All from Google';
+  $('e-undo').hidden = !edited(r);
+  ($('e-save') as HTMLButtonElement).disabled = JSON.stringify(o) === OPENED;
+  $('e-left').textContent = String(600 - ctl('description').value.length);
+}
+function openEditor(r: Row) {
+  const f = FIXES[r[0]] || {}, g = G(r), v = now(r); CUR = r;
+  editForm.reset(); $('e-err').textContent = '';
+  $('e-name').textContent = v.name; $('e-sub').textContent = `${v.rating.toFixed(1)}★ from ${v.reviews.toLocaleString('en-US')} Google reviews${r[8][0] ? ` · #${r[8][0][0]} ${r[8][0][1]}` : ' · Own page only'}`;
+  $('e-ph').innerHTML = thumb(r) || esc(v.name.slice(0, 1));
+  const page = $<HTMLAnchorElement>('e-page'), maps = $<HTMLAnchorElement>('e-maps');
+  page.hidden = !r[7]; page.href = `/pro/${r[7]}/`; maps.hidden = !r[0].startsWith('ChIJ'); maps.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r[1])}&query_place_id=${encodeURIComponent(r[0])}`;
+  $('e-scan').hidden = !r[0].startsWith('ChIJ') || !r[7]; $('e-own').hidden = !isHand(r);
+  // A town without its own lists isn't in the choices: add the one this business is in
+  const place = ctl('place') as unknown as HTMLSelectElement;
+  place.querySelectorAll('[data-extra]').forEach((x) => x.remove());
+  for (const p of new Set([g.place, f.place || g.place])) if (![...place.options].some((x) => x.value === p)) { const x = new Option(p === g.place ? r[10] : p, p); x.dataset.extra = '1'; place.prepend(x); }
+  for (const k of TEXT) ctl(k).value = String((f as Record<string, unknown>)[k] ?? g[k]);
+  ctl('description').value = f.description || ''; ctl('noPhotos').checked = !!f.noPhotos;
+  HOURS = f.hours || r[11][3]; ($('e-hours-box') as HTMLDetailsElement).open = false; drawHours();
+  $('e-del').textContent = 'Remove from site'; delete $('e-del').dataset.sure;
+  OPENED = JSON.stringify(changes()); paint();
+  openDlg(editDlg); $('e-scroll').scrollTop = 0; $('e-name').focus();
+}
+function closeEditor() {
+  if (CUR && JSON.stringify(changes()) !== OPENED && !confirm('Close without saving your changes?')) return;
+  editDlg.close();
+}
+editForm.addEventListener('input', (ev) => {
+  $('e-err').textContent = '';
+  const day = (ev.target as HTMLElement).closest<HTMLElement>('.day');
+  if (day) {
+    const sel = ev.target as HTMLSelectElement;
+    if (sel.tagName === 'SELECT') { const w = readHours() || [[], [], [], [], [], [], []], i = Number(day.dataset.day); if (sel.value === 'open') w[i] = [[480, 1020]]; HOURS = w.some((d) => d.length) ? w : null; const at = i; drawHours(); document.querySelector<HTMLElement>(`#e-days [data-day="${at}"] select`)?.focus(); }
+    else HOURS = readHours();
+  }
+  paint();
+});
+editForm.addEventListener('click', (ev) => {
+  const k = (ev.target as HTMLElement).closest<HTMLElement>('[data-back]')?.dataset.back;
+  if (k) { if (k === 'hours') { HOURS = CUR![11][3]; drawHours(); } else ctl(k).value = G(CUR!)[k as TextKey]; paint(); if (k !== 'hours') ctl(k).focus(); }
+});
+$('e-copy').addEventListener('click', () => { const w = readHours() || [[], [], [], [], [], [], []]; for (let i = 2; i < 6; i++) w[i] = w[1].map((s) => [...s]); HOURS = w.some((d) => d.length) ? w : null; drawHours(); paint(); });
 editForm.addEventListener('submit', async (ev) => {
   ev.preventDefault();
-  const id = field(editForm, 'id').value;
-  const ok = await saveFix({ id, hide: !!FIXES[id]?.hide, noPhotos: field(editForm, 'noPhotos').checked, phone: field(editForm, 'phone').value,
-    description: (editForm.elements.namedItem('description') as HTMLTextAreaElement).value }, editForm.querySelector('button[type=submit]'), 'Saved. Live in a few minutes.');
-  if (ok) editDlg.close();
+  const id = CUR![0], o = changes(), blank = [...document.querySelectorAll<HTMLInputElement>('#e-days input')].find((x) => !x.value);
+  $('e-err').textContent = blank ? 'Fill in every opening and closing time, or set the day to Closed.' : '';
+  if (blank) { blank.focus(); return; }
+  await busy($<HTMLButtonElement>('e-save'), async () => {
+    try {
+      FIXES = (await api('override', Object.keys(o).length || FIXES[id]?.hide ? { ...o, id, hide: !!FIXES[id]?.hide } : { id, remove: true })).overrides;
+      draw(); editDlg.close(); toast('Saved. Live in a few minutes.');
+    } catch (e) { $('e-err').textContent = (e as Error).message; }
+  });
 });
 $('e-undo').addEventListener('click', async (ev) => {
-  const ok = await saveFix({ id: field(editForm, 'id').value, remove: true }, ev.currentTarget as HTMLButtonElement, 'Changes undone. Live in a few minutes.');
-  if (ok) editDlg.close();
+  const b = ev.currentTarget as HTMLButtonElement;
+  if (await saveFix({ id: CUR![0], remove: true }, b, 'Back to Google\u2019s version. Live in a few minutes.')) editDlg.close();
 });
+$('e-scan').addEventListener('click', (ev) => busy(ev.currentTarget as HTMLButtonElement, async () => {
+  try { toast((await api('rescan', { slug: CUR![7] })).message); } catch (e) { toast((e as Error).message, false); }
+}));
 $('e-del').addEventListener('click', async (ev) => {
   const b = ev.currentTarget as HTMLButtonElement;
-  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Remove'; return; }
-  await remove(field(editForm, 'id').value, b); editDlg.close();
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Remove it'; return; }
+  await remove(CUR![0], b); editDlg.close();
 });
 
 // ---------- add a business ----------

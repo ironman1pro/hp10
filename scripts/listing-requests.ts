@@ -63,15 +63,16 @@ if (cmd === 'pull') {
   const scans = reqs.filter((x) => x.kind === 'scan');
   if (scans.length) {
     fs.rmSync('out/check-result.json', { force: true });
-    const p = spawnSync('npx', ['tsx', 'scripts/check.ts', 'apply'], { env: { ...process.env, GITHUB_OUTPUT: '' }, encoding: 'utf8', timeout: 300000 });
+    const p = spawnSync('npx', ['tsx', 'scripts/check.ts', 'apply'], { env: { ...process.env, SCAN: '1', GITHUB_OUTPUT: '' }, encoding: 'utf8', timeout: 300000 });
     if (p.status !== 0) throw new Error('check.ts failed: ' + p.stderr.slice(-600));
-    const res = read<Record<string, { s: string; f?: string[] }>>('out/check-result.json', {});
+    const res = read<Record<string, { s: string; f?: string[]; hand?: string[] }>>('out/check-result.json', {});
     const word: Record<string, string> = { name: 'business name', reviews: 'review count' };
     const list = (f: string[]) => f.map((x) => word[x] || x).join(', ').replace(/, ([^,]*)$/, ' and $1');
     for (const q of scans) {
       const r = res[q.place!] || { s: 'missing' };
-      if (r.s === 'updated') answers.push({ id: q.id, status: 'live', place: q.place, business: q.name, note: `Updated from Google: ${list(r.f || [])}.` });
-      else if (r.s === 'same') answers.push({ id: q.id, status: 'live', place: q.place, business: q.name, note: 'Your page already matches what Google shows.' });
+      const kept = r.hand?.length ? ` We set the ${list(r.hand)} by hand, so that didn't change.` : '';
+      if (r.s === 'updated') answers.push({ id: q.id, status: 'live', place: q.place, business: q.name, note: `Updated from Google: ${list(r.f || [])}.${kept}` });
+      else if (r.s === 'same') answers.push({ id: q.id, status: 'live', place: q.place, business: q.name, note: kept ? 'Nothing new on Google.' + kept : 'Your page already matches what Google shows.' });
       else if (r.s === 'closed') answers.push({ id: q.id, status: 'rejected', business: q.name, note: 'Google shows this business as permanently closed. If that\'s wrong, reopen it in your Google profile, then update again.' });
       else answers.push({ id: q.id, status: 'retry', business: q.name, note: 'Google didn\'t show the full listing.' });
     }
@@ -101,8 +102,9 @@ if (cmd === 'pull') {
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `ADDED=${answers.filter((x) => x.status === 'live' || /permanently closed/.test(x.note || '')).length}\n`);
 } else if (cmd === 'saved') {
   const { model } = await import('../src/lib/model');
-  const bySlug = new Map(model().pros.map((b) => [b.id, b.slug])), fresh = new Set(read<Req[]>('out/requests.json', []).filter((x) => x.kind !== 'scan').map((x) => x.id));
-  const results = read<Answer[]>('out/answers.json', []).filter((a) => a.status === 'live' && fresh.has(a.id) && bySlug.has(a.place || '')).map((a) => ({ id: a.id, status: 'saved', slug: bySlug.get(a.place!), business: a.business }));
+  const bySlug = new Map(model().pros.map((b) => [b.id, b.slug]));
+  // Updates too: the waiting page then shows that Google was read and the site is rebuilding
+  const results = read<Answer[]>('out/answers.json', []).filter((a) => a.status === 'live' && bySlug.has(a.place || '')).map((a) => ({ id: a.id, status: 'saved', slug: bySlug.get(a.place!), business: a.business }));
   if (results.length) { const r = await fetch(API, { method: 'POST', headers, body: JSON.stringify({ results }), signal: AbortSignal.timeout(20000) }); console.log(`Page address sent for ${results.length}: ${r.status}`); }
 } else if (cmd === 'answer') {
   const { model } = await import('../src/lib/model');

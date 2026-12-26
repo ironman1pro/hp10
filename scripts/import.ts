@@ -170,7 +170,7 @@ for (const [id, d] of closedOn) { const b = byId.get(id); if (b && b.checked <= 
 // at least 5 days apart both saw "permanently closed" (the checker sets gone).
 {
   type Check = { d: string; gone?: boolean; title?: string; category?: string; categories?: string[]; phone?: string; website?: string;
-    rating?: number; reviews?: number; hours?: unknown };
+    rating?: number; reviews?: number; hours?: unknown; addr?: { d: string; st: string; city: string; street: string; zip: string; lat: number; lng: number }; cats?: { d: string; all: string[] } };
   const checks: Record<string, Check> = fs.existsSync('data/checks.json') ? JSON.parse(fs.readFileSync('data/checks.json', 'utf8')) : {};
   let applied = 0, gone = 0;
   for (const [id, c] of Object.entries(checks)) {
@@ -178,7 +178,15 @@ for (const [id, d] of closedOn) { const b = byId.get(id); if (b && b.checked <= 
     if (!b || !c.d || c.d < b.checked) continue;
     if (c.gone) { byId.delete(id); gone++; continue; }
     if (c.title) b.name = c.title;
-    // Categories stay as scraped (the weekly update doesn't change them)
+    // A new address or new categories, unless a newer scrape already has them
+    if (c.addr && c.addr.d >= b.checked) {
+      const a = c.addr, st = STATES.find((s) => s.slug === a.st), city = st && (cityByName(st, a.city) || (ADDED.has(id) ? addCity(st, aliasOf(st.slug, a.city) || a.city) : null));
+      if (st && city) Object.assign(b, { st: st.slug, city: city.slug, street: a.street, zip: a.zip, ...(a.lat && a.lng ? { lat: a.lat, lng: a.lng } : {}), hood: hoodFor(city, a.zip, a.lat, a.lng, HOOD_RADIUS_MILES)?.slug || null });
+    }
+    if (c.cats && c.cats.d >= b.checked && c.cats.all.length) {
+      const kinds = c.cats.all.map(serviceForCategory).filter((x): x is string => !!x), pin = ADDED.get(id)?.service;
+      if (kinds.length) Object.assign(b, { category: c.cats.all[0], categories: c.cats.all, service: pin && kinds.includes(pin) ? pin : kinds[0] });
+    }
     if (c.phone) b.phone = c.phone;
     if (c.website !== undefined) b.website = cleanUrl(c.website);
     if (c.rating) b.rating = Math.round(c.rating * 10) / 10;

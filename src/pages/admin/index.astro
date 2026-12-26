@@ -83,11 +83,53 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   .tool{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin:0 0 12px}
   @media (max-width:800px){.tool{grid-template-columns:1fr 1fr}.tool .q{grid-column:1/-1}.tool .primary{grid-column:1/-1}}
   .count{color:var(--muted);font-size:14px;margin:0 0 6px}
-  .biz{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-  .biz b a{color:inherit;text-decoration:none} .biz b a:hover{text-decoration:underline}
-  .biz .where{font-size:13.5px;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .biz.off{opacity:.7}
-  @media (max-width:560px){.biz{grid-template-columns:1fr}.biz .acts{justify-content:flex-start}}
+  .ph{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--soft);display:grid;place-items:center;font:800 24px var(--font-display);color:var(--muted)}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .rows>li.biz{padding:0;flex-wrap:nowrap;border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--surface);overflow:hidden}
+  .rows>li.biz:hover{border-color:var(--edge)}
+  .rows>li.biz.off{padding-right:12px}
+  .rows>li .bz-row{flex:1;min-width:0;display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:11px 14px;cursor:pointer}
+  .rows>li.off .bz-row{opacity:.65;cursor:default}
+  .bz{flex:1;min-width:0;display:grid;gap:1px;overflow-wrap:anywhere}
+  .bz b{font-size:16px;line-height:1.25}
+  .bz .where{font-size:13.5px;margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .bz-go{flex:none;font-weight:700;font-size:14.5px;border:1px solid var(--line);border-radius:9px;padding:8px 16px}
+  .bz-row:hover .bz-go{background:var(--accent);border-color:var(--edge);color:var(--accent-ink)}
+  @media (max-width:560px){.bz-go{display:none}.rows>li .bz-row{align-items:flex-start;padding:11px 12px;gap:12px}}
+  /* the editor: a panel on the right, the whole screen on a phone */
+  dialog.drawer{border:0;padding:0;margin:0 0 0 auto;width:min(620px,100vw);max-width:none;height:100dvh;max-height:none;background:var(--surface);color:var(--ink);box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+  dialog.drawer::backdrop{background:rgba(10,20,25,.45)}
+  @media (prefers-reduced-motion:no-preference){dialog.drawer[open]{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(40px);opacity:0}}}
+  .drawer form{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+  .d-head{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-start;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+  .d-ttl{flex:1;min-width:0}.d-ttl h2{font-size:21px;line-height:1.2;margin:0;overflow-wrap:anywhere;outline:none}.d-ttl p{margin:3px 0 0;color:var(--muted);font-size:14.5px}
+  .d-head .acts{flex-basis:100%;margin:0}
+  .d-body{overflow-y:auto;overscroll-behavior:contain;padding:16px 22px 26px}
+  .d-note{margin:0;color:var(--muted);font-size:14.5px}
+  .d-body section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+  .d-body h3{font:700 16px var(--font-body);margin:0 0 12px}
+  .d-body .grid2{gap:0 12px}
+  .d-body .street{grid-template-columns:minmax(0,1fr) 110px}
+  .fld .f{margin-bottom:12px}
+  .is-ed input,.is-ed select,.is-ed summary{border-color:var(--edge);background:var(--accent-soft)}
+  .was{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-6px 0 14px;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .was:empty{display:none}.was>span{min-width:0}.was b{color:var(--ink);font-weight:600}
+  .undo{flex:none;font:600 13.5px var(--font-body);background:none;border:0;color:var(--link,var(--ink));text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px;cursor:pointer}
+  #e-hours-box summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+  #e-hours-box summary::-webkit-details-marker{display:none}
+  #e-hours-box summary b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+  #e-hours-box[open] summary b{visibility:hidden}
+  #e-hours-box+.was{margin-top:8px}
+  #e-days{margin:10px 0}
+  .day{display:grid;grid-template-columns:96px 112px minmax(0,1fr);gap:10px;align-items:center;padding:4px 0}
+  .day>span:first-child{font-weight:600;font-size:14.5px}
+  .day select,.day input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:42px;min-width:0}
+  .slots{display:grid;gap:6px}.slot{display:flex;gap:8px;align-items:center}.slot input{flex:1}.slot i{font-style:normal;color:var(--muted);font-size:14px}
+  .d-end{display:flex;gap:8px;flex-wrap:wrap}
+  .d-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 22px;border-top:1px solid var(--line);background:var(--surface)}
+  .d-foot .muted{flex:1;font-size:14.5px}.d-foot .msg{flex-basis:100%;margin:0}.d-foot .msg:empty{display:none}
+  .d-foot .primary[disabled]{cursor:default}
+  @media (max-width:480px){.d-head,.d-body,.d-foot{padding-left:16px;padding-right:16px}.d-body .street{grid-template-columns:minmax(0,1fr) 96px}.day{grid-template-columns:minmax(0,1fr) 112px}.slots{grid-column:1/-1}.slots:empty{display:none}}
   .more-wrap{text-align:center;margin:12px 0 0}
   dialog.modal{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
   dialog.modal::backdrop{background:rgba(10,20,25,.45)}
@@ -302,13 +344,13 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
 
   <!-- ===== Businesses ===== -->
   <section id="p-biz" aria-labelledby="h-biz" hidden>
-    <div class="sec-title"><div><h1 id="h-biz">Businesses</h1><p class="sub">Ratings, phone numbers and hours come from Google every week. Change one only when Google is wrong.</p></div>
+    <div class="sec-title"><div><h1 id="h-biz">Businesses</h1><p class="sub">Details come from Google every week. Tap a business to change anything by hand.</p></div>
       <button class="primary" type="button" id="add-open">Add business</button></div>
     <div class="tool">
       <input class="q" id="q" type="search" placeholder="Search name or phone" autocomplete="off" aria-label="Search businesses">
       <select id="f-city" aria-label="City"><option value="">All cities</option>{cities.map((c) => <option value={c.id}>{c.name}, {c.abbr}</option>)}</select>
       <select id="f-svc" aria-label="Service"><option value="">All services</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select>
-      <select id="f-show" aria-label="Show"><option value="">On the site</option><option value="changed">Changed by you</option><option value="removed">Removed</option><option value="manual">Added by hand</option></select>
+      <select id="f-show" aria-label="Show"><option value="">On the site</option><option value="changed">Edited by you</option><option value="removed">Removed</option><option value="manual">Added by you</option></select>
     </div>
     <p class="count" id="count" aria-live="polite">Loading…</p>
     <ul class="rows" id="biz"></ul>
@@ -317,19 +359,54 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
 </main>
 </div>
 
-<dialog class="modal" id="edit" aria-labelledby="e-name">
-  <form class="m-in" id="edit-form" method="dialog">
-    <div class="m-head"><div><h2 id="e-name"></h2><p id="e-sub"></p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
-    <input type="hidden" name="id">
-    <label class="f"><span>Phone <span class="muted" style="font-weight:400">(empty = Google's number)</span></span>
-      <input name="phone" type="tel" placeholder="(512) 555-0100"></label>
-    <label class="f"><span>Description <span class="muted" style="font-weight:400">(optional, our own words)</span></span>
-      <textarea name="description" maxlength="600"></textarea></label>
-    <label class="chk"><input name="noPhotos" type="checkbox"> Hide its photos</label>
-    <div class="m-foot">
-      <button type="button" class="ghost danger" id="e-del">Remove from site</button>
-      <span class="m-r"><button type="button" class="ghost" id="e-undo">Undo my changes</button><button class="primary" type="submit">Save</button></span>
+<dialog class="drawer" id="edit" aria-labelledby="e-name">
+  <form id="edit-form" method="dialog" novalidate>
+    <header class="d-head">
+      <span class="ph" id="e-ph" aria-hidden="true"></span>
+      <div class="d-ttl"><h2 id="e-name" tabindex="-1"></h2><p id="e-sub"></p></div>
+      <button type="button" class="x-btn" data-close aria-label="Close">×</button>
+      <p class="acts"><a class="mini-btn" id="e-page" target="_blank">See page</a><a class="mini-btn" id="e-maps" target="_blank" rel="noopener">Google Maps</a><button type="button" class="mini-btn" id="e-scan">Update from Google now</button></p>
+    </header>
+    <div class="d-body" id="e-scroll">
+      <p class="d-note">What you change here stays, even when Google says something else. Everything else keeps updating every week.</p>
+      <section><h3>Contact</h3>
+        <div class="fld"><label class="f"><span>Business name</span><input name="name" maxlength="120"></label><p class="was" data-for="name"></p></div>
+        <div class="grid2">
+        <div class="fld"><label class="f"><span>Phone</span><input name="phone" type="tel"></label><p class="was" data-for="phone"></p></div>
+        <div class="fld"><label class="f"><span>Website</span><input name="website" inputmode="url" maxlength="300" placeholder="None"></label><p class="was" data-for="website"></p></div>
+        </div>
+      </section>
+      <section><h3>Service and place</h3>
+        <div class="grid2">
+        <div class="fld"><label class="f"><span>Service</span><select name="service">{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label><p class="was" data-for="service"></p></div>
+        <div class="fld"><label class="f"><span>City</span><select name="place">{cities.map((c) => <option value={c.id}>{c.name}, {c.abbr}</option>)}</select></label><p class="was" data-for="place"></p></div>
+        </div>
+        <div class="grid2 street">
+        <div class="fld"><label class="f"><span>Street address</span><input name="street" maxlength="120" placeholder="Not shown"></label><p class="was" data-for="street"></p></div>
+        <div class="fld"><label class="f"><span>ZIP</span><input name="zip" inputmode="numeric" maxlength="5"></label><p class="was" data-for="zip"></p></div>
+        </div>
+        <p class="pc-note">A new service or city moves it to other Top 10 lists. Its page link stays the same.</p>
+      </section>
+      <section class="fld"><h3>Opening hours</h3>
+        <details id="e-hours-box"><summary><span id="e-hours"></span><b>Change</b></summary>
+          <div id="e-days"></div>
+          <button type="button" class="mini-btn" id="e-copy">Copy Monday to Tuesday–Friday</button>
+        </details>
+        <p class="was" data-for="hours"></p>
+      </section>
+      <section id="e-own"><h3>Google reviews</h3>
+        <div class="grid2">
+        <div class="fld"><label class="f"><span>Rating</span><input name="rating" type="number" step="0.1" min="1" max="5"></label><p class="was" data-for="rating"></p></div>
+        <div class="fld"><label class="f"><span>Number of reviews</span><input name="reviews" type="number" min="1"></label><p class="was" data-for="reviews"></p></div>
+        </div>
+      </section>
+      <section><h3>Extras</h3>
+        <label class="f"><span>Description <span class="muted" style="font-weight:400">(optional, <span id="e-left">600</span> characters left)</span></span><textarea name="description" maxlength="600"></textarea></label>
+        <label class="chk"><input name="noPhotos" type="checkbox"> Hide its photos</label>
+      </section>
+      <section class="d-end"><button type="button" class="ghost" id="e-undo">Undo all my changes</button><button type="button" class="ghost danger" id="e-del">Remove from site</button></section>
     </div>
+    <footer class="d-foot"><p id="e-err" class="msg err" role="alert"></p><span class="muted" id="e-count"></span><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit" id="e-save">Save</button></footer>
   </form>
 </dialog>
 

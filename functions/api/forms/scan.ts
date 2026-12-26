@@ -1,12 +1,12 @@
 // "Scan again": an owner asks for a fresh look at their Google listing. No proof of ownership is needed, because a scan can only
 // copy what Google shows; nothing typed by the visitor is used.
 //   GET  ?b=<page slug>   -> {left, next, active}: scans left this week, when the next one frees up, and a scan already under way
-//   POST {b, token}       -> {id}. At most SCANS_PER_WEEK per business in any 7 days. Scans that Google didn't answer don't count.
+//   POST {b, email, token} -> {id}. At most SCANS_PER_WEEK per business in any 7 days. Scans that Google didn't answer don't count.
 import type { Env } from '../../../functions-lib/auth';
 import { q, hasDb } from '../../../functions-lib/db';
 import { json } from '../../../functions-lib/github';
 import { startListings } from '../../../functions-lib/instant';
-import { oneLine, readForm, guard } from '../../../functions-lib/forms';
+import { oneLine, isEmail, readForm, guard } from '../../../functions-lib/forms';
 import { SCANS_PER_WEEK } from '../../../src/config';
 
 const WEEK = 7 * 86400, SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -29,6 +29,8 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
     if ('stop' in f) return f.stop;
     const slug = oneLine(f.body.b, 300);
     if (slug.length > 160 || !SLUG.test(slug)) return json({ error: 'Please pick your business from the list first.' }, 400);
+    const email = oneLine(f.body.email, 160).toLowerCase();
+    if (!isEmail(email)) return json({ error: 'Please check your email address.', field: 'email' }, 400);
     const no = await guard(request, env, f.body, 'scan', 6);
     if (no) return no;
     // Only businesses that have a page (a static file check: no database, no GitHub)
@@ -36,9 +38,9 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
     if (page && page.status !== 200) return json({ error: 'We can’t find that business. Please search for it again.' }, 404);
     const id = crypto.randomUUID(), now = Math.floor(Date.now() / 1000), key = 'scan|' + slug;
     // One statement checks the limit and saves, so two clicks at the same moment can't get past it
-    const r = await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, slug, hash) SELECT ?1, 'scan', 'new', ?2, ?3, ?4
+    const r = await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, slug, hash, email) SELECT ?1, 'scan', 'new', ?2, ?3, ?4, ?7
       WHERE (SELECT COUNT(*) FROM inbox WHERE kind = 'scan' AND hash = ?4 AND status IN ('new', 'live') AND created > ?5) < ?6
-        AND NOT EXISTS (SELECT 1 FROM inbox WHERE kind = 'scan' AND hash = ?4 AND status = 'new')`).bind(id, now, slug, key, now - WEEK, SCANS_PER_WEEK).run());
+        AND NOT EXISTS (SELECT 1 FROM inbox WHERE kind = 'scan' AND hash = ?4 AND status = 'new')`).bind(id, now, slug, key, now - WEEK, SCANS_PER_WEEK, email).run());
     if (!r.meta?.changes) {
       const s = await state(env, slug);
       if (s.active) return json({ ok: true, id: s.active });
