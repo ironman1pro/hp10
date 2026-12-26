@@ -33,12 +33,12 @@ npm run dev
 
 Open http://localhost:4321. To build the full site like Cloudflare does: `npm run build`, then `npm run preview`.
 
-## Keep the code private
+## The repo is public
 
-The repo should be **private**: GitHub → repo → Settings → General → Danger Zone → Change visibility. The website never names the repo, but a
-public repo can be found with GitHub's own search. A private repo has 2,000 free GitHub minutes a month; the jobs count them in
-`data/usage.json` and hold back in time (new cities from 1,400, new listings and scans from 1,800, the weekly update from 1,900). For a public
-repo, set `PUBLIC_REPO = true` in `scripts/usage.mjs`.
+GitHub's running time is free and unlimited in a public repo, so `PUBLIC_REPO = true` in `scripts/usage.mjs`. **Never put a password, token or
+key in a file**: they belong in Cloudflare (Settings → Variables and Secrets) and GitHub (Settings → Secrets). Messages and owners' email
+addresses are kept in the Cloudflare database, never here. The website never names the repo. If you make it private later, set
+`PUBLIC_REPO = false`: a private repo has 2,000 free minutes a month, and the jobs then hold back in time.
 
 ## Put it online (Cloudflare Pages, free)
 

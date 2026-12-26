@@ -1,13 +1,13 @@
-// GitHub Actions minutes used this month (private repo: 2,000 free minutes a month).
+// GitHub Actions minutes used this month (free and unlimited in a public repo; 2,000 free a month in a private one).
 // Each workflow adds its own minutes when it finishes: GitHub bills every job rounded up to a whole minute.
 // The nightly scrape plan waits when the month is close to the limit (see once-a-day.mjs).
 // Plain JavaScript on purpose: runs without `npm ci`.
 //   node scripts/usage.mjs add    -> adds this run's job minutes to data/usage.json (needs GITHUB_TOKEN)
 import fs from 'node:fs';
 const FILE = 'data/usage.json';
-// Private repo: 2,000 free GitHub minutes a month, so the jobs hold back in time.
-// Set to true only if the repo is public (then minutes are free and unlimited).
-export const PUBLIC_REPO = false;
+// The repo is public, so minutes are free and the jobs never hold back.
+// Set to false if the repo ever becomes private: then there are 2,000 free minutes a month and the jobs hold back in time.
+export const PUBLIC_REPO = true;
 // Private repo only: the nightly city scrape waits first (1,400), so there are always minutes left for the nightly check (1,900).
 export const LIMIT = PUBLIC_REPO ? Infinity : 2000, STOP_AT = PUBLIC_REPO ? Infinity : 1800,
   STOP_PLAN = PUBLIC_REPO ? Infinity : 1400, STOP_CHECK = PUBLIC_REPO ? Infinity : 1900;
