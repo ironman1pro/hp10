@@ -510,9 +510,11 @@ dialog.sheet::backdrop{background:var(--scrim)}
 .foot-state ul{list-style:none;margin:0;padding:0}
 .foot-state ul a{padding:3px 0;font-size:14px}
 .foot-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;border-top:1px solid var(--foot-line);padding-block:18px calc(22px + env(safe-area-inset-bottom,0px));font-size:13.5px;color:var(--foot-mute)}
-.foot-top{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--foot-line);background:transparent;color:var(--foot-head);font:600 13.5px var(--font-body);cursor:pointer}
-.foot-top svg{width:16px;height:16px}
-.foot-top:hover{border-color:var(--foot-head)}
+.foot-by{margin-left:auto;display:inline-flex;align-items:center;gap:9px;min-height:40px;color:var(--foot-mute);text-decoration:none}
+.foot-by img{width:28px;height:28px;border-radius:7px;flex:none}
+.foot-by b{color:var(--foot-fg);font-weight:600}
+@media (max-width:720px){.foot-by{margin-left:0}}
+.foot-by:hover b{color:var(--foot-head);text-decoration:underline;text-underline-offset:3px}
 .site-foot a:focus-visible,.site-foot button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* ---------- added for the live site ---------- */

@@ -457,11 +457,10 @@ document.addEventListener('click', (ev) => {
     try { navigator.clipboard.writeText(text).then(done, fallback); } catch { fallback(); }
     return;
   }
-  if (t.closest('#foot-top')) {
-    window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
-    (document.querySelector('.logo') as HTMLElement | null)?.focus({ preventScroll: true });
-  }
 });
+// The footer year is written at build time; this covers the days between January 1 and the next build
+const fy = document.getElementById('foot-year'), thisYear = new Date().getFullYear();
+if (fy && thisYear > Number(fy.textContent)) fy.textContent = String(thisYear);
 sheet.addEventListener('cancel', (ev) => { ev.preventDefault(); closeSheet(); });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === '/' && IS_HOME && !/input|textarea/i.test(document.activeElement?.tagName || '') && !sheet.open) { ev.preventDefault(); openFinder(SEL.cat ? 'place' : 'cat'); }

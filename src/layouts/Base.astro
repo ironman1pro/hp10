@@ -118,9 +118,10 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
       </div>
     </div>
     <div class="foot-bottom">
-      <span>&copy; {year} {BRAND}</span>
+      <span>&copy; <span id="foot-year">{year}</span> {BRAND}</span>
       <span>Ratings and review counts come from Google Maps.</span>
-      <button type="button" class="foot-top" id="foot-top"><Fragment set:html={svg('up')} />Back to top</button>
+      {/* nofollow: a credit on thousands of pages shouldn't look like link building. The About page has the normal link */}
+      <a class="foot-by" href="https://thebatmarketing.com/" target="_blank" rel="nofollow noopener"><img src="/images/bat-marketing.webp" width="28" height="28" alt="" loading="lazy" decoding="async"><span>Designed and built by <b>The Bat Marketing</b></span></a>
     </div>
   </div>
 </footer>
