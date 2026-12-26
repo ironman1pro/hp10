@@ -80,12 +80,13 @@ export const rotateSlots = (els: HTMLElement[]) => add(els);
   add([...document.querySelectorAll<HTMLElement>('[data-rot]')]);
 }
 
-// Homepage hero (heroSlot in src/lib/render.ts): a new real photo every 4.5 seconds. The next one is loaded first, so there
+// Homepage hero (heroSlot in src/lib/render.ts) and the photo on top of each blog post: a new real photo every 4.5 seconds. The next one is loaded first, so there
 // is never a blank flash. It stands still for visitors who prefer reduced motion, and while someone is using the search bar.
 type HeroPic = Pic;
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) {
   let pics: HeroPic[] = []; try { pics = JSON.parse(hero.dataset.hero || '[]'); } catch { /* keep the first photo */ }
+  const [w1, w2] = (hero.dataset.w || '800,1200').split(',');
   let at = 0, busy = false;
   const swap = async () => {
     const old = hero.querySelector('img');
@@ -94,7 +95,7 @@ if (hero) {
     for (let t = 1; t < pics.length; t++) {
       const i = (at + t) % pics.length, p = pics[i], img = old.cloneNode() as HTMLImageElement;
       img.removeAttribute('fetchpriority');
-      img.srcset = `${p.b}-800.webp 800w, ${p.b}-1200.webp 1200w`; img.src = `${p.b}-1200.webp`;
+      img.srcset = `${p.b}-${w1}.webp ${w1}w, ${p.b}-${w2}.webp ${w2}w`; img.src = `${p.b}-${w2}.webp`;
       img.alt = 'Photo from ' + p.n; img.style.objectPosition = p.o || '';
       if (!(await img.decode().then(() => true, () => false))) continue; // this one didn't load: try the next
       at = i;

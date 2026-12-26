@@ -16,7 +16,7 @@ const biz = p.who === 'biz', s = SERVICE[p.svc];
 const year = titleYear(new Date(p.checked)); // from the day it was checked, so an old post never claims a new year
 const url = SITE_URL + postHref(p);
 const name = (id: string) => (biz && BIZ_NAME[id]) || DIRS[id].name;
-const link = (id: string) => (biz ? DIRS[id].join : id === 'homepros10' ? `/${s.slug}/` : DIRS[id].find);
+const link = (id: string) => (id === 'homepros10' ? '/' : biz ? DIRS[id].join : DIRS[id].find); // our own entry opens the homepage
 const abs = (u: string) => (u.startsWith('/') ? SITE_URL + u : u);
 const shot = (id: string, w: number) => `/images/directories/${id}-${w}.webp`;
 const items = p.items.map((it, n) => ({ it, n, own: it.id === 'homepros10' }));
@@ -25,10 +25,11 @@ const other = POSTS.find((x) => x.svc === p.svc && x.who !== p.who)!;
 // the same trade's other guide, then the next two trades (each post links on to different ones, so all get linked)
 const line = POSTS.filter((x) => x.who === p.who), at = line.indexOf(p);
 const same = [1, 2].map((n) => line[(at + n) % line.length]);
-// Headline photo: a real listed business of this trade (the stock picture only if there is none)
-const pics = popupAll()[p.svc] || [], pic = pics[biz ? 1 : 0] || pics[0];
+// Headline photo: real listed businesses of this trade, fading from one to the next (src/client/rotate.ts). The stock picture only if there are none.
+// The owners' post starts on the second one, so the two posts of a trade don't open with the same photo.
+const all = popupAll()[p.svc] || [], pics = biz ? [...all.slice(1), ...all.slice(0, 1)] : all, pic = pics[0];
 const cost = (id: string) => (biz ? DIRS[id].cost : DIRS[id].costHome);
-// The list works without this script. It adds "Open all" and opens the right row for links like #yelp.
+// The list starts open and works without this script. It adds "Close all" and opens the right row for links like #yelp.
 const js = `(function(){var l=document.getElementById('list'),b=document.getElementById('all'),d=[].slice.call(l.querySelectorAll('details'));
 function t(){b.textContent=d.every(function(x){return x.open})?'Close all':'Open all'}
 b.hidden=false;b.onclick=function(){var o=!d.every(function(x){return x.open});d.forEach(function(x){x.open=o})};
@@ -59,19 +60,24 @@ const seo = {
       <p class="lead">{p.intro}</p>
       <p class="post-date">Checked <time datetime={p.checked}>{longDate(p.checked)}</time></p>
     </div>
-    <div class="post-pic"><img src={pic ? `${pic.b}-800.webp` : s.photo} alt={pic ? `${pic.n}, ${pic.p}` : s.alt} width="800" height="600" fetchpriority="high" decoding="async" style={pic?.o ? `object-position:${pic.o}` : undefined} />{pic && <span class="pcap">{pic.n} · {pic.p}</span>}</div>
+    <div class="post-pic photo-slot real" data-hero={pics.length > 1 ? JSON.stringify(pics) : undefined} data-w="320,800"><img src={pic ? `${pic.b}-800.webp` : s.photo} alt={pic ? `Photo from ${pic.n}` : s.alt} sizes="(max-width:760px) 92vw, 460px" width="800" height="600" fetchpriority="high" decoding="async" style={pic?.o ? `object-position:${pic.o}` : undefined} />{pic && <span class="pcap">{pic.n} · {pic.p}</span>}</div>
   </header>
 
   <div class="post-short"><h2>The short answer</h2><p>{p.short}</p></div>
   <nav class="post-jump" aria-label="On this page"><ul class="chips"><li><a class="chip" href="#list-h">The 10 directories</a></li><li><a class="chip" href="#how-h">{biz ? 'What to do first' : 'How to choose'}</a></li>{!biz && cities.length > 0 && <li><a class="chip" href="#city-h">By city</a></li>}<li><a class="chip" href="#q-h">Questions</a></li></ul></nav>
 
   <section aria-labelledby="list-h">
-    <div class="post-bar"><h2 id="list-h">The 10 directories</h2><button type="button" id="all" class="post-all" hidden>Open all</button></div>
-    <p class="post-sub">Tap one to see what it’s good for.</p>
+    <div class="post-bar"><h2 id="list-h">The 10 directories</h2><button type="button" id="all" class="post-all" hidden>Close all</button></div>
+    <details class="post-cmp"><summary>Compare all 10 in one table<span class="post-chev" aria-hidden="true"></span></summary>
+      <div class="post-tbl"><table>
+        <thead><tr><th scope="col">Directory</th><th scope="col">Best for</th><th scope="col">{biz ? 'Cost to list' : 'Cost to you'}</th><th scope="col">Paid placement?</th></tr></thead>
+        <tbody>{p.items.map((it, n) => <tr><th scope="row"><a href={`#${it.id}`}><span>{n + 1}</span>{name(it.id)}</a></th><td>{it.best}</td><td>{cost(it.id)}</td><td>{DIRS[it.id].ads}</td></tr>)}</tbody>
+      </table></div>
+    </details>
     <ol class="post-list" id="list">
       {items.map(({ it, n, own }) => (
         <li class:list={['post-item', { own }]} id={it.id}>
-          <details open={n === 0}>
+          <details open>
             <summary>
               <img class="post-th" src={shot(it.id, 600)} width="600" height="300" alt="" loading="lazy" decoding="async" />
               <span class="post-sum"><h3><span class="post-n">{n + 1}</span>{name(it.id)}</h3><span class="post-best">{it.best}</span><span class="post-cost">{cost(it.id)}</span></span>
@@ -85,7 +91,7 @@ const seo = {
                 <p class="post-tip"><b>Tip:</b> {it.tip}</p>
                 <dl class="post-facts"><div><dt>{biz ? 'Cost to list' : 'Cost to you'}</dt><dd>{cost(it.id)}</dd></div><div><dt>Paid placement?</dt><dd>{DIRS[it.id].ads}</dd></div></dl>
                 {own
-                  ? <a class="btn post-go main" href={link(it.id)}>{biz ? 'Add your business for free' : `See the best ${s.low}`}<Fragment set:html={svg('arrow')} /></a>
+                  ? <><a class="btn post-go main" href="/">Open {BRAND}<Fragment set:html={svg('arrow')} /></a>{biz && <a class="post-add" href={DIRS[it.id].join}>Add your business for free</a>}</>
                   : <a class="btn post-go" href={link(it.id)} target="_blank" rel="noopener">{biz ? `Get listed on ${DIRS[it.id].name}` : `Open ${name(it.id)}`}<span class="sr"> (opens in a new tab)</span></a>}
               </div>
             </div>
@@ -93,12 +99,6 @@ const seo = {
         </li>))}
     </ol>
     <script is:inline set:html={js}></script>
-    <details class="post-cmp"><summary>Compare all 10 in one table<span class="post-chev" aria-hidden="true"></span></summary>
-      <div class="post-tbl"><table>
-        <thead><tr><th scope="col">Directory</th><th scope="col">Best for</th><th scope="col">{biz ? 'Cost to list' : 'Cost to you'}</th><th scope="col">Paid placement?</th></tr></thead>
-        <tbody>{p.items.map((it, n) => <tr><th scope="row"><a href={`#${it.id}`}><span>{n + 1}</span>{name(it.id)}</a></th><td>{it.best}</td><td>{cost(it.id)}</td><td>{DIRS[it.id].ads}</td></tr>)}</tbody>
-      </table></div>
-    </details>
     <p class="post-own">{BRAND} is our own site, and we put it first because of how it ranks: one public formula, no paid spots. <a href="/how-we-rank/">See the formula</a>.</p>
   </section>
 

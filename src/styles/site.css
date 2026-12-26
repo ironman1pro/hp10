@@ -1414,13 +1414,14 @@ details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
 .post-txt p:first-child{margin-top:0}
 .post-facts{margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;font-size:15px;line-height:1.4}
 .post-facts dt{color:var(--muted)}.post-facts dd{margin:2px 0 0;font-weight:600}
-.post-cmp{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.post-cmp{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .post-cmp summary{justify-content:space-between;padding:0 20px;min-height:56px;font-weight:700}
 .post-cmp .post-tbl{border-width:1px 0 0;border-radius:0}
 .post-txt p{margin:10px 0 0;line-height:1.6;max-width:64ch}
 .post-txt .post-tip{color:var(--muted)}
 .post-tip b{color:var(--ink)}
 .post-go{margin-top:16px;min-height:48px;text-decoration:none;font-weight:700}
+.post-add{display:inline-block;margin:16px 0 0 18px;padding:12px 0;font-weight:700}
 .post-go.main{background:var(--accent);color:var(--accent-ink)}
 .post-steps{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:14px;max-width:820px}
 .post-steps li{counter-increment:n;position:relative;padding-left:52px;min-height:38px}
@@ -1457,6 +1458,6 @@ details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
   .post-tbl :is(th,td):nth-child(2){display:none} /* "best for" is in the list above */
   .post-tbl th,.post-tbl td{padding:12px 10px}
   .post-tbl tbody th a{display:flex}.post-tbl tbody th span{flex:none;min-width:22px}
-  .post-go{width:100%}
+  .post-go{width:100%}.post-add{display:block;margin:4px 0 0;text-align:center}
 }
 @media (max-width:340px){.find-btn svg{display:none}}

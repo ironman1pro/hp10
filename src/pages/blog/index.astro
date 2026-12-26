@@ -9,8 +9,8 @@ const trail: [string, string[]][] = [['Home', []], ['Blog', ['blog']]];
 const groups = [['home', 'Find a pro', 'Where to look, and what to check before you hire.'], ['biz', 'Get your business found', 'Where to list your company, and what each site costs.']] as const;
 // Real photos of listed businesses (the homepage's hand-picked ones); the stock picture only if a trade has none
 const real = popupAll();
-const pic = (svc: string, biz: boolean) => { const a = real[svc] || []; return a[biz ? 1 : 0] || a[0]; };
-const cards = groups.map(([who, head, sub]) => ({ who, head, sub, posts: POSTS.filter((p) => p.who === who).map((p) => ({ p, r: pic(p.svc, who === 'biz') })) }));
+const pics = (svc: string, biz: boolean) => { const a = real[svc] || []; return biz ? [...a.slice(1), ...a.slice(0, 1)] : a; }; // they fade from one to the next (src/client/rotate.ts)
+const cards = groups.map(([who, head, sub]) => ({ who, head, sub, posts: POSTS.filter((p) => p.who === who).map((p) => ({ p, a: pics(p.svc, who === 'biz') })) }));
 const seo = {
   segs: ['blog'], title: `Guides for Homeowners and Home Service Businesses | ${BRAND}`,
   desc: 'Simple guides: the best directories to find a plumber, electrician, roofer, mover and more, and the best places to list your own home service business.',
@@ -27,8 +27,8 @@ const seo = {
     <nav class="post-jump" aria-label="On this page"><ul class="chips">{groups.map(([who, head]) => <li><a class="chip" href={`#b-${who}`}>{head}</a></li>)}</ul></nav></header>
   {cards.map(({ who, head, sub, posts }) => <section aria-labelledby={`b-${who}`}>
     <h2 id={`b-${who}`}>{head}</h2><p class="post-sub">{sub}</p>
-    <ul class="post-cards">{posts.map(({ p, r }) => <li><a href={postHref(p)}>
-      <span class="photo-slot"><img src={r ? `${r.b}-800.webp` : SERVICE[p.svc].photo} alt="" loading="lazy" decoding="async" style={r?.o ? `object-position:${r.o}` : undefined} />{r && <span class="pcap">{r.n} · {r.p}</span>}</span><span class="txt"><b>{p.h1}</b><small>{p.desc}</small></span></a></li>)}</ul>
+    <ul class="post-cards">{posts.map(({ p, a, r = a[0] }) => <li><a href={postHref(p)}>
+      <span class="photo-slot real" data-rot={a.length > 1 ? JSON.stringify(a) : undefined} data-w="320,800"><img src={r ? `${r.b}-800.webp` : SERVICE[p.svc].photo} alt="" sizes="(max-width:760px) 104px, 340px" loading="lazy" decoding="async" style={r?.o ? `object-position:${r.o}` : undefined} />{r && <span class="pcap">{r.n} · {r.p}</span>}</span><span class="txt"><b>{p.h1}</b><small>{p.desc}</small></span></a></li>)}</ul>
   </section>)}
   <Fragment set:html={crumbs(trail)} />
 </div>
