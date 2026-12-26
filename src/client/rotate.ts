@@ -57,17 +57,20 @@ export const rotateSlots = (els: HTMLElement[]) => add(els);
     started = true;
     io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target as HTMLElement) : seen.delete(e.target as HTMLElement))), { threshold: 0.5 });
     let turn = 0;
-    const home = !!document.querySelector('.home'), sheet = document.getElementById('sheet') as HTMLDialogElement | null;
+    const home = !!document.querySelector('.home, .post-cards'), sheet = document.getElementById('sheet') as HTMLDialogElement | null;
     let skip = false;
-    setInterval(() => {
+    const tick = () => {
       if (busy || document.hidden || !seen.size) return;
       const popup = !!sheet?.open;
-      if (!home && !popup && (skip = !skip)) return; // the homepage and popup tiles take turns faster than other pages
+      if (!home && !popup && (skip = !skip)) return; // the homepage, blog and popup tiles take turns faster than other pages
       const list = slots.filter((s) => seen.has(s) && s.isConnected && popup === !!s.closest('#sheet') && !s.closest('.pic-tile:hover, .pic-tile:focus-visible') && picsOf(s).filter((p) => !bad.has(p.b)).length > 1); // never while someone is about to tap it
       if (!list.length) return;
       busy = true;
       step(list[turn++ % list.length]).finally(() => { busy = false; });
-    }, 1300);
+    };
+    // Homepage and blog: the first round starts right away and moves quickly, so it's clear at once that the photos change
+    if (home) { const fast = setInterval(() => { if (turn < 4) tick(); else clearInterval(fast); }, 200); }
+    setInterval(() => { if (!home || turn >= 4) tick(); }, 1300);
   };
   add = (els) => {
     slots.filter((s) => !s.isConnected).forEach((s) => { seen.delete(s); io?.unobserve(s); });
@@ -80,7 +83,7 @@ export const rotateSlots = (els: HTMLElement[]) => add(els);
   add([...document.querySelectorAll<HTMLElement>('[data-rot]')]);
 }
 
-// Homepage hero (heroSlot in src/lib/render.ts) and the photo on top of each blog post: a new real photo every 4.5 seconds. The next one is loaded first, so there
+// Homepage hero (heroSlot in src/lib/render.ts) and the photo on top of each blog post: a new real photo every 3.5 seconds. The next one is loaded first, so there
 // is never a blank flash. It stands still for visitors who prefer reduced motion, and while someone is using the search bar.
 type HeroPic = Pic;
 const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -111,6 +114,10 @@ if (hero) {
   const first = hero.querySelector('img');
   if (first?.complete && !first.naturalWidth) swap(); else first?.addEventListener('error', () => swap(), { once: true });
   const box = document.getElementById('hero-search');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => { if (!document.hidden && !box?.matches(':hover, :focus-within')) swap(); }, 4500);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const go = () => { if (!document.hidden && !box?.matches(':hover, :focus-within')) swap(); };
+    // The first change comes right after the first photo is in (its next photo starts downloading at once), then one every 3.5 seconds
+    const begin = () => setTimeout(() => { go(); setInterval(go, 3500); }, 400);
+    if (!first || first.complete) begin(); else { first.addEventListener('load', begin, { once: true }); first.addEventListener('error', begin, { once: true }); }
+  }
 }
