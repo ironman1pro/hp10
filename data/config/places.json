@@ -4830,7 +4830,18 @@
    "name": "Washington",
    "abbr": "WA",
    "tz": "America/Los_Angeles",
-   "cities": []
+   "cities": [
+    {
+     "slug": "battle-ground",
+     "name": "Battle Ground",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 45.784,
+     "lng": -122.553,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "tn",
