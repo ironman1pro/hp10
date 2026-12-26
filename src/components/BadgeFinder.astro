@@ -52,16 +52,17 @@ import { svg } from '../lib/icons';
   function theme() { return document.querySelector('input[name=bp-theme]:checked').value; }
   // Row: [slug, name, place, badge key, title, rank]. Rank 0 = Featured (has a page, not on a Top 10 list).
   function feat(r) { return !r[5]; }
+  function own(r) { return r[3].indexOf('my/') === 0; } // its own badge: turns from Featured into Top 10 by itself
   function mark(r) { return feat(r) ? '<span class="bp-rank is-feat" title="Featured">' + ROSETTE + '</span>' : '<span class="bp-rank">#' + r[5] + '</span>'; }
   function badgeBase(r) { return '/badges/' + r[3] + '/'; }
   function draw() {
     if (!cur) return;
-    var f = feat(cur), url = f ? SITE + '/pro/' + cur[0] + '/' : SITE + '/' + cur[3] + '/', img = SITE + badgeBase(cur) + theme() + '.svg';
-    var alt = cur[1] + (f ? ', featured on ' : ', Top 10 on ') + BRAND; // the business's own name, never keywords (Google's rule for badges)
+    var f = feat(cur), page = f || own(cur), url = page ? SITE + '/pro/' + cur[0] + '/' : SITE + '/' + cur[3] + '/', img = SITE + badgeBase(cur) + theme() + '.svg';
+    var alt = cur[1] + (own(cur) ? ' on ' : f ? ', featured on ' : ', Top 10 on ') + BRAND; // the business's own name, never keywords (Google's rule for badges)
     var size = theme().indexOf('seal') === 0 ? [150, 150] : [300, 104];
     document.getElementById('bp-dl').href = badgeBase(cur) + theme() + '.svg';
     document.getElementById('bp-dl').setAttribute('download', (f ? 'featured' : 'top-10') + '-badge-' + theme() + '.svg');
-    var link = document.getElementById('bp-link'); link.href = url; link.textContent = f ? 'your page on ' + BRAND : 'your Top 10 list';
+    var link = document.getElementById('bp-link'); link.href = url; link.textContent = page ? 'your page on ' + BRAND : 'your Top 10 list';
     code.value = '<a href="' + url + '" target="_blank" rel="noopener" title="' + esc(alt) + '"><img src="' + img + '" alt="' + esc(alt) + '" width="' + size[0] + '" height="' + size[1] + '"></a>';
   }
   function line(r) { return '<span><b>' + esc(r[1]) + '</b><small>' + (feat(r) ? 'Featured \u00b7 ' : '') + esc(r[4]) + ' in ' + esc(r[2]) + '</small></span>'; }

@@ -202,18 +202,20 @@ async function step(id: string, first = false) {
 
 // ---------- the badge favor ----------
 type Look = 'light' | 'dark' | 'seal';
+/** Its own badge file: changes from Featured to Top 10 by itself, so the words and the link around it must stay true either way */
+const own = (r: Row) => r[3].startsWith('my/');
 const badgeCode = (r: Row, look: Look) => {
-  const alt = esc(`${r[1]}, ${r[5] ? 'Top 10' : 'featured'} on ${BRAND}`), px = look === 'seal' ? [150, 150] : [300, 104];
-  return `<a href="${SITE_URL}/${r[5] ? r[3] : 'pro/' + r[0]}/" target="_blank" rel="noopener" title="${alt}"><img src="${SITE_URL}/badges/${r[3]}/${look}.svg" alt="${alt}" width="${px[0]}" height="${px[1]}"></a>`;
+  const alt = esc(own(r) ? `${r[1]} on ${BRAND}` : `${r[1]}, ${r[5] ? 'Top 10' : 'featured'} on ${BRAND}`), px = look === 'seal' ? [150, 150] : [300, 104];
+  return `<a href="${SITE_URL}/${r[5] && !own(r) ? r[3] : 'pro/' + r[0]}/" target="_blank" rel="noopener" title="${alt}"><img src="${SITE_URL}/badges/${r[3]}/${look}.svg" alt="${alt}" width="${px[0]}" height="${px[1]}"></a>`;
 };
 const low = (t: string) => esc(t.toLowerCase().replace(/hvac/, 'HVAC'));
 function favor(r: Row) {
   return `<section class="ocard favor" id="o-favor" aria-labelledby="o-fav-h"><div class="fv-b"><div class="ft"><img id="o-img" alt="Your badge"></div>` +
     `<div class="looks" role="group" aria-label="Badge style"><button type="button" data-look="dark">Dark</button><button type="button" data-look="light">Light</button><button type="button" data-look="seal">Round</button></div></div>` +
-    `<div class="fv-t"><h2 id="o-fav-h">Could you do us a small favor?</h2>` +
-    `<p>Add this badge to your website. It helps neighbors find us, <b>and it helps you too.</b></p>` +
+    `<div class="fv-t"><h2 id="o-fav-h">${r[5] ? 'Get your Top 10 badge' : 'Get your featured badge'}</h2>` +
+    `<p>Add it to your website. It shows visitors you’re one of ${r[5] ? 'the 10 best' : 'our featured'} ${low(r[4])} in ${esc(r[2])} and <b>helps them choose you.</b></p>` +
     `<div class="acts"><button type="button" class="call" id="o-copy">${icon('copy')}<span>Copy my badge</span></button><a class="btn" id="o-mail">${icon('mail')}Email it to my web person</a></div>` +
-    `<div class="paste" id="o-paste" tabindex="-1" hidden></div><p class="fine">Optional. It doesn’t change your ranking.</p></div></section>`;
+    `<div class="paste" id="o-paste" tabindex="-1" hidden></div><p class="fine">Free and optional. It doesn’t change your ranking.${own(r) && !r[5] ? ' If you reach a Top 10, your badge changes by itself.' : ''}</p></div></section>`;
 }
 function wireFavor(r: Row) {
   const box = $('o-favor'), img = $('o-img') as HTMLImageElement, copy = $('o-copy'), paste = $('o-paste');

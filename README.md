@@ -157,6 +157,9 @@ If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays lo
 
 ## Business owners' page and forms
 
+**Badges.** Every business that was added one by one has a badge file of its own (`/badges/my/<page>/dark.svg`), redrawn with every build. It turns
+from Featured into Top 10, and back, by itself on the business's website. Businesses found by a city scrape share one badge per Top 10 list.
+
 `/free-listing/` ("For businesses") is where owners do everything themselves: find their business, see what customers see, **scan it
 again**, add a new one, and get the badge. `/contact/` points there first and keeps a short support form for the rest.
 
