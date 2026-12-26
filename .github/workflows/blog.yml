@@ -1,0 +1,30 @@
+# Runs by itself when a blog post is added or changed (src/data/posts.ts is uploaded).
+# Waits until the new pages are live, then tells Bing (IndexNow) and Google (sitemap) about them. See scripts/ping.ts.
+name: Blog changed (tell Bing and Google)
+
+on:
+  push:
+    paths: ['src/data/posts.ts']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-ping
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/ping.ts blog
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
