@@ -1110,6 +1110,16 @@
      "lng": -97.198,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "cibolo",
+     "name": "Cibolo",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.595,
+     "lng": -98.246,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },

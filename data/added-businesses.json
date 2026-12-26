@@ -60,5 +60,19 @@
   "service": "painters",
   "link": "https://www.google.com/maps/place/PaintCo/@45.7837457,-122.5526661,17z/data=!3m1!4b1!4m6!3m5!1s0x5495b5b24d0bcf77:0x965ff0338283bf79!8m2!3d45.7837457!4d-122.5526661!16s%2Fg%2F11kk10ptfq?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
   "added": "2026-12-26"
+ },
+ {
+  "id": "ChIJI_1Z7N0VU4gReJXj1V2H-sc",
+  "name": "JD Paint Pros LLC",
+  "service": "painters",
+  "link": "https://www.google.com/maps/place/JD+Paint+Pros+LLC/@36.0418155,-79.8514124,17z/data=!3m1!4b1!4m6!3m5!1s0x885315ddec59fd23:0xc7fa875dd5e39578!8m2!3d36.0418155!4d-79.8514124!16s%2Fg%2F11nyjqpj57?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2026-12-26"
+ },
+ {
+  "id": "ChIJsd-LqeR8xqARYxo5_9YOpUs",
+  "name": "Spartan Painting, LLC",
+  "service": "painters",
+  "link": "https://www.google.com/maps/place/Spartan+Painting,+LLC/@29.5949792,-98.2459724,17z/data=!3m1!4b1!4m6!3m5!1s0xa0c67ce4a98bdfb1:0x4ba50ed6ff391a63!8m2!3d29.5949792!4d-98.2459724!16s%2Fg%2F11lzr51jvj?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2026-12-26"
  }
 ]
