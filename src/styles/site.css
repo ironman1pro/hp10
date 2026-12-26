@@ -224,13 +224,11 @@ h1,h2,h3,.logo,.disp{font-family:var(--font-display);font-weight:800;font-stretc
 .dock-in-word{color:var(--muted);font-weight:600}
 .dock-go{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px;border-radius:12px;border:2px solid var(--edge);background:var(--accent);color:var(--accent-ink);font:700 15px var(--font-body);cursor:pointer;white-space:nowrap;flex:none}
 .dock-go svg{width:18px;height:18px}
-.dock-space{height:96px}
 @media (max-width:560px){
   .dock-in{flex-wrap:wrap}
   .dock-in-word{display:none}
   .dock-chip{flex:1 1 40%}
   .dock-go{flex:1 1 100%;justify-content:center}
-  .dock-space{height:150px}
 }
 @media (prefers-reduced-motion:no-preference){.dock-in{animation:dockin .2s ease-out}}
 @keyframes dockin{from{transform:translateY(12px);opacity:.4}to{transform:none;opacity:1}}
@@ -1370,7 +1368,7 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .post-head .lead{max-width:62ch;font-size:1.12rem;margin-top:14px}
 .post-kind{margin:0 0 8px;font-weight:700;color:var(--link)}
 .post-date{margin:12px 0 0;font-size:14px;color:var(--muted)}
-.post-short{margin-top:26px;background:var(--accent-soft);border-radius:18px;padding:20px 24px;max-width:820px}
+.post-short{margin-top:26px;background:var(--accent-soft);border-radius:18px;padding:20px 24px}
 .post-short h2{margin:0 0 6px;font-size:1.15rem}
 .post-short p{margin:0;font-size:1.06rem;line-height:1.55}
 .post-tbl{overflow-x:auto;background:var(--surface);border-radius:18px;border:1px solid var(--line)}
@@ -1383,16 +1381,43 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .post-tbl tbody th a{color:inherit;text-underline-offset:3px}
 .post-tbl tbody th span{display:inline-block;min-width:26px;color:var(--muted);font-weight:600}
 .post-own{color:var(--muted);margin:14px 0 0;max-width:70ch}
-.post-list{list-style:none;margin:clamp(36px,5vw,56px) 0 0;padding:0;display:grid;gap:22px}
-.post-item{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;scroll-margin-top:16px}
+.post-head.has-pic{max-width:none;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.post-pic{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:var(--soft)}
+.post-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.post-jump{margin-top:18px}
+.post [id$="-h"],.post [id^="b-"]{scroll-margin-top:20px}
+.post-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.post-bar h2{font-size:clamp(1.45rem,3vw,1.9rem);margin:0}
+.post-all{min-height:44px;padding:0 6px;border:0;background:none;color:var(--link);font:700 16px var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.post-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.post-item{background:var(--surface);border:1px solid var(--line);border-radius:18px;scroll-margin-top:12px;overflow:hidden}
 .post-item.own{border:2px solid var(--accent)}
+.post-item summary,.post-cmp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:18px;padding:12px 18px 12px 12px}
+.post summary::-webkit-details-marker{display:none}
+.post-item summary:focus-visible,.post-cmp summary:focus-visible{outline-offset:-3px;border-radius:16px}
+.post-item summary:hover{background:var(--soft)}
+.post-th{flex:none;width:136px;height:68px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.post-sum{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 190px;column-gap:20px;align-items:center}
+.post-sum h3{display:flex;align-items:center;gap:10px;margin:0;font-size:1.3rem;line-height:1.2}
+.post-n{flex:none;display:grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:var(--soft);font-size:1rem}
+.post-item summary:hover .post-n{background:var(--line)}
+.own .post-n,.own summary:hover .post-n{background:var(--accent);color:var(--accent-ink)}
+.post-best{grid-column:1;margin-top:4px;color:var(--muted);line-height:1.4}
+.post-cost{grid-column:2;grid-row:1/3;font-size:15px;line-height:1.35}
+.post-chev{flex:none;width:11px;height:11px;margin:0 4px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
+.post-item details[open] .post-th,.post-item details[open] .post-cost{display:none}
+.post-item details[open]>summary{padding:18px 18px 6px 20px}
+.post-body{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:26px;align-items:start;padding:12px 20px 22px}
 .post-shot{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .post-shot img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
-.post-txt h2{display:flex;align-items:center;gap:12px;margin:0;font-size:clamp(1.35rem,2.6vw,1.7rem)}
-.post-n{flex:none;display:grid;place-items:center;min-width:38px;height:38px;border-radius:10px;background:var(--soft);font-size:1.1rem}
-.own .post-n{background:var(--accent);color:var(--accent-ink)}
+.post-txt p:first-child{margin-top:0}
+.post-facts{margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;font-size:15px;line-height:1.4}
+.post-facts dt{color:var(--muted)}.post-facts dd{margin:2px 0 0;font-weight:600}
+.post-cmp{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.post-cmp summary{justify-content:space-between;padding:0 20px;min-height:56px;font-weight:700}
+.post-cmp .post-tbl{border-width:1px 0 0;border-radius:0}
 .post-txt p{margin:10px 0 0;line-height:1.6;max-width:64ch}
-.post-txt .post-best{font-weight:700}
 .post-txt .post-tip{color:var(--muted)}
 .post-tip b{color:var(--ink)}
 .post-go{margin-top:16px;min-height:48px;text-decoration:none;font-weight:700}
@@ -1401,7 +1426,7 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .post-steps li{counter-increment:n;position:relative;padding-left:52px;min-height:38px}
 .post-steps li:before{content:counter(n);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
 .post-steps b{display:block}.post-steps span{color:var(--muted)}
-.post .faq{max-width:820px}
+.post .faq{max-width:820px}.post .faq details{padding:0}.post .faq summary{padding:15px 0}.post .faq p{margin:0 0 16px}
 .post-more{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .post-more a{display:block;height:100%;padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none}
 .post-more a:hover,.post-cards a:hover{border-color:var(--edge)}
@@ -1415,8 +1440,21 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .post-cards .txt{padding:16px 18px 20px}.post-cards b{display:block;font-size:1.12rem;line-height:1.3}
 .post-cards small{display:block;margin-top:6px;font-size:15px;color:var(--muted);line-height:1.5}
 @media (max-width:760px){
-  .post-item{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}
-  .post-tbl :is(th,td):nth-child(2){display:none} /* "best for" is on each card below */
+  .post-head.has-pic{grid-template-columns:minmax(0,1fr);gap:18px}
+  .post-pic{order:-1;aspect-ratio:16/9;border-radius:18px}
+  .post-item summary{gap:12px;padding:12px}
+  .post-th{width:84px;height:84px;object-position:left}
+  .post-sum{grid-template-columns:minmax(0,1fr)}
+  .post-sum h3{font-size:1.14rem;gap:8px}.post-n{min-width:26px;height:26px;font-size:.9rem}
+  .post-best{font-size:15px;margin-top:3px}.post-cost{grid-column:1;grid-row:auto;font-size:14px;font-weight:600;margin-top:2px}
+  .post-item details[open]>summary{padding:14px 14px 4px}
+  .post-body{grid-template-columns:minmax(0,1fr);gap:16px;padding:10px 14px 16px}
+  .post-cards{gap:10px}
+  .post-cards a{flex-direction:row;align-items:center;border-radius:16px}
+  .post-cards .photo-slot{flex:none;width:104px;aspect-ratio:auto;align-self:stretch;min-height:92px}
+  .post-cards .pcap,.post-cards small{display:none}
+  .post-cards .txt{padding:14px 16px}.post-cards b{font-size:1.05rem}
+  .post-tbl :is(th,td):nth-child(2){display:none} /* "best for" is in the list above */
   .post-tbl th,.post-tbl td{padding:12px 10px}
   .post-tbl tbody th a{display:flex}.post-tbl tbody th span{flex:none;min-width:22px}
   .post-go{width:100%}

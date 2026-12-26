@@ -13,7 +13,7 @@ const pic = (svc: string, biz: boolean) => { const a = real[svc] || []; return a
 const cards = groups.map(([who, head, sub]) => ({ who, head, sub, posts: POSTS.filter((p) => p.who === who).map((p) => ({ p, r: pic(p.svc, who === 'biz') })) }));
 const seo = {
   segs: ['blog'], title: `Guides for Homeowners and Home Service Businesses | ${BRAND}`,
-  desc: 'Simple guides: the best directories to find a plumber, HVAC contractor or roofer, and the best places to list your own home service business.',
+  desc: 'Simple guides: the best directories to find a plumber, electrician, roofer, mover and more, and the best places to list your own home service business.',
   h1: 'Blog', index: true, lastmod: postsChanged(), ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'Blog', name: `${BRAND} blog`, url: SITE_URL + '/blog/', blogPost: POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.h1, url: SITE_URL + postHref(p), datePublished: p.published, dateModified: p.checked })) },
@@ -23,7 +23,8 @@ const seo = {
 ---
 <Base seo={seo}>
 <div class="wrap post">
-  <header class="post-head"><h1>Blog</h1><p class="lead">Short, honest guides for finding a good pro, or getting found as one.</p></header>
+  <header class="post-head"><h1>Blog</h1><p class="lead">Short, honest guides for finding a good pro, or getting found as one.</p>
+    <nav class="post-jump" aria-label="On this page"><ul class="chips">{groups.map(([who, head]) => <li><a class="chip" href={`#b-${who}`}>{head}</a></li>)}</ul></nav></header>
   {cards.map(({ who, head, sub, posts }) => <section aria-labelledby={`b-${who}`}>
     <h2 id={`b-${who}`}>{head}</h2><p class="post-sub">{sub}</p>
     <ul class="post-cards">{posts.map(({ p, r }) => <li><a href={postHref(p)}>

@@ -343,7 +343,7 @@ function pickCat(slug: string) {
 }
 
 // ---------- home: search bar, picture tiles, floating bar ----------
-let HERO_SEEN = true;
+let HERO_SEEN = true, FOOT_SEEN = false; // the floating bar shows between the two: it never covers the footer
 function heroMsg(t: string) { const m = $('sb-msg'); if (m) { m.textContent = t; m.hidden = !t; } }
 function flash(id: string) { const el = $(id); if (!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 function syncHome() {
@@ -359,10 +359,10 @@ function syncHome() {
   drawDock();
 }
 function drawDock() {
-  const d = $('dock'), sp = $('dock-space'); if (!d || !sp) return;
+  const d = $('dock'); if (!d) return;
   const c = SEL.cat ? SERVICE[SEL.cat] : null, pl = SEL.place;
-  const show = !HERO_SEEN && !!(c || pl);
-  d.hidden = !show; sp.hidden = !show;
+  const show = !HERO_SEEN && !FOOT_SEEN && !!(c || pl);
+  d.hidden = !show;
   if (!show) return;
   d.innerHTML = '<div class="dock-in">' +
     '<button type="button" class="dock-chip' + (c ? '' : ' empty') + '" data-find="cat">' + (c ? svg(c.slug) : svg('plus')) + '<span>' + (c ? esc(c.btn) : 'Add a service') + '</span></button>' +
@@ -386,7 +386,11 @@ function mountHome() {
   $('sb-svc-x')!.addEventListener('click', () => { SEL.cat = null; keep(); syncHome(); $('sb-svc')!.focus(); });
   $('sb-place-x')!.addEventListener('click', () => { SEL.place = null; keep(); syncHome(); $('sb-place')!.focus(); });
   f.addEventListener('submit', (ev) => { ev.preventDefault(); runSearch(); });
-  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { HERO_SEEN = es[0].isIntersecting; drawDock(); }, { threshold: 0 }).observe(f);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { HERO_SEEN = es[es.length - 1].isIntersecting; drawDock(); }, { threshold: 0 }).observe(f);
+    const foot = document.querySelector('.site-foot');
+    if (foot) new IntersectionObserver((es) => { FOOT_SEEN = es[es.length - 1].isIntersecting; drawDock(); }, { threshold: 0 }).observe(foot);
+  }
   syncHome();
 }
 

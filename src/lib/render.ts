@@ -241,7 +241,6 @@ export function pHome(): Page {
     '</ol></section>' +
     (sts.length ? '<section class="section home-sec"><div class="sec-head"><h2>Browse by city</h2></div>' + '<div class="state-grid">' + sts.map((st) => `<div class="state-card"><h3><a href="${href(sSegs(st))}">${esc(st.name)}</a></h3><ul>${liveCities(st).map((c) => `<li><a href="${href(cSegs(c))}">${esc(c.name)}${svg('next')}</a></li>`).join('')}</ul></div>`).join('') + '</div></section>' : '') +
     '<div class="dock" id="dock" role="region" aria-label="Your search" hidden></div>' +
-    '<div class="dock-space" id="dock-space" hidden></div>' +
   '</div>';
   return { html, seo: {
     segs: [], title: `${BRAND}: The 10 Best Home Service Pros Near You`,
