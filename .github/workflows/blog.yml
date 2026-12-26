@@ -4,7 +4,7 @@ name: Blog changed (tell Bing and Google)
 
 on:
   push:
-    paths: ['src/data/posts.ts']
+    paths: ['src/data/posts.ts', '.github/workflows/blog.yml'] # the second one: also when the two are uploaded separately
   workflow_dispatch:
 
 permissions:
