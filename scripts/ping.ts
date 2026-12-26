@@ -1,6 +1,7 @@
 // Tells search engines about pages that changed today. Runs at the end of every automatic job
 // (daily publish, nightly scrape plan, nightly check), so nothing has to be done by hand.
 //   npx tsx scripts/ping.ts
+//   npx tsx scripts/ping.ts blog   (after a blog post was added or changed: .github/workflows/blog.yml)
 // 1. Finds every page whose "changed" date is today (new lists, new top 10s, businesses with new details).
 // 2. Waits until Cloudflare has deployed them (the live /build.txt shows a fingerprint of the pushed commit; at most 10 minutes).
 // 3. Bing and others: sends those URLs through IndexNow (Bing feeds ChatGPT search).
@@ -13,6 +14,7 @@ import { SITE_URL, INDEXNOW_KEY, INDEXABLE, NOTIFY_SEARCH_ENGINES } from '../src
 import { allPages, dataChanged } from '../src/lib/render';
 import { href } from '../src/lib/urls';
 import { dayOf } from '../src/lib/day';
+import { POSTS, postHref } from '../src/data/posts';
 
 const today = dayOf();
 const changedToday = () => [...allPages().filter((p) => p.index !== false && p.lastmod === today).map((p) => SITE_URL + href(p.segs)),
@@ -26,7 +28,7 @@ if (process.argv[2] === 'snapshot') {
   process.exit(0);
 }
 const sent = new Set(fs.existsSync(BEFORE) ? fs.readFileSync(BEFORE, 'utf8').split('\n').filter(Boolean) : []);
-const urls = changedToday().filter((u) => !sent.has(u));
+const urls = process.argv[2] === 'blog' ? [`${SITE_URL}/blog/`, ...POSTS.map((p) => SITE_URL + postHref(p))] : changedToday().filter((u) => !sent.has(u));
 if (!INDEXABLE) { console.log('Indexing is off: not telling search engines.'); process.exit(0); }
 if (!NOTIFY_SEARCH_ENGINES && process.argv[2] !== 'snapshot') { console.log('Paused (NOTIFY_SEARCH_ENGINES = false in src/config.ts): not telling search engines.'); process.exit(0); }
 if (!urls.length) { console.log('No new page changes in this run.'); process.exit(0); }

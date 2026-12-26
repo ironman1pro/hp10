@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BRAND, SITE_URL } from '../../config';
+import { POSTS, postHref, postsChanged } from '../../data/posts';
+import { SERVICE } from '../../data/services';
+import { crumbs, popupAll } from '../../lib/render';
+
+const trail: [string, string[]][] = [['Home', []], ['Blog', ['blog']]];
+const groups = [['home', 'Find a pro', 'Where to look, and what to check before you hire.'], ['biz', 'Get your business found', 'Where to list your company, and what each site costs.']] as const;
+// Real photos of listed businesses (the homepage's hand-picked ones); the stock picture only if a trade has none
+const real = popupAll();
+const pic = (svc: string, biz: boolean) => { const a = real[svc] || []; return a[biz ? 1 : 0] || a[0]; };
+const cards = groups.map(([who, head, sub]) => ({ who, head, sub, posts: POSTS.filter((p) => p.who === who).map((p) => ({ p, r: pic(p.svc, who === 'biz') })) }));
+const seo = {
+  segs: ['blog'], title: `Guides for Homeowners and Home Service Businesses | ${BRAND}`,
+  desc: 'Simple guides: the best directories to find a plumber, HVAC contractor or roofer, and the best places to list your own home service business.',
+  h1: 'Blog', index: true, lastmod: postsChanged(), ctx: { cat: null, place: null },
+  ld: [
+    { '@context': 'https://schema.org', '@type': 'Blog', name: `${BRAND} blog`, url: SITE_URL + '/blog/', blogPost: POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.h1, url: SITE_URL + postHref(p), datePublished: p.published, dateModified: p.checked })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, n) => ({ '@type': 'ListItem', position: n + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
+  ],
+};
+---
+<Base seo={seo}>
+<div class="wrap post">
+  <header class="post-head"><h1>Blog</h1><p class="lead">Short, honest guides for finding a good pro, or getting found as one.</p></header>
+  {cards.map(({ who, head, sub, posts }) => <section aria-labelledby={`b-${who}`}>
+    <h2 id={`b-${who}`}>{head}</h2><p class="post-sub">{sub}</p>
+    <ul class="post-cards">{posts.map(({ p, r }) => <li><a href={postHref(p)}>
+      <span class="photo-slot"><img src={r ? `${r.b}-800.webp` : SERVICE[p.svc].photo} alt="" loading="lazy" decoding="async" style={r?.o ? `object-position:${r.o}` : undefined} />{r && <span class="pcap">{r.n} · {r.p}</span>}</span><span class="txt"><b>{p.h1}</b><small>{p.desc}</small></span></a></li>)}</ul>
+  </section>)}
+  <Fragment set:html={crumbs(trail)} />
+</div>
+</Base>

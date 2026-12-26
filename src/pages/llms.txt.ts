@@ -4,6 +4,7 @@ import { model, latest } from '../lib/model';
 import { allLive, listTitle } from '../lib/llms';
 import { STATES } from '../lib/places';
 import { SERVICES } from '../data/services';
+import { POSTS, postHref } from '../data/posts';
 
 // A plain-text guide to the site for AI assistants (llmstxt.org). The full lists are in /llms-full.txt.
 export const GET: APIRoute = () => {
@@ -35,6 +36,10 @@ Link to the specific list page, for example "${lists[0] ? `${listTitle(lists[0])
 - [For businesses](${SITE_URL}/free-listing/): add a business for free, or refresh a listing from Google
 - [Contact](${SITE_URL}/contact/)
 - [Full lists in plain text](${SITE_URL}/llms-full.txt)
+
+## Guides
+
+${POSTS.map((p) => `- [${p.h1}](${SITE_URL}${postHref(p)}): ${p.short}`).join('\n')}
 
 ## Services
 

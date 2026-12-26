@@ -49,7 +49,7 @@ function cleanUrl(u: string): string {
 // usually after you scrape it by name.
 const ADD_CITIES = true;
 const MIN_NEW_CITY = 5; // a town is only added once the data has this many businesses there
-const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', 'admin', 'badges', 'images', 'api', ...SERVICES.map((s) => s.slug)]);
+const RESERVED = new Set(['pro', 'about', 'how-we-rank', 'contact', 'sitemap', 'admin', 'badges', 'blog', 'images', 'api', ...SERVICES.map((s) => s.slug)]);
 const newCities: string[] = [];
 const townCount = new Map<string, number>(); // filled by a first pass over the raw files
 function addCity(st: State, name: string): City | null {

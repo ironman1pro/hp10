@@ -1,4 +1,5 @@
 // Page HTML + SEO data for every page type. Markup and copy follow homepros10-prototype/index.html.
+import { POSTS, postHref } from '../data/posts';
 import { BRAND, SITE_URL, SOCIAL_PROFILES, RULES, INDEX_PAGES, titleYear } from '../config';
 import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
 import { licenseFor, LOCAL_NOTE, FMCSA } from '../data/licenses';
@@ -353,6 +354,8 @@ export function pHood(h: Hood): Page {
 }
 
 // =============================================================== SERVICE HUB
+/** Links to this trade's blog posts, if it has any. */
+const guides = (s: Service) => { const g = POSTS.filter((p) => p.svc === s.slug); return g.length ? `<section class="section"><h2>Guides</h2><ul class="post-more">${g.map((p) => `<li><a href="${postHref(p)}"><small>${p.who === 'biz' ? 'For business owners' : 'For homeowners'}</small>${esc(p.h1)}</a></li>`).join('')}</ul></section>` : ''; };
 export function pService(s: Service): Page {
   const trail: Trail = [...tHome(), [s.title, [s.slug]]];
   const sts = STATES.filter((st) => liveCitiesForService(st, s).length);
@@ -360,6 +363,7 @@ export function pService(s: Service): Page {
     `<header class="page-head"><h1 class="title">Find ${esc(s.ask)} near you</h1></header>` +
     `<button type="button" class="go" data-sheet="place">${svg('pin')}Pick your area</button>` +
     sts.map((st) => `<section class="section"><h2><a href="${href([st.slug, s.slug])}">${esc(st.name)}</a></h2><ul class="chips">${liveCitiesForService(st, s).map((c) => chip([...cSegs(c), s.slug], c.name, 'city')).join('')}</ul></section>`).join('') +
+    guides(s) +
     crumbs(trail) + '</div>';
   return { html, seo: {
     segs: [s.slug], title: `Best ${s.title} by State and City | ${BRAND}`,

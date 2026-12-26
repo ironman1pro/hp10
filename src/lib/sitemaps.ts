@@ -2,6 +2,7 @@ import { SITE_URL } from '../config';
 import { allPages, dataChanged } from './render';
 import { href } from './urls';
 import { latest } from './model';
+import { POSTS, postHref, postsChanged } from '../data/posts';
 
 export interface Entry { loc: string; lastmod?: string }
 
@@ -9,7 +10,8 @@ export interface Entry { loc: string; lastmod?: string }
  *  Only live pages that may be indexed (INDEX_PAGES in src/config.ts) are listed. Each <lastmod> is the page's last real change (see listChanged/proChanged in model.ts),
  *  so it only moves when the content really changed, and search engines keep trusting it. */
 export function sitemapFiles(): Record<string, Entry[]> {
-  const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/data/', lastmod: dataChanged() }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }, { loc: SITE_URL + '/free-listing/' }, { loc: SITE_URL + '/sitemap/' }, { loc: SITE_URL + '/badges/' }] };
+  const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/data/', lastmod: dataChanged() }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }, { loc: SITE_URL + '/free-listing/' }, { loc: SITE_URL + '/sitemap/' }, { loc: SITE_URL + '/badges/' },
+    { loc: SITE_URL + '/blog/', lastmod: postsChanged() }, ...POSTS.map((p) => ({ loc: SITE_URL + postHref(p), lastmod: p.checked }))] };
   for (const p of allPages()) if (p.index !== false) (files[p.sitemap] ||= []).push({ loc: SITE_URL + href(p.segs), lastmod: p.lastmod });
   return files;
 }

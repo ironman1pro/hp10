@@ -1,0 +1,100 @@
+---
+// One blog post: "10 directories" for homeowners or for owners. The text is in src/data/posts.ts.
+import Base from '../../layouts/Base.astro';
+import { BRAND, SITE_URL, titleYear } from '../../config';
+import { POSTS, DIRS, BIZ_NAME, postHref, type Post } from '../../data/posts';
+import { SERVICE } from '../../data/services';
+import { crumbs } from '../../lib/render';
+import { STATES } from '../../lib/places';
+import { liveCitiesForService } from '../../lib/model';
+import { svg } from '../../lib/icons';
+import { longDate } from '../../lib/format';
+
+export const getStaticPaths = () => POSTS.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+const { post: p } = Astro.props as { post: Post };
+const biz = p.who === 'biz', s = SERVICE[p.svc];
+const year = titleYear(new Date(p.checked)); // from the day it was checked, so an old post never claims a new year
+const url = SITE_URL + postHref(p);
+const name = (id: string) => (biz && BIZ_NAME[id]) || DIRS[id].name;
+const link = (id: string) => (biz ? DIRS[id].join : id === 'homepros10' ? `/${s.slug}/` : DIRS[id].find);
+const abs = (u: string) => (u.startsWith('/') ? SITE_URL + u : u);
+const shot = (id: string, w: number) => `/images/directories/${id}-${w}.webp`;
+const items = p.items.map((it, n) => ({ it, n, own: it.id === 'homepros10' }));
+const cities = STATES.flatMap((st) => liveCitiesForService(st, s).map((c) => ({ st, c })));
+const other = POSTS.find((x) => x.svc === p.svc && x.who !== p.who)!;
+const same = POSTS.filter((x) => x.who === p.who && x !== p);
+const trail: [string, string[]][] = [['Home', []], ['Blog', ['blog']], [p.h1, ['blog', p.slug]]];
+const org = { '@type': 'Organization', name: BRAND, url: SITE_URL + '/' };
+const seo = {
+  segs: ['blog', p.slug], title: p.title.replace(/( \(Free and Paid\))?$/, ` (${year})`), desc: p.desc, h1: p.h1, index: true, lastmod: p.checked, share: [p.svc],
+  ctx: { cat: p.svc, place: null },
+  ld: [
+    { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.h1, description: p.desc, url, mainEntityOfPage: url, inLanguage: 'en-US', image: SITE_URL + shot(p.items[0].id, 1200),
+      datePublished: p.published, dateModified: p.checked, author: org, publisher: org, about: s.title },
+    { '@context': 'https://schema.org', '@type': 'ItemList', name: p.h1, numberOfItems: p.items.length,
+      itemListElement: p.items.map((it, n) => ({ '@type': 'ListItem', position: n + 1, name: name(it.id), url: `${url}#${it.id}` })) },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, n) => ({ '@type': 'ListItem', position: n + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
+  ],
+};
+---
+<Base seo={seo}>
+<article class="wrap post">
+  <header class="post-head">
+    <p class="post-kind">{biz ? 'For business owners' : 'For homeowners'}</p>
+    <h1>{p.h1}</h1>
+    <p class="lead">{p.intro}</p>
+    <p class="post-date">Checked <time datetime={p.checked}>{longDate(p.checked)}</time></p>
+  </header>
+
+  <div class="post-short"><h2>The short answer</h2><p>{p.short}</p></div>
+
+  <section aria-labelledby="cmp-h">
+    <h2 id="cmp-h">All 10 at a glance</h2>
+    <div class="post-tbl"><table>
+      <thead><tr><th scope="col">Directory</th><th scope="col">Best for</th><th scope="col">{biz ? 'Cost to list' : 'Cost to you'}</th><th scope="col">Paid placement?</th></tr></thead>
+      <tbody>{p.items.map((it, n) => <tr><th scope="row"><a href={`#${it.id}`}><span>{n + 1}</span>{name(it.id)}</a></th><td>{it.best}</td><td>{biz ? DIRS[it.id].cost : DIRS[it.id].costHome}</td><td>{DIRS[it.id].ads}</td></tr>)}</tbody>
+    </table></div>
+    <p class="post-own">{BRAND} is our own site, and we put it first because of how it ranks: one public formula, no paid spots. <a href="/how-we-rank/">See the formula</a>.</p>
+  </section>
+
+  <ol class="post-list">
+    {items.map(({ it, n, own }) => (
+      <li class:list={['post-item', { own }]} id={it.id}>
+        <a class="post-shot" href={link(it.id)} target={own ? undefined : '_blank'} rel={own ? undefined : 'noopener'} tabindex="-1" aria-hidden="true">
+          <img src={shot(it.id, 600)} srcset={`${shot(it.id, 600)} 600w, ${shot(it.id, 1200)} 1200w`} sizes="(max-width:760px) 92vw, 460px" width="1200" height="600" alt={`${name(it.id)} website`} loading={n ? 'lazy' : 'eager'} decoding="async" /></a>
+        <div class="post-txt">
+          <h2><span class="post-n">{n + 1}</span>{name(it.id)}</h2>
+          <p class="post-best">{it.best}</p>
+          <p>{it.text}</p>
+          <p class="post-tip"><b>Tip:</b> {it.tip}</p>
+          {own
+            ? <a class="btn post-go main" href={link(it.id)}>{biz ? 'Add your business for free' : `See the best ${s.low}`}<Fragment set:html={svg('arrow')} /></a>
+            : <a class="btn post-go" href={link(it.id)} target="_blank" rel="noopener">{biz ? `Get listed on ${DIRS[it.id].name}` : `Open ${name(it.id)}`}<span class="sr"> (opens in a new tab)</span></a>}
+        </div>
+      </li>))}
+  </ol>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">{p.stepsTitle}</h2>
+    <ol class="post-steps">{p.steps.map((x) => <li><b>{x[0]}</b><span>{x[1]}</span></li>)}</ol>
+  </section>
+
+  {!biz && cities.length > 0 && <section aria-labelledby="city-h">
+    <h2 id="city-h">The 10 best {s.low} by city</h2>
+    <ul class="chips">{cities.slice(0, 24).map(({ st, c }) => <li><a class="chip" href={`/${st.slug}/${c.slug}/${s.slug}/`}>{c.name}, {st.abbr}</a></li>)}{cities.length > 24 && <li><a class="chip" href={`/${s.slug}/`}>All {cities.length} cities</a></li>}</ul>
+  </section>}
+
+  <section aria-labelledby="q-h">
+    <h2 id="q-h">Questions</h2>
+    <div class="faq">{p.faq.map((q) => <details><summary>{q[0]}</summary><p>{q[1]}</p></details>)}</div>
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h">Read next</h2>
+    <ul class="post-more">{[other, ...same].map((x) => <li><a href={postHref(x)}><small>{x.who === 'biz' ? 'For business owners' : 'For homeowners'}</small>{x.h1}</a></li>)}</ul>
+  </section>
+  <p class="post-fine">Prices and rules on other sites can change, so check them before you sign up. Names and screenshots belong to their owners. {BRAND} isn’t paid by any site on this list.</p>
+  <Fragment set:html={crumbs(trail)} />
+</article>
+</Base>
