@@ -244,5 +244,41 @@
   "status": "done",
   "added": "2026-12-19",
   "ran": "2026-12-19"
+ },
+ {
+  "id": "p020",
+  "state": "TX",
+  "city": "San Antonio",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "big",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p021",
+  "state": "TX",
+  "city": "Fort Worth",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "big",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p022",
+  "state": "TX",
+  "city": "El Paso",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "big",
+  "status": "pending",
+  "added": "2026-12-27"
  }
 ]
