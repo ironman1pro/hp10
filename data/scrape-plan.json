@@ -460,5 +460,41 @@
   "tier": "small",
   "status": "pending",
   "added": "2026-12-27"
+ },
+ {
+  "id": "p038",
+  "state": "TX",
+  "city": "Lubbock",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p039",
+  "state": "TX",
+  "city": "Laredo",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p040",
+  "state": "TX",
+  "city": "Irving",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
  }
 ]
