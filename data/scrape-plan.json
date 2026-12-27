@@ -352,5 +352,41 @@
   "tier": "small",
   "status": "pending",
   "added": "2026-12-27"
+ },
+ {
+  "id": "p029",
+  "state": "AZ",
+  "city": "Mesa",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "big",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p030",
+  "state": "AZ",
+  "city": "Chandler",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p031",
+  "state": "AZ",
+  "city": "Gilbert",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
  }
 ]
