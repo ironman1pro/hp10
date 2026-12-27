@@ -450,9 +450,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p037",
+  "id": "p038",
   "state": "TX",
-  "city": "Plano",
+  "city": "Lubbock",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
@@ -462,9 +462,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p038",
+  "id": "p037",
   "state": "TX",
-  "city": "Lubbock",
+  "city": "Plano",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
