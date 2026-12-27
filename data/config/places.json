@@ -4731,7 +4731,38 @@
    "name": "Ohio",
    "abbr": "OH",
    "tz": "America/New_York",
-   "cities": []
+   "cities": [
+    {
+     "slug": "worthington",
+     "name": "Worthington",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.109,
+     "lng": -82.999,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "columbus",
+     "name": "Columbus",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 39.903,
+     "lng": -82.924,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "hartford",
+     "name": "Hartford",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.239,
+     "lng": -82.695,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "mi",
