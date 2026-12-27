@@ -426,9 +426,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p034",
-  "state": "GA",
-  "city": "Athens",
+  "id": "p038",
+  "state": "TX",
+  "city": "Lubbock",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
@@ -438,9 +438,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p038",
-  "state": "TX",
-  "city": "Lubbock",
+  "id": "p034",
+  "state": "GA",
+  "city": "Athens",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
