@@ -318,9 +318,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p025",
-  "state": "FL",
-  "city": "Port St. Lucie",
+  "id": "p027",
+  "state": "NY",
+  "city": "Buffalo",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
@@ -330,9 +330,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p027",
-  "state": "NY",
-  "city": "Buffalo",
+  "id": "p025",
+  "state": "FL",
+  "city": "Port St. Lucie",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
