@@ -414,18 +414,6 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p031",
-  "state": "AZ",
-  "city": "Gilbert",
-  "services": "all",
-  "neighborhoods": true,
-  "specialties": true,
-  "depth": 10,
-  "tier": "small",
-  "status": "pending",
-  "added": "2026-12-27"
- },
- {
   "id": "p035",
   "state": "TX",
   "city": "Arlington",
@@ -434,6 +422,18 @@
   "specialties": true,
   "depth": 10,
   "tier": "big",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p031",
+  "state": "AZ",
+  "city": "Gilbert",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
   "status": "pending",
   "added": "2026-12-27"
  },
