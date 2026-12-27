@@ -426,9 +426,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p031",
-  "state": "AZ",
-  "city": "Gilbert",
+  "id": "p036",
+  "state": "TX",
+  "city": "Corpus Christi",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
@@ -438,9 +438,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p036",
-  "state": "TX",
-  "city": "Corpus Christi",
+  "id": "p031",
+  "state": "AZ",
+  "city": "Gilbert",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
