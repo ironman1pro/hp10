@@ -806,6 +806,26 @@
   "tx/houston/westchase/house-cleaners": "2026-11-02",
   "tx/houston/westchase/hvac": "2026-11-02",
   "tx/houston/westchase/movers": "2026-11-02",
-  "tx/houston/westchase/roofers": "2026-11-02"
+  "tx/houston/westchase/roofers": "2026-11-02",
+  "tx/san-antonio/electricians": "2026-12-27",
+  "tx/san-antonio/garage-doors": "2026-12-27",
+  "tx/san-antonio/house-cleaners": "2026-12-27",
+  "tx/san-antonio/house-cleaners/commercial-cleaning": "2026-12-27",
+  "tx/san-antonio/hvac": "2026-12-27",
+  "tx/san-antonio/hvac/24-hour": "2026-12-27",
+  "tx/san-antonio/hvac/duct-cleaning": "2026-12-27",
+  "tx/san-antonio/landscapers": "2026-12-27",
+  "tx/san-antonio/landscapers/irrigation": "2026-12-27",
+  "tx/san-antonio/landscapers/lawn-care": "2026-12-27",
+  "tx/san-antonio/landscapers/tree-service": "2026-12-27",
+  "tx/san-antonio/movers": "2026-12-27",
+  "tx/san-antonio/painters": "2026-12-27",
+  "tx/san-antonio/pest-control": "2026-12-27",
+  "tx/san-antonio/plumbers": "2026-12-27",
+  "tx/san-antonio/plumbers/24-hour": "2026-12-27",
+  "tx/san-antonio/plumbers/drain-cleaning": "2026-12-27",
+  "tx/san-antonio/plumbers/water-softeners": "2026-12-27",
+  "tx/san-antonio/roofers": "2026-12-27",
+  "tx/san-antonio/roofers/siding": "2026-12-27"
  }
 }

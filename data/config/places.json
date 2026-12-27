@@ -769,7 +769,7 @@
      "lat": 29.519,
      "lng": -98.483,
      "neighborhoods": [],
-     "auto": true
+     "tier": "big"
     },
     {
      "slug": "addison",
@@ -1118,6 +1118,106 @@
      "aliases": [],
      "lat": 29.595,
      "lng": -98.246,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "new-braunfels",
+     "name": "New Braunfels",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.717,
+     "lng": -98.113,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "san-marcos",
+     "name": "San Marcos",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.87,
+     "lng": -97.941,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "helotes",
+     "name": "Helotes",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.564,
+     "lng": -98.681,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "converse",
+     "name": "Converse",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.5,
+     "lng": -98.312,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "selma",
+     "name": "Selma",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.592,
+     "lng": -98.305,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "bulverde",
+     "name": "Bulverde",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.746,
+     "lng": -98.429,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "boerne",
+     "name": "Boerne",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.77,
+     "lng": -98.708,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "schertz",
+     "name": "Schertz",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.589,
+     "lng": -98.277,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "universal-city",
+     "name": "Universal City",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.551,
+     "lng": -98.304,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "spring-branch",
+     "name": "Spring Branch",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.875,
+     "lng": -98.394,
      "neighborhoods": [],
      "auto": true
     }
