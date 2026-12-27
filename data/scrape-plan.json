@@ -532,5 +532,41 @@
   "tier": "small",
   "status": "pending",
   "added": "2026-12-27"
+ },
+ {
+  "id": "p044",
+  "state": "GA",
+  "city": "Sandy Springs",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p045",
+  "state": "GA",
+  "city": "South Fulton",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p046",
+  "state": "GA",
+  "city": "Roswell",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
  }
 ]
