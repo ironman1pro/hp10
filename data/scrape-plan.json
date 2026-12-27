@@ -558,9 +558,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p046",
-  "state": "GA",
-  "city": "Roswell",
+  "id": "p047",
+  "state": "AZ",
+  "city": "Glendale",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
@@ -570,9 +570,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p047",
-  "state": "AZ",
-  "city": "Glendale",
+  "id": "p046",
+  "state": "GA",
+  "city": "Roswell",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
