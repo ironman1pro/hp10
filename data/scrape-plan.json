@@ -570,9 +570,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p046",
-  "state": "GA",
-  "city": "Roswell",
+  "id": "p048",
+  "state": "AZ",
+  "city": "Peoria",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
@@ -582,9 +582,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p048",
-  "state": "AZ",
-  "city": "Peoria",
+  "id": "p046",
+  "state": "GA",
+  "city": "Roswell",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
