@@ -568,5 +568,41 @@
   "tier": "small",
   "status": "pending",
   "added": "2026-12-27"
+ },
+ {
+  "id": "p047",
+  "state": "AZ",
+  "city": "Glendale",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p048",
+  "state": "AZ",
+  "city": "Peoria",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p049",
+  "state": "AZ",
+  "city": "Tempe",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
  }
 ]
