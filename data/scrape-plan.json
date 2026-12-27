@@ -414,9 +414,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p036",
+  "id": "p038",
   "state": "TX",
-  "city": "Corpus Christi",
+  "city": "Lubbock",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
@@ -426,9 +426,9 @@
   "added": "2026-12-27"
  },
  {
-  "id": "p038",
+  "id": "p036",
   "state": "TX",
-  "city": "Lubbock",
+  "city": "Corpus Christi",
   "services": "all",
   "neighborhoods": true,
   "specialties": true,
