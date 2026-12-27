@@ -388,5 +388,41 @@
   "tier": "small",
   "status": "pending",
   "added": "2026-12-27"
+ },
+ {
+  "id": "p032",
+  "state": "GA",
+  "city": "Columbus",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p033",
+  "state": "GA",
+  "city": "Macon",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
+ },
+ {
+  "id": "p034",
+  "state": "GA",
+  "city": "Athens",
+  "services": "all",
+  "neighborhoods": true,
+  "specialties": true,
+  "depth": 10,
+  "tier": "small",
+  "status": "pending",
+  "added": "2026-12-27"
  }
 ]
