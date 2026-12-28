@@ -5179,7 +5179,18 @@
    "name": "Missouri",
    "abbr": "MO",
    "tz": "America/Chicago",
-   "cities": []
+   "cities": [
+    {
+     "slug": "novinger",
+     "name": "Novinger",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.193,
+     "lng": -92.745,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "ma",
