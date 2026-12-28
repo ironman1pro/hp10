@@ -2316,6 +2316,16 @@
      "lng": -80.059,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "jacksonville",
+     "name": "Jacksonville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.247,
+     "lng": -81.604,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
