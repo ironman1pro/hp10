@@ -5224,7 +5224,18 @@
    "name": "Maryland",
    "abbr": "MD",
    "tz": "America/New_York",
-   "cities": []
+   "cities": [
+    {
+     "slug": "potomac",
+     "name": "Potomac",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 39.041,
+     "lng": -77.157,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "al",
