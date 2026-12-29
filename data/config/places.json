@@ -2326,6 +2326,16 @@
      "lng": -81.604,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "bradenton",
+     "name": "Bradenton",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 27.465,
+     "lng": -82.587,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -4528,6 +4538,16 @@
      "aliases": [],
      "lat": 33.654,
      "lng": -117.755,
+     "neighborhoods": [],
+     "auto": true
+    },
+    {
+     "slug": "palo-alto",
+     "name": "Palo Alto",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 37.425,
+     "lng": -122.136,
      "neighborhoods": [],
      "auto": true
     }
