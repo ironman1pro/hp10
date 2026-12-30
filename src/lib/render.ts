@@ -247,7 +247,7 @@ export function pHome(): Page {
     desc: 'Find the 10 best plumbers, electricians, roofers and more in your city or neighborhood. Compare ratings and reviews, then call.',
     h1: 'Find a great pro near you.', index: true, image: HERO.photo, ctx: ctx(null, null),
     ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE_URL + '/' },
-      { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE_URL + '/', logo: SITE_URL + '/favicon.svg',
+      { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE_URL + '/', logo: SITE_URL + '/logo.png',
         contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: SITE_URL + '/contact/' },
         ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}) }],
   } };

@@ -247,10 +247,8 @@ its card automatically; a list without its own card uses its trade card. After a
 
 ## Which pages search engines may index
 
-`INDEX_PAGES` in `src/config.ts`. City Top 10s and the city, state and service pages are indexed. A city's 24-hour list is indexed when at least 4 of its 10
-aren't on the main Top 10. Business pages, neighborhood pages, specialty lists and the other 24-hour lists are live for visitors but `noindex` and left out of the sitemaps, because Google dropped
-the site in Nov 2026 after about 4,700 near-identical pages went live at once. A business page is indexed by itself once it has its
-own description (Admin → Businesses → Edit).
+`INDEX_PAGES` in `src/config.ts`. City Top 10s, city, state and service pages, business pages (`/pro/`), neighborhood pages and specialty lists are indexed.
+A city's 24-hour list is indexed when at least 4 of its 10 aren't on the main Top 10; nearer copies stay `noindex` and out of the sitemaps.
 
 ## Indexing (automatic)
 
