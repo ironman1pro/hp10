@@ -20,7 +20,9 @@ const canonical = SITE_URL + href(seo.segs);
 const index = seo.index && INDEXABLE;
 // Descriptions trimmed to what Google shows (160 characters)
 // Every title carries the brand (awareness); pages that don't already name it get " | HomePros10"
-const title = seo.title.includes(BRAND) ? seo.title : `${seo.title} | ${BRAND}`;
+const branded = seo.title.includes(BRAND) ? seo.title : `${seo.title} | ${BRAND}`;
+// Keep the document title near 50–60 characters: add the brand when it still fits, otherwise keep the query-matching title.
+const title = branded.length <= 62 ? branded : seo.title;
 const desc = seo.desc && seo.desc.length > 160 ? seo.desc.slice(0, 157).replace(/\s+\S*$/, '') + '…' : seo.desc;
 // Share image: the branded card for this list, city or trade (public/share/, made by scripts/share-cards.ts)
 const sg = seo.share || seo.segs, svcIdx = sg.findIndex((x) => SERVICE[x]);
