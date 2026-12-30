@@ -5291,6 +5291,25 @@
      "auto": true
     }
    ]
+  },
+  {
+   "slug": "mt",
+   "name": "Montana",
+   "abbr": "MT",
+   "tz": "America/Denver",
+   "extra": true,
+   "cities": [
+    {
+     "slug": "missoula",
+     "name": "Missoula",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 46.872,
+     "lng": -113.994,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   }
  ]
 }
