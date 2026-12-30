@@ -13,6 +13,8 @@ export function sitemapFiles(): Record<string, Entry[]> {
   const files: Record<string, Entry[]> = { main: [{ loc: SITE_URL + '/' }, { loc: SITE_URL + '/how-we-rank/' }, { loc: SITE_URL + '/data/', lastmod: dataChanged() }, { loc: SITE_URL + '/about/' }, { loc: SITE_URL + '/contact/' }, { loc: SITE_URL + '/free-listing/' }, { loc: SITE_URL + '/sitemap/' }, { loc: SITE_URL + '/badges/' },
     { loc: SITE_URL + '/blog/', lastmod: postsChanged() }, ...POSTS.map((p) => ({ loc: SITE_URL + postHref(p), lastmod: p.checked }))] };
   for (const p of allPages()) if (p.index !== false) (files[p.sitemap] ||= []).push({ loc: SITE_URL + href(p.segs), lastmod: p.lastmod });
+  // Drop empty child sitemaps so the index only lists files that have URLs.
+  for (const name of Object.keys(files)) if (!files[name].length) delete files[name];
   return files;
 }
 

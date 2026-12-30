@@ -33,13 +33,12 @@ export const ALLOW_INDEXING = true;
 
 /**
  * Which page types search engines may index. false = the page still works for visitors but is noindex and left out of the sitemaps.
- * City Top 10s, city, state and service pages are always indexed. Turned off in Dec 2026: Google dropped the site after about
- * 4,700 near-identical pages went live at once. Turn one back on only when those pages have content of their own.
+ * City Top 10s, city, state and service pages are always indexed.
  */
 export const INDEX_PAGES = {
-  businesses: false, // /pro/... (a business with its own description, written in the admin, is indexed anyway)
-  neighborhoods: false, // neighborhood pages and their Top 10s
-  specialties: false, // drain cleaning, AC repair...
+  businesses: true, // /pro/... listing pages
+  neighborhoods: true, // neighborhood hubs and their Top 10s
+  specialties: true, // drain cleaning, AC repair, duct cleaning...
   h24: true, // 24-hour lists, when at least RULES.h24Different of the 10 aren't on the city's main Top 10
 };
 

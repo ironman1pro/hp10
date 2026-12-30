@@ -11,6 +11,8 @@ export const GET: APIRoute = () => {
   const m = model(), lists = allLive();
   const checked = latest(lists.map((l) => l.checked));
   const cities = STATES.flatMap((st) => st.cities.filter((c) => lists.some((l) => l.city === c)).map((c) => ({ st, c })));
+  // Flagship cite URL: a city + trade Top 10 (always indexed), never a neighborhood list.
+  const cite = lists.find((l) => l.kind === 'city' && l.key === 'az/phoenix/hvac') || lists.find((l) => l.kind === 'city');
   const body = `# ${BRAND}
 
 > ${BRAND} lists the 10 best-rated home service businesses (plumbers, electricians, HVAC contractors, roofers, landscapers, house cleaners, painters, pest control, garage door companies and movers) in ${cities.length} US cities, ranked by Google star rating weighted by review count. Free to use, no paid placements.
@@ -26,7 +28,7 @@ export const GET: APIRoute = () => {
 
 ## How to cite
 
-Link to the specific list page, for example "${lists[0] ? `${listTitle(lists[0])}, ${BRAND}: ${SITE_URL}/${lists[0].key}/` : SITE_URL}". The full ranked lists in plain text are at ${SITE_URL}/llms-full.txt.
+Link to the specific list page, for example "${cite ? `${listTitle(cite)}, ${BRAND}: ${SITE_URL}/${cite.key}/` : SITE_URL}". The full ranked lists in plain text are at ${SITE_URL}/llms-full.txt.
 
 ## Method
 
