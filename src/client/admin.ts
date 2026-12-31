@@ -6,6 +6,7 @@ import { turns, openAfter, perWeekOf } from '../lib/city-pace';
 import { dayOf } from '../lib/day';
 import { hoursLines, type Week } from '../lib/hours';
 import type { Override } from '../lib/override';
+import { wireServePick } from './serve-pick';
 import { PHOTO_BASE } from '../config';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -350,8 +351,8 @@ planForm.addEventListener('submit', (ev) => {
 
 // ================= Businesses =================
 // Google's version of each business (src/pages/admin/businesses.json.ts). Your own changes (FIXES) go on top.
-// [id, name, service, "st/city", rating, reviews, phone, slug, ranks [[rank, title, key]], manual 0|1, city name, [street, zip, website, hours, photo version]]
-type Row = [string, string, string, string, number, number, string, string, [number, string, string][], number, string, [string, string, string, Week | null, string]];
+// [id, name, service, "st/city", rating, reviews, phone, slug, ranks [[rank, title, key]], manual 0|1, city name, [street, zip, website, hours, photo version, serviceArea 0|1, serves JSON]]
+type Row = [string, string, string, string, number, number, string, string, [number, string, string][], number, string, [string, string, string, Week | null, string, number, string]];
 type Fix = Override;
 let BIZ: Row[] = [], FIXES: Record<string, Fix> = {}, MANUAL: Set<string> | null = null, loaded: Promise<void> | null = null, LIMIT = 50;
 function loadBiz() {
@@ -491,12 +492,16 @@ function changes(): Fix {
   if (HOURS && wk(HOURS) !== wk(r[11][3])) o.hours = HOURS;
   const d = ctl('description').value.trim(); if (d) o.description = d;
   if (ctl('noPhotos').checked) o.noPhotos = true;
+  const area = ctl('serviceArea').checked, baseArea = !!r[11][5];
+  if (area !== baseArea) o.serviceArea = area;
+  const serves = (editForm.elements.namedItem('serves') as HTMLInputElement).value;
+  if (area && serves !== (r[11][6] || '{"cities":[],"states":[]}')) o.serves = serves;
   return o as Fix;
 }
 /** Shows, next to each changed field, what Google says and a way back to it */
 function paint() {
   const r = CUR!, g = G(r), o = changes() as Record<string, unknown>, from = isHand(r) ? 'First entered' : 'Google says';
-  const text = (k: string) => (k === 'service' ? SVC[g.service] || g.service : k === 'place' ? CITY[g.place] || r[10] : k === 'hours' ? (r[11][3] ? hoursLines(r[11][3]).join('; ') : 'no hours') : g[k as TextKey] || 'nothing');
+  const text = (k: string) => (k === 'service' ? SVC[g.service] || g.service : k === 'place' ? CITY[g.place] || r[10] : k === 'hours' ? (r[11][3] ? hoursLines(r[11][3]).join('; ') : 'no hours') : k === 'serviceArea' ? (r[11][5] ? 'hides the street address' : 'shows the street address') : k === 'serves' ? 'the saved service area' : g[k as TextKey] || 'nothing');
   document.querySelectorAll<HTMLElement>('#edit-form [data-for]').forEach((el) => {
     const k = el.dataset.for!, on = o[k] !== undefined;
     el.innerHTML = on ? `<span>${from}: <b>${esc(text(k))}</b></span><button type="button" class="undo" data-back="${k}">Use this</button>` : '';
@@ -523,6 +528,9 @@ function openEditor(r: Row) {
   for (const p of new Set([g.place, f.place || g.place])) if (![...place.options].some((x) => x.value === p)) { const x = new Option(p === g.place ? r[10] : p, p); x.dataset.extra = '1'; place.prepend(x); }
   for (const k of TEXT) ctl(k).value = String((f as Record<string, unknown>)[k] ?? g[k]);
   ctl('description').value = f.description || ''; ctl('noPhotos').checked = !!f.noPhotos;
+  ctl('serviceArea').checked = f.serviceArea ?? !!r[11][5];
+  const savedServes = typeof f.servesCities !== 'undefined' || typeof f.servesStates !== 'undefined' ? { cities: f.servesCities || [], states: f.servesStates || [] } : JSON.parse(r[11][6] || '{"cities":[],"states":[]}');
+  editPick.set(savedServes); $('e-serve').hidden = !ctl('serviceArea').checked;
   HOURS = f.hours || r[11][3]; ($('e-hours-box') as HTMLDetailsElement).open = false; drawHours();
   $('e-del').textContent = 'Remove from site'; delete $('e-del').dataset.sure;
   OPENED = JSON.stringify(changes()); paint();
@@ -544,7 +552,7 @@ editForm.addEventListener('input', (ev) => {
 });
 editForm.addEventListener('click', (ev) => {
   const k = (ev.target as HTMLElement).closest<HTMLElement>('[data-back]')?.dataset.back;
-  if (k) { if (k === 'hours') { HOURS = CUR![11][3]; drawHours(); } else ctl(k).value = G(CUR!)[k as TextKey]; paint(); if (k !== 'hours') ctl(k).focus(); }
+  if (k) { if (k === 'hours') { HOURS = CUR![11][3]; drawHours(); } else if (k === 'serviceArea') { ctl('serviceArea').checked = !!CUR![11][5]; $('e-serve').hidden = !ctl('serviceArea').checked; } else if (k === 'serves') editPick.set(JSON.parse(CUR![11][6] || '{"cities":[],"states":[]}')); else ctl(k).value = G(CUR!)[k as TextKey]; paint(); if (k !== 'hours' && k !== 'serviceArea' && k !== 'serves') ctl(k).focus(); }
 });
 $('e-copy').addEventListener('click', () => { const w = readHours() || [[], [], [], [], [], [], []]; for (let i = 2; i < 6; i++) w[i] = w[1].map((s) => [...s]); HOURS = w.some((d) => d.length) ? w : null; drawHours(); paint(); });
 editForm.addEventListener('submit', async (ev) => {
@@ -583,7 +591,7 @@ addForm.addEventListener('submit', (ev) => {
   ev.preventDefault();
   busy(addForm.querySelector('button[type=submit]'), async () => {
     try {
-      const j = await api('add', { link: field(addForm, 'link').value, service: field(addForm, 'gservice').value });
+      const j = await api('add', { link: field(addForm, 'link').value, service: field(addForm, 'gservice').value, serviceArea: (addForm.elements.namedItem('serviceArea') as HTMLInputElement).checked, serves: (addForm.elements.namedItem('serves') as HTMLInputElement).value });
       toast(j.message); addForm.reset(); addDlg.close();
       api('runs').then((r) => { RUNS = r.runs || []; drawRuns(); }).catch(() => {});
     } catch (e) { toast((e as Error).message, false); }
@@ -604,10 +612,20 @@ handForm.addEventListener('submit', (ev) => {
   busy(handForm.querySelector('button[type=submit]'), async () => {
     try {
       const j = await api('manual', { action: 'add', name: v('name'), service: v('service'), st, city, phone: v('phone'), rating: v('rating'), reviews: v('reviews'),
-        street: v('street'), zip: v('zip'), website: v('website'), mapsUrl: v('mapsUrl') });
+        street: v('street'), zip: v('zip'), website: v('website'), mapsUrl: v('mapsUrl'), serviceArea: (handForm.elements.namedItem('serviceArea') as HTMLInputElement).checked, serves: (handForm.elements.namedItem('serves') as HTMLInputElement).value });
       MANUAL = new Set((j.manual || []).map((x: { id: string }) => x.id)); toast(j.message); handForm.reset(); handDlg.close();
     } catch (e) { toast((e as Error).message, false); }
   });
 });
+
+const placesOf = (id: string) => JSON.parse(document.getElementById(id)?.dataset.places || '[]');
+const editPick = wireServePick($('e-serve'), placesOf('e-serve'));
+const addPick = wireServePick($('a-serve'), placesOf('a-serve'));
+const handPick = wireServePick($('ah-serve'), placesOf('ah-serve'));
+ctl('serviceArea').addEventListener('change', () => { $('e-serve').hidden = !ctl('serviceArea').checked; paint(); });
+$('e-serve').addEventListener('click', () => paint());
+($('a-area') as HTMLInputElement).addEventListener('change', () => { $('a-serve').hidden = !($('a-area') as HTMLInputElement).checked; });
+($('ah-area') as HTMLInputElement).addEventListener('change', () => { $('ah-serve').hidden = !($('ah-area') as HTMLInputElement).checked; });
+void addPick; void handPick;
 
 showTab(location.hash.slice(1));

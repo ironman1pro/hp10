@@ -46,13 +46,14 @@ export function proTitle(o: { name: string; city: string; zip?: string; rating: 
   return fitHead(o.name, reviewsOnly, 60);
 }
 
-export function proDesc(o: { name: string; city: string; st: string; trade: string; rating: number; reviews: number; checked: string; zip?: string }): string {
+export function proDesc(o: { name: string; city: string; st: string; trade: string; rating: number; reviews: number; checked: string; zip?: string; hideDirections?: boolean }): string {
   const loc = o.zip ? `${o.city} ${o.zip}` : `${o.city}, ${o.st}`;
   const date = ` Checked ${longDate(o.checked)}.`;
   const rating = o.reviews
     ? `${o.name} in ${loc}: ${o.rating.toFixed(1)} stars from ${fmt(o.reviews)} Google reviews.`
     : `${o.name} is a ${o.trade} in ${loc}.`;
-  for (const cta of [' See rank, phone, hours and directions.', ' Phone, hours, directions.', '']) {
+  const ctas = o.hideDirections ? [' See rank, phone and hours.', ' Phone and hours.', ''] : [' See rank, phone, hours and directions.', ' Phone, hours, directions.', ''];
+  for (const cta of ctas) {
     const text = `${rating}${cta}${date}`;
     if (text.length <= 160) return fillDesc(text, 'Free to compare.');
   }

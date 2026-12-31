@@ -21,3 +21,11 @@ test('a new service and city move it, and its page address stays', () => {
   const b = applyOverride(biz(), { service: 'hvac', place: 'tx/dallas', zip: '75201' });
   assert.deepEqual([b.service, b.category, b.st, b.city, b.lat, b.slug], ['hvac', 'HVAC contractor', 'tx', 'dallas', 0, 'joes-austin-tx']); });
 test('nothing changed = nothing touched, and an unknown city is ignored', () => { assert.deepEqual(applyOverride(biz(), {}), biz()); assert.equal(applyOverride(biz(), { place: 'tx/nowhere' }).city, 'austin'); });
+test('service-area flag can be set or cleared by hand', () => {
+  assert.equal(readChanges({ id: 'ChIJx', serviceArea: true }).serviceArea, true);
+  assert.equal(readChanges({ id: 'ChIJx', serviceArea: false }).serviceArea, false);
+  assert.equal(applyOverride(biz(), { serviceArea: true }).serviceArea, true);
+  assert.equal(applyOverride(biz({ serviceArea: true }), { serviceArea: false }).serviceArea, undefined);
+  assert.equal(applyOverride(biz(), {}).street, '1 Main St');
+  assert.deepEqual(readChanges({ id: 'ChIJx', serves: { cities: [{ city: 'austin', st: 'tx' }, { city: 'round-rock', st: 'tx' }], states: [] } }).servesCities, [{ city: 'austin', st: 'tx' }, { city: 'round-rock', st: 'tx' }]);
+});

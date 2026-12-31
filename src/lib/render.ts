@@ -8,7 +8,7 @@ import { STATES, STATE, miles, type State, type City, type Hood } from './places
 import { tzAt } from '../data/states';
 import {
   model, cityList, hoodList, liveCities, liveStates, liveServicesInCity, liveHoods, liveServicesInHood,
-  liveCitiesForService, latest, otherTrades, h24List, rankChanges, liveSpecs, listChanged, rankScore, median, proChanged, type Business, type List, type Market,
+  liveCitiesForService, latest, otherTrades, h24List, rankChanges, liveSpecs, listChanged, rankScore, median, proChanged, servesArea, type Business, type List, type Market,
 } from './model';
 import { svg } from './icons';
 import { ROSETTE } from './rosette';
@@ -19,6 +19,7 @@ import { readJson as photoPicks } from './photo-picks';
 import { homePhotos, type HomePhoto } from './homepage-photos';
 import { href, abs, sSegs, cSegs, hSegs, pSegs, tHome, tState, tCity, tHood, type Trail } from './urls';
 import { cityDesc, cityTitle, hoodDesc, hoodTitle, listAnswer, listDesc, listTitle, proDesc, proTitle } from './seo';
+import { areaOf, areaServedLD, serveLabel, servesPlace } from './service-area';
 
 export interface Seo {
   segs: string[];
@@ -154,11 +155,18 @@ const collLD = (name: string, segs: string[], dateModified?: string) => ({
   '@context': 'https://schema.org', '@type': 'CollectionPage', name, url: abs(segs),
   isPartOf: { '@type': 'WebSite', name: BRAND, url: SITE_URL + '/' }, ...(dateModified ? { dateModified } : {}),
 });
+/** Public postal address: street and ZIP only when customers can visit. Service-area listings keep city and state. */
+const postalLD = (b: Business) => {
+  const city = STATE[b.st].cityBy[b.city], region = b.st.toUpperCase();
+  return servesArea(b)
+    ? { '@type': 'PostalAddress', addressLocality: city.name, addressRegion: region, addressCountry: 'US' }
+    : { '@type': 'PostalAddress', streetAddress: b.street, addressLocality: city.name, postalCode: b.zip, addressRegion: region, addressCountry: 'US' };
+};
 const listLD = (name: string, items: Business[]) => ({
   '@context': 'https://schema.org', '@type': 'ItemList', name, numberOfItems: items.length,
   itemListElement: items.map((b, i) => ({ '@type': 'ListItem', position: i + 1,
     item: { '@type': SERVICE[b.service]?.schema || 'HomeAndConstructionBusiness', '@id': abs(pSegs(b)) + '#business', url: abs(pSegs(b)), name: b.name, telephone: b.phone,
-      address: { '@type': 'PostalAddress', streetAddress: b.street, addressLocality: STATE[b.st].cityBy[b.city].name, postalCode: b.zip, addressRegion: b.st.toUpperCase(), addressCountry: 'US' } } })),
+      address: postalLD(b), ...(servesArea(b) ? { areaServed: areaServedLD(areaOf(b)) } : {}) } })),
 });
 const faqLD = (f: [string, string][]) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) });
 
@@ -472,7 +480,7 @@ function saveBtn(b: Business, svc: Service, cls: string, label = '') {
   const top = (model().ranksBy.get(b.id) || []).slice().sort((x, y) => x.rank - y.rank)[0];
   const other = otherTrades(b).map((x) => SERVICE[x].trade);
   const data = { id: b.id, n: b.name, u: href(pSegs(b)), r: b.rating, v: b.reviews, p: b.phone, w: b.website, s: svc.title, c: `${city.name}, ${st.abbr}`,
-    k: top?.rank || 0, l: top ? cap(rankPhrase(top.list).replace(' in all of ', ' in ')) : '', z: b.zip, tz: tzAt(st, b.lat, b.lng), h: b.hours,
+    k: top?.rank || 0, l: top ? cap(rankPhrase(top.list).replace(' in all of ', ' in ')) : '', z: servesArea(b) ? '' : b.zip, tz: tzAt(st, b.lat, b.lng), h: b.hours,
     t: other.length ? 'Also does: ' + andList(other) : svc.trade + ' specialist',
     i: b.gphotos?.length && !b.photo ? gsize(b.gphotos[0], 320, 240) : b.photo || small(fbOf(b, svc).src),
     f: small(fbOf(b, svc).src) };
@@ -486,7 +494,8 @@ function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Serv
   const photo = b.gphotos?.length && !b.photo
     ? `<img src="${esc(gsize(b.gphotos[0], 320, 240))}" data-fallback="${esc(small(fb.src))}" width="320" height="240" alt="${esc(b.name)}" referrerpolicy="no-referrer"${eager ? '' : ' loading="lazy" decoding="async"'}>`
     : `<img src="${esc(b.photo || small(fb.src))}" width="320" height="240" alt="${esc(b.photo ? b.name : fb.alt)}"${eager ? '' : ' loading="lazy" decoding="async"'}>`;
-  const where = [showHood && hood ? hood.name : '', b.zip].filter(Boolean).join(' \u00b7 ');
+  const city = STATES.find((x) => x.slug === b.st)!.cityBy[b.city];
+  const where = servesArea(b) ? serveLabel(areaOf(b)) : [showHood && hood ? hood.name : '', b.zip].filter(Boolean).join(' \u00b7 ');
   return `<li class="r${rank === 1 ? ' r1' : ''}" data-open="0" data-247="${is247(b.hours) ? 1 : 0}">` +
     `<div class="r-ph"><a class="r-photo" href="${url}" tabindex="-1" aria-hidden="true">${photo}${medal(rank)}</a>${saveBtn(b, svc, 'save')}</div>` +
     '<div class="r-body">' +
@@ -605,6 +614,13 @@ export function pList(l: List): Page {
       '<span class="count" id="open-count" aria-live="polite"></span></div>' +
     `<ol class="rows" id="rows" aria-label="Top 10 ${esc(lowL)}">${items.map((b, i) => row(b, i + 1, !h, tzAt(st, b.lat, b.lng), s, b === S.most && i > 0, changes.get(b.id))).join('')}</ol>` +
     '<div class="no-open" id="rows-empty" hidden><b>No one matches right now.</b><p>You can still call and leave a message.</p><button type="button" class="btn" data-showall>Show all 10</button></div>' +
+    (() => {
+      // Service-area businesses that travel here stay off the ranked Top 10, and show in their own list.
+      if (l.kind !== 'city') return '';
+      const onList = new Set(items.map((b) => b.id));
+      const extra = model().pros.filter((b) => b.service === s.slug && servesPlace(b, st.slug, city.slug) && !onList.has(b.id)).sort((a, b) => rankScore(b) - rankScore(a) || b.reviews - a.reviews).slice(0, 10);
+      return extra.length ? `<section class="section"><h2>Also serving ${esc(city.name)}</h2><p class="hint">These ${esc(s.low)} go to customers in ${esc(city.name)}. They are not ranked on this Top 10.</p><ul class="mini-list">${extra.map((b) => `<li><a href="${href(pSegs(b))}"><span><b>${esc(b.name)}</b><small>${b.rating.toFixed(1)} ★ · ${fmt(b.reviews)} reviews · ${esc(serveLabel(areaOf(b)))}</small></span></a></li>`).join('')}</ul></section>` : '';
+    })() +
     `<div class="share-cta"><p><b>Know someone who needs ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}?</b> Send them this list.</p>${shareBtn(h1Text, 'Share this list', 'share-big')}</div>` +
     '<div class="more">' +
       `<section class="about-box" aria-labelledby="about-h"><h2 id="about-h">About this list</h2><p>${esc(intro)}</p>` +
@@ -706,7 +722,7 @@ function gallery(b: Business, s: Service) {
     (ph.length > 1 ? `<div class="gal-thumbs" style="--n:${ph.length - 1}">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
     // Shown instead if every photo turns out to be broken
     `<template class="gal-fallback"><div class="biz-photo">${slot(fbOf(b, s).src, fbOf(b, s).alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div></template>` +
-    `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} via ${b.mapsUrl ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}</p>`;
+    `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} via ${b.mapsUrl && !servesArea(b) ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}</p>`;
 }
 
 // Two live businesses with the same name in the same city (branches): add the ZIP to the title so each is unique
@@ -741,8 +757,10 @@ export function pPro(b: Business): Page {
     `${b.name} earns its place with a ${rt} average from ${rv} review${b.reviews === 1 ? '' : 's'}. The business is located in ${where}${opensWeekend(b.hours) ? ' and is open on weekends' : ''}.`,
   ][hash(b.id) % 3]);
   const isSample = b.id.startsWith('sample-');
+  const areaOnly = servesArea(b);
   // Directions: Google's place ID pins the exact listing. Sample businesses don't exist on Google, so they use their coordinates.
-  const maps = 'https://www.google.com/maps/dir/?api=1&destination=' +
+  // Service-area listings never get a directions link: it would reveal the street or the map pin.
+  const maps = areaOnly ? '' : 'https://www.google.com/maps/dir/?api=1&destination=' +
     (isSample || !b.id.startsWith('ChIJ')
       ? encodeURIComponent(b.lat && b.lng ? `${b.lat},${b.lng}` : `${b.street}, ${city.name}, ${st.abbr} ${b.zip}`)
       : encodeURIComponent(`${b.name}, ${b.street}, ${city.name}, ${st.abbr} ${b.zip}`) + '&destination_place_id=' + encodeURIComponent(b.id));
@@ -765,18 +783,20 @@ export function pPro(b: Business): Page {
     `<button class="pc-copy" type="button" data-copy="${esc(b.phone)}" aria-label="Copy phone number ${esc(b.phone)}">${svg('copy')}Copy number</button>` +
     // Secondary actions: one light row of icons, so the Call button stays the only big button
     '<div class="pc-quick">' +
-      `<a class="qa" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}<span>Directions</span></a>` +
+      (maps ? `<a class="qa" href="${esc(maps)}" target="_blank" rel="noopener">${svg('route')}<span>Directions</span></a>` : '') +
       (b.website ? `<a class="qa" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('globe')}<span>Website</span></a>` : '') +
       saveBtn(b, s, 'qa save-btn', 'Save') +
       shareBtn(ranked ? `${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google review${b.reviews === 1 ? '' : 's'}, #${firstRank.rank} of the 10 best ${rankPhrase(firstRank.list)}`
         : noReviews ? `${b.name}, ${s.one} in ${city.name}, ${st.abbr}` : `${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google review${b.reviews === 1 ? '' : 's'}, ${s.one} in ${city.name}, ${st.abbr}`, 'Share', 'qa') +
     '</div>' +
     `<div class="pc-row"><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l) => `<span class="pc-line">${esc(l)}</span>`).join('')}</div>` +
-    `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>` +
+    (areaOnly
+      ? `<div class="pc-row"><span class="lbl">${svg('pin')}Service area</span><span class="pc-line"><b>${esc(serveLabel(areaOf(b)))}</b></span><span class="pc-line">Goes to customers. Street address is not shown.</span></div>`
+      : `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>`) +
   '</aside>';
   const topRank = ranks[0];
   // Other businesses from the same list, closest first
-  const nearby = !main ? [] : main.items.filter((x) => x.id !== b.id).map((x) => ({ x, rank: main.items.indexOf(x) + 1, mi: b.lat && x.lat ? miles([b.lat, b.lng], [x.lat, x.lng]) : 999 }))
+  const nearby = !main ? [] : main.items.filter((x) => x.id !== b.id).map((x) => ({ x, rank: main.items.indexOf(x) + 1, mi: !areaOnly && !servesArea(x) && b.lat && x.lat ? miles([b.lat, b.lng], [x.lat, x.lng]) : 999 }))
     .sort((p, q) => p.mi - q.mi).slice(0, 3);
   const alsoIn = liveServicesInCity(city).filter((x) => x !== s);
   const citySpecs = liveSpecs(city, s).slice(0, 8);
@@ -811,21 +831,21 @@ export function pPro(b: Business): Page {
     crumbs(trail) +
     // Phones and tablets: a call bar at the bottom whenever the main Call button is off screen
     // Directions on the left, Call on the right (where the thumb rests)
-    `<div class="callbar" id="callbar" hidden><a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(b.name)}">${svg('route')}<span>Directions</span></a>` +
+    `<div class="callbar" id="callbar" hidden>${maps ? `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(b.name)}">${svg('route')}<span>Directions</span></a>` : ''}` +
     `<a class="call" href="${telHref(b.phone)}" aria-label="Call ${esc(b.name)}, ${esc(b.phone)}">${svg('phone')}<span>Call</span><small>${esc(b.phone)}</small></a></div>` +
     '</div>';
   const biz: Record<string, unknown> = {
     '@context': 'https://schema.org', '@type': s.schema, '@id': abs(segs) + '#business', name: b.name, telephone: b.phone,
     url: b.website || abs(segs),
-    address: { '@type': 'PostalAddress', streetAddress: b.street, addressLocality: city.name, addressRegion: st.abbr, postalCode: b.zip, addressCountry: 'US' },
-    ...(b.lat && b.lng ? { geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng } } : {}),
+    address: postalLD(b),
+    ...(!areaOnly && b.lat && b.lng ? { geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng } } : {}),
     ...(hoursLD(b.hours) ? { openingHours: hoursLD(b.hours) } : {}),
-    areaServed: { '@type': 'City', name: city.name + ', ' + st.abbr },
+    areaServed: areaOnly ? areaServedLD(areaOf(b)) : { '@type': 'City', name: city.name + ', ' + st.abbr },
     ...(b.gphotos?.length && !b.photo ? { image: b.gphotos.map((u) => gsize(u, 1200, 900)) } : b.photo ? { image: SITE_URL + b.photo } : {}),
   };
   return { html, seo: {
-    segs, title: proTitle({ name: b.name, city: city.name, zip: sameName(b) ? b.zip : undefined, rating: b.rating, reviews: b.reviews, trade: cap(s.one) }),
-    desc: proDesc({ name: b.name, city: city.name, st: st.abbr, trade: s.one, rating: b.rating, reviews: b.reviews, checked: b.checked, zip: sameName(b) ? b.zip : undefined }),
+    segs, title: proTitle({ name: b.name, city: city.name, zip: !areaOnly && sameName(b) ? b.zip : undefined, rating: b.rating, reviews: b.reviews, trade: cap(s.one) }),
+    desc: proDesc({ name: b.name, city: city.name, st: st.abbr, trade: s.one, rating: b.rating, reviews: b.reviews, checked: b.checked, zip: !areaOnly && sameName(b) ? b.zip : undefined, hideDirections: areaOnly }),
     h1: b.name, index: proIndexed(b), lastmod: proChanged(b), ...(main ? { share: listSegs(main) } : {}), image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };

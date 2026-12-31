@@ -6,6 +6,7 @@
 import type { Env } from '../../../functions-lib/auth';
 import { json, fail, editJsonFile, readJsonFile } from '../../../functions-lib/github';
 import type { Override } from '../../../src/lib/override';
+import { parseArea } from '../../../src/lib/service-area';
 
 const PATH = 'data/overrides.json';
 const SERVICES = ['plumbers', 'electricians', 'hvac', 'roofers', 'landscapers', 'house-cleaners', 'painters', 'pest-control', 'garage-doors', 'movers'];
@@ -42,6 +43,14 @@ export function readChanges(b: Record<string, unknown>): Override | string {
     o.hours = w;
   }
   if (has('description')) { const d = String(b.description).trim(); if (d.length > 600) return 'Description must be 600 characters or less.'; if (d) o.description = d; }
+  if (b.serviceArea === true) o.serviceArea = true;
+  if (b.serviceArea === false) o.serviceArea = false;
+  if (has('serves') || has('servesCities') || has('servesStates')) {
+    const area = parseArea(has('serves') ? b.serves : { cities: b.servesCities, states: b.servesStates });
+    if (typeof area === 'string') return area;
+    o.servesCities = area.cities;
+    o.servesStates = area.states;
+  }
   // Rating and reviews: only for businesses typed in by hand. For the rest they come from Google, always.
   if (String(b.id).startsWith('manual-')) {
     if (has('rating')) { o.rating = Math.round(Number(b.rating) * 10) / 10; if (!(o.rating >= 1 && o.rating <= 5)) return 'Rating must be between 1.0 and 5.0 (from Google).'; }

@@ -1285,6 +1285,20 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .own-last a{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none}
 .own-last a:hover{background:rgba(255,255,255,.2)}
 /* the add form */
+.own-us{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15.5px;line-height:1.45}
+.own-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:600;font-size:15.5px;line-height:1.35}
+.own-check input{width:20px;height:20px;margin-top:3px;flex:none}
+.own-check small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+.serve-pick{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.serve-pick p{margin:0 0 10px;color:var(--muted);font-weight:400}
+.serve-h{font-weight:700;color:var(--ink)!important;margin:12px 0 6px!important}
+.serve-chips{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.serve-chips li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface)}
+.serve-chips button{font:inherit;font-weight:600;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline}
+.serve-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+.serve-add select,.serve-add input{font:400 16px var(--font-body);min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.serve-add .btn{min-height:46px}
+@media (max-width:560px){.serve-add{grid-template-columns:1fr}}
 .add-form{display:grid;gap:22px;margin-top:4px}
 .own-f{display:grid;gap:6px;font-weight:600}
 .own-f input,.own-f select,.own-link input{font:400 17px var(--font-body);width:100%;min-width:0;min-height:54px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}

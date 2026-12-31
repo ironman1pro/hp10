@@ -11,6 +11,7 @@ import { svg } from '../../lib/icons';
 import { citiesPerWeek } from '../../lib/settings';
 import { SERVICES } from '../../data/services';
 import { STATES } from '../../lib/places';
+import { placeChoices } from '../../lib/service-area';
 import { model, cityList } from '../../lib/model';
 import { allPages } from '../../lib/render';
 import { CITY_IDEAS, BIG_CITY_POP } from '../../data/city-ideas';
@@ -385,6 +386,19 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
         <div class="fld"><label class="f"><span>Street address</span><input name="street" maxlength="120" placeholder="Not shown"></label><p class="was" data-for="street"></p></div>
         <div class="fld"><label class="f"><span>ZIP</span><input name="zip" inputmode="numeric" maxlength="5"></label><p class="was" data-for="zip"></p></div>
         </div>
+        <label class="chk"><input name="serviceArea" type="checkbox"> Goes to customers (hide street address and directions)</label>
+        <p class="was" data-for="serviceArea"></p>
+        <div class="serve-pick" id="e-serve" hidden data-places={JSON.stringify(placeChoices())}>
+          <p class="muted">Cities and states this business serves. Empty uses the Google Maps city and state.</p>
+          <input type="hidden" name="serves" value='{"cities":[],"states":[]}'>
+          <p class="serve-h">Cities</p>
+          <ul class="serve-chips" data-serve-cities></ul>
+          <div class="serve-add"><select data-serve-st aria-label="State"></select><select data-serve-city aria-label="City"></select><input data-serve-other maxlength="60" placeholder="City name" hidden><button type="button" class="mini-btn" data-add-city>Add city</button></div>
+          <p class="serve-h">Or entire states</p>
+          <ul class="serve-chips" data-serve-states></ul>
+          <div class="serve-add"><select data-serve-state aria-label="Entire state"></select><button type="button" class="mini-btn" data-add-state>Add state</button></div>
+        </div>
+        <p class="was" data-for="serves"></p>
         <p class="pc-note">A new service or city moves it to other Top 10 lists. Its page link stays the same.</p>
       </section>
       <section class="fld"><h3>Opening hours</h3>
@@ -413,8 +427,20 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
 <dialog class="modal" id="add" aria-labelledby="a-h">
   <form class="m-in" id="add-form" method="dialog">
     <div class="m-head"><div><h2 id="a-h">Add a business</h2><p>Paste its Google Maps link, or the link from the Share button on its Google profile. We fill in everything else (phone, address, hours, rating, photos) and give it its own page, even if it isn't on a Top 10.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
+    <p class="muted" style="margin:0 0 12px">We only list US businesses that have a US address on Google Maps. If it isn't on Google Maps, or it has no US address there, it can't be added from a link.</p>
     <label class="f">Google Maps or share link<input name="link" required maxlength="2000" placeholder="https://maps.app.goo.gl/…  or  https://share.google/…"></label>
     <label class="f"><span>Service <span class="muted" style="font-weight:400">(optional)</span></span><select name="gservice"><option value="">Detect from its Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
+    <label class="chk"><input name="serviceArea" type="checkbox" id="a-area"> Goes to customers (hide street address and directions)</label>
+    <div class="serve-pick" id="a-serve" hidden data-places={JSON.stringify(placeChoices())}>
+      <p class="muted">Leave empty to use the city and state from the Google Maps address.</p>
+      <input type="hidden" name="serves" value='{"cities":[],"states":[]}'>
+      <p class="serve-h">Cities</p>
+      <ul class="serve-chips" data-serve-cities></ul>
+      <div class="serve-add"><select data-serve-st aria-label="State"></select><select data-serve-city aria-label="City"></select><input data-serve-other maxlength="60" placeholder="City name" hidden><button type="button" class="mini-btn" data-add-city>Add city</button></div>
+      <p class="serve-h">Or entire states</p>
+      <ul class="serve-chips" data-serve-states></ul>
+      <div class="serve-add"><select data-serve-state aria-label="Entire state"></select><button type="button" class="mini-btn" data-add-state>Add state</button></div>
+    </div>
     <p class="muted" style="margin:0">Takes about 10 minutes. Not on Google Maps? <button type="button" class="mini-btn" id="add-hand-open">Add it by hand</button></p>
     <div class="m-foot"><span></span><span class="m-r"><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit">Add from Google Maps</button></span></div>
   </form>
@@ -435,6 +461,17 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
     <label class="f">Street address<input name="street" maxlength="120" placeholder="123 Main St"></label>
     <label class="f">Website<input name="website" type="url" placeholder="https://"></label>
     <label class="f">Google Maps link<input name="mapsUrl" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+    <label class="chk"><input name="serviceArea" type="checkbox" id="ah-area"> Goes to customers (hide street address and directions)</label>
+    <div class="serve-pick" id="ah-serve" hidden data-places={JSON.stringify(placeChoices())}>
+      <p class="muted">Leave empty to use the city chosen above.</p>
+      <input type="hidden" name="serves" value='{"cities":[],"states":[]}'>
+      <p class="serve-h">Cities</p>
+      <ul class="serve-chips" data-serve-cities></ul>
+      <div class="serve-add"><select data-serve-st aria-label="State"></select><select data-serve-city aria-label="City"></select><input data-serve-other maxlength="60" placeholder="City name" hidden><button type="button" class="mini-btn" data-add-city>Add city</button></div>
+      <p class="serve-h">Or entire states</p>
+      <ul class="serve-chips" data-serve-states></ul>
+      <div class="serve-add"><select data-serve-state aria-label="Entire state"></select><button type="button" class="mini-btn" data-add-state>Add state</button></div>
+    </div>
     <div class="m-foot"><span></span><span class="m-r"><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit">Add business</button></span></div>
   </form>
 </dialog>

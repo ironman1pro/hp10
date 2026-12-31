@@ -46,13 +46,20 @@ test('unset setup answers politely', async () => { env = {}; assert.equal((await
 const add = (x = {}, o = {}) => post(listing, '/api/forms/listing', { link: 'https://maps.app.goo.gl/AbC123', service: 'plumbers', email: 'joe@example.com', token: 'listing:1', ...x }, o);
 const see = async (id: string) => (await status({ env, request: new Request(`${ORIGIN}/api/forms/listing?id=${id}`) })) as Response;
 const job = (h: any, body?: any, key = KEY) => h({ env, request: new Request(ORIGIN + '/api/jobs/listings', { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key }, body: body && JSON.stringify(body) }) }) as Promise<Response>;
+test('listing: service-area choice is stored for the job', async () => {
+  const { id } = await (await add({ serviceArea: 'on' })).json();
+  const [row] = (await (await job(pull)).json()).requests;
+  assert.equal(row.id, id); assert.equal(row.serviceArea, 1); assert.equal(row.serves, '{"cities":[],"states":[]}');
+  const plain = await (await add({ link: 'https://maps.app.goo.gl/Plain1' }, { ip: '3.3.3.3' })).json();
+  const rows = (await (await job(pull)).json()).requests;
+  assert.equal(rows.find((x: { id: string }) => x.id === plain.id).serviceArea, 0); });
 test('listing: only Google Maps links', async () => {
   for (const link of ['https://evil.com/maps', 'https://google.com.evil.com/maps/place/x', 'http://localhost/', 'javascript:alert(1)', 'https://evil.com/?https://maps.app.goo.gl/x', 'https://www.google.com/url?q=evil', 'https://maps.app.goo.gl@evil.com/x', 'https://www.google.com/maps/x\nhttps://evil.com']) assert.equal((await add({ link })).status, 400, link);
   for (const link of ['https://maps.app.goo.gl/AbC', 'https://www.google.com/maps/place/Joe+Plumbing/@30,-97,17z', 'https://share.google/xyz']) assert.equal((await add({ link }, { ip: link })).status, 200, link); });
 test('listing: whole journey, from form to live page', async () => {
   const { id } = await (await add()).json(); assert.equal((await (await see(id)).json()).status, 'new');
   assert.equal((await (await add()).json()).id, id, 'the same link is not queued twice');
-  const got = (await (await job(pull)).json()).requests; assert.equal(got.length, 1); assert.deepEqual(Object.keys(got[0]).sort(), ['id', 'kind', 'link', 'service', 'slug']);
+  const got = (await (await job(pull)).json()).requests; assert.equal(got.length, 1); assert.deepEqual(Object.keys(got[0]).sort(), ['id', 'kind', 'link', 'serves', 'service', 'serviceArea', 'slug']);
   await job(report, { results: [{ id, status: 'live', slug: 'joe-austin-tx', business: 'Joe' }] });
   { const { created, ...s } = await (await see(id)).json(); assert.ok(created > 0); assert.deepEqual(s, { kind: 'listing', status: 'live', slug: 'joe-austin-tx', business: 'Joe', note: '', stage: 'done', tries: 0 }); } assert.equal((await (await job(pull)).json()).requests.length, 0); });
 test('listing: tries 3 nights, then says so', async () => { const { id } = await (await add()).json(); for (let i = 0; i < 3; i++) { assert.equal((await (await job(pull)).json()).requests.length, 1); await job(report, { results: [{ id, status: 'retry', note: 'n' }] }); } assert.equal((await (await see(id)).json()).status, 'rejected'); });
