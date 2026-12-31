@@ -5185,7 +5185,18 @@
    "name": "Utah",
    "abbr": "UT",
    "tz": "America/Denver",
-   "cities": []
+   "cities": [
+    {
+     "slug": "west-jordan",
+     "name": "West Jordan",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.596,
+     "lng": -111.938,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "in",
