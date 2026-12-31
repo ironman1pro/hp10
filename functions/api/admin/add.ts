@@ -22,6 +22,6 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     if (service && !SERVICES.includes(service)) return json({ error: 'Pick a service.' }, 400);
     const g = gh(env);
     await g.call('/actions/workflows/add-business.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: await g.defaultBranch(), inputs: { link, service, serviceArea, serves: serviceArea ? JSON.stringify(parsed) : '' } }) });
-    return json({ ok: true, message: 'Looking it up on Google Maps. Its page goes live in about 10 minutes (see "Recent runs" in the Cities tab).' });
+    return json({ ok: true, message: 'Looking it up on Google Maps. Its page goes live in about 15 minutes (see "Recent runs" in the Cities tab).' });
   } catch (e) { return fail(e); }
 };
