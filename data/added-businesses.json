@@ -205,5 +205,20 @@
   "servesStates": [
    "nv"
   ]
+ },
+ {
+  "id": "ChIJYXSnVIcHK4cRsYunCS6JiyU",
+  "name": "Viking Heating and Air Conditioning",
+  "service": "hvac",
+  "link": "https://www.google.com/maps/place/Viking+Heating+and+Air+Conditioning/@33.3522104,-111.8404212,17z/data=!3m1!4b1!4m6!3m5!1s0x872b078754a77461:0x258b892e09a78bb1!8m2!3d33.3522104!4d-111.8404212!16s%2Fg%2F11gdls95v7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2026-12-31",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "chandler",
+    "st": "az"
+   }
+  ],
+  "servesStates": []
  }
 ]
