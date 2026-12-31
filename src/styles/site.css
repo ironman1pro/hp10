@@ -1285,20 +1285,42 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .own-last a{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none}
 .own-last a:hover{background:rgba(255,255,255,.2)}
 /* the add form */
-.own-us{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15.5px;line-height:1.45}
-.own-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:600;font-size:15.5px;line-height:1.35}
-.own-check input{width:20px;height:20px;margin-top:3px;flex:none}
-.own-check small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
-.serve-pick{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
-.serve-pick p{margin:0 0 10px;color:var(--muted);font-weight:400}
-.serve-h{font-weight:700;color:var(--ink)!important;margin:12px 0 6px!important}
-.serve-chips{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
-.serve-chips li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface)}
-.serve-chips button{font:inherit;font-weight:600;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline}
-.serve-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
-.serve-add select,.serve-add input{font:400 16px var(--font-body);min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
-.serve-add .btn{min-height:46px}
-@media (max-width:560px){.serve-add{grid-template-columns:1fr}}
+.own-us{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.4;font-weight:500}
+.own-us svg{width:16px;height:16px;margin-top:2px;flex:none}
+.serve-choice{border:0;margin:18px 0 0;padding:0;min-width:0}
+.serve-choice legend{font-weight:700;font-size:1.02rem;margin:0 0 10px;padding:0}
+.serve-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.serve-card{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.serve-card{position:relative}
+.serve-card input{position:absolute;opacity:0;width:1px;height:1px}
+.serve-card-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--soft);color:var(--ink);flex:none}
+.serve-card-ic svg{width:18px;height:18px}
+.serve-card b{display:block;font-size:15.5px;line-height:1.25}
+.serve-card small{display:block;margin-top:3px;color:var(--muted);font-weight:400;font-size:13.5px;line-height:1.35}
+.serve-card:hover{border-color:var(--edge)}
+.serve-card.is-on,.serve-card:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft);background:var(--bg)}
+.serve-card:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.serve-pick{margin-top:14px;display:grid;gap:10px}
+.serve-pick[hidden]{display:none}
+.serve-search{position:relative;display:block}
+.serve-search-box{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.serve-search-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.serve-search-box svg{width:18px;height:18px;color:var(--muted);flex:none}
+.serve-search-box input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px var(--font-body);color:var(--ink);min-height:50px}
+.serve-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;list-style:none;margin:0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(20,33,43,.08);max-height:240px;overflow:auto}
+.serve-suggest li{padding:10px 12px;border-radius:10px;cursor:pointer}
+.serve-suggest li[aria-selected=true],.serve-suggest li:hover{background:var(--soft)}
+.serve-suggest .serve-none{color:var(--muted);cursor:default}
+.serve-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.serve-chips[hidden]{display:none}
+.serve-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 6px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14.5px;font-weight:600}
+.serve-chip.is-state{background:var(--accent-soft);border-color:transparent}
+.serve-chip.is-home{padding-right:12px;color:var(--muted)}
+.serve-chip button{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);font:600 18px/1 var(--font-body);cursor:pointer}
+.serve-chip button:hover,.serve-chip button:focus-visible{background:var(--soft);color:var(--ink)}
+.serve-preview{margin:0;color:var(--muted);font-size:14.5px}
+@media (max-width:560px){.serve-cards{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.serve-card{transition:none}}
 .add-form{display:grid;gap:22px;margin-top:4px}
 .own-f{display:grid;gap:6px;font-weight:600}
 .own-f input,.own-f select,.own-link input{font:400 17px var(--font-body);width:100%;min-width:0;min-height:54px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
