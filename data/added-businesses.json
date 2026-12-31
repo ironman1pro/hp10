@@ -220,5 +220,20 @@
    }
   ],
   "servesStates": []
+ },
+ {
+  "id": "ChIJLTP3hY_JRIYRrsCjoewhPzc",
+  "name": "Outdoor Renovations",
+  "service": "landscapers",
+  "link": "https://www.google.com/maps/place/Outdoor+Renovations/@30.4312293,-97.6783208,17z/data=!3m1!4b1!4m6!3m5!1s0x8644c98f85f7332d:0x373f21eca1a3c0ae!8m2!3d30.4312293!4d-97.6783208!16s%2Fg%2F11k3wrljnl?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2026-12-31",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "austin",
+    "st": "tx"
+   }
+  ],
+  "servesStates": []
  }
 ]
