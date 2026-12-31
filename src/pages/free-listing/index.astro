@@ -60,7 +60,7 @@ const seo = {
         <li><b>Find your business on Google Maps</b><p id="o-how">Open it, tap <strong>Share</strong>, then <strong>Copy link</strong>. <a href="https://www.google.com/maps" target="_blank" rel="noopener">Open Google Maps</a></p>
           <p class="own-us" id="o-us"><Fragment set:html={svg('info')} /><span>US businesses with a US Google Maps address only.</span></p></li>
         <li><b>Paste the link here</b>
-          <span class="own-link"><input name="link" inputmode="url" maxlength="2000" placeholder="https://share.google/…" autocomplete="off" aria-label="Google Maps link" aria-describedby="o-how o-us" required><span class="tick" id="o-tick" hidden><Fragment set:html={svg('check')} /><span class="sr">Looks good</span></span><button type="button" class="btn" id="o-pastelink" hidden>Paste</button></span>
+          <span class="own-link"><input name="link" inputmode="url" maxlength="2000" placeholder="https://share.google/…" autocomplete="off" aria-label="Google Maps link" aria-describedby="o-how o-us" required><button type="button" class="btn" id="o-pastelink" hidden>Paste</button></span>
           <ServeArea id="o-serve" />
           <details class="own-more"><summary>You do more than one trade?</summary><label class="own-f"><span>List me under</span><select name="service"><option value="">My main Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label></details></li>
         <li><b>Your email</b>
