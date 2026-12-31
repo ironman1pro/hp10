@@ -46,7 +46,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
       if (s.active) return json({ ok: true, id: s.active });
       return json({ error: `This business has used its ${SCANS_PER_WEEK} updates for this week.`, next: s.next }, 429);
     }
-    const go = startListings(env); if (waitUntil) waitUntil(go); else await go;
+    const go = startListings(env, id); if (waitUntil) waitUntil(go); else await go;
     return json({ ok: true, id });
   } catch (e) { console.error('scan form', e); return json({ error: 'Sorry, that didn\'t go through. Please try again in a minute.' }, 500); }
 };

@@ -22,9 +22,22 @@ let n = 0;
 const send = () => listing({ env, request: new Request(ORIGIN + '/api/forms/listing', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': '9.9.9.' + ++n }, body: JSON.stringify({ email: 'joe@example.com', link: 'https://maps.app.goo.gl/x' + n, service: '', token: 'listing:' + n }) }) });
 const waiting = async (q = '') => (await (await pull({ env, request: new Request(ORIGIN + '/api/jobs/listings' + q, { headers: { Authorization: 'Bearer ' + KEY } }) })).json()).requests.length;
 test('a request starts the job at once', async () => { assert.equal((await send()).status, 200); assert.deepEqual(started, [{ ref: 'main', inputs: { fresh: 'yes' } }]); });
+test('sending the same waiting link again starts the job, and does not queue it twice', async () => {
+  const body = { email: 'joe@example.com', link: 'https://maps.app.goo.gl/same', service: '', token: 'listing:same' };
+  const post = () => listing({ env, request: new Request(ORIGIN + '/api/forms/listing', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': '8.8.8.8' }, body: JSON.stringify(body) }) });
+  const first = await (await post()).json(); started = [];
+  const again = await (await post()).json();
+  assert.equal(again.id, first.id); assert.equal(started.length, 1); assert.equal(await waiting(), 1);
+});
 test('a run that has not begun takes the next request along; a running one does not', async () => { runs = ['queued']; await send(); assert.equal(started.length, 0); runs = ['in_progress', 'completed']; await send(); assert.equal(started.length, 1); });
 test('a flood starts only so many jobs a day, and nothing is lost', async () => { for (let i = 0; i < INSTANT_PER_DAY + 4; i++) assert.equal((await send()).status, 200); assert.equal(started.length, INSTANT_PER_DAY); assert.equal(await waiting(), INSTANT_PER_DAY + 4); });
-test('GitHub down: the request is still saved for the night', async () => { down = true; assert.equal((await send()).status, 200); assert.equal(await waiting(), 1); });
+test('GitHub down: the request is still saved for the night', async () => { down = true; const { id } = await (await send()).json(); assert.equal(await waiting(), 1); assert.equal((await env.DB.prepare('SELECT hold FROM inbox WHERE id = ?').bind(id).first() as { hold: string }).hold, 'fail'); });
+test('past the daily cap, the request is marked for tonight', async () => {
+  for (let i = 0; i < INSTANT_PER_DAY; i++) await send();
+  const { id } = await (await send()).json();
+  assert.equal(started.length, INSTANT_PER_DAY);
+  assert.equal((await env.DB.prepare('SELECT hold FROM inbox WHERE id = ?').bind(id).first() as { hold: string }).hold, 'cap');
+});
 test('second tries are only for the night', async () => { const { id } = await (await send()).json(); assert.equal(await waiting('?fresh=1'), 1); await report({ env, request: new Request(ORIGIN + '/x', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ results: [{ id, status: 'retry' }] }) }) }); assert.equal(await waiting('?fresh=1'), 0); assert.equal(await waiting(), 1); });
 const act = (b: any) => plan({ env, request: new Request(ORIGIN + '/api/admin/plan', { method: 'POST', body: JSON.stringify(b) }) });
 test('the admin changes the limit; other settings stay', async () => { assert.equal((await act({ action: 'pace', perWeek: 3 })).status, 200); assert.deepEqual(files['data/settings.json'], { citiesPerWeek: 3, other: 'kept' }); for (const x of [8, -1, 1.5, '2', null]) assert.equal((await act({ action: 'pace', perWeek: x })).status, 400); });

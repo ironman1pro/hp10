@@ -63,7 +63,7 @@ job on its day. Updating a live city is not held back. 1 a week is the safe choi
 | **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. |
 | **Publish lists** | By hand only. New lists normally go live with their city (the city scrape publishes all of them). |
 | **Scrape plan** | Runs every night by itself: scrapes the next city when its turn has come. |
-| **Listings (new and scanned again)** | Runs by itself as soon as a request comes in (and every night for leftovers): adds the businesses people sent through `/free-listing/`. |
+| **Listings (new and scanned again)** | Runs by itself as soon as a request comes in (and every night for leftovers): adds the businesses people sent through `/free-listing/`. The night start is meant to be 06:23 UTC. GitHub often starts that schedule hours late, so a small Cloudflare Worker can start it on time. GitHub's own schedule stays as a fallback, and a second run is skipped if one is already going or nothing is waiting. |
 
 **Automatic jobs:** the weekly update (Tuesday), the nightly scrape plan and the nightly free listings (both stop right away when nothing is waiting). Broken photos fall back in the browser.
 
@@ -124,7 +124,7 @@ from its Google category unless you pick one. This starts the **Add a business**
 `scripts/add-business.ts`): it looks the business up on Google Maps, saves it, stores its photos and gives it its own page
 in about 15 minutes. The page shows even if it isn't on a Top 10 (then it's a plain listing, no rank), and the weekly update
 keeps it fresh like every other business. Added businesses are listed in `data/added-businesses.json`. To take one off the
-site, use **Remove** in the admin. Any US business in one of the 10 trades with a phone number on Google can be added, in any state (`src/data/states.ts`). Top 10 lists are still only made for the cities you add.
+site, use **Remove** in the admin. Adding that business again, from the admin or from `/free-listing/`, brings it back. Use **Block** for an owner takedown, spam, or a quality hold: those stay off until someone restores them in the admin. Any US business in one of the 10 trades with a phone number on Google can be added, in any state (`src/data/states.ts`). Top 10 lists are still only made for the cities you add.
 
 ## Admin page (`/admin/`)
 
@@ -134,7 +134,7 @@ Four parts, protected by a password that only lives in Cloudflare (10 wrong trie
 - **Inbox:** contact messages (reply by email, mark done, spam, delete) and what became of each free listing request.
 - **Cities:** how many new cities go live a week, what's coming up with exact dates, add cities, and every live city.
 - **Businesses:** search and filter, **Edit** (phone, description, hide photos), **Remove** (the next business moves up;
-  **Restore** brings it back) and **Add business**.
+  **Restore** brings it back), **Block** (stays off if someone tries to add it again) and **Add business**.
 
 Everything else (scrapes and publishing) runs by itself from GitHub → Actions.
 
@@ -166,7 +166,7 @@ again**, add a new one, and get the badge. `/contact/` points there first and ke
 **Scan again** (`functions/api/forms/scan.ts`): owners change their details on Google, then ask for a fresh scan. Each business gets 3 in any
 7 days (`SCANS_PER_WEEK` in `src/config.ts`); scans Google didn't answer don't count. A scan updates name, phone, hours, website, rating,
 review count and photos, with the same safety rules as the weekly update (`scripts/check.ts`). Nothing typed by a visitor reaches a page, so no
-proof of ownership is needed. New listings and scans share the same job and its limit of 5 instant starts a day; the rest run at night.
+proof of ownership is needed. New listings and scans share the same job and its limit of 16 instant starts a day; the rest run at night.
 
 The forms run on Cloudflare only: a Pages Function receives the form, **Turnstile** checks the sender is a person, and a **D1** database
 keeps the messages. Until step 4 is done, the contact page keeps using Formspree, and adding and scanning stay hidden.
@@ -190,8 +190,14 @@ code. Messages are deleted after 180 days, spam after 30.
 **Free listings** (`.github/workflows/listings.yml`, `scripts/listing-requests.ts`): the sender only gives a Google Maps link. We only list US businesses with a US address on Google Maps. If they go to customers, they can tick that on the form: the page then shows city and state only (`serviceArea` on the listing). The full address stays stored. That
 starts the job right away: the page is usually live in about 15 minutes, or later when a city scrape is running first. Up to 20
 are looked up together and saved in one commit. If it can't
-start right away (over 5 starts a day, or GitHub is down), the nightly run takes it. Every detail comes from Google, the usual rules decide if it's listed, and the
-service must match its Google category. The sender's status page shows the result and offers the badge. A link back is always optional
+start right away (over 16 starts a day, or GitHub is down), the nightly run takes it. The sender then sees that the page will be ready by tomorrow morning. Every detail comes from Google, the usual rules decide if it's listed, and the
+service must match its Google category. The sender's status page shows the result and offers the badge.
+
+**Night start on time.** Pages cannot run a cron. After this is merged, create the Worker once:
+1. From the repo: `npx wrangler deploy --config workers/wrangler.toml` (or paste `workers/listings-cron.js` into a new Worker named `homepros10-listings-cron`).
+2. Worker → Settings → Variables and Secrets: add secret `JOBS_KEY`, the same value as the Pages secret.
+3. Confirm the cron `23 6 * * *` is listed under the Worker's Triggers. It calls `https://homepros10.com/api/jobs/nightly`.
+Until that Worker exists, the GitHub schedule still starts the night run, often late. A link back is always optional
 and never changes a ranking: Google treats required links as link spam.
 
 ## Your domain: homepros10.com
@@ -282,7 +288,8 @@ Nothing to do by hand once Search Console and Bing are set up.
 Edit `data/overrides.json`, keyed by Google place ID:
 
 ```json
-{ "ChIJ...": { "hide": true } }
+{ "ChIJ...": { "hide": true, "off": "admin" } }
+{ "ChIJ...": { "hide": true, "off": "block" } }
 { "ChIJ...": { "phone": "(512) 555-0100", "description": "Our own words about them", "photo": "/images/biz/their-photo.webp" } }
 ```
 

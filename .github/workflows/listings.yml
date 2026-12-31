@@ -32,21 +32,30 @@ jobs:
       SITE: https://homepros10.com
       FRESH: ${{ inputs.fresh }}
     steps:
+      - name: Another listings run already going?
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(gh api "repos/${{ github.repository }}/actions/workflows/listings.yml/runs?per_page=15" --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.status == \"queued\" or .status == \"in_progress\" or .status == \"waiting\" or .status == \"pending\" or .status == \"requested\"))] | length")
+          echo "Other runs still going: $N"
+          echo "N=$N" >> "$GITHUB_OUTPUT"
       - name: Anything waiting?
         id: w
+        if: steps.busy.outputs.N == '0'
         run: |
           N=0
           if [ -n "$JOBS_KEY" ]; then N=$(curl -fsS -m 20 --retry 3 -A homepros10-jobs -H "Authorization: Bearer $JOBS_KEY" "$SITE/api/jobs/listings$([ "$FRESH" = yes ] && echo "?fresh=1")" | jq '.requests | length'); else echo "JOBS_KEY is not set yet."; fi
           if [ -z "$N" ]; then echo "::error::The site did not answer. Is JOBS_KEY the same in Cloudflare and GitHub?"; exit 1; fi
           echo "$N waiting"; echo "N=$N" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
-        if: steps.w.outputs.N != '0'
+        if: steps.busy.outputs.N == '0' && steps.w.outputs.N != '0'
         with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - uses: actions/setup-node@v4
-        if: steps.w.outputs.N != '0'
+        if: steps.busy.outputs.N == '0' && steps.w.outputs.N != '0'
         with: { node-version-file: .node-version, cache: npm }
       - name: Enough free GitHub minutes left this month? If not, the requests stay in line
-        if: steps.w.outputs.N != '0'
+        if: steps.busy.outputs.N == '0' && steps.w.outputs.N != '0'
         id: g
         run: node scripts/usage.mjs left >> "$GITHUB_OUTPUT"
       - name: Look them up on Google Maps
@@ -74,7 +83,7 @@ jobs:
         id: save
         if: steps.p.outputs.ADDED > 0
         env:
-          CARRY: data/added-businesses.json data/photos.json data/checks.json
+          CARRY: data/added-businesses.json data/photos.json data/checks.json data/overrides.json
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
           bash scripts/save-data.sh "Listings: ${{ steps.p.outputs.ADDED }} added or scanned again" "npm run -s import && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"

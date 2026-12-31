@@ -176,7 +176,7 @@ api('home').then((h) => {
 }).catch((e) => { for (const x of ['ov', 'runs', 'plan']) $(x).innerHTML = `<li class="msg err" style="list-style:none">${esc((e as Error).message)}</li>`; });
 
 // ================= Inbox =================
-type Msg = { id: string; kind?: string; status: string; created: number; topic?: string; name?: string; email?: string; business?: string; page?: string; message?: string; link?: string; slug?: string; note?: string };
+type Msg = { id: string; kind?: string; status: string; created: number; topic?: string; name?: string; email?: string; business?: string; page?: string; message?: string; link?: string; slug?: string; note?: string; hold?: string };
 let BOX = 'new', MSGS: Msg[] = [];
 const TOPIC: Record<string, string> = { fix: 'Listing still wrong', remove: 'Remove a business', question: 'Question', other: 'Other' };
 const NONE: Record<string, string> = { new: 'No new messages.', done: 'Nothing here yet.', spam: 'No spam.', listings: 'No new listings or scans yet.' };
@@ -184,11 +184,15 @@ const ago = (t: number) => new Date(t * 1000).toLocaleString('en-US', { timeZone
 function drawBox() {
   document.querySelectorAll<HTMLElement>('[data-box]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.box === BOX)));
   if (!MSGS.length) { $('msgs').innerHTML = `<p class="empty">${NONE[BOX]}</p>`; return; }
-  $('msgs').innerHTML = `<ul class="msgs">${MSGS.map((m) => {
+  const start = BOX === 'listings' && MSGS.some((m) => m.status === 'new') ? '<p class="acts"><button type="button" class="mini-btn" id="start-waiting">Start waiting requests</button></p>' : '';
+  $('msgs').innerHTML = start + `<ul class="msgs">${MSGS.map((m) => {
     if (BOX === 'listings') {
-      const tag = m.status === 'live' ? `<span class="tag good">${m.kind === 'scan' ? 'Scanned' : 'Added'}</span>` : m.status === 'rejected' ? `<span class="tag bad">${m.kind === 'scan' ? 'Not scanned' : 'Not added'}</span>` : '<span class="tag run">In line</span>';
-      return `<li><details><summary><span class="who">${esc(m.business || (m.kind === 'scan' ? (m.slug || '').replace(/-/g, ' ') : addedLabel(m.link || '')))}</span><span>${tag}</span><span class="pre">${esc(m.note || ago(m.created))}</span></summary><div class="body">` +
-        `<p class="meta2">${m.email ? `<a href="mailto:${esc(encodeURIComponent(m.email))}">${esc(m.email)}</a> · ` : ''}Sent ${ago(m.created)}${m.note ? `<br>${esc(m.note)}` : ''}</p><p class="acts">${m.link ? `<a class="mini-btn" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Google Maps</a>` : ''}${m.slug ? `<a class="mini-btn" href="/pro/${esc(m.slug)}/" target="_blank">See page</a>` : ''}<button type="button" class="mini-btn danger" data-msg="delete" data-id="${m.id}">Delete</button></p></div></details></li>`;
+      const late = m.status === 'new' && m.hold !== 'cap' && Date.now() / 1000 - m.created > 30 * 60;
+      const queued = m.status === 'new' && (m.hold === 'cap' || m.hold === 'fail');
+      const tag = m.status === 'live' ? `<span class="tag good">${m.kind === 'scan' ? 'Scanned' : 'Added'}</span>` : m.status === 'rejected' ? `<span class="tag bad">${m.kind === 'scan' ? 'Not scanned' : 'Not added'}</span>` : late ? '<span class="tag bad">In line too long</span>' : '<span class="tag run">In line</span>';
+      const line = m.note || (queued ? 'We’re busy right now. Your page will be ready by tomorrow morning.' : ago(m.created));
+      return `<li><details><summary><span class="who">${esc(m.business || (m.kind === 'scan' ? (m.slug || '').replace(/-/g, ' ') : addedLabel(m.link || '')))}</span><span>${tag}</span><span class="pre">${esc(line)}</span></summary><div class="body">` +
+        `<p class="meta2">${m.email ? `<a href="mailto:${esc(encodeURIComponent(m.email))}">${esc(m.email)}</a> · ` : ''}Sent ${ago(m.created)}${m.note || queued ? `<br>${esc(m.note || line)}` : ''}</p><p class="acts">${m.link ? `<a class="mini-btn" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Google Maps</a>` : ''}${m.slug ? `<a class="mini-btn" href="/pro/${esc(m.slug)}/" target="_blank">See page</a>` : ''}<button type="button" class="mini-btn danger" data-msg="delete" data-id="${m.id}">Delete</button></p></div></details></li>`;
     }
     const about = [TOPIC[m.topic || 'other'], m.business].filter(Boolean).join(': ');
     const mail = `mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent('Re: your message to HomePros10')}&body=${encodeURIComponent(`\n\n> ${(m.message || '').slice(0, 800).replace(/\n/g, '\n> ')}`)}`;
@@ -211,6 +215,10 @@ async function loadBox(box: string) {
   } catch (e) { $('msgs').innerHTML = `<p class="msg err">${esc((e as Error).message)}</p>`; }
 }
 document.querySelector('.seg[aria-label=Show]')!.addEventListener('click', (ev) => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-box]'); if (b) loadBox(b.dataset.box!); });
+$('msgs').addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('#start-waiting'); if (!b) return;
+  busy(b, async () => { try { toast((await api('start', {})).message); loadBox('listings'); } catch (e) { toast((e as Error).message, false); } });
+});
 $('msgs').addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement, f = t.closest<HTMLElement>('[data-find-biz]'), b = t.closest('button[data-msg]') as HTMLButtonElement | null;
   if (f) { $<HTMLInputElement>('q').value = f.dataset.findBiz!; for (const x of ['f-city', 'f-svc', 'f-show']) $<HTMLSelectElement>(x).value = ''; showTab('businesses'); if (BIZ.length) draw(true); return; }
@@ -371,9 +379,10 @@ const CITY: Record<string, string> = Object.fromEntries([...$<HTMLSelectElement>
 /** What the site shows: Google's version with your changes on top */
 const now = (r: Row) => { const f = FIXES[r[0]] || {}, place = f.place || r[3];
   return { name: f.name ?? r[1], service: f.service || r[2], place, city: f.place ? CITY[place] || place : r[10], phone: f.phone || r[6], rating: f.rating || r[4], reviews: f.reviews || r[5] }; };
-const edited = (r: Row) => Object.keys(FIXES[r[0]] || {}).some((k) => k !== 'hide' && k !== 'at');
+const edited = (r: Row) => Object.keys(FIXES[r[0]] || {}).some((k) => k !== 'hide' && k !== 'off' && k !== 'at');
 const thumb = (r: Row, w = 320) => (r[11][4] && !FIXES[r[0]]?.noPhotos ? `<img src="${PHOTO_BASE}/p/${esc(r[0])}/${esc(r[11][4])}/1-${w}.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '');
 const isOff = (r: Row) => !!FIXES[r[0]]?.hide || (isHand(r) && !!MANUAL && !MANUAL.has(r[0]));
+const isBlocked = (r: Row) => FIXES[r[0]]?.off === 'block';
 function filtered() {
   const q = $<HTMLInputElement>('q').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
   const city = $<HTMLSelectElement>('f-city').value, svc = $<HTMLSelectElement>('f-svc').value, show = $<HTMLSelectElement>('f-show').value;
@@ -388,10 +397,10 @@ function filtered() {
 function rowHtml(r: Row) {
   const off = isOff(r), v = now(r);
   const rank = r[8][0] ? `<span class="tag">#${r[8][0][0]} ${esc(r[8][0][1])}</span>${r[8].length > 1 ? `<span class="muted">+${r[8].length - 1} more</span>` : ''}` : '<span class="muted">Own page only</span>';
-  const tags = (off ? '<span class="tag bad">Removed</span>' : '') + (edited(r) && !off ? '<span class="tag run">Edited by you</span>' : '') + (r[9] ? '<span class="tag">Added</span>' : '');
+  const tags = (off ? `<span class="tag bad">${isBlocked(r) ? 'Blocked' : 'Removed'}</span>` : '') + (edited(r) && !off ? '<span class="tag run">Edited by you</span>' : '') + (r[9] ? '<span class="tag">Added</span>' : '');
   const body = `<span class="ph" aria-hidden="true">${thumb(r) || esc(v.name.slice(0, 1))}</span><span class="bz"><b>${esc(v.name)}</b><small>${esc(SVC[v.service] || v.service)} in ${esc(v.city)}</small>` +
     `<small>${v.rating.toFixed(1)}★ (${v.reviews.toLocaleString('en-US')}) · <span style="white-space:nowrap">${esc(v.phone)}</span></small><span class="where">${tags}${rank}</span></span>`;
-  return `<li class="biz${off ? ' off' : ''}">` + (off ? `<div class="bz-row">${body}</div><button type="button" class="mini-btn" data-restore="${esc(r[0])}">Restore</button>`
+  return `<li class="biz${off ? ' off' : ''}">` + (off ? `<div class="bz-row">${body}</div><button type="button" class="mini-btn" data-restore="${esc(r[0])}">Restore</button>${isBlocked(r) || isHand(r) ? '' : `<button type="button" class="mini-btn" data-block="${esc(r[0])}">Block</button>`}`
     : `<button type="button" class="bz-row" data-edit="${esc(r[0])}">${body}<span class="bz-go" aria-hidden="true">Edit</span></button>`) + '</li>';
 }
 function draw(reset = false) {
@@ -422,6 +431,7 @@ document.addEventListener('click', (ev) => {
   if ((el = t.closest('[data-edit]'))) {
     const r = byId(el.dataset.edit!); if (r) openEditor(r);
   } else if ((el = t.closest('[data-restore]'))) restore(el.dataset.restore!, el as HTMLButtonElement);
+  else if ((el = t.closest('[data-block]'))) block(el.dataset.block!, el as HTMLButtonElement);
 });
 // Tap outside a dialog closes it
 for (const d of [editDlg, addDlg, handDlg]) d.addEventListener('click', (ev) => { if (ev.target === d) { if (d === editDlg) closeEditor(); else d.close(); } });
@@ -441,13 +451,17 @@ async function remove(id: string, btn: HTMLButtonElement | null) {
       catch (e) { toast((e as Error).message, false); }
     });
   }
-  // Keeps any other changes, just adds "hide"
-  return saveFix({ ...(FIXES[id] || {}), id, hide: true }, btn, `Removed ${r[1]}. The next business moves up in a few minutes.`);
+  // Keeps any other changes, and marks this as an admin removal so adding it again can bring it back
+  return saveFix({ ...(FIXES[id] || {}), id, hide: true, off: 'admin' }, btn, `Removed ${r[1]}. The next business moves up in a few minutes.`);
+}
+function block(id: string, btn: HTMLButtonElement) {
+  const r = byId(id); if (!r) return;
+  return saveFix({ ...(FIXES[id] || {}), id, hide: true, off: 'block' }, btn, `Blocked ${r[1]}. It stays off if someone tries to add it again.`);
 }
 function restore(id: string, btn: HTMLButtonElement) {
   const r = byId(id); if (!r) return;
   if (r[9] && !FIXES[id]?.hide) { toast('To bring this one back, add it again with Add business.', false); return; }
-  const { hide: _hide, at: _at, ...rest } = FIXES[id] || {};
+  const { hide: _hide, off: _off, at: _at, ...rest } = FIXES[id] || {};
   saveFix({ ...rest, id }, btn, `Restored ${r[1]}. Back on the site in a few minutes.`);
 }
 
@@ -564,7 +578,7 @@ editForm.addEventListener('submit', async (ev) => {
   if (blank) { blank.focus(); return; }
   await busy($<HTMLButtonElement>('e-save'), async () => {
     try {
-      FIXES = (await api('override', Object.keys(o).length || FIXES[id]?.hide ? { ...o, id, hide: !!FIXES[id]?.hide } : { id, remove: true })).overrides;
+      FIXES = (await api('override', Object.keys(o).length || FIXES[id]?.hide ? { ...o, id, hide: !!FIXES[id]?.hide, ...(FIXES[id]?.off ? { off: FIXES[id].off } : {}) } : { id, remove: true })).overrides;
       draw(); editDlg.close(); toast('Saved. Live in a few minutes.');
     } catch (e) { $('e-err').textContent = (e as Error).message; }
   });
