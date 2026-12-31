@@ -194,5 +194,16 @@
    }
   ],
   "servesStates": []
+ },
+ {
+  "id": "ChIJg8vmitDPyIARidDeEOOwydw",
+  "name": "Lift Tech Garage Door Professionals",
+  "link": "https://www.google.com/maps/place/Lift+Tech+Garage+Door+Professionals/@36.0337953,-115.0032784,17z/data=!3m2!4b1!5s0x80c8d14bf6b8cc77:0x1aba462e665fa6e5!4m6!3m5!1s0x80c8cfd08ae6cb83:0xdcc9b0e310ded089!8m2!3d36.0337953!4d-115.0032784!16s%2Fg%2F11gdrx45h7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2026-12-30",
+  "serviceArea": true,
+  "servesCities": [],
+  "servesStates": [
+   "nv"
+  ]
  }
 ]

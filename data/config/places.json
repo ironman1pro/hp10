@@ -5033,7 +5033,18 @@
    "name": "Nevada",
    "abbr": "NV",
    "tz": "America/Los_Angeles",
-   "cities": []
+   "cities": [
+    {
+     "slug": "henderson",
+     "name": "Henderson",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 36.034,
+     "lng": -115.003,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "sc",
