@@ -85,8 +85,8 @@ function featuresFrom(e: any): string[] {
 
 // Businesses added in the admin from a Google Maps link (scripts/add-business.ts). They always keep a page:
 // the service picked in the admin wins, a new town is added for them, and no reviews yet is fine.
-const ADDED = new Map<string, { service?: string }>(
-  (fs.existsSync('data/added-businesses.json') ? JSON.parse(fs.readFileSync('data/added-businesses.json', 'utf8')) : []).map((x: { id: string; service?: string }) => [x.id, x]));
+const ADDED = new Map<string, { service?: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[] }>(
+  (fs.existsSync('data/added-businesses.json') ? JSON.parse(fs.readFileSync('data/added-businesses.json', 'utf8')) : []).map((x: { id: string; service?: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[] }) => [x.id, x]));
 
 const skipped: Record<string, number> = {};
 const unmapped: Record<string, number> = {};
@@ -216,7 +216,8 @@ for (const b of sorted) {
     for (let i = 2; used.has(slug); i++) slug = `${base}-${i}`;
   }
   used.add(slug);
-  out.push({ ...b, slug, firstSeen: p?.firstSeen || b.checked });
+  const added = ADDED.get(b.id);
+  out.push({ ...b, slug, firstSeen: p?.firstSeen || b.checked, ...(added?.serviceArea ? { serviceArea: true, ...(added.servesCities?.length ? { servesCities: added.servesCities } : {}), ...(added.servesStates?.length ? { servesStates: added.servesStates } : {}) } : {}) });
 }
 out.sort((a, b) => a.st.localeCompare(b.st) || a.city.localeCompare(b.city) || a.service.localeCompare(b.service) || a.slug.localeCompare(b.slug));
 fs.writeFileSync(OUT, JSON.stringify(out));

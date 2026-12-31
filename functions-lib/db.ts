@@ -9,19 +9,29 @@ export interface D1 { prepare(sql: string): D1Statement; batch(s: D1Statement[])
 export const KEEP_DAYS = 180; // messages and requests are deleted after this
 const TABLES = [
   `CREATE TABLE IF NOT EXISTS inbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, topic TEXT, name TEXT, email TEXT,
-    business TEXT, page TEXT, message TEXT, link TEXT, service TEXT, slug TEXT, note TEXT, tries INTEGER NOT NULL DEFAULT 0, hash TEXT)`,
+    business TEXT, page TEXT, message TEXT, link TEXT, service TEXT, slug TEXT, note TEXT, tries INTEGER NOT NULL DEFAULT 0, hash TEXT, serviceArea INTEGER, serves TEXT)`,
   'CREATE INDEX IF NOT EXISTS inbox_list ON inbox (kind, status, created)',
   'CREATE INDEX IF NOT EXISTS inbox_hash ON inbox (hash)',
   'CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)',
 ];
 export const hasDb = (env: Env) => !!env.DB;
 
+/** Older databases were created before service-area listings. Add the column once; ignore it if it is already there. */
+async function migrate(db: D1) {
+  for (const sql of ['ALTER TABLE inbox ADD COLUMN serviceArea INTEGER', 'ALTER TABLE inbox ADD COLUMN serves TEXT']) {
+    try { await db.prepare(sql).run(); }
+    catch (e) { if (!/duplicate column/i.test(String(e))) throw e; }
+  }
+}
+
 /** Run a query; the very first time (no tables yet) create them and run it again. */
 export async function q<T>(env: Env, work: (db: D1) => Promise<T>): Promise<T> {
   if (!env.DB) throw new Error('The forms database is not connected (binding DB in Cloudflare Pages settings).');
   try { return await work(env.DB); } catch (e) {
+    if (/serviceArea|serves/i.test(String(e)) && /no such column|no column named/i.test(String(e))) { await migrate(env.DB); return work(env.DB); }
     if (!/no such table/i.test(String(e))) throw e;
     await env.DB.batch(TABLES.map((t) => env.DB!.prepare(t)));
+    await migrate(env.DB);
     return work(env.DB);
   }
 }

@@ -20,7 +20,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
   if (!(await allowed(request, env))) return json({ error: 'Not allowed.' }, 401);
   await cleanup(env);
   const max = new URL(request.url).searchParams.get('fresh') === '1' ? 0 : MAX_TRIES;
-  const r = await q(env, (db) => db.prepare("SELECT id, kind, link, service, slug FROM inbox WHERE kind IN ('listing', 'scan') AND status = 'new' AND tries <= ?2 ORDER BY created LIMIT ?1").bind(BATCH, max).all());
+  const r = await q(env, (db) => db.prepare("SELECT id, kind, link, service, slug, serviceArea, serves FROM inbox WHERE kind IN ('listing', 'scan') AND status = 'new' AND tries <= ?2 ORDER BY created LIMIT ?1").bind(BATCH, max).all());
   return json({ requests: r.results });
 };
 export const onRequestPost = async ({ request, env, waitUntil }: { request: Request; env: Env; waitUntil?: (p: Promise<unknown>) => void }) => {

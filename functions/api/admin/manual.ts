@@ -2,9 +2,10 @@
 // GET -> the list. POST {action:'add', ...fields} | {action:'remove', id} -> edits the file with a commit (site rebuilds).
 import type { Env } from '../../../functions-lib/auth';
 import { json, fail, editJsonFile, readJsonFile } from '../../../functions-lib/github';
+import { parseArea, defaultArea, type ServeCity } from '../../../src/lib/service-area';
 
 type Manual = { id: string; name: string; service: string; st: string; city: string; street: string; zip: string; phone: string;
-  website?: string; rating: number; reviews: number; mapsUrl?: string; added: string };
+  website?: string; rating: number; reviews: number; mapsUrl?: string; added: string; serviceArea?: boolean; servesCities?: ServeCity[]; servesStates?: string[] };
 const PATH = 'data/manual-businesses.json';
 const SERVICES = ['plumbers', 'electricians', 'hvac', 'roofers', 'landscapers', 'house-cleaners', 'painters', 'pest-control', 'garage-doors', 'movers'];
 const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -37,7 +38,14 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     if (mapsUrl && !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)\S*$/.test(mapsUrl)) return json({ error: 'Google Maps link must be a google.com/maps or maps.app.goo.gl link.' }, 400);
     const m: Manual = { id: `manual-${slug(name)}-${city}-${st}`, name, service, st, city, street: String(b.street || '').trim().slice(0, 120), zip,
       phone: `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`, rating: Math.round(rating * 10) / 10, reviews,
-      ...(website ? { website } : {}), ...(mapsUrl ? { mapsUrl } : {}), added: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) };
+      ...(website ? { website } : {}), ...(mapsUrl ? { mapsUrl } : {}),
+      added: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) };
+    if (b.serviceArea === true || b.serviceArea === 'on') {
+      const parsed = parseArea(b.serves || { cities: [], states: [] });
+      if (typeof parsed === 'string') return json({ error: parsed }, 400);
+      const area = parsed.cities.length || parsed.states.length ? parsed : defaultArea({ city, st });
+      Object.assign(m, { serviceArea: true, servesCities: area.cities, servesStates: area.states });
+    }
     const manual = await editJsonFile<Manual[]>(env, PATH, (cur) => [...(cur || []).filter((x) => x.id !== m.id), m], `Admin: add ${name} (${service}, ${city})`);
     return json({ ok: true, message: `Added ${name}. It shows on the lists it ranks on after the rebuild (a few minutes).`, manual });
   } catch (e) { return fail(e); }

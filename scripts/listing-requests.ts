@@ -10,15 +10,18 @@ import { spawnSync } from 'node:child_process';
 import { SITE_URL } from '../src/config';
 import { serviceForCategory } from '../src/data/services';
 
-interface Req { id: string; kind?: string; link: string; service: string; slug?: string; place?: string; name?: string }
+interface Req { id: string; kind?: string; link: string; service: string; slug?: string; place?: string; name?: string; serviceArea?: number | boolean | string; serves?: string }
 interface Answer { id: string; status: 'live' | 'rejected' | 'retry'; place?: string; slug?: string; business?: string; note?: string }
 const API = (process.env.SITE || SITE_URL) + '/api/jobs/listings', KEY = process.env.JOBS_KEY || '';
 const headers = { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', 'User-Agent': 'homepros10-jobs' };
 const read = <T>(f: string, fb: T): T => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) as T; } catch { return fb; } };
-const add = (args: string[], r: Req) => spawnSync('npx', ['tsx', 'scripts/add-business.ts', ...args], { env: { ...process.env, INPUT: r.link, SERVICE: r.service, GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '' }, encoding: 'utf8', timeout: 120000 });
+const areaOn = (r: Req) => r.serviceArea === true || r.serviceArea === 1 || r.serviceArea === '1' || r.serviceArea === 'yes' || r.serviceArea === 'on';
+const add = (args: string[], r: Req) => spawnSync('npx', ['tsx', 'scripts/add-business.ts', ...args], { env: { ...process.env, INPUT: r.link, SERVICE: r.service, SERVICE_AREA: areaOn(r) ? 'yes' : '', SERVES: areaOn(r) ? String(r.serves || '') : '', GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '' }, encoding: 'utf8', timeout: 120000 });
 const why = (o: string) => (o.match(/\*\*Not added:\*\* (.+)/) || [])[1] || '';
 const tidy = (s: string) => s.replace(/Couldn't tell which service (.+) is \(its Google category is "(.+)"\)\..*/, '$1 is a "$2" on Google, which isn\'t one of the 10 services we list.')
-  .replace(/ is in (.+) the site doesn't cover.*/, ' doesn\'t have a US address on Google. We only list businesses in the US.');
+  .replace(/ doesn't have a US address on Google Maps\..*/, ' doesn\'t have a US address on Google Maps. We only list US businesses with a US address on Google Maps.')
+  .replace(/ has no address on Google Maps,.*/, ' has no address on Google Maps, so it can\'t be added. We only list businesses with a US address on Google Maps.')
+  .replace(/ is in (.+) the site doesn't cover.*/, ' doesn\'t have a US address on Google Maps. We only list US businesses with a US address on Google Maps.');
 const [cmd] = process.argv.slice(2);
 fs.mkdirSync('out/req', { recursive: true });
 

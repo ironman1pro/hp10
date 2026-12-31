@@ -7,7 +7,9 @@ import { SERVICES, SERVICE, SPECIALTIES, serviceForCategory, specialtiesFor, spe
 import { STATES, STATE, miles, hoodFor, type State, type City, type Hood } from './places';
 import { is247, opensWeekend, type Week } from './hours';
 import type { Override } from './override';
+import type { ServeCity } from './service-area';
 export type { Override } from './override';
+export type { ServeCity } from './service-area';
 
 export interface Business {
   id: string; // Google place_id
@@ -36,7 +38,13 @@ export interface Business {
   features?: string[]; // Google "About" details that are switched on: "Onsite services", "Veteran-owned"...
   gphotos?: string[]; // Stored photo URLs (R2, base without the size; gsize() adds it), owner photos first, max 5 (scripts/photos.ts)
   gw?: number[]; // original width of each stored photo, when recorded (photos stored before Dec 2026 have none)
+  serviceArea?: boolean; // goes to customers: public pages show city and state only. Full street, ZIP and map point stay stored.
+  servesCities?: ServeCity[]; // cities they serve, as { city, st } slugs
+  servesStates?: string[]; // whole states they serve, as state slugs
 }
+
+/** True when this listing must not show a street address, ZIP, map pin or directions. */
+export const servesArea = (b: { serviceArea?: boolean }) => b.serviceArea === true;
 
 /** The whole local market, not only the Top 10 (city lists): medians and shares in %. */
 export interface Market { all: Business[]; rating: number; reviews: number; top: number; h24: number; weekend: number }
@@ -138,6 +146,10 @@ export function applyOverride(b: Business, o: Override): Business {
   const [s, c] = (o.place || '').split('/'), city = STATE[s]?.cityBy[c];
   if (city && (s !== b.st || c !== b.city)) Object.assign(out, { st: s, city: c, lat: 0, lng: 0 }); // the old map point no longer fits
   if (city || o.zip !== undefined) out.hood = hoodFor(STATE[out.st].cityBy[out.city], out.zip, out.lat, out.lng, HOOD_RADIUS_MILES)?.slug || null;
+  if (o.serviceArea === true) out.serviceArea = true;
+  else if (o.serviceArea === false) { delete out.serviceArea; delete out.servesCities; delete out.servesStates; }
+  if (o.servesCities) out.servesCities = o.servesCities;
+  if (o.servesStates) out.servesStates = o.servesStates;
   return out;
 }
 export interface PublishState { lists: Record<string, string> }
@@ -146,11 +158,12 @@ function build() {
   const raw = readJson<Business[]>('data/businesses.json', []);
   // Businesses added by hand in the admin join like scraped ones (rating and reviews as entered from Google)
   const SV = GOOGLE_CATEGORY;
-  for (const x of readJson<{ id: string; name: string; service: string; st: string; city: string; street: string; zip: string; phone: string; website?: string; rating: number; reviews: number; mapsUrl?: string; added: string }[]>('data/manual-businesses.json', [])) {
+  for (const x of readJson<{ id: string; name: string; service: string; st: string; city: string; street: string; zip: string; phone: string; website?: string; rating: number; reviews: number; mapsUrl?: string; added: string; serviceArea?: boolean; servesCities?: ServeCity[]; servesStates?: string[] }[]>('data/manual-businesses.json', [])) {
     if (raw.some((r) => r.id === x.id)) continue;
     raw.push({ id: x.id, slug: x.id.replace(/^manual-/, ''), name: x.name, service: x.service, category: SV[x.service] || '', categories: [SV[x.service] || ''],
       st: x.st, city: x.city, hood: null, street: x.street, zip: x.zip, lat: 0, lng: 0, phone: x.phone, website: x.website || '',
-      rating: x.rating, reviews: x.reviews, hours: null, mapsUrl: x.mapsUrl || '', checked: x.added, firstSeen: x.added });
+      rating: x.rating, reviews: x.reviews, hours: null, mapsUrl: x.mapsUrl || '', checked: x.added, firstSeen: x.added,
+      ...(x.serviceArea ? { serviceArea: true, servesCities: x.servesCities, servesStates: x.servesStates } : {}) });
   }
   const overrides = readJson<Record<string, Override>>('data/overrides.json', {});
   const publish = readJson<PublishState>('data/publish-state.json', { lists: {} });
@@ -158,7 +171,10 @@ function build() {
   const photos = readJson<Record<string, { v: string; n: number; w?: number[] }>>('data/photos.json', {}); // from scripts/photos.ts
 
   // Added in the admin from a Google Maps link (data/added-businesses.json): always get a page, ranked or not
-  const added = new Map(readJson<{ id: string; added: string }[]>('data/added-businesses.json', []).map((x) => [x.id, x.added || '']));
+  const addedRows = readJson<{ id: string; added: string; serviceArea?: boolean; servesCities?: ServeCity[]; servesStates?: string[] }[]>('data/added-businesses.json', []);
+  const added = new Map(addedRows.map((x) => [x.id, x.added || '']));
+  const addedBy = new Map(addedRows.map((x) => [x.id, x]));
+  const addedArea = new Set(addedRows.filter((x) => x.serviceArea).map((x) => x.id));
   const addedPages: Business[] = [];
   const businesses: Business[] = [];
   const quality = { checked: 0, wrongType: 0, far: 0, merged: 0, few: 0 };
@@ -167,6 +183,14 @@ function build() {
     if (o?.hide) continue;
     if (!STATE[b0.st]?.cityBy[b0.city]) continue;
     const b = applyOverride(b0, o || {});
+    // Owner or admin marked it as a service-area business. An admin "show the address" override wins.
+    if (o?.serviceArea === undefined && addedArea.has(b.id)) {
+      const a = addedBy.get(b.id);
+      b.serviceArea = true;
+      if (a?.servesCities?.length) b.servesCities = a.servesCities;
+      if (a?.servesStates?.length) b.servesStates = a.servesStates;
+    }
+    if (b.serviceArea && !b.servesCities?.length && !b.servesStates?.length) b.servesCities = [{ city: b.city, st: b.st }];
     // Photos: only the ones stored in R2 (Google's own photo links stop working soon after a scrape)
     const ph = photos[b.id];
     if (o?.noPhotos || !GOOGLE_PHOTOS || !ph?.n) { delete b.gphotos; delete b.gw; }

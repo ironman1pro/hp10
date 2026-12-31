@@ -13,6 +13,14 @@ on:
         description: 'Service slug, e.g. plumbers (empty = from its Google category)'
         required: false
         default: ''
+      serviceArea:
+        description: 'yes = goes to customers; hide the street address and directions on the public page'
+        required: false
+        default: ''
+      serves:
+        description: 'JSON service area, e.g. {"cities":[{"city":"austin","st":"tx"}],"states":[]}'
+        required: false
+        default: ''
 
 run-name: 'Add a business: ${{ inputs.link }}'
 
@@ -32,6 +40,8 @@ jobs:
     env:
       INPUT: ${{ inputs.link }}
       SERVICE: ${{ inputs.service }}
+      SERVICE_AREA: ${{ inputs.serviceArea }}
+      SERVES: ${{ inputs.serves }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line

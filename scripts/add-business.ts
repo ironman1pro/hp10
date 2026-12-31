@@ -8,12 +8,15 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { SERVICE, serviceForCategory } from '../src/data/services';
-import { stateByAbbr, STATES } from '../src/lib/places';
+import { stateByAbbr, STATES, cityByName } from '../src/lib/places';
 import { dayOf } from '../src/lib/day';
+import { parseArea, defaultArea, type ServeArea } from '../src/lib/service-area';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const input = (arg('--input') ?? process.env.INPUT ?? '').trim();
 const service = (arg('--service') ?? process.env.SERVICE ?? '').trim();
+const serviceArea = /^(1|yes|true|on)$/i.test((arg('--service-area') ?? process.env.SERVICE_AREA ?? '').trim());
+const servesRaw = (arg('--serves') ?? process.env.SERVES ?? '').trim();
 const today = dayOf();
 const FILE = 'data/added-businesses.json';
 const KGMID = 'added-kgmid.txt'; // scratch, outside data/ so it is never committed
@@ -79,8 +82,8 @@ if (cmd === 'query') {
   if (/permanently|closed/i.test(r.status || '') && !/open/i.test(r.status || '')) stop(`${r.title} is marked as closed on Google.`);
   const ca = r.complete_address || {};
   const st = stateByAbbr(ca.state) || STATES.find((s) => s.name.toLowerCase() === String(ca.state || '').toLowerCase()) || stateByAbbr((String(r.address || '').match(/,\s*([A-Z]{2})\s+\d{5}/) || [])[1] || '');
-  if (!st) stop(`${r.title} is in ${ca.state || 'a state'} the site doesn't cover. Only US businesses can be added.`);
-  if (!(ca.city || r.address)) stop(`${r.title} has no address on Google, so it can't be placed in a city.`);
+  if (!st) stop(`${r.title} doesn't have a US address on Google Maps. We only list US businesses with a US address on Google Maps.`);
+  if (!(ca.city || r.address)) stop(`${r.title} has no address on Google Maps, so it can't be added. We only list businesses with a US address on Google Maps.`);
   if (String(r.phone || '').replace(/\D/g, '').length < 10) stop(`${r.title} has no phone number on Google.`);
   const svc = service || [r.category, ...(r.categories || [])].filter(Boolean).map(serviceForCategory).find(Boolean) || '';
   if (!SERVICE[svc]) stop(`Couldn't tell which service ${r.title} is (its Google category is "${r.category || 'none'}"). Pick the service in the admin and add it again.`);
@@ -90,9 +93,16 @@ if (cmd === 'query') {
   fs.mkdirSync('out', { recursive: true });
   fs.writeFileSync('out/added.json', JSON.stringify(r) + '\n');
   execFileSync('npx', ['tsx', 'scripts/ingest.ts', 'out/added.json', name], { stdio: 'inherit' });
-  const list: { id: string; name: string; service?: string; link: string; added: string }[] = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
+  const list: { id: string; name: string; service?: string; link: string; added: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[] }[] = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
   const prev = list.find((x) => x.id === r.place_id);
-  const next = { id: r.place_id, name: String(r.title).trim(), ...(service ? { service } : {}), link: r.link || input, added: prev?.added || today };
+  const hide = serviceArea || !!prev?.serviceArea;
+  const cityHit = cityByName(st!, String(ca.city || '')) ;
+  const home = defaultArea({ st: st!.slug, city: cityHit?.slug || slugify(String(ca.city || 'area')) });
+  let area: ServeArea = home;
+  if (servesRaw) { const parsed = parseArea(servesRaw); if (typeof parsed === 'string') stop(parsed); area = parsed.cities.length || parsed.states.length ? parsed : home; }
+  else if (prev?.servesCities?.length || prev?.servesStates?.length) area = { cities: prev.servesCities || [], states: prev.servesStates || [] };
+  if (hide && !area.cities.length && !area.states.length) area = home;
+  const next = { id: r.place_id, name: String(r.title).trim(), ...(service ? { service } : {}), link: r.link || input, added: prev?.added || today, ...(hide ? { serviceArea: true, servesCities: area.cities, servesStates: area.states } : {}) };
   fs.writeFileSync(FILE, JSON.stringify([...list.filter((x) => x.id !== r.place_id), next], null, 1) + '\n');
   out('NAME', next.name);
   out('ID', next.id);

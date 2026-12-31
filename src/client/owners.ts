@@ -1,6 +1,7 @@
 // The owners' page (/free-listing/): find a business, see its details, scan it again, add a new one, get the badge.
 // Light on purpose: searching and details come from static files. Only picking a business (scans left) and sending a form ask the server.
 import { wire } from './forms';
+import { wireServePick } from './serve-pick';
 import { rotateSlots } from './rotate';
 import { BRAND, SITE_URL } from '../config';
 import { P } from '../lib/icons';
@@ -245,7 +246,11 @@ if (addForm) {
   link.addEventListener('input', tidy);
   if (typeof navigator.clipboard?.readText === 'function') { paste.hidden = false; paste.addEventListener('click', () => navigator.clipboard.readText().then((t) => { link.value = t.trim().slice(0, 2000); tidy(); (tick.hidden ? link : (addForm.elements.namedItem('email') as HTMLInputElement)).focus(); }, () => link.focus())); }
   email(addForm);
-  wire(addForm, (a) => { if (a.id) { watch(a.id, true, { kind: 'listing' }); addForm.reset(); tick.hidden = true; email(addForm); } else addForm.reset(); });
+  const area = $('o-area') as HTMLInputElement | null, serve = document.getElementById('o-serve');
+  const pick = serve ? wireServePick(serve, JSON.parse(serve.dataset.places || '[]')) : null;
+  const syncArea = () => { if (serve && area) serve.hidden = !area.checked; };
+  area?.addEventListener('change', syncArea); syncArea();
+  wire(addForm, (a) => { if (a.id) { watch(a.id, true, { kind: 'listing' }); addForm.reset(); tick.hidden = true; pick?.set({ cities: [], states: [] }); syncArea(); email(addForm); } else addForm.reset(); });
 }
 const p = new URLSearchParams(location.search);
 if (p.get('id')) watch(p.get('id')!);
