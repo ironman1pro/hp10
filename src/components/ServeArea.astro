@@ -1,0 +1,36 @@
+---
+// Shared service-area controls for the public add form and the admin add/edit flows.
+import { svg } from '../lib/icons';
+import { placeChoices } from '../lib/service-area';
+
+interface Props { id: string; home?: string }
+const { id, home = '' } = Astro.props;
+---
+<fieldset class="serve-choice" data-serve-choice>
+  <legend>Where do you serve customers?</legend>
+  <div class="serve-cards">
+    <label class="serve-card">
+      <input type="radio" name="serviceArea" value="" checked>
+      <span class="serve-card-ic"><Fragment set:html={svg('pin')} /></span>
+      <span><b>At my business address</b><small>Customers come to this address.</small></span>
+    </label>
+    <label class="serve-card">
+      <input type="radio" name="serviceArea" value="on">
+      <span class="serve-card-ic"><Fragment set:html={svg('route')} /></span>
+      <span><b>I go to my customers</b><small>We hide the street address and directions.</small></span>
+    </label>
+  </div>
+</fieldset>
+<div class="serve-pick" id={id} hidden data-places={JSON.stringify(placeChoices())} data-home={home}>
+  <input type="hidden" name="serves" value='{"cities":[],"states":[]}'>
+  <label class="serve-search">
+    <span class="sr">Add cities or states</span>
+    <span class="serve-search-box">
+      <Fragment set:html={svg('search')} />
+      <input type="search" data-serve-q placeholder="Add cities or states" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={`${id}-list`}>
+    </span>
+    <ul class="serve-suggest" id={`${id}-list`} role="listbox" hidden></ul>
+  </label>
+  <ul class="serve-chips" data-serve-chips aria-live="polite"></ul>
+  <p class="serve-preview" data-serve-preview></p>
+</div>
