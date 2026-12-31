@@ -77,7 +77,7 @@ jobs:
       - name: Commit
         id: save
         env:
-          CARRY: data/added-businesses.json data/photos.json
+          CARRY: data/added-businesses.json data/photos.json data/overrides.json
           NAME: ${{ steps.pick.outputs.NAME }}
         run: |
           GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add

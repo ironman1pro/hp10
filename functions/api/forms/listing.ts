@@ -27,12 +27,16 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
     if (no) return no;
     const hash = await sha('listing|' + link), now = Math.floor(Date.now() / 1000);
     // Same link already waiting or added lately: show that request instead of queueing it again
-    const same = await q(env, (db) => db.prepare("SELECT id FROM inbox WHERE hash = ?1 AND kind = 'listing' AND status IN ('new', 'live') AND created > ?2 LIMIT 1").bind(hash, now - 30 * 86400).first<{ id: string }>());
-    if (same) return json({ ok: true, id: same.id });
+    const same = await q(env, (db) => db.prepare("SELECT id, status FROM inbox WHERE hash = ?1 AND kind = 'listing' AND status IN ('new', 'live') AND created > ?2 LIMIT 1").bind(hash, now - 30 * 86400).first<{ id: string; status: string }>());
+    if (same) {
+      // Still waiting: sending the same link again starts the job, within the daily cap. A finished listing is left alone.
+      if (same.status === 'new') { const go = startListings(env, same.id); if (waitUntil) waitUntil(go); else await go; }
+      return json({ ok: true, id: same.id });
+    }
     const id = crypto.randomUUID();
     await q(env, (db) => db.prepare("INSERT INTO inbox (id, kind, status, created, link, service, hash, email, serviceArea, serves) VALUES (?1, 'listing', 'new', ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(id, now, link, service, hash, email, serviceArea, serves).run());
     // Starts after the answer is sent, so the sender never waits for GitHub
-    const go = startListings(env); if (waitUntil) waitUntil(go); else await go;
+    const go = startListings(env, id); if (waitUntil) waitUntil(go); else await go;
     return json({ ok: true, id });
   } catch (e) { console.error('listing form', e); return json({ error: 'Sorry, that didn\'t go through. Please try again in a minute.' }, 500); }
 };
@@ -41,10 +45,10 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
   const id = new URL(request.url).searchParams.get('id') || '';
   if (!hasDb(env) || !/^[0-9a-f-]{36}$/.test(id)) return json({ error: 'Not found.' }, 404);
   try {
-    const r = await q(env, (db) => db.prepare("SELECT kind, status, slug, business, note, tries, created FROM inbox WHERE id = ?1 AND kind IN ('listing', 'scan')").bind(id).first());
+    const r = await q(env, (db) => db.prepare("SELECT kind, status, slug, business, note, tries, created, hold FROM inbox WHERE id = ?1 AND kind IN ('listing', 'scan')").bind(id).first());
     if (!r) return json({ error: 'Not found.' }, 404);
     // '~saved' (functions/api/jobs/listings.ts): the details are in, the site is rebuilding
     const saved = r.note === '~saved';
-    return json({ ...r, note: saved ? '' : r.note, stage: r.status !== 'new' ? 'done' : saved ? 'building' : 'looking' });
+    return json({ ...r, hold: r.status === 'new' ? (r.hold || '') : '', note: saved ? '' : r.note, stage: r.status !== 'new' ? 'done' : saved ? 'building' : 'looking' });
   } catch { return json({ error: 'Please try again in a minute.' }, 500); }
 };

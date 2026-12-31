@@ -126,7 +126,7 @@ function scanBox(slug: string) {
 }
 
 // ---------- progress of an update or a new listing ----------
-type State = { kind: 'scan' | 'listing'; status: string; stage: 'looking' | 'building' | 'done'; slug?: string; business?: string; note?: string; tries: number; created: number };
+type State = { kind: 'scan' | 'listing'; status: string; stage: 'looking' | 'building' | 'done'; slug?: string; business?: string; note?: string; hold?: string; tries: number; created: number };
 /** The last request, kept in this browser so people can leave and come back. */
 type Saved = { id: string; kind: State['kind']; slug?: string; name?: string; t: number; done?: boolean };
 const KEY = 'hp10-request', GOOGLE = /^https:\/\/(?:(?:www\.)?google\.com\/maps\/|maps\.google\.com\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|share\.google\/|g\.co\/kgs\/|search\.app\/)\S+$/i;
@@ -154,11 +154,12 @@ async function watch(id: string, focus = false, about?: { kind: State['kind']; s
 }
 const STEPS = { looking: 1, building: 2 } as const;
 /** The waiting screen. Every step is real: the server knows when Google was read and when the site started rebuilding. */
-function waiting(s: State, stage: 'looking' | 'building', slow: '' | 'slow' | 'night') {
+function waiting(s: State, stage: 'looking' | 'building', slow: '' | 'slow' | 'night' | 'queued') {
   const scan = s.kind === 'scan', name = esc(NOW?.name || ''), at = STEPS[stage];
-  const rows = [['Request received', ''], [scan ? 'Checking your Google profile' : 'Looking up your business', scan ? 'Phone, hours, address, reviews and photos' : 'This usually takes about 10 minutes'], [scan ? 'Updating your page' : 'Building your page', 'It goes live as soon as this is done']];
+  const queued = slow === 'queued';
+  const rows = [['Request received', ''], [scan ? 'Checking your Google profile' : 'Looking up your business', queued ? 'Queued for tonight' : scan ? 'Phone, hours, address, reviews and photos' : 'This usually takes about 10 minutes'], [scan ? 'Updating your page' : 'Building your page', 'It goes live as soon as this is done']];
   const page = s.slug ? `${location.host}/pro/${s.slug}/` : '';
-  const when = slow === 'night' ? 'Google didn’t answer the first time. We try again tonight. You don’t need to do anything.' : slow ? 'This takes longer than usual. It’s still in line and should be done by tomorrow. No need to send it again.' : 'Most are done in about 15 minutes.';
+  const when = queued ? 'We’re busy right now. Your page will be ready by tomorrow morning.' : slow === 'night' ? 'Google didn’t answer the first time. We try again tonight. You don’t need to do anything.' : slow ? 'This takes longer than usual. It’s still in line and should be done by tomorrow. No need to send it again.' : 'Most are done in about 15 minutes.';
   return `<div class="w-top"><div class="w-art${slow ? ' calm' : ''}" aria-hidden="true"><span class="w-pic">${icon('pin')}</span><span class="w-l"></span><span class="w-l s"></span><span class="w-b"></span></div>` +
     `<div><h2>${scan ? 'Updating' : 'Adding'} ${name || (scan ? 'your page' : 'your business')}</h2><p>${when}</p></div></div>` +
     `<ol class="prog">${rows.map(([t, p], i) => `<li class="${i < at ? 'ok' : i === at ? (slow ? 'wait' : 'now') : ''}"><span>${t}${i === at && p ? `<small>${p}</small>` : ''}</span></li>`).join('')}</ol>` +
@@ -194,7 +195,7 @@ async function step(id: string, first = false) {
       `<p class="acts">${again}<a class="btn" href="/contact/?topic=${scan ? 'fix' : 'other'}&amp;business=${encodeURIComponent(NOW.name || '')}#support">Contact us</a></p>`);
     return;
   }
-  const stage = s.stage === 'building' ? 'building' : 'looking', slow = s.tries ? 'night' : Date.now() / 1000 - s.created > 3600 ? 'slow' : '', now = [stage, slow, NOW.name, s.slug].join('|');
+  const stage = s.stage === 'building' ? 'building' : 'looking', slow = s.hold === 'cap' || s.hold === 'fail' ? 'queued' : s.tries ? 'night' : Date.now() / 1000 - s.created > 3600 ? 'slow' : '', now = [stage, slow, NOW.name, s.slug].join('|');
   if (box.dataset.stage !== now) { box.classList.remove('good'); box.innerHTML = waiting(s, stage, slow); box.dataset.stage = now; }
   // The wait is a good moment for the favor: a listed business already has its badge
   if (scan && s.slug && first) open(s.slug, true);

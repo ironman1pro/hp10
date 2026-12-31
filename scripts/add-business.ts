@@ -11,6 +11,7 @@ import { SERVICE, serviceForCategory } from '../src/data/services';
 import { stateByAbbr, STATES, cityByName } from '../src/lib/places';
 import { dayOf } from '../src/lib/day';
 import { parseArea, defaultArea, type ServeArea } from '../src/lib/service-area';
+import { blocked, type Override } from '../src/lib/override';
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 const input = (arg('--input') ?? process.env.INPUT ?? '').trim();
@@ -79,6 +80,16 @@ if (cmd === 'query') {
   const r = (wantId && rows.find((x) => x.place_id === wantId)) || byKg || (!byName ? rows[0] : rows.slice().sort((a, b) => nameMatch(b.title || '') - nameMatch(a.title || ''))[0]);
   if (byName && !byKg && nameMatch(r.title || '') < 0.6) stop(`No business named like "${byName}" was found. Try the Google Maps link instead.`);
   if (!r.place_id || !r.title) stop('That Google Maps result is not a business listing.');
+  // Admin Remove hides the listing. Adding it again clears that hide. A block stays, until someone restores it in the admin.
+  const overrides: Record<string, Override> = fs.existsSync('data/overrides.json') ? JSON.parse(fs.readFileSync('data/overrides.json', 'utf8')) : {};
+  const held = overrides[r.place_id];
+  if (blocked(held)) stop(`${r.title} was blocked from the site. Restore it in the admin if it should come back.`);
+  if (held?.hide) {
+    const { hide: _hide, off: _off, ...rest } = held;
+    const kept = Object.keys(rest).some((k) => k !== 'at');
+    if (kept) overrides[r.place_id] = { ...rest, at: today }; else delete overrides[r.place_id];
+    fs.writeFileSync('data/overrides.json', JSON.stringify(Object.fromEntries(Object.entries(overrides).sort(([a], [b]) => a.localeCompare(b))), null, 1) + '\n');
+  }
   if (/permanently|closed/i.test(r.status || '') && !/open/i.test(r.status || '')) stop(`${r.title} is marked as closed on Google.`);
   const ca = r.complete_address || {};
   const st = stateByAbbr(ca.state) || STATES.find((s) => s.name.toLowerCase() === String(ca.state || '').toLowerCase()) || stateByAbbr((String(r.address || '').match(/,\s*([A-Z]{2})\s+\d{5}/) || [])[1] || '');

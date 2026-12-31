@@ -15,7 +15,7 @@ const line = (v: unknown) => String(v ?? '').normalize('NFC').replace(/[\u0000-\
 /** The changes, checked one by one, or what's wrong with them. */
 export function readChanges(b: Record<string, unknown>): Override | string {
   const o: Override = {}, has = (k: string) => b[k] !== undefined && b[k] !== null;
-  if (b.hide === true) o.hide = true;
+  if (b.hide === true) { o.hide = true; o.off = b.off === 'block' ? 'block' : 'admin'; }
   if (b.noPhotos === true) o.noPhotos = true;
   if (has('name')) { o.name = line(b.name); if (o.name.length < 2 || o.name.length > 120) return 'Enter the business name (up to 120 characters).'; }
   if (has('phone')) {

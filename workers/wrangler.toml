@@ -1,0 +1,10 @@
+# Deploy this Worker once, then add the cron. Pages itself cannot run on a schedule.
+#   npx wrangler deploy --config workers/wrangler.toml
+# Then: Workers → homepros10-listings-cron → Settings → Variables → JOBS_KEY (secret, same as Pages)
+# Cron is set below. GitHub's own 06:23 UTC schedule stays as a fallback.
+name = "homepros10-listings-cron"
+main = "listings-cron.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["23 6 * * *"]

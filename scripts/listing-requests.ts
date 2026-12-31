@@ -61,7 +61,7 @@ if (cmd === 'pull') {
   const reqs = read<Req[]>('out/requests.json', []), answers = read<Answer[]>('out/answers.json', []);
   const text = fs.existsSync('out/results.json') ? fs.readFileSync('out/results.json', 'utf8').trim() : '';
   const rows: any[] = text.startsWith('[') ? JSON.parse(text) : text.split('\n').flatMap((l) => { try { return l.trim() ? [JSON.parse(l)] : []; } catch { return []; } });
-  const removed = read<Record<string, { hide?: boolean }>>('data/overrides.json', {});
+  const removed = read<Record<string, { hide?: boolean; off?: string }>>('data/overrides.json', {});
   // Scans first: scripts/check.ts applies them with all its safety rules (same place ID, no half-loaded data, closed seen twice)
   const scans = reqs.filter((x) => x.kind === 'scan');
   if (scans.length) {
@@ -83,7 +83,8 @@ if (cmd === 'pull') {
   for (const q of reqs.filter((x) => x.kind !== 'scan')) {
     const mine = rows.filter((x) => String(x.input_id || '').trim() === q.id);
     if (!mine.length) { answers.push({ id: q.id, status: 'retry', note: 'Google Maps didn\'t show a business for this link.' }); continue; }
-    if (mine.some((x) => removed[x.place_id]?.hide) && mine.length === 1) { answers.push({ id: q.id, status: 'rejected', note: 'This business was removed from the site. Please use the contact form.' }); continue; }
+    // A block (owner takedown, spam, or a quality hold) stays off. An admin Remove can come back when the business is added again.
+    if (mine.some((x) => removed[x.place_id]?.hide && removed[x.place_id]?.off === 'block') && mine.length === 1) { answers.push({ id: q.id, status: 'rejected', note: 'This business was removed from the site. Please use the contact form.' }); continue; }
     fs.writeFileSync('out/one.json', JSON.stringify(mine));
     fs.copyFileSync(`out/req/${q.id}.q`, 'queries.txt');
     fs.rmSync('added-kgmid.txt', { force: true }); if (fs.existsSync(`out/req/${q.id}.kg`)) fs.copyFileSync(`out/req/${q.id}.kg`, 'added-kgmid.txt');
