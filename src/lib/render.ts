@@ -791,7 +791,7 @@ export function pPro(b: Business): Page {
     '</div>' +
     `<div class="pc-row"><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l) => `<span class="pc-line">${esc(l)}</span>`).join('')}</div>` +
     (areaOnly
-      ? `<div class="pc-row"><span class="lbl">${svg('pin')}Service area</span><span class="pc-line"><b>${esc(serveLabel(areaOf(b)))}</b></span><span class="pc-line">Goes to customers. Street address is not shown.</span></div>`
+      ? `<div class="pc-row"><span class="lbl">${svg('pin')}Service area</span><span class="pc-line"><b>${esc(serveLabel(areaOf(b)))}</b></span><span class="pc-line">Mobile service. They come to your location.</span></div>`
       : `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>`) +
   '</aside>';
   const topRank = ranks[0];
