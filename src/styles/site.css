@@ -1326,8 +1326,6 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .own-f input,.own-f select,.own-link input{font:400 17px var(--font-body);width:100%;min-width:0;min-height:54px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .own-link{display:flex;gap:8px;position:relative;margin-top:4px}
 .own-link .btn{width:auto;flex:none;min-height:54px}
-.own-link .tick{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:12px;background:var(--good-bg);color:var(--good)}.own-link .tick[hidden]{display:none}
-.own-link .tick:not([hidden])+.btn{display:none}
 .own-f input[aria-invalid],.own-link input[aria-invalid]{border:2px solid var(--warn)}
 .own-more{margin-top:8px;font-size:15.5px;color:var(--muted)}.own-more summary{cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}.own-more .own-f{margin-top:6px;color:var(--ink)}
 .add-form .fix>li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-16px;width:2px;background:var(--line)}

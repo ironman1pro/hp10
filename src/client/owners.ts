@@ -240,16 +240,16 @@ function wireFavor(r: Row) {
 // ---------- start ----------
 const addForm = root.querySelector<HTMLFormElement>('form[data-action=listing]');
 if (addForm) {
-  const link = addForm.elements.namedItem('link') as HTMLInputElement, tick = $('o-tick'), paste = $('o-pastelink');
+  const link = addForm.elements.namedItem('link') as HTMLInputElement, paste = $('o-pastelink');
   // The Share button on phones copies the name together with the link: keep the link only
-  const tidy = () => { const m = /https:\/\/\S+/.exec(link.value); if (m && m[0] !== link.value) link.value = m[0]; tick.hidden = !GOOGLE.test(link.value); };
+  const tidy = () => { const m = /https:\/\/\S+/.exec(link.value); if (m && m[0] !== link.value) link.value = m[0]; };
   link.addEventListener('input', tidy);
-  if (typeof navigator.clipboard?.readText === 'function') { paste.hidden = false; paste.addEventListener('click', () => navigator.clipboard.readText().then((t) => { link.value = t.trim().slice(0, 2000); tidy(); (tick.hidden ? link : (addForm.elements.namedItem('email') as HTMLInputElement)).focus(); }, () => link.focus())); }
+  if (typeof navigator.clipboard?.readText === 'function') { paste.hidden = false; paste.addEventListener('click', () => navigator.clipboard.readText().then((t) => { link.value = t.trim().slice(0, 2000); tidy(); (GOOGLE.test(link.value) ? (addForm.elements.namedItem('email') as HTMLInputElement) : link).focus(); }, () => link.focus())); }
   email(addForm);
   const serve = document.getElementById('o-serve');
   const pick = serve ? wireServePick(serve, JSON.parse(serve.dataset.places || '[]')) : null;
   const syncArea = serve ? wireServeChoice(addForm, serve) : () => {};
-  wire(addForm, (a) => { if (a.id) { watch(a.id, true, { kind: 'listing' }); addForm.reset(); tick.hidden = true; pick?.set({ cities: [], states: [] }); syncArea(); email(addForm); } else addForm.reset(); });
+  wire(addForm, (a) => { if (a.id) { watch(a.id, true, { kind: 'listing' }); addForm.reset(); pick?.set({ cities: [], states: [] }); syncArea(); email(addForm); } else addForm.reset(); });
 }
 const p = new URLSearchParams(location.search);
 if (p.get('id')) watch(p.get('id')!);
