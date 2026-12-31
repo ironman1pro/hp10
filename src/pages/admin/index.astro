@@ -421,7 +421,7 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
     <p class="own-us"><span>US businesses with a US Google Maps address only.</span></p>
     <label class="f"><span>Service <span class="muted" style="font-weight:400">(optional)</span></span><select name="gservice"><option value="">Detect from its Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
     <ServeArea id="a-serve" />
-    <p class="muted" style="margin:0">Takes about 10 minutes. Not on Google Maps? <button type="button" class="mini-btn" id="add-hand-open">Add it by hand</button></p>
+    <p class="muted" style="margin:0">Takes about 15 minutes. Not on Google Maps? <button type="button" class="mini-btn" id="add-hand-open">Add it by hand</button></p>
     <div class="m-foot"><span></span><span class="m-r"><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit">Add from Google Maps</button></span></div>
   </form>
 </dialog>

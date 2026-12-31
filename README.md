@@ -122,7 +122,7 @@ tiles). Those businesses' photos are left out of the 90-day refresh so a chosen 
 Admin → Businesses → **Add business** → paste its Google Maps link (or type its name and city). The service is detected
 from its Google category unless you pick one. This starts the **Add a business** job (`.github/workflows/add-business.yml`,
 `scripts/add-business.ts`): it looks the business up on Google Maps, saves it, stores its photos and gives it its own page
-in about 10 minutes. The page shows even if it isn't on a Top 10 (then it's a plain listing, no rank), and the weekly update
+in about 15 minutes. The page shows even if it isn't on a Top 10 (then it's a plain listing, no rank), and the weekly update
 keeps it fresh like every other business. Added businesses are listed in `data/added-businesses.json`. To take one off the
 site, use **Remove** in the admin. Any US business in one of the 10 trades with a phone number on Google can be added, in any state (`src/data/states.ts`). Top 10 lists are still only made for the cities you add.
 
@@ -188,7 +188,7 @@ visitor and in total, no double sends, and link-filled messages go to Spam. Visi
 code. Messages are deleted after 180 days, spam after 30.
 
 **Free listings** (`.github/workflows/listings.yml`, `scripts/listing-requests.ts`): the sender only gives a Google Maps link. We only list US businesses with a US address on Google Maps. If they go to customers, they can tick that on the form: the page then shows city and state only (`serviceArea` on the listing). The full address stays stored. That
-starts the job right away: the page is usually live in about 10 minutes, or later when a city scrape is running first. Up to 20
+starts the job right away: the page is usually live in about 15 minutes, or later when a city scrape is running first. Up to 20
 are looked up together and saved in one commit. If it can't
 start right away (over 5 starts a day, or GitHub is down), the nightly run takes it. Every detail comes from Google, the usual rules decide if it's listed, and the
 service must match its Google category. The sender's status page shows the result and offers the badge. A link back is always optional

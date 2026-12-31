@@ -100,7 +100,7 @@ async function open(slug: string, status = false) {
     `<div class="lst-go"><a class="btn" href="/pro/${esc(slug)}/">See my page</a><button type="button" class="textbtn" data-again>Not my business</button></div></div></header>` +
     `<div class="own-grid"><section class="ocard"><h2>What customers see</h2><p id="o-checked">Copied from Google every week.</p><div id="o-facts"><p>Loading…</p></div></section>` +
     `<section class="ocard"><h2>Something wrong?</h2><p>Fix it in two steps.</p><ol class="fix"><li><b>Change it on Google</b><p>Phone, hours, address, service, photos: we copy it all from there.</p><a class="btn" href="https://business.google.com/" target="_blank" rel="noopener">Open my Google profile</a></li>` +
-    `<li><b>Update your page here</b><p>It takes about 10 minutes.</p><div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></li></ol><p class="fix-help">Updated it and something is still wrong? <a href="${esc(support)}">Contact us</a></p></section></div>${favor(r)}`;
+    `<li><b>Update your page here</b><p>It takes about 15 minutes.</p><div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></li></ol><p class="fix-help">Updated it and something is still wrong? <a href="${esc(support)}">Contact us</a></p></section></div>${favor(r)}`;
   wireFavor(r);
   if (status) return;
   facts(slug).then((f) => { if (new URLSearchParams(location.search).get('b') === slug) { paintFacts(f, r); paintPhotos(f?.photos || [], r); } });
@@ -156,9 +156,9 @@ const STEPS = { looking: 1, building: 2 } as const;
 /** The waiting screen. Every step is real: the server knows when Google was read and when the site started rebuilding. */
 function waiting(s: State, stage: 'looking' | 'building', slow: '' | 'slow' | 'night') {
   const scan = s.kind === 'scan', name = esc(NOW?.name || ''), at = STEPS[stage];
-  const rows = [['Request received', ''], [scan ? 'Checking your Google profile' : 'Finding you on Google Maps', 'Phone, hours, address, reviews and photos'], [scan ? 'Updating your page' : 'Building your page', 'It goes live as soon as this is done']];
+  const rows = [['Request received', ''], [scan ? 'Checking your Google profile' : 'Looking up your business', scan ? 'Phone, hours, address, reviews and photos' : 'This usually takes about 10 minutes'], [scan ? 'Updating your page' : 'Building your page', 'It goes live as soon as this is done']];
   const page = s.slug ? `${location.host}/pro/${s.slug}/` : '';
-  const when = slow === 'night' ? 'Google didn’t answer the first time. We try again tonight. You don’t need to do anything.' : slow ? 'This takes longer than usual. It’s still in line and should be done by tomorrow. No need to send it again.' : 'Most are done in about 10 minutes.';
+  const when = slow === 'night' ? 'Google didn’t answer the first time. We try again tonight. You don’t need to do anything.' : slow ? 'This takes longer than usual. It’s still in line and should be done by tomorrow. No need to send it again.' : 'Most are done in about 15 minutes.';
   return `<div class="w-top"><div class="w-art${slow ? ' calm' : ''}" aria-hidden="true"><span class="w-pic">${icon('pin')}</span><span class="w-l"></span><span class="w-l s"></span><span class="w-b"></span></div>` +
     `<div><h2>${scan ? 'Updating' : 'Adding'} ${name || (scan ? 'your page' : 'your business')}</h2><p>${when}</p></div></div>` +
     `<ol class="prog">${rows.map(([t, p], i) => `<li class="${i < at ? 'ok' : i === at ? (slow ? 'wait' : 'now') : ''}"><span>${t}${i === at && p ? `<small>${p}</small>` : ''}</span></li>`).join('')}</ol>` +

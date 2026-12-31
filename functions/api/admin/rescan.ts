@@ -13,6 +13,6 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const r = await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, slug, hash) SELECT ?1, 'scan', 'new', ?2, ?3, ?4
       WHERE NOT EXISTS (SELECT 1 FROM inbox WHERE kind = 'scan' AND slug = ?3 AND status = 'new')`).bind(crypto.randomUUID(), Math.floor(Date.now() / 1000), slug, 'admin-scan|' + slug).run());
     if (!r.meta?.changes) return json({ ok: true, message: 'An update for this business is already under way.' });
-    return json({ ok: true, message: (await startListings(env)) ? 'Updating from Google. Takes about 10 minutes.' : 'In line. It gets updated tonight.' });
+    return json({ ok: true, message: (await startListings(env)) ? 'Updating from Google. Takes about 15 minutes.' : 'In line. It gets updated tonight.' });
   } catch (e) { return fail(e); }
 };
