@@ -4899,7 +4899,18 @@
    "name": "Michigan",
    "abbr": "MI",
    "tz": "America/Detroit",
-   "cities": []
+   "cities": [
+    {
+     "slug": "redford-township",
+     "name": "Redford Township",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 42.37,
+     "lng": -83.303,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "nj",
