@@ -250,5 +250,39 @@
    }
   ],
   "servesStates": []
+ },
+ {
+  "id": "ChIJh84oVUC69YgRTlgo9btVLvA",
+  "name": "ITM Landscape",
+  "link": "https://www.google.com/maps/place/ITM+Landscape/@33.9861827,-83.9888285,17z/data=!3m1!4b1!4m6!3m5!1s0x88f5ba405528ce87:0xf02e55bbf528584e!8m2!3d33.9861827!4d-83.9888285!16s%2Fg%2F1tj22d6p?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-01",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "norcross",
+    "st": "ga"
+   },
+   {
+    "city": "lawrenceville",
+    "st": "ga"
+   },
+   {
+    "city": "tucker",
+    "st": "ga"
+   },
+   {
+    "city": "duluth",
+    "st": "ga"
+   },
+   {
+    "city": "suwanee",
+    "st": "ga"
+   },
+   {
+    "city": "cumming",
+    "st": "ga"
+   }
+  ],
+  "servesStates": []
  }
 ]
