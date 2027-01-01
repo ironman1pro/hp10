@@ -296,5 +296,35 @@
   "name": "Buzz Electric",
   "link": "https://www.google.com/maps/place/Buzz+Electric/@42.3702047,-83.302851,17z/data=!4m6!3m5!1s0x8824b4db5fb9072d:0x3d32e0f3423a1aeb!8m2!3d42.3702047!4d-83.302851!16s%2Fg%2F11c1v2lzl7?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
   "added": "2027-01-01"
+ },
+ {
+  "id": "ChIJ5wszWXoNz4cRRo7K54B9Swo",
+  "name": "HVAC Master Heating & Air Conditioning LLC",
+  "service": "hvac",
+  "link": "https://www.google.com/maps/place/HVAC+Master+Heating+%26+Air+Conditioning+LLC/@37.1824167,-93.290897,1027m/data=!3m2!1e3!4b1!4m6!3m5!1s0x87cf0d7a59330be7:0xa4b7d80e7ca8e46!8m2!3d37.1824167!4d-93.290897!16s%2Fg%2F1tflmzf7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-01",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "springfield",
+    "st": "mo"
+   }
+  ],
+  "servesStates": []
+ },
+ {
+  "id": "ChIJba7krMwNz4cR97bmo_bDQ7g",
+  "name": "HVAC Master Heating & Air Conditioning LLC",
+  "service": "hvac",
+  "link": "https://www.google.com/maps/place/HVAC+Master+Heating+%26+Air+Conditioning+LLC/@36.876056,-93.2493143,1031m/data=!3m2!1e3!4b1!4m6!3m5!1s0x87cf0dccace4ae6d:0xb843c3f6a3e6b6f7!8m2!3d36.876056!4d-93.2493143!16s%2Fg%2F11zh4qlb5j?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-01",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "highlandville",
+    "st": "mo"
+   }
+  ],
+  "servesStates": []
  }
 ]

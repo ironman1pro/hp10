@@ -5242,6 +5242,16 @@
      "lng": -92.745,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "highlandville",
+     "name": "Highlandville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 36.876,
+     "lng": -93.249,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
