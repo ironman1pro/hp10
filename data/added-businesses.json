@@ -235,5 +235,20 @@
    }
   ],
   "servesStates": []
+ },
+ {
+  "id": "ChIJqQnlo0FB_A8RRPK-TrZa5co",
+  "name": "Top-Tier Heating & Air Conditioning",
+  "service": "hvac",
+  "link": "https://www.google.com/maps/place/Top-Tier+Heating+%26+Air+Conditioning/@45.2257065,-93.2384867,907m/data=!3m2!1e3!4b1!4m6!3m5!1s0xffc4141a3e509a9:0xcae55ab64ebef244!8m2!3d45.2257065!4d-93.2384867!16s%2Fg%2F11s5ls3n69!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-01",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "ham-lake",
+    "st": "mn"
+   }
+  ],
+  "servesStates": []
  }
 ]

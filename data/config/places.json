@@ -5332,6 +5332,25 @@
      "auto": true
     }
    ]
+  },
+  {
+   "slug": "mn",
+   "name": "Minnesota",
+   "abbr": "MN",
+   "tz": "America/Chicago",
+   "extra": true,
+   "cities": [
+    {
+     "slug": "ham-lake",
+     "name": "Ham Lake",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 45.226,
+     "lng": -93.238,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   }
  ]
 }
