@@ -9,7 +9,4 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: cd /tmp && mkdir pw && cd pw && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
-      - run: NODE_PATH=/tmp/pw/node_modules node probe.cjs
-      - uses: actions/upload-artifact@v4
-        with: { name: shots, path: "shot-*.png" }
+      - run: time node scripts/fill-hours.cjs rows.json && echo ROWS && cat rows.json
