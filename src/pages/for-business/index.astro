@@ -23,7 +23,6 @@ const faq: [string, string][] = [
 ];
 // A real free listing to look at: whoever is first among plumbers in Austin today
 const first = liveList('tx/austin/plumbers')?.items[0];
-const steps = [['Add your links', 'Your website or social media profile, and your Google Maps link.'], ['We write your page', 'From what’s already public about your business. A real person reviews it.'], ['It’s ready within 48 hours', 'Your page is on HomePros10, for homeowners and AI tools to find.']];
 // Shown in this order, left to right. The Premium listing's code name is still `growth`.
 // No amounts in the lists (pages, questions...): they depend on the business
 const packs = [
@@ -52,7 +51,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
 <div class="wrap fb" id="fb">
   <header class="fb-top"><h1>Get found by more customers</h1></header>
 
-  <ul class="fb-packs">{packs.map((p) => (
+  <ul class="fb-packs" id="plans">{packs.map((p) => (
     <li class={`fb-pack fb-${p.id}`}>
       {p.id === 'growth' && <span class="fb-tag">Most common</span>}
       <h2>{p.name}</h2>
@@ -65,20 +64,12 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
     </li>))}</ul>
   <p class="fb-fair">No package changes your place on a Top 10 list. <a href="/how-we-rank/">See how we rank</a></p>
 
-  <section class="fb-how" aria-labelledby="fb-how">
-    <div><h2 id="fb-how">Your page, done for you</h2>
-      <ol>{steps.map((t) => <li><b>{t[0]}</b><span>{t[1]}</span></li>)}</ol>
-      <a class="call" data-buy href="/contact/?topic=question#support">Get my page for {usd(GROWTH_PRICE)}</a>
-      <p class="fb-once">One payment, no subscription</p></div>
-    <a class="fb-shot" href="/for-business/example/" target="_blank" rel="noopener"><img src="/images/example/page-preview.webp" width="1430" height="1118" alt="Example of a Premium listing page for a plumber in Austin" loading="lazy" decoding="async"><span class="fb-eg"><span>See the full example</span><Fragment set:html={svg('ext')} /><span class="sr"> (opens in a new tab)</span></span></a>
-  </section>
-
   <section class="own-faq fb-faq" aria-labelledby="fb-faq"><h2 id="fb-faq">Questions</h2>
     <div class="faq">{faq.map((f) => <details><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
     <p class="own-help">Already listed? <a href="/update-business/">Update your page</a> or <a href="/badges/">get your badge</a>. Anything else? <a href="/contact/#support">Contact us</a>.</p>
   </section>
   <section class="fb-last" aria-labelledby="fb-last"><h2 id="fb-last">Help more customers find you</h2>
-    <div><a class="call" data-buy href="/contact/?topic=question#support">Get my page for {usd(GROWTH_PRICE)}</a><a class="fb-alt" href="/add-business/">Start with a free listing</a></div>
+    <a class="call" href="#plans">See the plans</a>
   </section>
   <Fragment set:html={crumbs(trail)} />
 

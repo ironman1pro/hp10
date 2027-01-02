@@ -80,10 +80,10 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   calc.close();
   part(form);
 }
-for (const b of document.querySelectorAll('#fb-ai, [data-calc]')) b.addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
+$('#fb-ai').addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
 $('#fb-back').addEventListener('click', () => { dlg.close(); calc.showModal(); });
 $('#fb-start').addEventListener('click', (ev) => open(ev, 'ai'));
-for (const b of document.querySelectorAll('#fb-growth, [data-buy]')) b.addEventListener('click', (ev) => open(ev, 'growth'));
+$('#fb-growth').addEventListener('click', (ev) => open(ev, 'growth'));
 const buying = () => el('topic').value === 'growth' && !!PREMIUM_PLAN;
 form.addEventListener('submit', (ev) => {
   el('message').value = message; el('page').value = location.origin + location.pathname;
