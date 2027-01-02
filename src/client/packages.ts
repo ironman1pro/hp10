@@ -3,24 +3,39 @@ import { wire } from './forms';
 import { AI, GROWTH_PRICE, estimate, usd } from '../lib/packages';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-const n: Record<string, number> = { cities: AI.cities, services: AI.services };
-const site = () => $<HTMLInputElement>('[name=fb-site]:checked').value;
-const range = () => estimate(n.cities, n.services).map(usd).join(' – ');
-const many = (k: number, one: string, more: string) => `${k} ${k === 1 ? one : more}`;
-const picked = () => `${many(n.cities, 'city', 'cities')} and ${many(n.services, 'service', 'services')}`;
-function draw() {
-  for (const o of document.querySelectorAll<HTMLOutputElement>('[data-n]')) o.textContent = String(n[o.dataset.n!]);
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-step]')) { const k = b.dataset.for!, max = k === 'cities' ? AI.maxCities : AI.maxServices; b.setAttribute('aria-disabled', String(b.dataset.step === '1' ? n[k] >= max : n[k] <= 1)); }
-  $('#fb-sum').textContent = range();
-  $('#fb-pick').textContent = picked();
-  $('#fb-web').textContent = site() === 'Yes' ? 'Work on your current website' : 'Website work quoted separately, one time';
+const sliders = [...document.querySelectorAll<HTMLInputElement>('.fb-range')];
+const val = (k: string) => Number($<HTMLInputElement>('#fb-' + k).value);
+const shown = (k: number) => k >= AI.max ? AI.max + '+' : String(k);
+const many = (k: number, one: string, more: string) => `${shown(k)} ${k === 1 ? one : more}`;
+const picked = () => `${many(val('cities'), 'city', 'cities')}, ${many(val('services'), 'service', 'services')}`;
+// "+" when a slider is at its end: it can be more than what we can show
+const plus = () => val('cities') >= AI.max || val('services') >= AI.max ? '+' : '';
+const price = () => usd(estimate(val('cities'), val('services'))) + plus();
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let at = AI.base, frame = 0;
+function draw(move = true) {
+  for (const s of sliders) {
+    const v = Number(s.value), unit = s.id === 'fb-cities' ? many(v, 'city', 'cities') : many(v, 'service', 'services');
+    s.style.setProperty('--at', (v - 1) / (AI.max - 1) + '');
+    s.setAttribute('aria-valuetext', unit);
+    $('#' + s.id + '-n').textContent = unit;
+  }
+  // The price counts up or down to its new value
+  cancelAnimationFrame(frame);
+  const from = at, to = estimate(val('cities'), val('services')), t0 = performance.now(), sum = $('#fb-sum');
+  const step = (t: number) => {
+    const k = move && !calm.matches ? Math.min(1, Math.max(0, (t - t0) / 260)) : 1;
+    at = k === 1 ? to : Math.round(from + (to - from) * (1 - (1 - k) ** 3));
+    sum.textContent = usd(at) + (k === 1 ? plus() : '');
+    if (k < 1) frame = requestAnimationFrame(step);
+  };
+  step(t0);
 }
-document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
-  if (b.getAttribute('aria-disabled') === 'true') return;
-  n[b.dataset.for!] += Number(b.dataset.step); draw();
-}));
-document.querySelectorAll('[name=fb-site]').forEach((r) => r.addEventListener('change', draw));
-draw();
+for (const s of sliders) {
+  s.addEventListener('input', () => draw());
+  s.addEventListener('change', () => { $('#fb-say').textContent = `${price()} a month`; }); // read aloud once, not at every step
+}
+draw(false); // the browser may have kept earlier choices
 
 const dlg = $<HTMLDialogElement>('#fb-dlg'), form = $<HTMLFormElement>('#fb-form'), done = $('#fb-done');
 const el = (k: string) => form.elements.namedItem(k) as HTMLInputElement;
@@ -30,9 +45,9 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   const ai = topic === 'ai';
   el('topic').value = topic;
   $('#fb-on').textContent = ai ? 'AI visibility' : 'Growth';
-  $('#fb-op').textContent = ai ? `${range()} a month` : `${usd(GROWTH_PRICE)} one time`;
+  $('#fb-op').textContent = ai ? `${price()} a month` : `${usd(GROWTH_PRICE)} one time`;
   $('#fb-od').textContent = ai ? picked() : 'An AI-optimized page, ready within 48 hours after we have your details and payment';
-  message = ai ? `Wants to get started with AI visibility. Estimate shown: ${range()} a month. Cities: ${n.cities}. Services: ${n.services}. Website: ${site()}.`
+  message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}.`
     : 'Wants the Growth page. Not paid yet: ask for the business details and send a payment link. Promised: ready within 48 hours after that.';
   form.hidden = false; done.hidden = true;
   dlg.showModal();

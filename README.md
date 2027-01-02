@@ -165,7 +165,7 @@ page, see what customers see, copy the latest details from Google, get the badge
 same way (`src/client/progress.ts`), and each request has its own link (`?id=`). The old `/free-listing/` forwards to them. `/contact/` keeps a short
 support form for the rest.
 
-**Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Growth (one AI-optimized page, one time, promised within 48 hours) and AI visibility (monthly, with a price estimator). All prices
+**Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Growth (one AI-optimized page, one time, promised within 48 hours) and AI visibility (monthly, with a price calculator). All prices
 are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Growth request"; nothing is charged on the site.
 
 **Scan again** (`functions/api/forms/scan.ts`): owners change their details on Google, then ask for a fresh scan. Each business gets 3 in any
