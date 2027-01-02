@@ -1,0 +1,53 @@
+---
+// The price calculator and the order form (both pop-ups), for every page that sells a package. Put it inside a .fb element.
+// Any link with data-calc opens the calculator on the same page.
+import { TURNSTILE_SITE_KEY } from '../config';
+import { svg } from '../lib/icons';
+import { AI, usd } from '../lib/packages';
+const sites = [['', 'Not needed'], ['New website or redesign', 'New website or redesign']];
+const sliders = [['cities', 'Cities you want customers from', '1 city'], ['services', 'Services you want to promote', '1 service']] as const;
+---
+<dialog class="fb-pop" id="price" aria-labelledby="fb-h"><div class="fb-est">
+  <button type="button" class="fb-x" aria-label="Close" data-close><Fragment set:html={svg('x')} /></button>
+  <div class="fb-calc">
+    <h2 id="fb-h">Calculate your price</h2>
+    {sliders.map(([k, label, start]) => (
+      <div class="fb-q"><label for={`fb-${k}`}>{label}</label><output id={`fb-${k}-n`} for={`fb-${k}`} aria-live="off">{start}</output>
+        <input class="fb-range" id={`fb-${k}`} type="range" min="1" max={AI.max} step="1" value="1"></div>))}
+    <fieldset class="fb-site"><legend>Website work <small>Not included, quoted separately</small></legend><div>
+      {sites.map(([v, t], i) => <label><input type="radio" name="fb-site" value={v} checked={!i}><span>{t}</span></label>)}</div></fieldset>
+  </div>
+  <div class="fb-sum">
+    <p class="fb-sl">AI visibility for your business</p>
+    <p class="fb-sp"><b id="fb-sum">{usd(AI.base)}</b><span>a month</span></p>
+    <p class="fb-plus" id="fb-plus" hidden></p>
+    <p class="sr" id="fb-say" aria-live="polite"></p>
+    <a class="call" id="fb-start" href="/contact/?topic=question#support">Get started</a>
+  </div>
+</div></dialog>
+<dialog class="fb-dlg" id="fb-dlg" aria-labelledby="fb-dh">
+  <button type="button" class="fb-x" aria-label="Close" data-close><Fragment set:html={svg('x')} /></button>
+  <form class="fb-form" id="fb-form" action="/api/forms/contact" method="post" data-action="contact" data-must data-busy="Sending…" novalidate>
+    <h2 id="fb-dh" tabindex="-1">Get started</h2>
+    <div class="fb-order"><b id="fb-on"></b><span id="fb-op"></span><small id="fb-od"></small><button type="button" id="fb-back">Change</button></div>
+    <input type="hidden" name="topic" value="ai"><input type="hidden" name="message"><input type="hidden" name="page">
+    <div class="fb-two">
+      <label class="own-f"><span>Your name</span><input name="name" maxlength="80" autocomplete="name" required></label>
+      <label class="own-f"><span>Your email</span><input name="email" type="email" inputmode="email" maxlength="160" autocomplete="email" required></label>
+    </div>
+    <label class="own-f"><span>Website or social media profile</span><input name="link" maxlength="1000" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com"></label>
+    <label class="own-f" data-growth><span>Google Maps link</span><input name="maps" maxlength="2500" autocapitalize="words" autocomplete="off" spellcheck="false" placeholder="Or business name and city"></label>
+    <div class="sr" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
+    <div data-ts={TURNSTILE_SITE_KEY}></div>
+    <button class="call" type="submit">Get started</button>
+    <p class="cmsg" role="status"></p>
+    <p class="fb-fine"><span class="fb-lk"><Fragment set:html={svg('lock')} /></span><span id="fb-ft"></span></p>
+  </form>
+  <div id="fb-pay" hidden><h2 tabindex="-1">Premium listing</h2><div id="fb-pay-box"></div><p class="fb-slow" id="fb-slow" hidden>Nothing here? <a data-whop href="/contact/" target="_blank" rel="noopener">Pay on a secure page instead</a></p></div>
+  <div class="fb-done" id="fb-paid" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks for your order</h3><p>We’ll take care of the rest. Your page will be ready within 48 hours.</p></div>
+  <div class="fb-done" id="fb-later" tabindex="-1" hidden><h3 id="fb-lh">The payment didn’t go through</h3><p id="fb-lt">You can try again.</p><button type="button" class="call" id="fb-retry">Try again</button><a class="fb-other" data-whop href="/contact/" target="_blank" rel="noopener">Pay on a secure page instead</a><p>Still stuck? <a href="/contact/">Contact us</a>.</p></div>
+  <div class="fb-done" id="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks, we have your request</h3><p>We’ll get back to you within 2 business days.</p><p>Not listed yet? <a href="/add-business/">Add your business</a>, it’s free.</p></div>
+</dialog>
+<script>
+  import '../client/packages';
+</script>

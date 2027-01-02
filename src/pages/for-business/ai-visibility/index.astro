@@ -2,13 +2,14 @@
 // How AI visibility works: the page behind "See how it works" on the AI visibility card. Examples use a made-up business and say so.
 // Only promise here what every customer really gets each month.
 import Base from '../../../layouts/Base.astro';
+import Popups from '../../../components/PackagePopups.astro';
 import { BRAND, SITE_URL } from '../../../config';
 import { crumbs } from '../../../lib/render';
 import { svg } from '../../../lib/icons';
 import { AI, usd } from '../../../lib/packages';
 import { name } from '../../../data/growth-example';
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['AI visibility', ['for-business', 'ai-visibility']]];
-const calc = '/for-business/#price'; // opens the price calculator
+const calc = '/for-business/#price'; // the calculator opens on this page; this address is only for when scripts don't run
 // The graphic on top: name, logo (public/images/ai/, from @lobehub/icons-static-svg, MIT), place in a 520 x 500 box
 const tools: [string, string, number, number][] = [['ChatGPT', 'chatgpt', 260, 52], ['Gemini', 'gemini', 448, 142], ['Perplexity', 'perplexity', 448, 346], ['Google AI', 'google', 260, 436], ['Copilot', 'copilot', 72, 346], ['Claude', 'claude', 72, 142]];
 const sources = [['Your details', 'The same name, phone and area everywhere, so AI knows it’s you.'], ['Your reviews', 'How many you have, how good they are, and what customers say in them.'], ['Your website', 'Clear pages for each service and area that AI can read and quote.'], ['Other websites', 'Listings and mentions that confirm what you say about yourself.']];
@@ -42,7 +43,7 @@ const seo = {
 <header class="ai-hero"><div class="wrap">
   <div><h1>Get named when homeowners <em>ask AI</em></h1>
     <p>People now ask ChatGPT and Google AI who to hire. We help those tools understand your business, so they can mention you.</p>
-    <div class="ai-go"><a class="call" href={calc}>Calculate my price</a><a class="btn" href="#what">See what you get</a></div></div>
+    <div class="ai-go"><a class="call" href={calc} data-calc>Calculate my price</a><a class="btn" href="#what">See what you get</a></div></div>
   <div class="ai-hub" role="img" aria-label="ChatGPT, Google AI, Gemini, Perplexity, Copilot and Claude, all connected to your business">
     <svg viewBox="0 0 520 500" aria-hidden="true">{tools.map((t, i) => { const d = `M${t[2]} ${t[3]}L260 250`; return <g><path class="ln" d={d} /><path class="go" d={d} pathLength="100" style={`--i:${i}`} /></g>; })}</svg>
     {tools.map((t, i) => <span class="ai-tool" style={`left:${t[2] / 5.2}%;top:${t[3] / 5}%;--i:${i}`}><i><img src={`/images/ai/${t[1]}.svg`} width="34" height="34" alt="" /></i><b>{t[0]}</b></span>)}
@@ -67,6 +68,6 @@ const seo = {
 <div class="wrap fb"><section class="ai-sec own-faq fb-faq" aria-labelledby="ai-faq"><h2 id="ai-faq">Questions</h2>
   <div class="faq">{faq.map((f) => <details><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
   <p class="own-help">Looking for something smaller? <a href="/for-business/">See all plans</a>. Anything else? <a href="/contact/#support">Contact us</a>.</p>
-</section><Fragment set:html={crumbs(trail)} /></div>
-<section class="fb-last ai-last" aria-labelledby="ai-last"><div class="wrap"><h2 id="ai-last">From {usd(AI.base)} a month</h2><a class="call" href={calc}>Calculate my price</a></div></section>
+</section><Fragment set:html={crumbs(trail)} /><Popups /></div>
+<section class="fb-last ai-last" aria-labelledby="ai-last"><div class="wrap"><h2 id="ai-last">From {usd(AI.base)} a month</h2><a class="call" href={calc} data-calc>Calculate my price</a></div></section>
 </Base>

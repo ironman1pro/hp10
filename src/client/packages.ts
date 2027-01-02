@@ -1,4 +1,4 @@
-// /for-business/: the price calculator, and one "Get started" form for both paid packages (sent like a contact message, src/client/forms.ts).
+// /for-business/ and /for-business/ai-visibility/ (src/components/PackagePopups.astro): the price calculator, and one "Get started" form for both paid packages (sent like a contact message, src/client/forms.ts).
 import { wire } from './forms';
 import { PAY_LINK, pay, ready, stop } from './pay';
 import { AI, GROWTH_PRICE, PREMIUM_PLAN, estimate, usd } from '../lib/packages';
@@ -113,10 +113,10 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   calc.close();
   part(form);
 }
-$('#fb-ai').addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
+for (const a of document.querySelectorAll('[data-calc]')) a.addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
 $('#fb-back').addEventListener('click', () => { dlg.close(); calc.showModal(); });
 $('#fb-start').addEventListener('click', (ev) => open(ev, 'ai'));
-$('#fb-growth').addEventListener('click', (ev) => open(ev, 'growth'));
+document.querySelector('#fb-growth')?.addEventListener('click', (ev) => open(ev, 'growth'));
 const buying = () => el('topic').value === 'growth' && !!PREMIUM_PLAN;
 form.addEventListener('submit', (ev) => {
   el('message').value = message; el('page').value = location.origin + location.pathname;
