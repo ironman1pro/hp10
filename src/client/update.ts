@@ -16,7 +16,7 @@ type Row = [string, string, string, string, string, number];
 let rows: Promise<Row[]> | null = null;
 const load = (fresh = false) => (rows = !fresh && rows ? rows : fetch('/badges/businesses.json', fresh ? { cache: 'no-cache' } : {}).then((r): Promise<Row[]> => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { rows = null; throw e; }));
 const input = $('o-q') as HTMLInputElement, res = $('o-res');
-const addRow = `<li><a class="add" href="/add-business/">${icon('plus')}<span>Add my business</span></a></li>`;
+const addRow = `<li><a class="add" href="/for-business/">${icon('plus')}<span>Add my business</span></a></li>`;
 /** "Austin's A&B Plumbing, LLC" and "austins a b plumbing llc" are the same to someone typing. */
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’‘`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 let turn = 0;

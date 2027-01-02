@@ -1,5 +1,5 @@
 ---
-// "For businesses": the three packages, a price estimator for the main one (AI visibility) and a short request form for each paid one.
+// "For businesses": the three packages, a price calculator for the main one (AI visibility) and one "Get started" form for the paid ones.
 // Prices: src/lib/packages.ts. Requests land in the admin inbox like contact messages (functions/api/forms/contact.ts, topics "ai" and "growth").
 import Base from '../../layouts/Base.astro';
 import { BRAND, SITE_URL, TURNSTILE_SITE_KEY } from '../../config';
@@ -10,23 +10,25 @@ import { AI, GROWTH_PRICE, estimate, usd } from '../../lib/packages';
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']]];
 const [low, high] = estimate(AI.cities, AI.services);
 const faq: [string, string][] = [
-  ['What is AEO?', 'Answer engine optimization. It’s the work that helps AI tools like ChatGPT, Google AI and Perplexity understand your business, so they can mention it when someone asks for a pro.'],
-  ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves and their answers change. We do the work every month and show you what they say about you.'],
+  ['What is AI visibility?', 'It’s the work that helps AI tools like ChatGPT, Google AI and Perplexity understand your business, so they can mention it when someone asks for a pro. It’s also called AEO, answer engine optimization.'],
+  ['What exactly will you do for me?', 'It depends on your business, your website and how you show up today. We agree on the plan and the exact price with you before you pay.'],
+  ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves and their answers change. We do the work that gives you a better chance, and show you the progress.'],
+  ['How does the Growth page work?', 'You tell us about your business, and we build the page. A real person reviews it, and it’s ready within 48 hours after we have your details and payment.'],
   ['Does a package move me up on a Top 10?', 'No. Top 10 lists use Google rating and number of reviews, with the same formula for everyone. Nobody can pay to move up.'],
-  ['What do I have to do for the two Growth pages?', 'Answer a few questions about your business. We write the pages from your answers, and nothing goes live until you approve it.'],
   ['Is the free listing really free?', 'Yes. There is no trial and no card, and you never have to upgrade.'],
 ];
+// No amounts in the lists (pages, questions...): they depend on the business
 const packs = [
   { id: 'free', name: 'Free listing', price: '$0', per: 'forever', what: 'Be listed, with your details kept up to date.',
     gets: ['Your own page with phone, hours, photos and reviews', 'Updated from Google every week', 'A badge for your website'], href: '/add-business/', cta: 'Add my business' },
-  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Help ChatGPT, Google AI and Perplexity understand and mention your business.',
-    gets: ['Monthly check of what AI tools say about you', '2 new or improved pages on your own website every month', 'Google profile and directories that match', 'A short report every month'], href: '#price', cta: 'See my price' },
-  { id: 'growth', name: 'Growth', price: usd(GROWTH_PRICE), per: 'one time', what: 'Two pages about your business, written to answer what customers ask.',
-    gets: ['Everything in the free listing', 'A full page: your story, services, photos and offers', 'A page with answers to 10 common customer questions'], href: '/contact/?topic=question#support', cta: 'Get Growth' },
+  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Help ChatGPT, Google AI and Perplexity understand your business and mention it.',
+    gets: ['A plan built around your business and where you stand today', 'Pages on your website that answer what customers ask AI', 'Website fixes, so AI tools can read and understand it', 'Google profile and directories that all say the same', 'Progress reports, so you see what changes'], href: '#price', cta: 'Calculate my price' },
+  { id: 'growth', name: 'Growth', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page about your business, built to help AI tools cite you.',
+    gets: ['Everything in the free listing', 'Your business details, services and area, written clearly', 'FAQs that answer what customers ask', 'Schema, the code that explains your business to AI', 'Reviewed by a real person', 'Ready within 48 hours'], href: '/contact/?topic=question#support', cta: 'Get my page' },
 ];
 const seo = {
   segs: ['for-business'], title: `For Businesses: Free Listing and AI Visibility | ${BRAND}`,
-  desc: `Get your home service business found. List it for free, add two pages for ${usd(GROWTH_PRICE)}, or let us work on your AI visibility from ${usd(AI.base)} a month.`,
+  desc: `Get your home service business found. List it for free, add an AI-optimized page for ${usd(GROWTH_PRICE)}, or improve your AI visibility from ${usd(AI.base)} a month.`,
   h1: 'Get found by more customers', index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
@@ -53,33 +55,21 @@ const steps = [['fb-cities', 'cities', AI.cities, 'How many cities do you want t
     </li>))}</ul>
   <p class="fb-fair">No package changes your place on a Top 10. <a href="/how-we-rank/">See how we rank</a></p>
 
-  <section class="fb-est" id="price" aria-labelledby="fb-h" data-prices={JSON.stringify(AI)}>
+  <section class="fb-est" id="price" aria-labelledby="fb-h">
     <div class="fb-calc">
-      <h2 id="fb-h">What would AI visibility cost you?</h2>
+      <h2 id="fb-h">Calculate your AI visibility price</h2>
       {steps.map(([id, name, start, q, max]) => (
-        <div class="fb-q" role="group" aria-labelledby={id + '-l'}><span id={id + '-l'}>{q}<small>{start === 1 ? 'The first one is included' : `The first ${start} are included`}</small></span>
+        <div class="fb-q" role="group" aria-labelledby={id + '-l'}><span id={id + '-l'}>{q}</span>
           <span class="fb-step"><button type="button" data-step="-1" data-for={name} aria-label={`Fewer ${name}`}><Fragment set:html={'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>'} /></button><output id={id} data-n={name} data-max={max}>{start}</output><button type="button" data-step="1" data-for={name} aria-label={`More ${name}`}><Fragment set:html={svg('plus')} /></button></span></div>))}
       <fieldset class="fb-site"><legend>Do you have a website?</legend><div>
         <label><input type="radio" name="fb-site" value="Yes" checked>Yes</label><label><input type="radio" name="fb-site" value="Yes, but it’s old">It’s old</label><label><input type="radio" name="fb-site" value="No">No</label></div></fieldset>
-      <div class="fb-out" aria-live="polite"><span>Your estimate</span><p><b id="fb-sum">{usd(low)} – {usd(high)}</b> a month</p>
-        <small id="fb-setup" hidden>Website work is quoted separately, one time.</small></div>
     </div>
-
-    <div class="fb-ask">
-      <form class="fb-form" id="fb-ai" action="/api/forms/contact" method="post" data-action="contact" data-busy="Sending…" novalidate>
-        <h3>Get a free AI check</h3>
-        <p>We ask the AI tools about your business and email you what they say, with your exact price.</p>
-        <input type="hidden" name="topic" value="ai"><input type="hidden" name="message"><input type="hidden" name="page">
-        <label class="own-f"><span>Business name</span><input name="business" maxlength="120" autocomplete="organization" required></label>
-        <label class="own-f"><span>Your name</span><input name="name" maxlength="80" autocomplete="name" required></label>
-        <label class="own-f"><span>Your email</span><input name="email" type="email" inputmode="email" maxlength="160" autocomplete="email" required></label>
-        <div class="sr" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
-        <div data-ts={TURNSTILE_SITE_KEY}></div>
-        <button class="call" type="submit">Get my free AI check</button>
-        <p class="cmsg" role="status"></p>
-        <p class="fb-fine">No payment and no commitment.</p>
-      </form>
-      <div class="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>We have your request</h3><p>We’ll email you within 2 business days.</p></div>
+    <div class="fb-sum">
+      <div aria-live="polite"><p class="fb-sl">Your estimated price</p>
+        <p class="fb-sp"><b id="fb-sum">{usd(low)} – {usd(high)}</b><span>a month</span></p>
+        <ul class="fb-gets"><li><Fragment set:html={svg('check')} /><span id="fb-pick"></span></li><li><Fragment set:html={svg('check')} /><span id="fb-web">Work on your current website</span></li><li><Fragment set:html={svg('check')} /><span>You approve the plan and exact price first</span></li></ul></div>
+      <a class="call" id="fb-start" href="/contact/?topic=question#support">Get started</a>
+      <p class="fb-fine">No payment now.</p>
     </div>
   </section>
 
@@ -91,19 +81,20 @@ const steps = [['fb-cities', 'cities', AI.cities, 'How many cities do you want t
 
   <dialog class="fb-dlg" id="fb-dlg" aria-labelledby="fb-dh">
     <button type="button" class="fb-x" aria-label="Close" data-close><Fragment set:html={svg('x')} /></button>
-    <form class="fb-form" id="fb-gr" action="/api/forms/contact" method="post" data-action="contact" data-busy="Sending…" novalidate>
-      <h2 id="fb-dh">Get Growth for {usd(GROWTH_PRICE)}</h2>
-      <p>You don’t pay now. We email you a few questions about your business and a payment link.</p>
-      <input type="hidden" name="topic" value="growth"><input type="hidden" name="message"><input type="hidden" name="page">
+    <form class="fb-form" id="fb-form" action="/api/forms/contact" method="post" data-action="contact" data-busy="Sending…" novalidate>
+      <h2 id="fb-dh">Get started</h2>
+      <div class="fb-order"><b id="fb-on"></b><span id="fb-op"></span><small id="fb-od"></small></div>
+      <input type="hidden" name="topic" value="ai"><input type="hidden" name="message"><input type="hidden" name="page">
       <label class="own-f"><span>Business name</span><input name="business" maxlength="120" autocomplete="organization" required></label>
       <label class="own-f"><span>Your name</span><input name="name" maxlength="80" autocomplete="name" required></label>
       <label class="own-f"><span>Your email</span><input name="email" type="email" inputmode="email" maxlength="160" autocomplete="email" required></label>
       <div class="sr" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
       <div data-ts={TURNSTILE_SITE_KEY}></div>
-      <button class="call" type="submit">Request my pages</button>
+      <button class="call" type="submit">Get started</button>
       <p class="cmsg" role="status"></p>
+      <p class="fb-fine">No payment now. We email you the next steps.</p>
     </form>
-    <div class="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>We have your request</h3><p>We’ll email you within 2 business days. Not listed yet? <a href="/add-business/">Add your business</a> now, it’s free.</p></div>
+    <div class="fb-done" id="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks, we have your request</h3><p>We’ll email you the next steps within 2 business days.</p><p>Not listed yet? <a href="/add-business/">Add your business</a>, it’s free.</p></div>
   </dialog>
 </div>
 <script>
