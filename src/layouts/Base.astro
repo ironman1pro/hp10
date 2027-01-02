@@ -44,7 +44,8 @@ const year = new Date().getFullYear();
   <div class="head-right">
     <a class="head-saved" href="/saved/" id="head-saved" hidden aria-label="Saved pros"><Fragment set:html={svg('heart')} /><span>Saved</span><b id="saved-n">0</b></a>
     <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch to dark mode"><Fragment set:html={svg('moon', 'i-moon')} /><Fragment set:html={svg('sun', 'i-sun')} /></button>
-    {seo.segs.length > 0 && seo.segs[0] !== 'saved' && <button class="find-btn" type="button" data-sheet="place" id="head-find"><Fragment set:html={svg('search')} />{seo.ctx.place ? 'Change area' : 'Pick your area'}</button>}
+    {/* Asks for what is still missing: the service, or only the area on a service page */}
+    {seo.segs[0] !== 'saved' && <button class="find-btn" type="button" data-sheet={seo.ctx.place || seo.ctx.cat ? 'place' : 'cat'} id="head-find"><Fragment set:html={svg('search')} />{seo.ctx.place ? 'Change area' : 'Find a pro'}</button>}
   </div>
 </header>
 
