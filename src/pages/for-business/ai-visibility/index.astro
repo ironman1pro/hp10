@@ -9,6 +9,8 @@ import { AI, usd } from '../../../lib/packages';
 import { name } from '../../../data/growth-example';
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['AI visibility', ['for-business', 'ai-visibility']]];
 const calc = '/for-business/#price'; // opens the price calculator
+// The graphic on top: name, logo (public/images/ai/, from @lobehub/icons-static-svg, MIT), place in a 520 x 500 box
+const tools: [string, string, number, number][] = [['ChatGPT', 'chatgpt', 260, 52], ['Gemini', 'gemini', 448, 142], ['Perplexity', 'perplexity', 448, 346], ['Google AI', 'google', 260, 436], ['Copilot', 'copilot', 72, 346], ['Claude', 'claude', 72, 142]];
 const sources = [['Your details', 'The same name, phone and area everywhere, so AI knows it’s you.'], ['Your reviews', 'How many you have, how good they are, and what customers say in them.'], ['Your website', 'Clear pages for each service and area that AI can read and quote.'], ['Other websites', 'Listings and mentions that confirm what you say about yourself.']];
 const work = [['Get understood', 'We make your details correct and the same everywhere AI looks, so it knows who you are, what you do and where you work.'], ['Get quoted', 'We build pages that answer what your customers ask AI, written so AI can read them and quote them.'], ['Get better every month', 'We ask AI the same questions again, show you the answers, and work on what’s still missing.']];
 const report = [['ChatGPT', true], ['Google AI', true], ['Gemini', true], ['Perplexity', false]] as const;
@@ -41,9 +43,11 @@ const seo = {
   <div><h1>Get named when homeowners <em>ask AI</em></h1>
     <p>People now ask ChatGPT and Google AI who to hire. We help those tools understand your business, so they can mention you.</p>
     <div class="ai-go"><a class="call" href={calc}>Calculate my price</a><a class="btn" href="#what">See what you get</a></div></div>
-  <div class="ai-chat"><small>Example</small><p class="q">My water heater is leaking. Who should I call in Austin?</p>
-    <p><mark>{name}</mark> is a strong choice. Customers often mention fast water heater repairs, and they cover all of Austin.</p>
-    <div class="ai-biz"><b>{name}</b><span>Plumber in Austin</span><i aria-hidden="true">Call</i></div></div>
+  <div class="ai-hub" role="img" aria-label="ChatGPT, Google AI, Gemini, Perplexity, Copilot and Claude, all connected to your business">
+    <svg viewBox="0 0 520 500" aria-hidden="true">{tools.map((t, i) => { const d = `M${t[2]} ${t[3]}L260 250`; return <g><path class="ln" d={d} /><path class="go" d={d} pathLength="100" style={`--i:${i}`} /></g>; })}</svg>
+    {tools.map((t, i) => <span class="ai-tool" style={`left:${t[2] / 5.2}%;top:${t[3] / 5}%;--i:${i}`}><i><img src={`/images/ai/${t[1]}.svg`} width="34" height="34" alt="" /></i><b>{t[0]}</b></span>)}
+    <div class="ai-you"><small>“Who should I call?”</small><b>Your business</b><span>Named by AI</span></div>
+  </div>
 </div></header>
 <section class="ai-sec wrap"><h2>How AI decides who to name</h2><div class="ai-src">
   <div class="ai-ans"><small>Example answer</small><p><mark>{name}</mark><sup>1</sup> is a strong choice. <u>Customers often mention fast repairs</u><sup>2</sup>, they <u>fix and replace water heaters</u><sup>3</sup>, and they’re <u>listed among the top plumbers in Austin</u><sup>4</sup>.</p></div>
