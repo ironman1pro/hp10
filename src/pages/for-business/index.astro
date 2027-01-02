@@ -49,9 +49,8 @@ const sites = [['', 'Not needed'], ['New website or redesign', 'New website or r
 const sliders = [['cities', 'Cities you want customers from', '1 city'], ['services', 'Services you want to promote', '1 service']] as const;
 ---
 <Base seo={seo}>
+<header class="fb-hero"><div class="wrap"><h1>Get found <br>by <em>more customers</em></h1></div></header>
 <div class="wrap fb" id="fb">
-  <header class="fb-top"><h1>Get found by more customers</h1></header>
-
   <ul class="fb-packs" id="plans">{packs.map((p) => (
     <li class={`fb-pack fb-${p.id}`}>
       {p.id === 'growth' && <span class="fb-tag">Most common</span>}
@@ -65,12 +64,10 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
     </li>))}</ul>
   <p class="fb-fair">No package changes your place on a Top 10 list. <a href="/how-we-rank/">See how we rank</a></p>
 
-  <section class="own-faq fb-faq" aria-labelledby="fb-faq"><h2 id="fb-faq">Questions</h2>
+  <section class="fb-faq" aria-labelledby="fb-faq">
+    <div class="fb-ask"><h2 id="fb-faq">Questions</h2>
+      <p>Already listed? <a href="/update-business/">Update your page</a> or <a href="/badges/">get your badge</a>.</p><p>Anything else? <a href="/contact/#support">Contact us</a>.</p></div>
     <div class="faq">{faq.map((f, i) => <details open={!i}><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
-    <p class="own-help">Already listed? <a href="/update-business/">Update your page</a> or <a href="/badges/">get your badge</a>. Anything else? <a href="/contact/#support">Contact us</a>.</p>
-  </section>
-  <section class="fb-last" aria-labelledby="fb-last"><h2 id="fb-last">Help more customers find you</h2>
-    <a class="call" href="#plans">Pick your plan</a>
   </section>
   <Fragment set:html={crumbs(trail)} />
 
@@ -116,6 +113,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
     <div class="fb-done" id="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks, we have your request</h3><p>We’ll get back to you within 2 business days.</p><p>Not listed yet? <a href="/add-business/">Add your business</a>, it’s free.</p></div>
   </dialog>
 </div>
+<section class="fb-last" aria-labelledby="fb-last"><div class="wrap"><h2 id="fb-last">Help more customers find you</h2><a class="call" href="#plans">Pick your plan</a></div></section>
 <script>
   import '../../client/packages';
 </script>
