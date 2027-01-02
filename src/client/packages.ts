@@ -11,9 +11,11 @@ const picked = () => `${many(val('cities'), 'city', 'cities')}, ${many(val('serv
 // "+" when a slider is at its end: it can be more than what we can show
 const plus = () => val('cities') >= AI.max || val('services') >= AI.max ? '+' : '';
 const price = () => usd(estimate(val('cities'), val('services'))) + plus();
+const site = () => $<HTMLInputElement>('[name=fb-site]:checked').value; // '' = no website work
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let at = AI.base, frame = 0;
 function draw(move = true) {
+  const extra = $('#fb-plus'); extra.hidden = !site(); extra.textContent = `+ ${site().toLowerCase()}, quoted separately`;
   for (const s of sliders) {
     const v = Number(s.value), unit = s.id === 'fb-cities' ? many(v, 'city', 'cities') : many(v, 'service', 'services');
     s.style.setProperty('--at', (v - 1) / (AI.max - 1) + '');
@@ -35,6 +37,7 @@ for (const s of sliders) {
   s.addEventListener('input', () => draw());
   s.addEventListener('change', () => { $('#fb-say').textContent = `${price()} a month`; }); // read aloud once, not at every step
 }
+document.querySelectorAll('[name=fb-site]').forEach((r) => r.addEventListener('change', () => { draw(); $('#fb-say').textContent = site() ? $('#fb-plus').textContent : ''; }));
 draw(false); // the browser may have kept earlier choices
 
 const dlg = $<HTMLDialogElement>('#fb-dlg'), form = $<HTMLFormElement>('#fb-form'), done = $('#fb-done');
@@ -46,8 +49,8 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   el('topic').value = topic;
   $('#fb-on').textContent = ai ? 'AI visibility' : 'Growth';
   $('#fb-op').textContent = ai ? `${price()} a month` : `${usd(GROWTH_PRICE)} one time`;
-  $('#fb-od').textContent = ai ? picked() : 'An AI-optimized page, ready within 48 hours after payment';
-  message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}.`
+  $('#fb-od').textContent = ai ? picked() + (site() ? `, plus ${site().toLowerCase()} (quoted separately)` : '') : 'An AI-optimized page, ready within 48 hours after payment';
+  message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}. Website work: ${site() ? site() + ', needs a separate quote' : 'none'}.`
     : 'Wants the Growth page. Not paid yet: send a payment link. Promised: ready within 48 hours after payment.';
   for (const f of form.querySelectorAll<HTMLElement>('[data-growth]')) f.hidden = ai;
   form.hidden = false; done.hidden = true;

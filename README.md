@@ -165,6 +165,8 @@ page, see what customers see, copy the latest details from Google, get the badge
 same way (`src/client/progress.ts`), and each request has its own link (`?id=`). The old `/free-listing/` forwards to them. `/contact/` keeps a short
 support form for the rest.
 
+**Example page photos** (`public/images/example/`): real photos from Unsplash (free license), no AI images. Website work is never part of AI visibility: the calculator only notes it for a separate quote.
+
 **Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Growth (one AI-optimized page, one time, promised within 48 hours) and AI visibility (monthly, with a price calculator). All prices
 are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Growth request"; nothing is charged on the site.
 The page to show owners what Growth gives them: `/for-business/example/` (a made-up business; its schema is shown, not published). Every Growth page must be
