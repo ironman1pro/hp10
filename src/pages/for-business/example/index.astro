@@ -13,7 +13,7 @@ const link = (t: string) => links.reduce((s, [words, to]) => s.replace(words, `<
 const pic = (f: string, w = '') => `/images/example/${f}${w}.webp`;
 const seo = {
   segs: ['for-business', 'example'], title: `Example of an AI-Optimized Business Page | ${BRAND}`,
-  desc: `See what your business gets for ${usd(GROWTH_PRICE)}: an AI-optimized page written from your own website and reviews, with services, areas, FAQs and schema, crafted and reviewed by a real person and ready within 48 hours.`,
+  desc: `See what your business gets for ${usd(GROWTH_PRICE)}: an AI-optimized page written from your own website and reviews, with services, areas, FAQs and schema, crafted and reviewed by an AEO expert and ready within 48 hours.`,
   h1: name, index: true, ctx: { cat: null, place: null },
   ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
 };
@@ -39,7 +39,7 @@ const seo = {
       <section id="contact" class="sos"><h2>How to reach Sample Plumbing Co.</h2><dl class="rows wide">{reach.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></section>
       <section id="faq"><h2>Questions about Sample Plumbing Co.</h2><div class="faq">{faq.flatMap((g) => g[1]).map((f, k) => <details open={!k}><summary>{f[0]}</summary><p set:html={link(f[1])} /></details>)}</div></section>
       <section id="related"><h2>Related pages</h2><ul class="rel">{related.map((r) => <li><a href={r[1]}>{r[0]}</a></li>)}</ul></section>
-      <p class="rev">Written from the business’s website, Google reviews and photos. Crafted and reviewed by a real person at {BRAND}. The date of the last review shows here.</p>
+      <p class="rev">Written from the business’s website, Google reviews and photos. Crafted and reviewed by an AEO expert at {BRAND}. The date of the last review shows here.</p>
     </div>
   </div>
 </article>
