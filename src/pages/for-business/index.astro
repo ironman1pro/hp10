@@ -48,7 +48,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
 
   <ul class="fb-packs">{packs.map((p) => (
     <li class={`fb-pack fb-${p.id}`}>
-      {p.id === 'ai' && <span class="fb-tag">Recommended</span>}
+      {p.id === 'growth' && <span class="fb-tag">Most common</span>}
       <h2>{p.name}</h2>
       <p class="fb-price">{p.from && <small>from</small>}<b>{p.price}</b><span>{p.per}</span></p>
       <p class="fb-what">{p.what}</p>
