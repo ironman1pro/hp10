@@ -28,3 +28,5 @@ while [ -n "$(docker ps -q -f name=^gmaps$)" ]; do
 done
 docker rm -f gmaps >/dev/null 2>&1 || true
 echo "Done in $(( (SECONDS - START) / 60 ))m $(( (SECONDS - START) % 60 ))s: $(grep -c . "$RESULTS" || echo 0) of $TOTAL looked up"
+# The scraper misses the hours of many businesses without a street address: read those from the Google profile itself
+[ -s "$RESULTS" ] && timeout 480 node scripts/fill-hours.cjs "$RESULTS" || true
