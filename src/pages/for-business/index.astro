@@ -6,20 +6,21 @@ import { BRAND, SITE_URL, TURNSTILE_SITE_KEY } from '../../config';
 import { crumbs } from '../../lib/render';
 import { liveList } from '../../lib/model';
 import { svg } from '../../lib/icons';
-import { AI, GROWTH_PRICE, serviceStep, usd } from '../../lib/packages';
+import { AI, GROWTH_PRICE, usd } from '../../lib/packages';
 
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']]];
 const faq: [string, string][] = [
-  ['How does the Premium listing work?', 'Add your website or social media profile and your Google Maps link, then pay once. We write the page from what’s already public about your business, and an AEO expert reviews it. It’s ready within 48 hours after payment.'],
-  ['Is it a subscription?', `No. The Premium listing is ${usd(GROWTH_PRICE)} one time. Only AI visibility is monthly.`],
-  ['I don’t have a website. Can I still get a page?', 'Yes. Your Google Maps link or a social media profile is enough.'],
-  ['What is AI visibility?', 'It’s the work that helps AI tools like ChatGPT, Google AI and Perplexity understand your business, so they can mention it when someone asks for a pro. It’s also called AEO, answer engine optimization.'],
-  ['How is the AI visibility price calculated?', `It starts at ${usd(AI.base)} a month for one city and one service. Each extra city adds ${usd(AI.perCity)} a month. Each extra service adds ${usd(serviceStep(1))} a month with one city, ${usd(serviceStep(2))} with two and ${usd(serviceStep(3))} with three. It goes up ${usd(AI.perServiceCity)} with every city.`],
-  ['What exactly will you do for me?', 'It depends on your business, your website and how you show up today. We agree on the plan and the exact price with you before you pay.'],
-  ['Is a website included in AI visibility?', 'No. A new website or a redesign is separate, with its own one-time price. Pick it in the calculator and we’ll send you a quote.'],
-  ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves and their answers change. We do the work that gives you a better chance, and show you the progress.'],
-  ['Does a package move me up on a Top 10 list?', 'No. Top 10 lists use Google rating and number of reviews, with the same formula for everyone. Nobody can pay to move up.'],
-  ['Is the free listing really free?', 'Yes. There is no trial and no card, and you never have to upgrade.'],
+  ['Which plan is right for me?', 'Start with the free listing if you just want to be found. Pick Premium if you want a page that explains your business to customers and AI tools. Pick AI visibility if you want us to work on it every month.'],
+  [`What do I get for ${usd(GROWTH_PRICE)}?`, 'Your own page on HomePros10, crafted and reviewed by an AEO expert. It covers your services, your area and the questions customers ask, in a way AI tools can read.'],
+  ['What do you need from me?', 'Your website or social media profile and your Google Maps link. If you only have one of them, that’s enough. We do the rest.'],
+  ['How fast is my page ready?', 'A Premium page is ready within 48 hours after payment. A free listing is live within 15 minutes.'],
+  ['Is it a subscription?', `Premium is not. You pay ${usd(GROWTH_PRICE)} once. Only AI visibility is monthly.`],
+  ['What is AI visibility?', 'Homeowners ask tools like ChatGPT and Google AI who to hire. We help those tools understand your business, so they can mention you. It’s also called AEO, or answer engine optimization.'],
+  ['How much does AI visibility cost?', `From ${usd(AI.base)} a month for one city and one service. Each extra city is ${usd(AI.perCity)}. Each extra service is ${usd(AI.perService)} with one city, and ${usd(AI.perServiceCity)} more for every city you add. A new website is quoted separately. You agree to the plan and price before you pay.`],
+  ['How soon will I see results from AI visibility?', 'First improvements are usually noticed within 2 to 4 weeks. You get a report every month, so you can see what changed.'],
+  ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves. We give them clear, correct information about you, which gives you a better chance.'],
+  ['Can I pay to move up on a Top 10 list?', 'No. Every business is ranked the same way, by Google rating and number of reviews. That’s why homeowners can trust the lists.'],
+  ['Is the free listing really free?', 'Yes. No card, no account and no trial. You never have to upgrade.'],
 ];
 // A real free listing to look at: whoever is first among plumbers in Austin today
 const first = liveList('tx/austin/plumbers')?.items[0];
@@ -65,11 +66,11 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
   <p class="fb-fair">No package changes your place on a Top 10 list. <a href="/how-we-rank/">See how we rank</a></p>
 
   <section class="own-faq fb-faq" aria-labelledby="fb-faq"><h2 id="fb-faq">Questions</h2>
-    <div class="faq">{faq.map((f) => <details><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
+    <div class="faq">{faq.map((f, i) => <details open={!i}><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
     <p class="own-help">Already listed? <a href="/update-business/">Update your page</a> or <a href="/badges/">get your badge</a>. Anything else? <a href="/contact/#support">Contact us</a>.</p>
   </section>
   <section class="fb-last" aria-labelledby="fb-last"><h2 id="fb-last">Help more customers find you</h2>
-    <a class="call" href="#plans">See the plans</a>
+    <a class="call" href="#plans">Pick your plan</a>
   </section>
   <Fragment set:html={crumbs(trail)} />
 
