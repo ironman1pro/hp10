@@ -4570,6 +4570,16 @@
      "lng": -122.136,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "laguna-hills",
+     "name": "Laguna Hills",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 33.61,
+     "lng": -117.71,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -4929,6 +4939,16 @@
      "lng": -83.303,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "waterford",
+     "name": "Waterford",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 42.69,
+     "lng": -83.41,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -5042,6 +5062,16 @@
      "lng": -122.553,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "seattle",
+     "name": "Seattle",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 47.61,
+     "lng": -122.33,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -5068,7 +5098,18 @@
    "name": "Colorado",
    "abbr": "CO",
    "tz": "America/Denver",
-   "cities": []
+   "cities": [
+    {
+     "slug": "loveland",
+     "name": "Loveland",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 40.4,
+     "lng": -105.07,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "nv",
@@ -5365,6 +5406,16 @@
      "lng": -93.75,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "sioux-city",
+     "name": "Sioux City",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 42.5,
+     "lng": -96.4,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
@@ -5449,6 +5500,25 @@
      "aliases": [],
      "lat": 41.36,
      "lng": -72.1,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
+  },
+  {
+   "slug": "wy",
+   "name": "Wyoming",
+   "abbr": "WY",
+   "tz": "America/Denver",
+   "extra": true,
+   "cities": [
+    {
+     "slug": "casper",
+     "name": "Casper",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 42.87,
+     "lng": -106.31,
      "neighborhoods": [],
      "auto": true
     }

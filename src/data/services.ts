@@ -131,4 +131,6 @@ export function specialtiesFor(service: string, categories: string[]): Specialty
 }
 
 /** What one business is called in a sentence. Someone who only does landscape lighting isn't "a landscaper". */
-export const oneOf = (b: { service: string; category: string }) => (b.service === 'landscapers' && /lighting/i.test(b.category) ? b.category.toLowerCase() : SERVICE[b.service].one);
+// Offices and commercial buildings only (Google says janitorial and nothing about homes): not a "house cleaner"
+const office = (b: { category: string; categories?: string[] }) => /janitorial|commercial cleaning/i.test(b.category) && !(b.categories || []).some((c) => /^(house cleaning service|maid service|cleaners|cleaning service)$/i.test(c));
+export const oneOf = (b: { service: string; category: string; categories?: string[] }) => (b.service === 'landscapers' && /lighting/i.test(b.category) ? b.category.toLowerCase() : b.service === 'house-cleaners' && office(b) ? 'commercial cleaner' : SERVICE[b.service].one);
