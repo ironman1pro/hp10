@@ -714,6 +714,8 @@ export function pData(): Page {
 /** Up to 5 Google Maps photos: one big, the rest as thumbnails. Tapping any opens the lightbox. */
 function gallery(b: Business, s: Service) {
   const ph = b.gphotos!;
+  // Their Google Maps profile. Not when the owner hides an address that Google still shows; when Google hides it too, a link without the map point
+  const to = b.noAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name)}&query_place_id=${encodeURIComponent(b.id)}` : servesArea(b) ? '' : b.mapsUrl;
   const btn = (i: number, w: number, h: number, cls: string) =>
     `<button type="button" class="${cls}" data-gi="${i}" data-main="${esc(gsize(ph[i], 1000, 625))}" data-full="${esc(gsize(ph[i], 1600, 1200))}" aria-label="Open photo ${i + 1} of ${ph.length}">` +
     `<img src="${esc(gsize(ph[i], w, h))}" width="${w}" height="${h}" alt="${esc(b.name)}, photo ${i + 1}" referrerpolicy="no-referrer"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></button>`;
@@ -722,7 +724,7 @@ function gallery(b: Business, s: Service) {
     (ph.length > 1 ? `<div class="gal-thumbs" style="--n:${ph.length - 1}">${ph.slice(1).map((_, k) => btn(k + 1, 240, 180, 'gal-th')).join('')}</div>` : '') +
     // Shown instead if every photo turns out to be broken
     `<template class="gal-fallback"><div class="biz-photo">${slot(fbOf(b, s).src, fbOf(b, s).alt, 0, { sizes: '(min-width:700px) 660px, 100vw' })}</div></template>` +
-    `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} via ${b.mapsUrl && !servesArea(b) ? `<a href="${esc(b.mapsUrl)}" target="_blank" rel="noopener nofollow">Google Maps</a>` : 'Google Maps'}</p>`;
+    `</div><p class="photo-note" data-gal-note>${ph.length === 1 ? 'Photo' : ph.length + ' photos'} via ${to ? `<a href="${esc(to)}" target="_blank" rel="noopener nofollow">Google Maps<span class="sr"> (opens in a new tab)</span></a>` : 'Google Maps'}</p>`;
 }
 
 // Two live businesses with the same name in the same city (branches): add the ZIP to the title so each is unique
