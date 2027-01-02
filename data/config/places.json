@@ -5273,6 +5273,16 @@
      "lng": -93.249,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "springfield",
+     "name": "Springfield",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 37.182,
+     "lng": -93.291,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },

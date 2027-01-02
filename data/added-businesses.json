@@ -298,21 +298,6 @@
   "added": "2027-01-01"
  },
  {
-  "id": "ChIJ5wszWXoNz4cRRo7K54B9Swo",
-  "name": "HVAC Master Heating & Air Conditioning LLC",
-  "service": "hvac",
-  "link": "https://www.google.com/maps/place/HVAC+Master+Heating+%26+Air+Conditioning+LLC/@37.1824167,-93.290897,1027m/data=!3m2!1e3!4b1!4m6!3m5!1s0x87cf0d7a59330be7:0xa4b7d80e7ca8e46!8m2!3d37.1824167!4d-93.290897!16s%2Fg%2F1tflmzf7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
-  "added": "2027-01-01",
-  "serviceArea": true,
-  "servesCities": [
-   {
-    "city": "springfield",
-    "st": "mo"
-   }
-  ],
-  "servesStates": []
- },
- {
   "id": "ChIJba7krMwNz4cR97bmo_bDQ7g",
   "name": "HVAC Master Heating & Air Conditioning LLC",
   "service": "hvac",
@@ -343,6 +328,21 @@
    {
     "city": "gainesville",
     "st": "fl"
+   }
+  ],
+  "servesStates": []
+ },
+ {
+  "id": "ChIJ5wszWXoNz4cRRo7K54B9Swo",
+  "name": "HVAC Master Heating & Air Conditioning LLC",
+  "service": "hvac",
+  "link": "https://www.google.com/maps/place/HVAC+Master+Heating+%26+Air+Conditioning+LLC/@37.1824167,-93.290897,1027m/data=!3m2!1e3!4b1!4m6!3m5!1s0x87cf0d7a59330be7:0xa4b7d80e7ca8e46!8m2!3d37.1824167!4d-93.290897!16s%2Fg%2F1tflmzf7?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-01",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "springfield",
+    "st": "mo"
    }
   ],
   "servesStates": []
