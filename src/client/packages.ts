@@ -15,7 +15,7 @@ const site = () => $<HTMLInputElement>('[name=fb-site]:checked').value; // '' = 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let at = AI.base, frame = 0;
 function draw(move = true) {
-  const extra = $('#fb-plus'); extra.hidden = !site(); extra.textContent = `+ ${site().toLowerCase()}, quoted separately`;
+  const extra = $('#fb-plus'); extra.hidden = !site(); extra.textContent = '+ website, quoted separately';
   for (const s of sliders) {
     const v = Number(s.value), unit = s.id === 'fb-cities' ? many(v, 'city', 'cities') : many(v, 'service', 'services');
     s.style.setProperty('--at', (v - 1) / (AI.max - 1) + '');
@@ -40,6 +40,7 @@ for (const s of sliders) {
 document.querySelectorAll('[name=fb-site]').forEach((r) => r.addEventListener('change', () => { draw(); $('#fb-say').textContent = site() ? $('#fb-plus').textContent : ''; }));
 draw(false); // the browser may have kept earlier choices
 
+const calc = $<HTMLDialogElement>('#price'); // the calculator, a pop-up too
 const dlg = $<HTMLDialogElement>('#fb-dlg'), form = $<HTMLFormElement>('#fb-form'), done = $('#fb-done');
 const el = (k: string) => form.elements.namedItem(k) as HTMLInputElement;
 let message = '';
@@ -53,12 +54,17 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}. Website work: ${site() ? site() + ', needs a separate quote' : 'none'}.`
     : 'Wants the Premium listing. Not paid yet: send a payment link. Promised: ready within 48 hours after payment.';
   for (const f of form.querySelectorAll<HTMLElement>('[data-growth]')) f.hidden = ai;
+  $('#fb-back').hidden = !ai;
   form.hidden = false; done.hidden = true;
+  calc.close();
   dlg.showModal();
 }
+$('#fb-ai').addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
+$('#fb-back').addEventListener('click', () => { dlg.close(); calc.showModal(); });
 $('#fb-start').addEventListener('click', (ev) => open(ev, 'ai'));
 $('#fb-growth').addEventListener('click', (ev) => open(ev, 'growth'));
 form.addEventListener('submit', () => { el('message').value = message; el('page').value = location.origin + location.pathname; });
 wire(form, () => { form.hidden = true; done.hidden = false; done.focus(); });
-dlg.addEventListener('click', (ev) => { if (ev.target === dlg || (ev.target as HTMLElement).closest('[data-close]')) dlg.close(); });
+for (const d of [dlg, calc]) d.addEventListener('click', (ev) => { if (ev.target === d || (ev.target as HTMLElement).closest('[data-close]')) d.close(); });
 if (location.hash === '#growth') open(new Event('link'), 'growth'); // from the example page
+if (location.hash === '#price') calc.showModal();
