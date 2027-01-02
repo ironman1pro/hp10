@@ -1573,3 +1573,12 @@ details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
 @media (max-width:899px){.ex-bar{position:static}}
 @media (min-width:860px){.fb-est .fb-x{top:22px;right:22px}}
 @media (max-width:859px){.fb-calc{padding:12px 14px 14px}.fb-calc h2{margin:0}.fb-calc .fb-q{padding-top:10px}.fb-calc .fb-q label{font-size:16px}.fb-site{padding-top:10px}.fb-site legend{margin-bottom:8px}.fb-sum{padding:14px 18px 18px}.fb-sp b{font-size:3rem}.fb-sum .call{margin-top:12px;min-height:54px}.fb-plus{margin-top:2px}}
+/* Pricing cards: plain checks, no divider, and every row lines up across the three cards */
+.fb-pack{padding:32px 26px;border-radius:24px}.fb-price{margin-top:14px}.fb-what{margin:14px 0 24px;color:var(--muted)}
+.fb-in{margin-top:28px;padding-top:0;border-top:0}.fb-in .fb-gets{gap:13px}.fb-in .fb-gets i{width:20px;height:22px;background:none}.fb-in .fb-gets svg{width:17px;height:17px;stroke-width:2.6}
+.fb-in .fb-eg{margin:22px 0 0;text-align:left}
+@media (min-width:860px){.fb-packs{grid-template-rows:repeat(5,auto);gap:0 18px}.fb-pack{display:grid;grid-template-rows:subgrid;grid-row:span 5;align-content:start}.fb-what{min-height:0}}
+.fb-in .fb-eg a{padding-inline:0}
+/* The example page's dark block runs straight into the footer, with a thin line between */
+.ex-crumbs{margin-top:36px}.ex-crumbs .crumbs{margin:0;padding:0}.ex-why{margin-top:28px}
+main:has(>.ex-why){padding-bottom:0;margin-bottom:0}main:has(>.ex-why)~.site-foot{margin-top:0;border-top:1px solid rgb(255 255 255/.14)}
