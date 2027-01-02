@@ -5030,7 +5030,18 @@
    "name": "Tennessee",
    "abbr": "TN",
    "tz": "America/Chicago",
-   "cities": []
+   "cities": [
+    {
+     "slug": "burns",
+     "name": "Burns",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 36.012,
+     "lng": -87.245,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "co",
