@@ -370,10 +370,30 @@
   ],
   "servesStates": [],
   "home": {
-   "city": "Columbus",
-   "st": "ga",
-   "lat": 32.46,
-   "lng": -84.99
+   "city": "Phenix City",
+   "st": "al",
+   "lat": 32.47,
+   "lng": -85
+  }
+ },
+ {
+  "id": "ChIJ98c2I_W_WqwRzO4Rib82Qcs",
+  "name": "Wilson Scott II Landscape",
+  "link": "https://www.google.com/maps/place/Wilson+Scott+II+Landscape/@41.3950025,-72.212133,11z/data=!3m1!4b1!4m6!3m5!1s0xac5abff52336c7f7:0xcb4136bf8911eecc!8m2!3d41.3950025!4d-72.212133!16s%2Fg%2F11zks2fbnr?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-02",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "new-london",
+    "st": "ct"
+   }
+  ],
+  "servesStates": [],
+  "home": {
+   "city": "New London",
+   "st": "ct",
+   "lat": 41.36,
+   "lng": -72.1
   }
  }
 ]

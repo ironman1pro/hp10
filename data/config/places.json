@@ -4532,16 +4532,6 @@
      "lng": -81.5,
      "neighborhoods": [],
      "auto": true
-    },
-    {
-     "slug": "columbus",
-     "name": "Columbus",
-     "areaCode": "",
-     "aliases": [],
-     "lat": 32.46,
-     "lng": -84.99,
-     "neighborhoods": [],
-     "auto": true
     }
    ]
   },
@@ -5326,7 +5316,18 @@
    "name": "Alabama",
    "abbr": "AL",
    "tz": "America/Chicago",
-   "cities": []
+   "cities": [
+    {
+     "slug": "phenix-city",
+     "name": "Phenix City",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.47,
+     "lng": -85,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "ia",
@@ -5409,6 +5410,25 @@
      "aliases": [],
      "lat": 45.226,
      "lng": -93.238,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
+  },
+  {
+   "slug": "ct",
+   "name": "Connecticut",
+   "abbr": "CT",
+   "tz": "America/New_York",
+   "extra": true,
+   "cities": [
+    {
+     "slug": "new-london",
+     "name": "New London",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 41.36,
+     "lng": -72.1,
      "neighborhoods": [],
      "auto": true
     }
