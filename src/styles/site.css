@@ -1585,7 +1585,6 @@ main:has(>.ex-why){padding-bottom:0;margin-bottom:0}main:has(>.ex-why)~.site-foo
 .fb-dlg[data-pay]{background:var(--surface);padding-inline:12px}#fb-pay h2{padding-left:12px}
 .fb-dlg,.fb-pop{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .fb-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:440px){.fb-two{grid-template-columns:minmax(0,1fr);gap:16px}}.fb-two>*{min-width:0}.fb-form input::placeholder{color:var(--muted);opacity:1}#fb-pay-box{min-height:420px}
-.fb-step{margin:6px 0 0;font-size:16px}
 .fb-growth{border:2px solid var(--accent)}
 .fb-last h2{margin:0;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.08;text-wrap:balance}
 .fb-last .call{min-height:58px;padding-inline:28px;font-size:17.5px}

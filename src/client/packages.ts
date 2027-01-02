@@ -1,7 +1,7 @@
 // /for-business/: the price calculator, and one "Get started" form for both paid packages (sent like a contact message, src/client/forms.ts).
 import { wire } from './forms';
 import { pay, ready, stop } from './pay';
-import { AI, GROWTH_PRICE, PREMIUM_PLAN, estimate, serviceStep, usd } from '../lib/packages';
+import { AI, GROWTH_PRICE, PREMIUM_PLAN, estimate, usd } from '../lib/packages';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const sliders = [...document.querySelectorAll<HTMLInputElement>('.fb-range')];
@@ -23,7 +23,6 @@ function draw(move = true) {
     s.setAttribute('aria-valuetext', unit);
     $('#' + s.id + '-n').textContent = unit;
   }
-  $('#fb-step').textContent = `Each extra service adds ${usd(serviceStep(val('cities')))} a month`;
   // The price counts up or down to its new value
   cancelAnimationFrame(frame);
   const from = at, to = estimate(val('cities'), val('services')), t0 = performance.now(), sum = $('#fb-sum');
