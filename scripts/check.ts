@@ -100,7 +100,8 @@ if (process.argv[2] === 'pick') {
     }
     const rating = Number(r.review_rating) || 0, reviews = Number(r.review_count) || 0;
     // Odd data (a half-loaded page): keep what we have
-    if (!(rating >= 1 && rating <= 5) || !(reviews >= 1) || reviews < b.reviews * 0.5 || !r.title) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.odd++; outcome[id] = { s: 'odd' }; continue; }
+    const unreviewed = !rating && !reviews && !b.reviews && !!r.title; // still no reviews: nothing odd, so its hours and details stay up to date
+    if (!unreviewed && (!(rating >= 1 && rating <= 5) || !(reviews >= 1) || reviews < b.reviews * 0.5 || !r.title)) { checks[id] = { ...(prev || { d: '' }), miss: (prev?.miss || 0) + 1 }; n.odd++; outcome[id] = { s: 'odd' }; continue; }
     const c: Check = { d: today, rating, reviews, title: String(r.title).trim() };
     const phone = phoneFmt(r.phone); if (phone) c.phone = phone;
     if (r.open_hours && typeof r.open_hours === 'object' && Object.keys(r.open_hours).length) c.hours = r.open_hours;

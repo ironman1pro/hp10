@@ -1657,5 +1657,5 @@ main:has(>.fb-last){padding-bottom:0;margin-bottom:0}main:has(>.fb-last)~.site-f
 .fb-hero h1{font-size:clamp(2.4rem,5vw,4rem)}
 @media (min-width:860px) and (max-width:1000px){.fb-pack>.btn,.fb-pack>.call{padding-inline:8px;font-size:15.5px}}
 
-/* Photo credit: the Google Maps link looks like a link */
-.pro-media .photo-note{font-size:14px;opacity:1}.photo-note a{color:var(--link);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.photo-note a:hover{text-decoration-thickness:3px}
+/* Photo credit: the Google Maps link is the text's own color, underlined */
+.pro-media .photo-note{font-size:14px;opacity:1}.photo-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}.photo-note a:hover{text-decoration-thickness:2px}
