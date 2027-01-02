@@ -9,11 +9,13 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 const lines = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean);
 const rows = lines.map((l) => { try { return JSON.parse(l); } catch { return null; } });
 const todo = rows.filter((r) => r && r.title && /^ChIJ/.test(r.place_id || '') && !Object.keys(r.open_hours || {}).length && !/closed/i.test(r.status || ''));
+// With the headless browser's own name Google sends a short profile with only today's hours; as desktop Chrome it sends the whole week
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 const flat = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 /** 'none' = Google shows no hours; 'unread' = it may have them, but they couldn't be read; else { Monday: ['8 AM–5 PM'], ... } */
 async function read(browser, r) {
-  const ctx = await browser.newContext({ locale: 'en-US', timezoneId: 'America/New_York', viewport: { width: 1280, height: 1000 } });
+  const ctx = await browser.newContext({ locale: 'en-US', userAgent: UA, timezoneId: 'America/New_York', viewport: { width: 1280, height: 1000 } });
   try {
     const p = await ctx.newPage(); p.setDefaultTimeout(8000);
     await p.goto(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.title)}&query_place_id=${encodeURIComponent(r.place_id)}&hl=en`, { timeout: 30000, waitUntil: 'domcontentloaded' });

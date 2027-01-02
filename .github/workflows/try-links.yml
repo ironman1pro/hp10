@@ -9,4 +9,4 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: node probe.cjs
+      - run: time node scripts/fill-hours.cjs rows.json && cat rows.json
