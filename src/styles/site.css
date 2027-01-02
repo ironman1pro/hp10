@@ -1583,3 +1583,4 @@ main:has(>.ex-why){padding-bottom:0;margin-bottom:0}main:has(>.ex-why)~.site-foo
 /* Paying: the pop-up is not modal then, so it brings its own backdrop */
 .fb-dlg[data-pay]{position:fixed;inset:0;margin:auto;height:fit-content;z-index:60;width:min(560px,calc(100vw - 24px));box-shadow:0 0 0 100vmax var(--scrim)}.fb-lock{overflow:hidden}
 #fb-pay h2{margin:0 44px 16px 0;font-size:1.55rem;line-height:1.15}#fb-pay h2:focus{outline:0}#fb-pay-box{min-height:320px}
+.fb-dlg[data-pay]{background:var(--surface);padding-inline:12px}#fb-pay h2{padding-left:12px}

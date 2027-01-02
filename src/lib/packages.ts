@@ -3,7 +3,7 @@
 export const GROWTH_PRICE = 39; // dollars, one time
 /** Whop plan ID of the Premium listing ("plan_..."): one time, same price as above. It is public, not a secret.
  *  Empty: the form only sends the request and nothing is charged. */
-export const PREMIUM_PLAN = '';
+export const PREMIUM_PLAN = 'plan_Lyn7jOT4UTFlA';
 export const AI = {
   base: 600, // dollars a month, the least it ever costs: one city, one service
   perCity: 300, perService: 50, // each one more
