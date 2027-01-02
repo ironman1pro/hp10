@@ -21,7 +21,7 @@ const faq: [string, string][] = [
 ];
 const seo = {
   segs: ['add-business'], title: 'Add Your Business: Free Listing for Home Service Pros',
-  desc: `Add your home service business to ${BRAND} for free. Paste your Google Maps link, pick the cities you serve, and your page is live in minutes.`,
+  desc: `Add your home service business to ${BRAND} for free. Paste your Google Maps link, pick the cities you serve, and your page is live within 15 minutes.`,
   h1: 'Add your business', index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
@@ -36,7 +36,7 @@ const seo = {
   <div id="a-home">
     <header class="own-top">
       <h1>Add your business</h1>
-      <p class="lead">It’s free and takes about a minute. No account needed.</p>
+      <p class="lead">It’s free and takes about a minute. No account needed. Your page is live within 15 minutes.</p>
       <p class="own-sw">Already listed? <a href="/update-business/">Update your page</a></p>
       <p class="own-last" id="a-last" hidden></p>
     </header>
@@ -55,7 +55,7 @@ const seo = {
       <button class="call" type="submit">Add my business</button>
       <p class="cmsg" role="status"></p>
     </form>) : <p class="ocard">For now, <a href="/contact/?topic=other">send us its Google Maps link</a> and we’ll add it.</p>}
-    <ul class="own-ticks">{['Name, phone, hours, photos and reviews come from Google', 'Your page is usually live in about 5 minutes', 'We keep it up to date every week'].map((t) => <li><Fragment set:html={svg('check')} />{t}</li>)}</ul>
+    <ul class="own-ticks">{['Name, phone, hours, photos and reviews come from Google', 'Your page is live within 15 minutes', 'We keep it up to date every week'].map((t) => <li><Fragment set:html={svg('check')} />{t}</li>)}</ul>
   </div>
   <section class="ocard own-status" id="a-status" tabindex="-1" aria-live="polite" hidden></section>
 
