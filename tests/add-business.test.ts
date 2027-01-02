@@ -47,6 +47,7 @@ test('cities: made-up names never reach a page', () => { assert.deepEqual(realAr
 test('hidden address: the home city is the picked one closest to Google’s map point', () => {
   const area = { cities: [{ city: 'san-antonio', st: 'tx' }, { city: 'round-rock', st: 'tx' }], states: [] };
   assert.equal(homeOf(area, 30.5, -97.7)?.city, 'Round Rock'); assert.equal(homeOf(area, 0, 0)?.city, 'San Antonio');
+  assert.equal(homeOf({ cities: [{ city: 'columbus', st: 'ga' }, { city: 'phenix-city', st: 'al' }], states: [] }, 32.47, -85.0)?.city, 'Columbus', 'the first one picked wins over a neighbor');
   assert.equal(homeOf({ cities: [], states: ['mo'] }, 37.2, -93.3)?.city, 'Springfield'); assert.ok(['Colorado Springs', 'Pueblo', 'Castle Rock', 'Littleton'].includes(homeOf({ cities: [], states: ['co'] }, 38.998, -105.551)!.city), 'not the village under the point'); assert.equal(homeOf({ cities: [], states: [] }, 37.2, -93.3), null); });
 test('labels spell cities right, also ones without a page', () => { assert.equal(serveLabel({ cities: [{ city: 'mcallen', st: 'tx' }], states: [] }), 'Serving McAllen, TX'); });
 
