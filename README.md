@@ -167,7 +167,8 @@ support form for the rest.
 
 **Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Growth (one AI-optimized page, one time, promised within 48 hours) and AI visibility (monthly, with a price calculator). All prices
 are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Growth request"; nothing is charged on the site.
-The page to show owners what Growth gives them: `/for-business/example/` (a made-up business; its schema is shown, not published).
+The page to show owners what Growth gives them: `/for-business/example/` (a made-up business; its schema is shown, not published). Every Growth page must be
+written only from that business's own website, reviews, photos and note. A sentence that would fit another business is left out: near-identical pages can hurt the whole site.
 
 **Scan again** (`functions/api/forms/scan.ts`): owners change their details on Google, then ask for a fresh scan. Each business gets 3 in any
 7 days (`SCANS_PER_WEEK` in `src/config.ts`); scans Google didn't answer don't count. A scan updates name, phone, hours, website, rating,
