@@ -57,3 +57,4 @@ $('#fb-growth').addEventListener('click', (ev) => open(ev, 'growth'));
 form.addEventListener('submit', () => { el('message').value = message; el('page').value = location.origin + location.pathname; });
 wire(form, () => { form.hidden = true; done.hidden = false; done.focus(); });
 dlg.addEventListener('click', (ev) => { if (ev.target === dlg || (ev.target as HTMLElement).closest('[data-close]')) dlg.close(); });
+if (location.hash === '#growth') open(new Event('link'), 'growth'); // from the example page

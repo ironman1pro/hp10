@@ -1,0 +1,80 @@
+---
+// What a Growth page looks like, to show and send to owners. The business is made up and the page says so.
+// Its schema is only SHOWN, never published as real schema: search engines must not be told this business exists.
+import Base from '../../../layouts/Base.astro';
+import { BRAND, SITE_URL } from '../../../config';
+import { crumbs } from '../../../lib/render';
+import { svg } from '../../../lib/icons';
+import { ROSETTE } from '../../../lib/rosette';
+import { GROWTH_PRICE, usd } from '../../../lib/packages';
+
+const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['Example page', ['for-business', 'example']]];
+const name = 'Sample Plumbing Co.', phone = '(512) 555-0142';
+const services: [string, string][] = [
+  ['Leak repair', 'Finding and fixing leaks in walls, under sinks and under slabs.'],
+  ['Drain cleaning', 'Clearing kitchen, bathroom and main sewer lines, with a camera check when a clog keeps coming back.'],
+  ['Water heaters', 'Repair and replacement of tank and tankless water heaters, gas or electric.'],
+  ['Repiping', 'Replacing old galvanized or leaking copper pipes, one room or the whole home.'],
+  ['Fixtures', 'Installing faucets, toilets, showers and garbage disposals.'],
+];
+const facts: [string, string][] = [['In business since', '2011'], ['Licensed and insured', 'Yes, Texas plumbing license'], ['Emergency visits', 'Yes, day and night'], ['Estimates', 'Free, in writing'], ['Payment', 'Cards, cash, checks and financing'], ['Languages', 'English and Spanish']];
+const areas = ['Austin', 'Round Rock', 'Cedar Park', 'Pflugerville', 'Georgetown', 'Leander'];
+const faq: [string, string][] = [
+  ['How much does a visit cost?', 'A visit to find the problem costs $89, and it comes off the bill if you go ahead with the repair. You get the full price in writing before any work starts.'],
+  ['How fast can a plumber come?', 'Most calls in Austin are answered the same day. For a burst pipe or a sewer backup, a plumber is sent right away, day or night.'],
+  ['Should I repair or replace my water heater?', 'Repair usually makes sense when it is under 8 years old and the tank isn’t leaking. A leaking tank can’t be repaired and has to be replaced.'],
+  ['Why does my drain keep clogging?', 'A clog that comes back usually means grease, roots or a damaged pipe further down the line. A camera check shows the cause, so it gets fixed once.'],
+  ['Do you work on older homes?', 'Yes. Many homes in central Austin still have galvanized pipes, and replacing them is one of the most common jobs.'],
+  ['Is the work guaranteed?', 'Yes. Repairs are covered for 1 year and new water heaters for 6 years.'],
+];
+const schema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Plumber', name, telephone: phone, areaServed: areas, foundingDate: '2011', knowsLanguage: ['English', 'Spanish'],
+  makesOffer: services.slice(0, 2).map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s[0] } })) }, null, 2);
+const why: [string, string, string][] = [
+  ['star', 'A short answer first', 'AI tools look for a clear sentence they can repeat. Yours is at the top.'],
+  ['chat', 'Questions customers really ask', 'The FAQs match what people in your area type into AI tools.'],
+  ['check', 'Clear facts', 'Services, areas, prices and hours are written out, so nothing is guessed.'],
+  ['globe', 'Schema built in', 'Code that tells AI tools exactly who you are and what you do.'],
+];
+const seo = {
+  segs: ['for-business', 'example'], title: `Example of an AI-Optimized Business Page | ${BRAND}`,
+  desc: `See what your business gets for ${usd(GROWTH_PRICE)}: an AI-optimized page with your services, areas, FAQs and schema, reviewed by a real person and ready within 48 hours.`,
+  h1: name, index: true, ctx: { cat: null, place: null },
+  ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
+};
+---
+<Base seo={seo}>
+<div class="ex-bar"><div class="wrap"><p><b>This is an example.</b> The business is made up. Yours will show your real details.</p><a class="call" href="/for-business/#growth">Get my page for {usd(GROWTH_PRICE)}</a></div></div>
+<div class="wrap pro ex">
+  <div class="pro-grid">
+    <header class="biz pro-head">
+      <p class="pro-kicker is-feat"><span class="feat-mark"><Fragment set:html={ROSETTE} /></span><span>Featured on {BRAND}</span></p>
+      <h1>{name}</h1>
+      <div class="meta"><span class="ex-rate"><Fragment set:html={svg('star')} />Your Google rating and reviews show here</span><span>Plumber in Austin</span></div>
+    </header>
+    <aside class="pro-card" aria-label="Contact">
+      <div class="pc-status"><span class="status open">Open 24 hours</span></div>
+      <span class="call"><Fragment set:html={svg('phone')} /><span>Call</span><small>{phone}</small></span>
+      <div class="pc-quick">{[['route', 'Directions'], ['globe', 'Website'], ['heart', 'Save'], ['share', 'Share']].map(([i, t]) => <span class="qa"><Fragment set:html={svg(i)} /><span>{t}</span></span>)}</div>
+      <div class="pc-row"><span class="lbl"><Fragment set:html={svg('clock')} />Hours</span><span class="pc-line">Every day, 24 hours</span></div>
+      <div class="pc-row"><span class="lbl"><Fragment set:html={svg('pin')} />Service area</span><span class="pc-line"><b>Austin and nearby cities</b></span></div>
+    </aside>
+    <div class="pro-media"><div class="biz-photo"><span class="photo-slot v0"><img src="/images/plumber-fixing-kitchen-sink.webp" srcset="/images/plumber-fixing-kitchen-sink-480w.webp 480w, /images/plumber-fixing-kitchen-sink.webp 960w" sizes="(min-width:960px) 600px, 100vw" width="960" height="640" alt="Plumber fixing a kitchen sink" fetchpriority="high"></span></div></div>
+    <div class="pro-body">
+      <section class="section"><h2>About {name}</h2>
+        <p class="ex-short">{name} is a licensed plumber in Austin, Texas, open 24 hours a day. It repairs leaks, clears drains and replaces water heaters in Austin and nearby cities, and gives the full price in writing before work starts.</p>
+        <p class="pro-about">The company has been family-run since 2011. Its plumbers work mostly in older Austin homes, where worn-out pipes and slab leaks are common.</p></section>
+      <section class="section"><h2>Services</h2><dl class="ex-serv">{services.map((s) => <div><dt>{s[0]}</dt><dd>{s[1]}</dd></div>)}</dl></section>
+      <section class="section"><h2>Good to know</h2><dl class="ex-facts">{facts.map((f) => <div><dt>{f[0]}</dt><dd>{f[1]}</dd></div>)}</dl></section>
+      <section class="section"><h2>Areas served</h2><ul class="services">{areas.map((a) => <li>{a}</li>)}</ul></section>
+      <section class="section"><h2>Questions customers ask</h2><div class="faq">{faq.map((f, i) => <details open={i === 0}><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div></section>
+    </div>
+  </div>
+</div>
+<section class="ex-why" aria-labelledby="ex-h"><div class="wrap">
+  <h2 id="ex-h">Why AI tools can use this page</h2>
+  <ul>{why.map((w) => <li><i><Fragment set:html={svg(w[0])} /></i><b>{w[1]}</b><span>{w[2]}</span></li>)}</ul>
+  <details><summary>See the schema AI tools read</summary><pre tabindex="0"><code>{schema}</code></pre></details>
+  <div class="ex-end"><p><b>Get a page like this for your business</b><span>{usd(GROWTH_PRICE)} one time. Reviewed by a real person, ready within 48 hours.</span></p><a class="call" href="/for-business/#growth">Get my page</a></div>
+</div></section>
+<div class="wrap"><Fragment set:html={crumbs(trail)} /></div>
+</Base>

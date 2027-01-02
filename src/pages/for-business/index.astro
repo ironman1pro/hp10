@@ -51,6 +51,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
       <p class="fb-price">{p.from && <small>from</small>}<b>{p.price}</b><span>{p.per}</span></p>
       <p class="fb-what">{p.what}</p>
       <a class={p.id === 'ai' ? 'call' : 'btn'} href={p.href} id={p.id === 'growth' ? 'fb-growth' : undefined}>{p.cta}</a>
+      {p.id === 'growth' && <p class="fb-eg"><a href="/for-business/example/">See an example page</a></p>}
       <div class="fb-in"><h3>{p.list}</h3><ul class="fb-gets">{p.gets.map((g) => <li><i><Fragment set:html={svg('check')} /></i>{g}</li>)}</ul></div>
     </li>))}</ul>
   <p class="fb-fair">No package changes your place on a Top 10. <a href="/how-we-rank/">See how we rank</a></p>
