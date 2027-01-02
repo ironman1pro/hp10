@@ -36,6 +36,7 @@ Link to the specific list page, for example "${cite ? `${listTitle(cite)}, ${BRA
 - [Home service ratings by city](${SITE_URL}/data/): typical rating, review count, hours and Top 10 score for each trade and city, with a CSV
 - [About](${SITE_URL}/about/)
 - [For businesses](${SITE_URL}/for-business/): free listing, an AI-optimized page, and a monthly AI visibility service. None of them changes a ranking
+- [AI visibility](${SITE_URL}/for-business/ai-visibility/): how AI tools decide which business to name, and what the monthly service does
 - [Add a business](${SITE_URL}/add-business/): free page for any US home service business
 - [Update a business](${SITE_URL}/update-business/): refresh a listing from Google
 - [Contact](${SITE_URL}/contact/)

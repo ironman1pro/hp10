@@ -1,0 +1,68 @@
+---
+// How AI visibility works: the page behind "See how it works" on the AI visibility card. Examples use a made-up business and say so.
+// Only promise here what every customer really gets each month.
+import Base from '../../../layouts/Base.astro';
+import { BRAND, SITE_URL } from '../../../config';
+import { crumbs } from '../../../lib/render';
+import { svg } from '../../../lib/icons';
+import { AI, usd } from '../../../lib/packages';
+import { name } from '../../../data/growth-example';
+const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['AI visibility', ['for-business', 'ai-visibility']]];
+const calc = '/for-business/#price'; // opens the price calculator
+const sources = [['Your details', 'The same name, phone and area everywhere, so AI knows it’s you.'], ['Your reviews', 'How many you have, how good they are, and what customers say in them.'], ['Your website', 'Clear pages for each service and area that AI can read and quote.'], ['Other websites', 'Listings and mentions that confirm what you say about yourself.']];
+const work = [['Get understood', 'We make your details correct and the same everywhere AI looks, so it knows who you are, what you do and where you work.'], ['Get quoted', 'We build pages that answer what your customers ask AI, written so AI can read them and quote them.'], ['Get better every month', 'We ask AI the same questions again, show you the answers, and work on what’s still missing.']];
+const report = [['ChatGPT', true], ['Google AI', true], ['Gemini', true], ['Perplexity', false]] as const;
+const steps = [['Pick your cities and services', 'You see your price right away.'], ['We agree on a plan', 'We reply within 2 business days. You see the plan and price before you pay.'], ['We do the work', 'Start to finish. You stay on the job.'], ['You see what changed', 'First improvements are usually noticed within 2 to 4 weeks. Then a report every month.']];
+const yes = [['It’s all done for you', 'We handle every step.'], ['A clear report every month', 'Real AI answers, not guesses.'], ['You know the price first', 'You agree to it before you pay.']];
+const no = [['A guaranteed first place in ChatGPT', 'Nobody controls what AI says.'], ['Results overnight', 'AI tools update on their own schedule.']];
+const faq: [string, string][] = [
+  ['What is AI visibility?', 'It’s how often AI tools like ChatGPT and Google AI name your business when people ask who to hire. Improving it is also called AEO, or answer engine optimization.'],
+  ['Is this the same as SEO?', 'No, but they help each other. SEO helps you show up in a list of links. AI visibility helps you get named inside the answer. Clear pages, good reviews and correct details help with both.'],
+  ['Which AI tools do you work on?', 'ChatGPT, Google AI, Gemini and Perplexity. Most AI tools look at the same kind of information, so the work helps with others too.'],
+  ['How much does it cost?', `From ${usd(AI.base)} a month for one city and one service. Each extra city is ${usd(AI.perCity)}. Each extra service is ${usd(AI.perService)} with one city, and ${usd(AI.perServiceCity)} more for every city you add. The calculator shows your price right away.`],
+  ['How soon will I see results?', 'First improvements are usually noticed within 2 to 4 weeks. Your monthly report shows what changed.'],
+  ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves. We give them clear, correct information about you, which gives you a better chance.'],
+  ['Do I need a new website?', 'Not always. We can work with the one you have. If you want a new website or a redesign, we quote it separately.'],
+];
+const seo = {
+  segs: ['for-business', 'ai-visibility'], title: `AI Visibility for Home Service Businesses | ${BRAND}`,
+  desc: `Get named when homeowners ask ChatGPT and Google AI who to hire. See how AI picks a business, what we do for you every month, and what it costs, from ${usd(AI.base)} a month.`,
+  h1: 'Get named when homeowners ask AI', index: true, ctx: { cat: null, place: null },
+  ld: [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
+    { '@context': 'https://schema.org', '@type': 'Service', name: 'AI visibility (AEO) for home service businesses', url: SITE_URL + '/for-business/ai-visibility/', provider: { '@type': 'Organization', name: BRAND, url: SITE_URL + '/' }, areaServed: { '@type': 'Country', name: 'United States' },
+      offers: { '@type': 'Offer', priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: AI.base, priceCurrency: 'USD', unitText: 'month' } } },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) },
+  ],
+};
+---
+<Base seo={seo}>
+<header class="ai-hero"><div class="wrap">
+  <div><h1>Get named when homeowners <em>ask AI</em></h1>
+    <p>People now ask ChatGPT and Google AI who to hire. We help those tools understand your business, so they can mention you.</p>
+    <div class="ai-go"><a class="call" href={calc}>Calculate my price</a><a class="btn" href="#what">See what you get</a></div></div>
+  <div class="ai-chat"><small>Example</small><p class="q">My water heater is leaking. Who should I call in Austin?</p>
+    <p><mark>{name}</mark> is a strong choice. Customers often mention fast water heater repairs, and they cover all of Austin.</p>
+    <div class="ai-biz"><b>{name}</b><span>Plumber in Austin</span><i aria-hidden="true">Call</i></div></div>
+</div></header>
+<section class="ai-sec wrap"><h2>How AI decides who to name</h2><div class="ai-src">
+  <div class="ai-ans"><small>Example answer</small><p><mark>{name}</mark><sup>1</sup> is a strong choice. <u>Customers often mention fast repairs</u><sup>2</sup>, they <u>fix and replace water heaters</u><sup>3</sup>, and they’re <u>listed among the top plumbers in Austin</u><sup>4</sup>.</p></div>
+  <ol>{sources.map((s) => <li><b>{s[0]}</b><span>{s[1]}</span></li>)}</ol>
+</div></section>
+<section class="ai-band" id="what"><div class="wrap"><h2>What we do for you</h2><ul class="ai-work">{work.map((w) => <li><h3>{w[0]}</h3><p>{w[1]}</p></li>)}</ul></div></section>
+<section class="ai-sec wrap ai-rep">
+  <div><h2>See where you’re named, every month</h2><p>We ask AI tools the questions your customers ask. Your report shows who gets named, where you’re missing and what we changed.</p></div>
+  <div class="ai-card"><small>Example report</small><p class="n"><b>7</b> of 20 questions name you</p><div class="ai-bar"><i></i></div>
+    <ul>{report.map((r) => <li>{r[0]}<span class={r[1] ? 'y' : undefined}>{r[1] ? 'Named' : 'Not yet'}</span></li>)}</ul></div>
+</section>
+<section class="ai-sec wrap"><h2>How it works</h2><ol class="ai-steps">{steps.map((s) => <li><b>{s[0]}</b><span>{s[1]}</span></li>)}</ol></section>
+<section class="ai-sec wrap"><div class="ai-pro">
+  <div class="yes"><h2>What we promise</h2><ul>{yes.map((y) => <li><i><Fragment set:html={svg('check')} /></i><div><b>{y[0]}</b><span>{y[1]}</span></div></li>)}</ul></div>
+  <div><h2>What we don’t promise</h2><ul>{no.map((y) => <li><i><Fragment set:html={svg('x')} /></i><div><b>{y[0]}</b><span>{y[1]}</span></div></li>)}</ul></div>
+</div></section>
+<div class="wrap fb"><section class="ai-sec own-faq fb-faq" aria-labelledby="ai-faq"><h2 id="ai-faq">Questions</h2>
+  <div class="faq">{faq.map((f) => <details><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
+  <p class="own-help">Looking for something smaller? <a href="/for-business/">See all plans</a>. Anything else? <a href="/contact/#support">Contact us</a>.</p>
+</section><Fragment set:html={crumbs(trail)} /></div>
+<section class="fb-last ai-last" aria-labelledby="ai-last"><div class="wrap"><h2 id="ai-last">From {usd(AI.base)} a month</h2><a class="call" href={calc}>Calculate my price</a></div></section>
+</Base>

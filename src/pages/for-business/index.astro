@@ -4,7 +4,6 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, SITE_URL, TURNSTILE_SITE_KEY } from '../../config';
 import { crumbs } from '../../lib/render';
-import { liveList } from '../../lib/model';
 import { svg } from '../../lib/icons';
 import { AI, GROWTH_PRICE, usd } from '../../lib/packages';
 
@@ -22,16 +21,14 @@ const faq: [string, string][] = [
   ['Can I pay to move up on a Top 10 list?', 'No. Every business is ranked the same way, by Google rating and number of reviews. That’s why homeowners can trust the lists.'],
   ['Is the free listing really free?', 'Yes. No card, no account and no trial. You never have to upgrade.'],
 ];
-// A real free listing to look at: whoever is first among plumbers in Austin today
-const first = liveList('tx/austin/plumbers')?.items[0];
 // Shown in this order, left to right. The Premium listing's code name is still `growth`.
 // No amounts in the lists (pages, questions...): they depend on the business
 const packs = [
   { id: 'free', name: 'Free listing', price: '$0', per: 'forever', what: 'Get found in your area, with your details kept up to date from Google Maps.', list: 'What you get',
-    gets: ['Your own page with phone, hours, photos and reviews', 'Updated every week, automatically', 'A badge for your website'], href: '/add-business/', eg: first ? `/pro/${first.slug}/` : '', see: 'See a free page', cta: 'Add my business for free' },
+    gets: ['Your own page with phone, hours, photos and reviews', 'Updated every week, automatically', 'A badge for your website'], href: '/add-business/', eg: '/for-business/free-example/', see: 'See a free page', cta: 'Add my business for free' },
   { id: 'growth', name: 'Premium listing', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page about your business, built to help AI tools cite you.', list: 'Everything in the free listing, plus',
     gets: ['Crafted and reviewed by an AEO expert', 'Your services and area, written clearly', 'Content based on what your customers search for', 'FAQs that answer what customers ask in your industry', 'Schema that explains your business to AI', 'Ready within 48 hours'], href: '/contact/?topic=question#support', eg: '/for-business/example/', see: 'See a Premium page', cta: `Get my page for ${usd(GROWTH_PRICE)}` },
-  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned when homeowners ask AI tools like ChatGPT who to hire.', list: 'What you get',
+  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned when homeowners ask AI tools like ChatGPT who to hire.', eg: '/for-business/ai-visibility/', see: 'See how it works', list: 'What you get',
     gets: ['Done for you, start to finish', 'Pages that answer what your customers ask AI', 'Content written so AI can read and quote it', 'The same correct details everywhere AI looks', 'Monthly visibility report', 'First improvements usually noticed within 2 to 4 weeks'], href: '/contact/?topic=question#support', cta: 'Calculate my price' },
 ];
 const seo = {

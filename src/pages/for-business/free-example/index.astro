@@ -1,0 +1,35 @@
+---
+// What a free listing looks like. Same template as the real ones (pPro), so it always matches them, but the business is made up and the page says so.
+// Its schema is never published, and its buttons do nothing: nobody should call, save or share a business that doesn't exist.
+import Base from '../../../layouts/Base.astro';
+import { BRAND, SITE_URL } from '../../../config';
+import { crumbs, pPro } from '../../../lib/render';
+import { name, phone } from '../../../data/growth-example';
+const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['Free listing example', ['for-business', 'free-example']]];
+const pics = ['plumber-at-work', 'sink-drain', 'running-faucet', 'pipe-wrench'];
+const day: [number, number][] = [[480, 1080]];
+const { html } = pPro({
+  id: 'sample-free-example', slug: 'free-example', name, phone, service: 'plumbers', category: 'Plumber', categories: ['Plumber', 'Drainage service', 'Hot water system supplier'],
+  st: 'tx', city: 'austin', hood: null, street: '100 Example Street', zip: '78701', lat: 30.2672, lng: -97.7431, website: '#', rating: 4.8, reviews: 127,
+  hours: [[], day, day, day, day, day, [[540, 840]]], mapsUrl: '', checked: new Date().toISOString().slice(0, 10), firstSeen: '',
+  features: ['Onsite services', 'Free estimates'], gphotos: pics.map((p) => 'https://example.invalid/' + p),
+});
+const page = html
+  .replace(/https:\/\/example\.invalid\/([a-z-]+?)-320\.webp/g, '/images/example/$1-640w.webp').replace(/https:\/\/example\.invalid\/([a-z-]+?)-\d+\.webp/g, '/images/example/$1.webp')
+  .replace(/<a class="back".*?<\/a>/s, '').replace(/<p class="owner-line">.*?<\/p>/s, '').replace(/<p class="photo-note".*?<\/p>/s, '<p class="photo-note">Sample photos</p>')
+  .replace(/<div class="callbar".*?<\/div>/s, '').replace(/<nav class="crumbs".*?<\/nav>/s, '')
+  .replace(/<a class="(call|qa)"[^>]*>(.*?)<\/a>/gs, '<span class="$1">$2</span>')
+  .replace(/<button[^>]*class="(?:qa save-btn|share-btn qa)"[^>]*>(.*?)<\/button>/gs, '<span class="qa">$1</span>')
+  .replace(/<button class="pc-copy"[^>]*>(.*?)<\/button>/s, '<span class="pc-copy">$1</span>');
+const seo = {
+  segs: ['for-business', 'free-example'], title: `Example of a Free Business Listing | ${BRAND}`,
+  desc: `See what your free ${BRAND} page looks like: phone, hours, photos, Google rating and the services you offer. It’s free to add your business, with no account.`,
+  h1: name, index: true, ctx: { cat: null, place: null },
+  ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
+};
+---
+<Base seo={seo}>
+<div class="ex-bar"><div class="wrap"><p><b>This is an example page.</b> <span>The business is made up. Yours will show your real details and photos.</span></p><a class="call" href="/add-business/">Add my business for free</a></div></div>
+<Fragment set:html={page} />
+<div class="wrap ex-crumbs"><Fragment set:html={crumbs(trail)} /></div>
+</Base>
