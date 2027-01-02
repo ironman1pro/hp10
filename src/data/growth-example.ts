@@ -5,7 +5,7 @@
 // who answers the phone (a person, a call center, AI), how soon they come, who does the job, prices. If it isn't written online or in the note, leave it out.
 export const name = 'Sample Plumbing Co.', phone = '(512) 555-0142';
 export const short = `${name} is a family-run plumber in Austin, Texas, best known for fixing slab leaks without breaking the floor. Master plumber Dana Reyes started it in 2011. It is open 24 hours a day and serves customers in English and Spanish.`;
-export const facts: [string, string][] = [['Owner', 'Dana Reyes, master plumber'], ['Started', '2011, in Pflugerville'], ['Type', 'Family-run'], ['Hours', 'Open 24 hours'], ['Known for', 'Slab leaks and older homes'], ['Estimates', 'Free'], ['Languages', 'English and Spanish'], ['Main area', 'Austin and its suburbs']];
+export const facts: [string, string][] = [['Owner', 'Dana Reyes, master plumber'], ['Started', '2011, in Pflugerville'], ['Hours', 'Open 24 hours'], ['Languages', 'English and Spanish']];
 // From the "About" page of its website
 export const story: string[] = [
   'Dana Reyes learned plumbing from her father, who worked on new homes in Pflugerville in the 1990s. She started her own company in 2011 and has run it with her brother Marco since 2014.',
