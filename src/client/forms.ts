@@ -31,16 +31,29 @@ export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: 
     if (have) return have;
     return new Promise<string>((ok, no) => { waiting = ok; setTimeout(() => { if (waiting === ok) { waiting = null; no(new Error('slow')); } }, 30000); });
   };
+  // data-must (package requests): sent even when the spam check can't load, tried again when the connection drops, and sent at once
+  // when someone closes the page before we are done. The server saves repeats only once.
+  const must = form.dataset.must !== undefined;
+  const post = (tok: string) => fetch(form.getAttribute('action')!, { method: 'POST', keepalive: must, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), token: tok }) });
+  let pending = false;
+  if (must) addEventListener('pagehide', () => { if (pending) { pending = false; post('').catch(() => {}); } });
+  const deliver = async () => {
+    const tok = must ? await Promise.race([token().catch(() => ''), new Promise<string>((ok) => setTimeout(ok, 6000, ''))]) : await token();
+    for (let n = 1; ; n++) {
+      try { const r = await post(n === 1 ? tok : ''); if (!must || n === 4 || r.status < 500) return r; } catch (e) { if (!must || n === 4) throw e; }
+      await new Promise((ok) => setTimeout(ok, n * 1500));
+    }
+  };
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (btn.disabled) return;
     form.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid'));
     const label = btn.innerHTML;
-    btn.disabled = true; btn.textContent = form.dataset.busy || 'Sending…'; say('');
+    btn.disabled = true; btn.textContent = form.dataset.busy || 'Sending…'; say(''); pending = true;
+    const busy = btn.textContent;
     let a: Answer = {};
     try {
-      const tok = await token();
-      const r = await fetch(form.getAttribute('action')!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), token: tok }) });
+      const r = await deliver();
       a = await r.json().catch(() => ({ error: '' }));
       if (r.ok && a.ok) { say(''); done(a); return; }
       if (!a.field && anyway?.()) { say(''); return; }
@@ -51,7 +64,8 @@ export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: 
       if (anyway?.()) { say(''); return; }
       say((e as Error).message === 'load' ? 'The spam check couldn’t load. An ad blocker may be stopping it. Please allow challenges.cloudflare.com and try again.' : 'Sorry, that didn’t go through. Please check your connection and try again.', 'err');
     } finally {
-      btn.disabled = false; btn.innerHTML = label;
+      pending = false;
+      if (btn.textContent === busy) { btn.disabled = false; btn.innerHTML = label; } // else the form was opened again meanwhile
       if (id) w.turnstile?.reset(id); // a check can be used only once
     }
   });

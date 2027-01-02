@@ -112,6 +112,27 @@ test('email: both package forms reach the owner, also with full links', async ()
   assert.deepEqual(mails.map((m) => m.subject), ['Premium listing request: Joe Plumbing', 'AI visibility request: joeplumbing.com/seo-services']);
   assert.ok(mails[0].text.includes(site) && mails[0].text.includes(maps));
 });
+test('orders: kept without a spam check, when Cloudflare is down, and with the hidden field filled by a password manager', async () => {
+  const o = { topic: 'growth', link: 'joe.com' };
+  assert.equal((await send({ ...o, email: 'a@x.com', token: '' })).status, 200); verify = { success: false }; assert.equal((await send({ ...o, email: 'b@x.com', token: 'contact:1' })).status, 200);
+  verify = 'down'; assert.equal((await send({ ...o, email: 'c@x.com', token: 'contact:1' })).status, 200); assert.equal(count("status = 'new' AND message LIKE '%spam check did not finish%'"), 3);
+  assert.equal((await send({ ...o, email: 'bot@x.com', token: '', company_url: 'x' })).status, 200); assert.equal(count("email = 'bot@x.com'"), 0);
+  verify = { success: true, hostname: 'homepros10.com' }; assert.equal((await send({ ...o, email: 'd@x.com', company_url: 'joe.com' })).status, 200); assert.equal(count("email = 'd@x.com'"), 1);
+  assert.equal((await send({ ...o, email: 'd@x.com', token: '' })).status, 200); assert.equal(count("email = 'd@x.com'"), 1); // a retry is saved once
+  assert.equal((await send({ token: '' })).status, 400); // other forms still need the check
+});
+test('orders: unchecked ones are limited per person', async () => { const all = []; for (let i = 0; i < 10; i++) all.push((await send({ topic: 'ai', link: 'joe.com', email: `p${i}@x.com`, token: '' })).status); assert.deepEqual(all.slice(-3), [200, 429, 429].slice(0, 1).concat([429, 429])); });
+test('orders: emailed when the database is down, and never a false thanks', async () => {
+  withMail(); env.DB = { prepare: () => { throw new Error('down'); }, batch: async () => { throw new Error('down'); } };
+  assert.equal((await send({ topic: 'growth', link: 'joe.com' })).status, 200); assert.equal(mails.length, 1);
+  withMail({ success: false }, 500); assert.equal((await send({ topic: 'growth', link: 'joe.com' })).status, 500);
+});
+test('orders: a payment is a second message with its own title, once', async () => {
+  withMail(); const maps = 'https://www.google.com/maps/place/Joe+Plumbing/' + 'x'.repeat(1500), o = { topic: 'growth', link: 'joe.com', maps, token: '' };
+  await send(o); await send({ ...o, paid: 'pay_abc12345' }); await send({ ...o, paid: 'pay_abc12345' });
+  assert.deepEqual(mails.map((m) => m.subject), ['Premium listing request: Joe Plumbing', 'PAID Premium listing: Joe Plumbing']); assert.match(mails[1].text, /pay_abc12345/); assert.ok(mails[1].text.includes(maps));
+  await send({ ...o, paid: '<b>' }); assert.equal(mails.length, 2);
+});
 test('email: off until it is set up', async () => { withMail(); delete env.EMAIL_TOKEN; assert.equal((await send()).status, 200); assert.equal(mails.length, 0); });
 
 test('adding and updating both need an email, and it never leaves the admin', async () => {

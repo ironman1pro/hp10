@@ -169,6 +169,9 @@ support form for the rest.
 
 **Premium listing promise**: "Content based on what your customers search for" means every page is written from real keyword data for that business's services and area. Look it up before writing.
 
+**Package orders are never dropped** (`functions/api/forms/contact.ts`, `data-must` in `src/client/forms.ts`): they are saved even when the spam check fails (marked, a few a day per person), retried when the connection drops,
+sent when the page is closed early, and emailed when the database is down. After a payment the page sends a second message, "PAID Premium listing", with Whop's payment number. Whop's own list of payments is the final word: compare them now and then.
+
 **Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Premium listing (code name `growth`: one AI-optimized page, one time, promised within 48 hours) and AI visibility (monthly, with a price calculator: $300 per extra city; an extra service is $50 with one city and $25 more for every other city). All prices
 are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Premium listing request"; nothing is charged on the site until `PREMIUM_PLAN` in `src/lib/packages.ts` holds the Whop plan ID. Then the Premium listing form goes on to Whop's checkout inside the same pop-up (`src/client/pay.ts`, Whop Elements). The request still lands in the inbox first: check on Whop that it is paid before starting.
 The page to show owners what the Premium listing gives them: `/for-business/example/` (a made-up business; its schema is shown, not published). Every Premium listing page must be

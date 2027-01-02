@@ -14,6 +14,9 @@ export const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.d
 /** A visitor key for the limits: a one-way hash that changes every day. The IP address itself is never stored. */
 export const visitor = async (request: Request, env: Env) => (await sha(`${env.TURNSTILE_SECRET}|${new Date().toISOString().slice(0, 10)}|${request.headers.get('CF-Connecting-IP') || 'none'}`)).slice(0, 32);
 
+/** A request for a paid package (/for-business/). These are never dropped, see functions/api/forms/contact.ts. */
+export const isOrder = (topic: unknown) => topic === 'growth' || topic === 'ai';
+
 const MAX_BYTES = 20000;
 /** Steps 1: returns the fields, or the answer to send back. */
 export async function readForm(request: Request, env: Env): Promise<{ body: Record<string, unknown> } | { stop: Response }> {
@@ -29,12 +32,13 @@ export async function readForm(request: Request, env: Env): Promise<{ body: Reco
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { stop: json({ error: 'Unexpected format.' }, 400) };
   const b = body as Record<string, unknown>;
   // Honeypot: people never see this field. Bots get a normal "thanks" and nothing is saved.
-  if (clean(b.company_url, 200)) return { stop: json({ ok: true }) };
+  // Package requests are checked in contact.ts instead: a password manager can fill that field for a real customer.
+  if (clean(b.company_url, 200) && !isOrder(b.topic)) return { stop: json({ ok: true }) };
   return { body: b };
 }
 
 /** Steps 3 and 4. Returns the answer to send back, or null when everything is fine. */
-export async function guard(request: Request, env: Env, body: Record<string, unknown>, action: string, perDay: number): Promise<Response | null> {
+export async function guard(request: Request, env: Env, body: Record<string, unknown>, action: string, perDay: number, count = action): Promise<Response | null> { // count: the name its limits are kept under
   const token = typeof body.token === 'string' ? body.token : '';
   if (!token || token.length > 2048) return json({ error: 'Please wait for the spam check to finish, then send again.', again: true }, 400);
   type Check = { success?: boolean; hostname?: string; action?: string };
@@ -50,8 +54,8 @@ export async function guard(request: Request, env: Env, body: Record<string, unk
   if (!v) return json({ error: 'The spam check could not be reached. Please try again in a minute.', again: true }, 503);
   if (!v.success || v.hostname !== new URL(request.url).hostname || v.action !== action) return json({ error: 'The spam check didn\'t pass. Please try again.', again: true }, 403);
   const who = await visitor(request, env), day = new Date().toISOString().slice(0, 10);
-  if (!(await allow(env, `${action}:${who}`, perDay, 86400))) return json({ error: 'You\'ve sent quite a few today. Please send the rest tomorrow.' }, 429);
-  if (!(await allow(env, `all:${action}:${day}`, 300, 86400))) return json({ error: 'We\'re getting a lot of messages today. Please try again tomorrow.' }, 429);
+  if (!(await allow(env, `${count}:${who}`, perDay, 86400))) return json({ error: 'You\'ve sent quite a few today. Please send the rest tomorrow.' }, 429);
+  if (!(await allow(env, `all:${count}:${day}`, 300, 86400))) return json({ error: 'We\'re getting a lot of messages today. Please try again tomorrow.' }, 429);
   return null;
 }
 

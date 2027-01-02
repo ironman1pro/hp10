@@ -1,6 +1,6 @@
 // /for-business/: the price calculator, and one "Get started" form for both paid packages (sent like a contact message, src/client/forms.ts).
 import { wire } from './forms';
-import { pay, ready, stop } from './pay';
+import { PAY_LINK, pay, ready, stop } from './pay';
 import { AI, GROWTH_PRICE, PREMIUM_PLAN, estimate, usd } from '../lib/packages';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -58,10 +58,33 @@ function part(show: HTMLElement) {
   if (show === form) (matchMedia('(pointer: fine)').matches ? el('name') : $('#fb-dh')).focus();
   else (show.querySelector<HTMLElement>('h2[tabindex]') || show).focus();
 }
+// What was ordered, kept in this tab until the payment is done: a bank page can take people away from ours and back.
+const KEEP = 'hp-order';
+const ordered = (): Record<string, string> | null => { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch { return null; } };
+/** Paid: tell the owner once more, with the payment's number, so an order never depends on the first message alone. */
+async function paid(id: string) {
+  part($('#fb-paid'));
+  const o = ordered(); if (!o || !/^pay_/.test(id)) return;
+  for (let n = 1; n < 5; n++) {
+    try { const r = await fetch('/api/forms/contact', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...o, topic: 'growth', paid: id }) }); if (r.status < 500) { sessionStorage.removeItem(KEEP); return; } } catch { /* try again */ }
+    await new Promise((ok) => setTimeout(ok, n * 1500));
+  }
+}
+/** declined: the bank or the buyer stopped it. Otherwise we can't know, so nobody is told to just pay again. */
+function trouble(declined: boolean) {
+  $('#fb-lh').textContent = declined ? 'The payment didn’t go through' : 'The payment form stopped working';
+  $('#fb-lt').textContent = declined ? 'You can try again, or use another card.' : 'Got a receipt by email? Then you’re all set. If not, you can try again.';
+  part($('#fb-later'));
+}
+let slow = 0;
 const checkout = () => {
+  const o = { link: el('link').value.trim(), maps: el('maps').value.trim(), name: el('name').value.trim(), email: el('email').value.trim() };
+  try { sessionStorage.setItem(KEEP, JSON.stringify({ ...o, page: location.origin + location.pathname })); } catch { /* private window: Whop still has it */ }
   part($('#fb-pay'));
-  pay($('#fb-pay-box'), { email: el('email').value, link: el('link').value.trim(), maps: el('maps').value.trim(), name: el('name').value.trim() }, () => part($('#fb-paid')), () => part($('#fb-later')));
+  $('#fb-slow').hidden = true; clearTimeout(slow); slow = window.setTimeout(() => { $('#fb-slow').hidden = false; }, 10000);
+  pay($('#fb-pay-box'), o, paid, () => { clearTimeout(slow); if (!$('#fb-pay').hidden) trouble(false); }, () => { clearTimeout(slow); $('#fb-slow').hidden = true; });
 };
+for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-whop]')) a.href = PAY_LINK;
 // Closes softly. Only the X (or the Esc key) closes a pop-up: a click next to it must not lose what someone typed.
 function shut(d: HTMLDialogElement) {
   if (!d.open || d.classList.contains('fb-out')) return;
@@ -101,7 +124,7 @@ form.addEventListener('submit', (ev) => {
   // Checked here first, so a mistake shows at once. One of the two links is enough: not every business has both.
   const has = (k: string) => !!el(k).value.trim();
   const bad: [string, string] | null = el('name').value.trim().length < 2 ? ['name', 'Please enter your name.']
-    : !has('email') || !el('email').checkValidity() ? ['email', 'Please check your email address.']
+    : !/^[^\s@<>",;]{1,64}@[^\s@]+\.[a-z]{2,24}$/i.test(el('email').value.trim()) ? ['email', 'Please check your email address.']
     : !has('link') && (ai || !has('maps')) ? ['link', ai ? 'Please add your website or social media profile.' : 'Please add your website, social media profile or Google Maps link.']
     : /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(el('link').value.trim()) ? ['link', 'That’s an email address. Please add your website or social media profile.'] : null;
   if (!bad) return;
@@ -120,5 +143,11 @@ for (const d of [dlg, calc]) {
 if (location.hash === '#growth') open(new Event('link'), 'growth'); // from the example page
 // Back from a bank or PayPal page
 const back = new URLSearchParams(location.search);
-if (back.has('paid')) { part($(back.get('status') === 'succeeded' ? '#fb-paid' : '#fb-later')); history.replaceState(null, '', location.pathname); }
+if (back.has('paid')) {
+  const st = back.get('status');
+  const o = ordered(); if (o) for (const k of ['link', 'maps', 'name', 'email']) el(k).value = o[k] || ''; // ready for another try
+  el('topic').value = 'growth';
+  if (st === 'succeeded') paid(back.get('payment') || ''); else trouble(st === 'failed' || st === 'canceled');
+  history.replaceState(null, '', location.pathname);
+}
 if (location.hash === '#price') calc.showModal();
