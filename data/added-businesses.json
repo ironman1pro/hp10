@@ -395,5 +395,20 @@
    "lat": 41.36,
    "lng": -72.1
   }
+ },
+ {
+  "id": "ChIJSbGUWKU3bIcRBP2_TNlWZwM",
+  "name": "Kindness Air",
+  "service": "hvac",
+  "link": "https://www.google.com/maps/place/Kindness+Air/data=!4m2!3m1!1s0x0:0x36756d94cbffd04",
+  "added": "2027-01-02",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "gulf-shores",
+    "st": "al"
+   }
+  ],
+  "servesStates": []
  }
 ]

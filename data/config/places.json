@@ -5326,7 +5326,18 @@
    "name": "Alabama",
    "abbr": "AL",
    "tz": "America/Chicago",
-   "cities": []
+   "cities": [
+    {
+     "slug": "gulf-shores",
+     "name": "Gulf Shores",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 30.32,
+     "lng": -87.66,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "ia",
