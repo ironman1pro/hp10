@@ -1591,3 +1591,4 @@ main:has(>.ex-why){padding-bottom:0;margin-bottom:0}main:has(>.ex-why)~.site-foo
 .fb-last .call{min-height:58px;padding-inline:28px;font-size:17.5px}
 .fb-last{margin-top:clamp(48px,7vw,76px);padding:clamp(32px,5vw,52px) 24px;border-radius:28px;background:var(--foot-bg);color:var(--foot-fg);text-align:center}.fb-last h2{color:#fff}.fb-last .call{margin-top:22px}.fb-packs{scroll-margin-top:36px}@media (prefers-reduced-motion:no-preference){html:has(.fb-packs){scroll-behavior:smooth}}.fb-last :focus-visible{outline-color:#fff}
 @media (max-width:560px){.fb-last .call{width:100%}}
+#fb-dh:focus{outline:0}

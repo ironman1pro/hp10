@@ -95,7 +95,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
   <dialog class="fb-dlg" id="fb-dlg" aria-labelledby="fb-dh">
     <button type="button" class="fb-x" aria-label="Close" data-close><Fragment set:html={svg('x')} /></button>
     <form class="fb-form" id="fb-form" action="/api/forms/contact" method="post" data-action="contact" data-busy="Sending…" novalidate>
-      <h2 id="fb-dh">Get started</h2>
+      <h2 id="fb-dh" tabindex="-1">Get started</h2>
       <div class="fb-order"><b id="fb-on"></b><span id="fb-op"></span><small id="fb-od"></small><button type="button" id="fb-back">Change</button></div>
       <input type="hidden" name="topic" value="ai"><input type="hidden" name="message"><input type="hidden" name="page">
       <div class="fb-two">

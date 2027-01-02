@@ -54,7 +54,9 @@ function part(show: HTMLElement) {
   for (const x of parts) x.hidden = x !== show;
   dlg.close(); dlg.toggleAttribute('data-pay', paying); document.documentElement.classList.toggle('fb-lock', paying);
   if (paying) dlg.show(); else dlg.showModal();
-  if (show !== form) (show.querySelector<HTMLElement>('h2[tabindex]') || show).focus();
+  // Ready to type on a computer. On a phone the keyboard would cover the form, so it waits for a tap.
+  if (show === form) (matchMedia('(pointer: fine)').matches ? el('name') : $('#fb-dh')).focus();
+  else (show.querySelector<HTMLElement>('h2[tabindex]') || show).focus();
 }
 const checkout = () => {
   part($('#fb-pay'));
@@ -92,7 +94,8 @@ form.addEventListener('submit', (ev) => {
   const has = (k: string) => !!el(k).value.trim();
   const bad: [string, string] | null = el('name').value.trim().length < 2 ? ['name', 'Please enter your name.']
     : !has('email') || !el('email').checkValidity() ? ['email', 'Please check your email address.']
-    : !has('link') && (ai || !has('maps')) ? ['link', ai ? 'Please add your website or social media profile.' : 'Please add your website, social media profile or Google Maps link.'] : null;
+    : !has('link') && (ai || !has('maps')) ? ['link', ai ? 'Please add your website or social media profile.' : 'Please add your website, social media profile or Google Maps link.']
+    : /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(el('link').value.trim()) ? ['link', 'That’s an email address. Please add your website or social media profile.'] : null;
   if (!bad) return;
   ev.preventDefault(); ev.stopImmediatePropagation();
   const msg = form.querySelector('.cmsg')!; msg.textContent = bad[1]; msg.className = 'cmsg err';
