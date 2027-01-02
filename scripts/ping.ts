@@ -17,7 +17,9 @@ import { dayOf } from '../src/lib/day';
 import { POSTS, postHref } from '../src/data/posts';
 
 const today = dayOf();
-const changedToday = () => [...allPages().filter((p) => p.index !== false && p.lastmod === today).map((p) => SITE_URL + href(p.segs)),
+// SINCE=<day>: also what changed on earlier days and waited for this build (scripts/build-now.mjs)
+const since = process.env.SINCE && process.env.SINCE < today ? process.env.SINCE : today;
+const changedToday = () => [...allPages().filter((p) => p.index !== false && !!p.lastmod && p.lastmod >= since && p.lastmod <= today).map((p) => SITE_URL + href(p.segs)),
   ...(dataChanged() === today ? [`${SITE_URL}/data/`] : [])];
 // "snapshot" runs at the start of a job: the pages already changed today were sent by an earlier job, so this job
 // only sends what it changed itself (each change goes out once).

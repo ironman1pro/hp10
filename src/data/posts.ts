@@ -5,7 +5,7 @@
 
 export interface Dir { name: string; find: string; join: string; cost: string; costHome: string; ads: string }
 export const DIRS: Record<string, Dir> = {
-  homepros10: { name: 'HomePros10', find: '/', join: '/free-listing/?add', cost: 'Free', costHome: 'Free, no sign-up', ads: 'No. Nobody can pay to move up' },
+  homepros10: { name: 'HomePros10', find: '/', join: '/add-business/', cost: 'Free', costHome: 'Free, no sign-up', ads: 'No. Nobody can pay to move up' },
   google: { name: 'Google Maps', find: 'https://www.google.com/maps', join: 'https://business.google.com/us/business-profile/', cost: 'Free', costHome: 'Free', ads: 'Ads can show above the results' },
   yelp: { name: 'Yelp', find: 'https://www.yelp.com/', join: 'https://business.yelp.com/', cost: 'Free page, paid ads', costHome: 'Free', ads: 'Ads can show above the results' },
   angi: { name: 'Angi', find: 'https://www.angi.com/', join: 'https://signup.angi.com/pro', cost: 'Free profile, paid leads', costHome: 'Free', ads: 'Pros can pay for leads and ads' },

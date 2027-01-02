@@ -9,17 +9,20 @@ export interface D1 { prepare(sql: string): D1Statement; batch(s: D1Statement[])
 export const KEEP_DAYS = 180; // messages and requests are deleted after this
 const TABLES = [
   `CREATE TABLE IF NOT EXISTS inbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, topic TEXT, name TEXT, email TEXT,
-    business TEXT, page TEXT, message TEXT, link TEXT, service TEXT, slug TEXT, note TEXT, tries INTEGER NOT NULL DEFAULT 0, hash TEXT, serviceArea INTEGER, serves TEXT, hold TEXT)`,
+    business TEXT, page TEXT, message TEXT, link TEXT, service TEXT, slug TEXT, note TEXT, tries INTEGER NOT NULL DEFAULT 0, hash TEXT, serviceArea INTEGER, serves TEXT, hold TEXT, code TEXT, place TEXT, phone TEXT, options TEXT, approved INTEGER)`,
   'CREATE INDEX IF NOT EXISTS inbox_list ON inbox (kind, status, created)',
   'CREATE INDEX IF NOT EXISTS inbox_hash ON inbox (hash)',
+  // Finished pages of new and updated businesses, shown by functions/new/[slug].ts until the next build of the site includes them
+  'CREATE TABLE IF NOT EXISTS pages (slug TEXT PRIMARY KEY, html TEXT NOT NULL, t INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)',
 ];
 export const hasDb = (env: Env) => !!env.DB;
 
-/** Older databases were created before service-area listings. Add the column once; ignore it if it is already there. */
+/** Columns added after the first version. Older databases get them once; ones that are already there are skipped. */
+const ADDED = ['serviceArea INTEGER', 'serves TEXT', 'hold TEXT', 'code TEXT', 'place TEXT', 'phone TEXT', 'options TEXT', 'approved INTEGER'];
 async function migrate(db: D1) {
-  for (const sql of ['ALTER TABLE inbox ADD COLUMN serviceArea INTEGER', 'ALTER TABLE inbox ADD COLUMN serves TEXT', 'ALTER TABLE inbox ADD COLUMN hold TEXT']) {
-    try { await db.prepare(sql).run(); }
+  for (const c of ADDED) {
+    try { await db.prepare('ALTER TABLE inbox ADD COLUMN ' + c).run(); }
     catch (e) { if (!/duplicate column/i.test(String(e))) throw e; }
   }
 }
@@ -28,7 +31,7 @@ async function migrate(db: D1) {
 export async function q<T>(env: Env, work: (db: D1) => Promise<T>): Promise<T> {
   if (!env.DB) throw new Error('The forms database is not connected (binding DB in Cloudflare Pages settings).');
   try { return await work(env.DB); } catch (e) {
-    if (/serviceArea|serves|hold/i.test(String(e)) && /no such column|no column named/i.test(String(e))) { await migrate(env.DB); return work(env.DB); }
+    if (/no such column|no column named/i.test(String(e))) { await migrate(env.DB); return work(env.DB); }
     if (!/no such table/i.test(String(e))) throw e;
     await env.DB.batch(TABLES.map((t) => env.DB!.prepare(t)));
     await migrate(env.DB);
@@ -49,8 +52,9 @@ export async function allow(env: Env, key: string, max: number, seconds: number)
 export async function cleanup(env: Env) {
   const now = Math.floor(Date.now() / 1000);
   await q(env, (db) => db.batch([
-    db.prepare('DELETE FROM inbox WHERE created < ?1').bind(now - KEEP_DAYS * 86400),
+    db.prepare("DELETE FROM inbox WHERE created < ?1 AND status <> 'blocked'").bind(now - KEEP_DAYS * 86400),
     db.prepare("DELETE FROM inbox WHERE status = 'spam' AND created < ?1").bind(now - 30 * 86400),
+    db.prepare('DELETE FROM pages WHERE t < ?1').bind(now - 14 * 86400),
     db.prepare('DELETE FROM hits WHERE exp < ?1').bind(now),
   ]));
 }

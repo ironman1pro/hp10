@@ -1,0 +1,27 @@
+# Links that the old form refused or got wrong, and a few normal ones. Format: see site.ts
+https://www.google.com/maps/place/Forever+Young+Landscape/@33.640814,-117.7803964,75388m/data=!3m2!1e3!4b1!4m6!3m5!1s0x568d82d7b819ad:0xa8aab871717a1116!8m2!3d33.640814!4d-117.7803964!16s%2Fg%2F11rmnp4jrx | irvine-ca | landscapers
+https://www.google.com/maps/place/Looks+Good+Cleaning,+LLC/@47.6004989,-122.8371472,9z/data=!3m1!4b1!4m6!3m5!1s0x8a191055edbef48f:0x42320aa4a2641930!8m2!3d47.6014618!4d-122.1777975!16s%2Fg%2F11q4dbj2nb?entry=ttu | bellevue-wa | 
+https://maps.google.com/maps?cid=3304106021838616318 | ga | house-cleaners
+https://maps.app.goo.gl/LNzKjSU85mANiqUF8 | springfield-mo | hvac
+https://maps.app.goo.gl/pQtV6W2jpBRaqQ9MA | ga | hvac
+https://maps.app.goo.gl/m8Uuor276F4wA5Yv6 |  | plumbers
+https://maps.google.com/?cid=2228925160513881366 | ga | 
+https://www.google.com/maps/place/PAINT+OPS/@32.5348112,-84.855748,8z/data=!3m1!4b1!4m6!3m5!1s0x88f337420e17e3cf:0x9df7a82d8b68ffbc!8m2!3d32.5348112!4d-84.855748!16s%2Fg%2F11q_zmr1d9 | columbus-ga | painters
+https://www.google.com/maps/place/Outdoor+Management/data=!4m2!3m1!1s0x0:0xb955394510f0501c | ga | landscapers
+https://maps.app.goo.gl/bN6MZp7pk6q64VYP8 | ga | 
+https://www.google.com/maps/place/Circle+S+Improvements/@32.734288,-85.182209,10z/data=!3m1!4b1!4m6!3m5!1s0x41b62be324570df:0xfc4f1eb5d4e3bd64!8m2!3d32.734288!4d-85.182209!16s%2Fg%2F11_1dlnfkd?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D | opelika-al | roofers
+https://www.google.com/maps/place/TruClean+Colorado,+LLC/@38.9979465,-105.550863,7z/data=!3m1!4b1!4m6!3m5!1s0x26976401802e8bcd:0xc2cb7365f6ad5e2f!8m2!3d38.9979464!4d-105.550863!16s%2Fg%2F11t5m3v08n?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D | co | house-cleaners
+https://www.google.com/maps/place/Painting+Pros/@42.5914155,-96.5081095,10z/data=!3m1!4b1!4m6!3m5!1s0x6a2f789a117ae7ab:0x302d2bd8e55c6de2!8m2!3d42.5914155!4d-96.5081095!16s%2Fg%2F11vk2hrvsp?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D | sioux-city-ia | 
+https://www.google.com/maps/place/Pest+Pro+LLC/@43.224933,-105.9950406,9z/data=!3m1!4b1!4m6!3m5!1s0x8746301e30b24bcd:0xa636514a0bb80c34!8m2!3d43.224933!4d-105.9950406!16s%2Fg%2F11yyxg7m0p?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D | casper-wy | 
+https://maps.app.goo.gl/FS4qDvsa8UkERbTEA | ga | 
+https://www.google.com/maps/place/Chuck%E2%80%99s+Landscaping+%26+Lawn+Care/@37.4919365,-82.4878162,17z/data=!3m1!4b1!4m6!3m5!1s0x88456dcf6c3b4971:0x54cbe9571e02b057!8m2!3d37.4919365!4d-82.4878162 | pikeville-ky | 
+https://www.google.com/maps/place/Arrowhead+Hardscapes+LLC./@42.659913,-83.3313649,10z/data=!3m1!4b1!4m6!3m5!1s0x4adf5d753e82c52d:0x9bdcd6ace41ec6ef!8m2!3d42.659913!4d-83.3313649!16s%2Fg%2F11t9w3k2st?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D | pontiac-mi | 
+https://www.google.com/maps/search/?api=1&query=Reasonable+Painters+Columbus+GA+31907 | columbus-ga | 
+https://maps.google.com/maps?cid=2746317136398592313 | ga | 
+https://share.google/G0jbMpxuiWh9qM0c8 | ga | 
+https://www.google.com/maps/place/Tru+Nationwide+LLC/@33.4556914,-112.1849471,9z/data=!3m1!4b1!4m6!3m5!1s0xa79272b9fc219a6d:0x4db2fd2ffcd08e09!8m2!3d33.4556914!4d-112.184947!16s%2Fg%2F11_1ckq484?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D | phoenix-az | movers
+https://www.google.com/maps/place/Lux+%26+Luminous+Cleaning+Co./data=!4m2!3m1!1s0x0:0xa18497ed60770aa9 | ga | house-cleaners
+https://share.google/xVVv708suQAsSD82H | ga | 
+https://www.google.com/maps/search/?api=1&query=The+Garage+Door+Repair+Rockville+745+E+Gude+Dr+Rockville+MD+20850 | rockville-md | 
+https://maps.app.goo.gl/uidABdBJSLgvixTw9 | springfield-mo | hvac
+update blue-dragon-plumbing-llc-austin-tx

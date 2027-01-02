@@ -1,12 +1,13 @@
-# New listings and "Scan again" requests (the forms on /free-listing/). Started by the form itself (functions-lib/instant.ts), and once a night for anything
-# left over. Takes up to 20 waiting requests, looks them all up on Google
-# Maps in one go, saves them in one commit (one site build), and tells each sender's status page how it went.
-# When nothing is waiting it stops after one small request, before installing anything.
+# New businesses and "Update from Google" requests (the forms on /add-business/ and /update-business/). Started by the form itself
+# (functions-lib/instant.ts). Every hour it also picks up what is left over, and rebuilds the site when new pages wait for it.
+# Takes up to 20 waiting requests, looks them all up on Google Maps in one go and saves them in one commit. The finished pages go straight
+# to the site's database, so owners see them within minutes; the site itself is rebuilt at most every 3 hours (scripts/build-now.mjs).
+# When nothing is waiting it stops after two small requests, before installing anything.
 name: Listings (new and scanned again)
 
 on:
   schedule:
-    - cron: '23 6 * * *'
+    - cron: '37 * * * *'
   workflow_dispatch:
     inputs:
       fresh:
@@ -48,12 +49,28 @@ jobs:
           if [ -n "$JOBS_KEY" ]; then N=$(curl -fsS -m 20 --retry 3 -A homepros10-jobs -H "Authorization: Bearer $JOBS_KEY" "$SITE/api/jobs/listings$([ "$FRESH" = yes ] && echo "?fresh=1")" | jq '.requests | length'); else echo "JOBS_KEY is not set yet."; fi
           if [ -z "$N" ]; then echo "::error::The site did not answer. Is JOBS_KEY the same in Cloudflare and GitHub?"; exit 1; fi
           echo "$N waiting"; echo "N=$N" >> "$GITHUB_OUTPUT"
+      - name: Is a rebuild of the site due?
+        id: due
+        if: steps.busy.outputs.N == '0' && steps.w.outputs.N == '0'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -m 20 --retry 3 -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/scripts/build-now.mjs?ref=$GITHUB_REF_NAME" -o /tmp/build-now.mjs
+          node /tmp/build-now.mjs due >> "$GITHUB_OUTPUT"
+          if grep -q DUE=yes "$GITHUB_OUTPUT"; then node /tmp/build-now.mjs start; fi
       - uses: actions/checkout@v4
-        if: steps.busy.outputs.N == '0' && steps.w.outputs.N != '0'
+        if: steps.busy.outputs.N == '0' && (steps.w.outputs.N != '0' || steps.due.outputs.DUE == 'yes')
         with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line
       - uses: actions/setup-node@v4
-        if: steps.busy.outputs.N == '0' && steps.w.outputs.N != '0'
+        if: steps.busy.outputs.N == '0' && (steps.w.outputs.N != '0' || steps.due.outputs.DUE == 'yes')
         with: { node-version-file: .node-version, cache: npm }
+      - name: Tell search engines about the pages in that rebuild
+        if: steps.due.outputs.DUE == 'yes'
+        continue-on-error: true
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+          SINCE: ${{ steps.due.outputs.SINCE }}
+        run: npm ci && npx tsx scripts/ping.ts
       - name: Enough free GitHub minutes left this month? If not, the requests stay in line
         if: steps.busy.outputs.N == '0' && steps.w.outputs.N != '0'
         id: g
@@ -63,10 +80,12 @@ jobs:
         id: p
         run: |
           npm ci
-          npx tsx scripts/ping.ts snapshot
+          # Pages changed earlier today were sent already, unless they still wait for a build
+          if GITHUB_TOKEN=${{ github.token }} node scripts/build-now.mjs due | grep -qx WAITING=0; then npx tsx scripts/ping.ts snapshot; fi
           npx tsx scripts/listing-requests.ts pull
           bash scripts/run-scraper.sh 20 -depth 1 -c 2 -exit-on-inactivity 1m
           npx tsx scripts/listing-requests.ts apply
+          npx tsx scripts/listing-requests.ts found || true
       - name: Rebuild the lists
         if: steps.p.outputs.ADDED > 0
         run: npm run -s import && npm run -s url-history && npm run -s rank-history
@@ -85,22 +104,28 @@ jobs:
         env:
           CARRY: data/added-businesses.json data/photos.json data/checks.json data/overrides.json
         run: |
-          GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add
-          bash scripts/save-data.sh "Listings: ${{ steps.p.outputs.ADDED }} added or scanned again" "npm run -s import && npm run -s url-history && npm run -s rank-history && GITHUB_TOKEN=${{ github.token }} node scripts/usage.mjs add"
-      - name: Give new senders their page address while the site rebuilds
-        if: steps.save.outputs.pushed == 'yes'
-        continue-on-error: true
-        run: npx tsx scripts/listing-requests.ts saved
+          export GITHUB_TOKEN=${{ github.token }}
+          node scripts/usage.mjs add
+          node scripts/build-now.mjs due | grep SINCE >> "$GITHUB_OUTPUT" || true
+          SKIP="$(node scripts/build-now.mjs prefix)"
+          [ -z "$SKIP" ] && echo "built=yes" >> "$GITHUB_OUTPUT"
+          bash scripts/save-data.sh "${SKIP}Listings: ${{ steps.p.outputs.ADDED }} added or scanned again" "npm run -s import && npm run -s url-history && npm run -s rank-history && node scripts/usage.mjs add"
+      # Only after the save worked: if anything above failed, the requests simply stay in line for the next run
+      - name: Show the pages and tell the senders
+        if: steps.g.outputs.OK == 'yes'
+        run: npx tsx scripts/listing-requests.ts answer
       - name: Tell search engines, once the new build is live
-        if: steps.save.outputs.pushed == 'yes'
+        if: steps.save.outputs.pushed == 'yes' && steps.save.outputs.built == 'yes'
         continue-on-error: true
         env:
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+          SINCE: ${{ steps.save.outputs.SINCE }}
         run: npx tsx scripts/ping.ts
-      # Only after the save worked: if anything above failed, the requests simply stay in line for the night
-      - name: Tell the senders
-        if: steps.g.outputs.OK == 'yes'
-        run: npx tsx scripts/listing-requests.ts answer
+      - name: More than one batch was waiting? Take the next one right away
+        if: steps.g.outputs.OK == 'yes' && steps.w.outputs.N == '20'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run listings.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f fresh=yes
       - name: Start the next planned city, if one is due (it may have waited for this run)
         if: ${{ !cancelled() && steps.g.outputs.OK == 'yes' }}
         env:

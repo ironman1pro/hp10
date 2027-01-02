@@ -91,7 +91,7 @@ const seo = {
   <section class="rk-sec" aria-labelledby="q-h">
     <h2 id="q-h">Questions</h2>
     <div class="faq">{faq.map((q) => <details><summary>{q[0]}</summary><p>{q[1]}</p></details>)}</div>
-    <p class="rk-fine">{checked && <>All data comes from Google Maps and is checked every week. Last check: {longDate(checked)}. </>}Your own business? <a href="/free-listing/">Update your listing</a>.</p>
+    <p class="rk-fine">{checked && <>All data comes from Google Maps and is checked every week. Last check: {longDate(checked)}. </>}Your own business? <a href="/update-business/">Update your listing</a>.</p>
   </section>
 
   <Fragment set:html={crumbs(trail)} />

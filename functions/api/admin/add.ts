@@ -3,17 +3,18 @@
 // Takes about 5-10 minutes; the admin's "Recent runs" list shows it.
 import type { Env } from '../../../functions-lib/auth';
 import { gh, json, fail } from '../../../functions-lib/github';
+import { cleanLink } from '../../../src/lib/maps-link';
 import { parseArea } from '../../../src/lib/service-area';
 
 const SERVICES = ['plumbers', 'electricians', 'hvac', 'roofers', 'landscapers', 'house-cleaners', 'painters', 'pest-control', 'garage-doors', 'movers'];
 // Google Maps links, plus Google's share links (share.google, g.co/kgs, search.app: what the Share button on a
 // business's Google profile gives you). The job follows short links to the listing.
-const MAPS = /^https:\/\/((www\.)?google\.[a-z.]+\/(maps|search)\b|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|share\.google\/|g\.co\/kgs\/|search\.app\/)\S*$/i;
+const MAPS = /^https:\/\/((www\.)?google\.[a-z.]+\/(maps|search)\b|maps\.google\.com\/|g\.page\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|share\.google\/|g\.co\/kgs\/|search\.app\/)\S*$/i;
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   try {
     const b = (await request.json()) as Record<string, unknown>;
-    const link = String(b.link || '').trim(), service = String(b.service || '');
+    const link = cleanLink(String(b.link || '')), service = String(b.service || '');
     const serviceArea = b.serviceArea === true || b.serviceArea === 'on' || b.serviceArea === 'yes' ? 'yes' : '';
     const parsed = serviceArea ? parseArea(b.serves || { cities: [], states: [] }) : { cities: [], states: [] };
     if (typeof parsed === 'string') return json({ error: parsed }, 400);

@@ -1,17 +1,13 @@
-// The owners' page (/free-listing/): find a business, see its details, scan it again, add a new one, get the badge.
-// Light on purpose: searching and details come from static files. Only picking a business (scans left) and sending a form ask the server.
+// /update-business/: find your page, see what customers see, copy the latest details from Google, get the badge.
+// Light on purpose: searching and details come from static files. Only picking a business (updates left) and sending a form ask the server.
 import { wire } from './forms';
-import { wireServePick, wireServeChoice } from './serve-pick';
+import { progress, lastRequest, rememberEmail, esc, icon } from './progress';
 import { rotateSlots } from './rotate';
 import { BRAND, SITE_URL } from '../config';
-import { P } from '../lib/icons';
 
 const $ = (id: string) => document.getElementById(id)!;
 const root = $('own'), LIVE = !!root.dataset.live, MAX = Number(root.dataset.max);
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const icon = (n: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20">${P[n]}</svg>`;
 const show = (id: string, on: boolean) => { document.documentElement.classList.remove('own-go'); $(id).hidden = !on; };
-const go = (el: HTMLElement) => { el.focus({ preventScroll: true }); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 16, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 const url = (q: string) => history.replaceState(null, '', location.pathname + q);
 
 // ---------- search ----------
@@ -20,7 +16,7 @@ type Row = [string, string, string, string, string, number];
 let rows: Promise<Row[]> | null = null;
 const load = (fresh = false) => (rows = !fresh && rows ? rows : fetch('/badges/businesses.json', fresh ? { cache: 'no-cache' } : {}).then((r): Promise<Row[]> => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { rows = null; throw e; }));
 const input = $('o-q') as HTMLInputElement, res = $('o-res');
-const addRow = `<li><button type="button" class="add" data-add>${icon('plus')}<span>Add my business</span></button></li>`;
+const addRow = `<li><a class="add" href="/add-business/">${icon('plus')}<span>Add my business</span></a></li>`;
 /** "Austin's A&B Plumbing, LLC" and "austins a b plumbing llc" are the same to someone typing. */
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’‘`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 let turn = 0;
@@ -39,17 +35,10 @@ input.addEventListener('input', async () => {
 root.addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-b]');
   if (b) { open(b.dataset.b!); return; }
-  if (t.closest('[data-add]')) { res.innerHTML = ''; home(false); show('o-add', true); url('?add'); go($('o-add')); $('o-add').querySelector<HTMLElement>('input')?.focus({ preventScroll: true }); return; }
-  const cp = t.closest<HTMLElement>('[data-copylink]');
-  if (cp) {
-    const f = cp.parentElement!.querySelector('input')!, l = cp.querySelector('span')!; f.select();
-    (navigator.clipboard ? navigator.clipboard.writeText(f.value) : Promise.reject()).catch(() => { f.select(); if (!document.execCommand('copy')) throw 0; }).then(() => { l.textContent = 'Copied'; }, () => { l.textContent = 'Select and copy'; }); setTimeout(() => { l.textContent = 'Copy'; }, 3000);
-    return;
-  }
   if (t.closest('[data-again]')) { home(true); url(''); input.value = ''; window.scrollTo({ top: 0 }); input.focus(); }
 });
 /** The start (search) or one of the steps: only one thing on screen at a time. */
-function home(on: boolean) { show('o-home', on); show('o-band', on); show('o-status', false); show('o-biz', false); show('o-add', false); if (on) { res.innerHTML = ''; last(); } }
+function home(on: boolean) { show('o-home', on); show('o-band', on); show('o-status', false); show('o-biz', false); if (on) { res.innerHTML = ''; last(); } }
 
 // ---------- one business ----------
 type Facts = { phone: string; hours: string[]; address: string; site: string; rating: string; reviews: string; checked: string; photos: string[] };
@@ -89,9 +78,15 @@ function paintFacts(f: Facts | null, r: Row) {
 }
 async function open(slug: string, status = false) {
   const all = await load().catch(() => null), r = all?.find((x) => x[0] === slug);
-  if (!r) { if (!status) { home(true); input.focus(); } return; }
+  if (!r) {
+    if (status) return;
+    home(true);
+    // Added minutes ago: it has a page, and joins the search with the next rebuild of the site
+    if ((await fetch(`/new/${encodeURIComponent(slug)}/`, { redirect: 'manual' }).catch(() => null))?.status === 200) { res.innerHTML = '<li class="none"><b>Your page is brand new.</b>It already shows your latest details from Google. You can update it here in a few hours.</li>'; return; }
+    input.focus(); return;
+  }
   res.innerHTML = ''; input.value = '';
-  show('o-home', false); show('o-band', false); show('o-add', false); if (!status) { show('o-status', false); url('?b=' + slug); }
+  show('o-home', false); show('o-band', false); if (!status) { show('o-status', false); url('?b=' + slug); }
   const box = $('o-biz'); box.hidden = false;
   const support = `/contact/?topic=fix&business=${encodeURIComponent(r[1])}&page=${encodeURIComponent(`${location.origin}/pro/${slug}/`)}#support`;
   box.innerHTML = status ? favor(r) : `<header class="ocard lst"><div class="lst-ph" id="o-photo"></div><div class="lst-in">` +
@@ -100,7 +95,7 @@ async function open(slug: string, status = false) {
     `<div class="lst-go"><a class="btn" href="/pro/${esc(slug)}/">See my page</a><button type="button" class="textbtn" data-again>Not my business</button></div></div></header>` +
     `<div class="own-grid"><section class="ocard"><h2>What customers see</h2><p id="o-checked">Copied from Google every week.</p><div id="o-facts"><p>Loading…</p></div></section>` +
     `<section class="ocard"><h2>Something wrong?</h2><p>Fix it in two steps.</p><ol class="fix"><li><b>Change it on Google</b><p>Phone, hours, address, service, photos: we copy it all from there.</p><a class="btn" href="https://business.google.com/" target="_blank" rel="noopener">Open my Google profile</a></li>` +
-    `<li><b>Update your page here</b><p>It takes about 15 minutes.</p><div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></li></ol><p class="fix-help">Updated it and something is still wrong? <a href="${esc(support)}">Contact us</a></p></section></div>${favor(r)}`;
+    `<li><b>Update your page here</b><p>It takes about 5 minutes.</p><div id="o-scan-slot">${LIVE ? '' : `<a class="call" href="${esc(support)}">Ask us to update it</a>`}</div></li></ol><p class="fix-help">Updated it and something is still wrong? <a href="${esc(support)}">Contact us</a></p></section></div>${favor(r)}`;
   wireFavor(r);
   if (status) return;
   facts(slug).then((f) => { if (new URLSearchParams(location.search).get('b') === slug) { paintFacts(f, r); paintPhotos(f?.photos || [], r); } });
@@ -120,86 +115,20 @@ function scanBox(slug: string) {
     btn.disabled = !s.left;
   };
   left.textContent = `${MAX} updates a week`;
-  fetch('/api/forms/scan?b=' + slug).then((r) => (r.ok ? r.json() : null)).then((s: Left | null) => { if (!s) return; if (s.active) { watch(s.active, false, { kind: 'scan', slug }); return; } paint(s); }).catch(() => {});
-  email(form);
-  wire(form, (a) => { if (a.id) watch(a.id, true, { kind: 'scan', slug }); }, (a) => { if (a.next) paint({ left: 0, next: a.next }); });
+  fetch('/api/forms/scan?b=' + slug).then((r) => (r.ok ? r.json() : null)).then((s: Left | null) => { if (!s) return; if (s.active) { P.watch(s.active, { kind: 'scan', slug }); return; } paint(s); }).catch(() => {});
+  rememberEmail(form);
+  wire(form, (a) => { if (a.id) P.watch(a.id, { kind: 'scan', slug }); }, (a) => { if (a.next) paint({ left: 0, next: a.next }); });
 }
 
-// ---------- progress of an update or a new listing ----------
-type State = { kind: 'scan' | 'listing'; status: string; stage: 'looking' | 'building' | 'done'; slug?: string; business?: string; note?: string; hold?: string; tries: number; created: number };
-/** The last request, kept in this browser so people can leave and come back. */
-type Saved = { id: string; kind: State['kind']; slug?: string; name?: string; t: number; done?: boolean };
-const KEY = 'hp10-request', GOOGLE = /^https:\/\/(?:(?:www\.)?google\.com\/maps\/|maps\.google\.com\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|share\.google\/|g\.co\/kgs\/|search\.app\/)\S+$/i;
-function saved(): Saved | null { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null') as Saved | null; return s && /^[0-9a-f-]{36}$/.test(s.id) ? s : null; } catch { return null; } }
-function keep(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } } // false: private mode
-/** The email is typed once and remembered in this browser */
-function email(form: HTMLFormElement) {
-  const f = form.elements.namedItem('email') as HTMLInputElement;
-  try { f.value = localStorage.getItem('hp10-email') || ''; } catch { /* private mode */ }
-  form.addEventListener('submit', () => { try { localStorage.setItem('hp10-email', f.value.trim()); } catch { /* private mode */ } });
-}
-/** Under the search: a way back to the last request */
+// ---------- progress of an update ----------
+const P = progress({ box: $('o-status'), again: 'Back to search', restart: () => input.focus({ preventScroll: true }),
+  only: (on) => { home(!on); show('o-status', on); if (!on) window.scrollTo({ top: 0 }); },
+  done: (s) => { if (s.slug) load(true).then(() => open(s.slug!, true)).catch(() => {}); } });
+/** Under the search: a way back to the last update */
 function last() {
-  const s = saved(), box = $('o-last'); box.hidden = !s; if (!s) return;
-  const n = s.name ? `<b>${esc(s.name)}</b>` : 'Your business';
-  box.innerHTML = s.done ? `<a href="${s.slug ? `?b=${esc(s.slug)}` : `?id=${s.id}`}"><span>${n}: ${s.slug ? 'manage it' : 'see the result'}</span></a>` : `<a href="?id=${s.id}"><i class="spin" aria-hidden="true"></i><span>${n} is ${s.kind === 'scan' ? 'updating' : 'being added'}. See progress</span></a>`;
-}
-let polls = 0, watching = '', NOW: Saved | null = null, STORED = false, TITLE = document.title;
-async function watch(id: string, focus = false, about?: { kind: State['kind']; slug?: string; name?: string; t?: number }) {
-  const s = saved(); watching = id; polls = 0; url('?id=' + id);
-  NOW = s?.id === id ? s : { id, kind: about?.kind || 'listing', slug: about?.slug, name: about?.name, t: Date.now() };
-  STORED = keep(NOW);
-  const box = $('o-status'); delete box.dataset.stage; $('o-biz').innerHTML = '';
-  await step(id, true); if (focus) go(box);
-}
-const STEPS = { looking: 1, building: 2 } as const;
-/** The waiting screen. Every step is real: the server knows when Google was read and when the site started rebuilding. */
-function waiting(s: State, stage: 'looking' | 'building', slow: '' | 'slow' | 'night' | 'queued') {
-  const scan = s.kind === 'scan', name = esc(NOW?.name || ''), at = STEPS[stage];
-  const queued = slow === 'queued';
-  const rows = [['Request received', ''], [scan ? 'Checking your Google profile' : 'Looking up your business', queued ? 'Queued for tonight' : scan ? 'Phone, hours, address, reviews and photos' : 'This usually takes about 10 minutes'], [scan ? 'Updating your page' : 'Building your page', 'It goes live as soon as this is done']];
-  const page = s.slug ? `${location.host}/pro/${s.slug}/` : '';
-  const when = queued ? 'We’re busy right now. Your page will be ready by tomorrow morning.' : slow === 'night' ? 'Google didn’t answer the first time. We try again tonight. You don’t need to do anything.' : slow ? 'This takes longer than usual. It’s still in line and should be done by tomorrow. No need to send it again.' : 'Most are done in about 15 minutes.';
-  return `<div class="w-top"><div class="w-art${slow ? ' calm' : ''}" aria-hidden="true"><span class="w-pic">${icon('pin')}</span><span class="w-l"></span><span class="w-l s"></span><span class="w-b"></span></div>` +
-    `<div><h2>${scan ? 'Updating' : 'Adding'} ${name || (scan ? 'your page' : 'your business')}</h2><p>${when}</p></div></div>` +
-    `<ol class="prog">${rows.map(([t, p], i) => `<li class="${i < at ? 'ok' : i === at ? (slow ? 'wait' : 'now') : ''}"><span>${t}${i === at && p ? `<small>${p}</small>` : ''}</span></li>`).join('')}</ol>` +
-    `<div class="w-go">${icon('check')}<div><b>You can close this page</b><p>${STORED ? 'We saved your place. Come back to this page in this browser to see the result.' : 'Save this link. It shows you the result.'}` +
-    `${page ? ` Or open your page in a little while:` : STORED ? ' On another device, use this link:' : ''}</p>` +
-    `<span class="keep-row"><input readonly value="${esc(page ? `${location.protocol}//${page}` : `${location.origin}/free-listing/?id=${NOW!.id}`)}" aria-label="${page ? 'Your page' : 'Your link'}"><button type="button" class="btn" data-copylink>${icon('copy')}<span>Copy</span></button></span></div></div>` +
-    `<p class="w-alt"><button type="button" class="textbtn" data-again>Look up another business</button></p>`;
-}
-async function step(id: string, first = false) {
-  if (watching !== id) return;
-  const box = $('o-status'), again = '<button type="button" class="btn" data-again>Back to search</button>';
-  const say = (h: string, p: string, more = '', good = false) => { delete box.dataset.stage; box.classList.toggle('good', good); box.innerHTML = `<h2>${h}</h2><p>${p}</p>${more}`; };
-  const later = (ms: number) => { if (polls++ >= 90) return; const next = () => { if (document.hidden) document.addEventListener('visibilitychange', next, { once: true }); else step(id); }; setTimeout(next, ms); };
-  if (first) { home(false); box.hidden = false; say('One moment…', ''); }
-  const r = await fetch('/api/forms/listing?id=' + encodeURIComponent(id), { cache: 'no-store' }).catch(() => null);
-  if (watching !== id || box.hidden) return;
-  if (r?.status === 404) { try { if (saved()?.id === id) localStorage.removeItem(KEY); } catch { /* private mode */ } say('We can’t find that request', 'Requests are kept for 180 days. You can start again.', `<p class="acts">${again}</p>`); return; }
-  if (!r?.ok) { if (first) say('We couldn’t check right now', 'Your request is safe. This page tries again by itself.'); later(60000); return; }
-  const s = (await r.json()) as State, scan = s.kind === 'scan';
-  // What we know so far, for the headline here and for the next visit
-  if (!s.business && scan && s.slug && !NOW?.name) s.business = (await load().catch(() => null))?.find((x) => x[0] === s.slug)?.[1];
-  if (watching !== id) return;
-  NOW = { ...NOW!, kind: s.kind, slug: s.slug || NOW?.slug, name: s.business || NOW?.name, done: s.status !== 'new' }; STORED = keep(NOW);
-  if (s.status !== 'new' && document.hidden) { document.title = (s.status === 'live' ? '✓ Ready: ' : 'Done: ') + TITLE; document.addEventListener('visibilitychange', () => { document.title = TITLE; }, { once: true }); }
-  if (s.status === 'live') {
-    say(scan ? `${esc(NOW.name || 'Your page')} is up to date` : `${esc(NOW.name || 'Your business')} is listed`, scan ? esc(s.note) : 'We’ll keep it up to date from Google every week.', `<p class="acts">${s.slug ? `<a class="call" href="/pro/${esc(s.slug)}/">See my page</a>` : ''}${again}</p>`, true);
-    if (!first) go(box);
-    if (s.slug) { await load(true).catch(() => {}); if (watching === id && !box.hidden) open(s.slug, true); }
-    return;
-  }
-  if (s.status === 'rejected') {
-    say(scan ? 'This update didn’t go through' : 'We couldn’t add this one', esc(s.note || 'Google Maps didn’t show a business we can list for this link.') + (scan ? ' It doesn’t count toward your weekly updates.' : ''),
-      `<p class="acts">${again}<a class="btn" href="/contact/?topic=${scan ? 'fix' : 'other'}&amp;business=${encodeURIComponent(NOW.name || '')}#support">Contact us</a></p>`);
-    return;
-  }
-  const stage = s.stage === 'building' ? 'building' : 'looking', slow = s.hold === 'cap' || s.hold === 'fail' ? 'queued' : s.tries ? 'night' : Date.now() / 1000 - s.created > 3600 ? 'slow' : '', now = [stage, slow, NOW.name, s.slug].join('|');
-  if (box.dataset.stage !== now) { box.classList.remove('good'); box.innerHTML = waiting(s, stage, slow); box.dataset.stage = now; }
-  // The wait is a good moment for the favor: a listed business already has its badge
-  if (scan && s.slug && first) open(s.slug, true);
-  if (!s.tries) later(polls < 20 ? 20000 : 60000);
+  const s = lastRequest(), box = $('o-last'); box.hidden = !s || s.kind !== 'scan'; if (box.hidden) return;
+  const n = s!.name ? `<b>${esc(s!.name)}</b>` : 'Your business';
+  box.innerHTML = s!.done ? `<a href="${s!.slug ? `?b=${esc(s!.slug)}` : `?id=${s!.id}`}"><span>${n}: open my page</span></a>` : `<a href="?id=${s!.id}"><i class="spin" aria-hidden="true"></i><span>${n} is updating. See progress</span></a>`;
 }
 
 // ---------- the badge favor ----------
@@ -239,25 +168,7 @@ function wireFavor(r: Row) {
 }
 
 // ---------- start ----------
-const addForm = root.querySelector<HTMLFormElement>('form[data-action=listing]');
-if (addForm) {
-  const link = addForm.elements.namedItem('link') as HTMLInputElement, paste = $('o-pastelink');
-  // The Share button on phones copies the name together with the link: keep the link only
-  const tidy = () => { const m = /https:\/\/\S+/.exec(link.value); if (m && m[0] !== link.value) link.value = m[0]; };
-  link.addEventListener('input', tidy);
-  if (typeof navigator.clipboard?.readText === 'function') { paste.hidden = false; paste.addEventListener('click', () => navigator.clipboard.readText().then((t) => { link.value = t.trim().slice(0, 2000); tidy(); (GOOGLE.test(link.value) ? (addForm.elements.namedItem('email') as HTMLInputElement) : link).focus(); }, () => link.focus())); }
-  email(addForm);
-  const serve = document.getElementById('o-serve');
-  const pick = serve ? wireServePick(serve, JSON.parse(serve.dataset.places || '[]')) : null;
-  const syncArea = serve ? wireServeChoice(addForm, serve) : () => {};
-  wire(addForm, (a) => { if (a.id) { watch(a.id, true, { kind: 'listing' }); addForm.reset(); pick?.set({ cities: [], states: [] }); syncArea(); email(addForm); } else addForm.reset(); });
-}
 const p = new URLSearchParams(location.search);
-if (p.get('id')) watch(p.get('id')!);
+if (p.get('id')) P.watch(p.get('id')!, { kind: 'scan' });
 else if (p.get('b')) open(p.get('b')!);
-else if (p.has('add')) { home(false); show('o-add', true); }
-else {
-  // Came back while something was still running: straight to its progress
-  const s = saved();
-  if (s && !s.done && Date.now() - s.t < 7 * 86400e3) watch(s.id, false, s); else last();
-}
+else last();

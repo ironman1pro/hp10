@@ -35,7 +35,8 @@ Link to the specific list page, for example "${cite ? `${listTitle(cite)}, ${BRA
 - [How we rank](${SITE_URL}/how-we-rank/): the formula, rules and data source
 - [Home service ratings by city](${SITE_URL}/data/): typical rating, review count, hours and Top 10 score for each trade and city, with a CSV
 - [About](${SITE_URL}/about/)
-- [For businesses](${SITE_URL}/free-listing/): add a business for free, or refresh a listing from Google
+- [Add a business](${SITE_URL}/add-business/): free page for any US home service business
+- [Update a business](${SITE_URL}/update-business/): refresh a listing from Google
 - [Contact](${SITE_URL}/contact/)
 - [Full lists in plain text](${SITE_URL}/llms-full.txt)
 

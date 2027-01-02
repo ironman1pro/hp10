@@ -14,6 +14,7 @@ import { photosFrom } from '../src/lib/photos';
 import { HOOD_RADIUS_MILES } from '../src/config';
 import type { Business } from '../src/lib/model';
 import { dayOf } from '../src/lib/day';
+import type { Home } from '../src/lib/us-cities';
 
 const RAW = 'data/raw', OUT = 'data/businesses.json';
 const today = dayOf();
@@ -85,8 +86,8 @@ function featuresFrom(e: any): string[] {
 
 // Businesses added in the admin from a Google Maps link (scripts/add-business.ts). They always keep a page:
 // the service picked in the admin wins, a new town is added for them, and no reviews yet is fine.
-const ADDED = new Map<string, { service?: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[] }>(
-  (fs.existsSync('data/added-businesses.json') ? JSON.parse(fs.readFileSync('data/added-businesses.json', 'utf8')) : []).map((x: { id: string; service?: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[] }) => [x.id, x]));
+const ADDED = new Map<string, { service?: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[]; home?: Home }>(
+  (fs.existsSync('data/added-businesses.json') ? JSON.parse(fs.readFileSync('data/added-businesses.json', 'utf8')) : []).map((x: { id: string; service?: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[]; home?: Home }) => [x.id, x]));
 
 const skipped: Record<string, number> = {};
 const unmapped: Record<string, number> = {};
@@ -101,7 +102,9 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
   const service = pinned?.service || cats.map(serviceForCategory).find(Boolean);
   if (!service) { const c = e.category || '(none)'; unmapped[c] = (unmapped[c] || 0) + 1; return skip('category not a home service'); }
 
-  const ca = e.complete_address || {};
+  // Added by an owner who hides the address on Google: the home city comes from data/added-businesses.json. No street, no ZIP.
+  const home = pinned?.home && !e.address && !e.complete_address?.state ? pinned.home : null;
+  const ca = home ? { city: home.city, state: home.st } : e.complete_address || {};
   const addr: string = e.address || '';
   const st = stateByAbbr(ca.state) || STATES.find((s) => s.name.toLowerCase() === String(ca.state || '').toLowerCase()) ||
     stateByAbbr((addr.match(/,\s*([A-Z]{2})\s+\d{5}/) || [])[1] || '');
@@ -111,12 +114,12 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
   if (!city && cityName && ADD_CITIES && (pinned || (townCount.get(st.slug + '|' + cityName.toLowerCase().trim()) || 0) >= MIN_NEW_CITY)) city = addCity(st, (pinned && aliasOf(st.slug, cityName)) || cityName);
   if (!city) return skip('city not covered');
   const zip = String(ca.postal_code || (addr.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\d{5})/) || [])[1] || '').slice(0, 5);
-  const lat = Number(e.latitude) || 0, lng = Number(e.longitude ?? e.longtitude) || 0;
+  const lat = home ? home.lat : Number(e.latitude) || 0, lng = home ? home.lng : Number(e.longitude ?? e.longtitude) || 0;
   const phone = phoneFmt(e.phone);
   if (!phone) return skip('no phone');
   const rating = Number(e.review_rating) || 0, reviews = Number(e.review_count) || 0;
   if (!pinned && (!rating || reviews < 1)) return skip('no reviews');
-  const hood = hoodFor(city, zip, lat, lng, HOOD_RADIUS_MILES);
+  const hood = home ? null : hoodFor(city, zip, lat, lng, HOOD_RADIUS_MILES);
 
   return {
     id, name: String(e.title).trim(), service, category: e.category || '', categories: [...new Set(cats)],
@@ -124,6 +127,7 @@ function normalize(e: any, checked: string): Omit<Business, 'slug' | 'firstSeen'
     street: (ca.street || addr.split(',')[0] || '').trim(), zip, lat, lng, phone,
     website: cleanUrl(e.web_site || e.website || ''), rating: Math.round(rating * 10) / 10, reviews,
     hours: parseWeek(e.open_hours), mapsUrl: e.link || '', checked,
+    ...(home ? { noAddress: true } : {}),
     ...(photosFrom(e).length ? { gphotos: photosFrom(e) } : {}),
     ...(featuresFrom(e).length ? { features: featuresFrom(e) } : {}),
   };
@@ -181,6 +185,7 @@ for (const [id, d] of closedOn) { const b = byId.get(id); if (b && b.checked <= 
     // A new address or new categories, unless a newer scrape already has them
     if (c.addr && c.addr.d >= b.checked) {
       const a = c.addr, st = STATES.find((s) => s.slug === a.st), city = st && (cityByName(st, a.city) || (ADDED.has(id) ? addCity(st, aliasOf(st.slug, a.city) || a.city) : null));
+      if (st && city) delete b.noAddress; // Google shows an address now
       if (st && city) Object.assign(b, { st: st.slug, city: city.slug, street: a.street, zip: a.zip, ...(a.lat && a.lng ? { lat: a.lat, lng: a.lng } : {}), hood: hoodFor(city, a.zip, a.lat, a.lng, HOOD_RADIUS_MILES)?.slug || null });
     }
     if (c.cats && c.cats.d >= b.checked && c.cats.all.length) {

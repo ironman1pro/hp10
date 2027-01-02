@@ -14,6 +14,6 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       WHERE NOT EXISTS (SELECT 1 FROM inbox WHERE kind = 'scan' AND slug = ?3 AND status = 'new')`).bind(crypto.randomUUID(), Math.floor(Date.now() / 1000), slug, 'admin-scan|' + slug).run());
     if (!r.meta?.changes) return json({ ok: true, message: 'An update for this business is already under way.' });
     const why = await startListings(env);
-    return json({ ok: true, message: why === 'started' ? 'Updating from Google. Takes about 15 minutes.' : why === 'cap' ? 'In line. The daily limit of instant starts is used up, so it runs tonight.' : 'In line. The job could not be started just now, so it runs tonight.' });
+    return json({ ok: true, message: why === 'started' ? 'Updating from Google. Takes about 5 minutes.' : 'In line. The job could not be started just now, so it runs within the hour.' });
   } catch (e) { return fail(e); }
 };

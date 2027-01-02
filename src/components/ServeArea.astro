@@ -1,36 +1,37 @@
 ---
-// Shared service-area controls for the public add form and the admin add/edit flows.
+// How a business works (customers come to it, or it goes to them) and, if it goes to them, the cities and states it serves.
+// Shared by /add-business/ and the admin. Behavior: src/client/serve-pick.ts.
 import { svg } from '../lib/icons';
-import { placeChoices } from '../lib/service-area';
 
-interface Props { id: string; home?: string }
-const { id, home = '' } = Astro.props;
+interface Props { id: string; goes?: boolean } // goes: "I go to my customers" is chosen at first
+const { id, goes = false } = Astro.props;
 ---
 <fieldset class="serve-choice" data-serve-choice>
-  <legend>Where do you serve customers?</legend>
+  <legend>How do you work?</legend>
   <div class="serve-cards">
     <label class="serve-card">
-      <input type="radio" name="serviceArea" value="" checked>
-      <span class="serve-card-ic"><Fragment set:html={svg('pin')} /></span>
-      <span><b>At my business address</b><small>Customers come to this address.</small></span>
+      <input type="radio" name="serviceArea" value="on" checked={goes}>
+      <span class="serve-card-ic"><Fragment set:html={svg('route')} /></span>
+      <span><b>I go to my customers</b><small>We never show your address.</small></span>
     </label>
     <label class="serve-card">
-      <input type="radio" name="serviceArea" value="on">
-      <span class="serve-card-ic"><Fragment set:html={svg('route')} /></span>
-      <span><b>I go to my customers</b><small>We hide the street address and directions.</small></span>
+      <input type="radio" name="serviceArea" value="" checked={!goes}>
+      <span class="serve-card-ic"><Fragment set:html={svg('pin')} /></span>
+      <span><b>Customers come to me</b><small>We show your address.</small></span>
     </label>
   </div>
 </fieldset>
-<div class="serve-pick" id={id} hidden data-places={JSON.stringify(placeChoices())} data-home={home}>
+<div class="serve-pick" id={id} hidden={!goes}>
   <input type="hidden" name="serves" value='{"cities":[],"states":[]}'>
-  <label class="serve-search">
-    <span class="sr">Add cities or states</span>
+  <div class="serve-search">
+    <label class="serve-label" for={`${id}-q`}>Where do you work?</label>
     <span class="serve-search-box">
       <Fragment set:html={svg('search')} />
-      <input type="search" data-serve-q placeholder="Add cities or states" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={`${id}-list`}>
+      <input type="text" id={`${id}-q`} data-serve-q placeholder="Type a city or a state" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={`${id}-list`} aria-describedby={`${id}-hint`}>
     </span>
-    <ul class="serve-suggest" id={`${id}-list`} role="listbox" hidden></ul>
-  </label>
-  <ul class="serve-chips" data-serve-chips aria-live="polite"></ul>
-  <p class="serve-preview" data-serve-preview></p>
+    <ul class="serve-suggest" id={`${id}-list`} role="listbox" aria-label="Cities and states" hidden></ul>
+  </div>
+  <ul class="serve-chips" data-serve-chips aria-label="Places you serve" hidden></ul>
+  <p class="serve-hint" id={`${id}-hint`} data-serve-hint>Add as many as you like, or a whole state.</p>
+  <p class="sr" aria-live="polite" data-serve-say></p>
 </div>

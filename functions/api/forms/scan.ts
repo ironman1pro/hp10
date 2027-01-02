@@ -33,9 +33,9 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
     if (!isEmail(email)) return json({ error: 'Please check your email address.', field: 'email' }, 400);
     const no = await guard(request, env, f.body, 'scan', 6);
     if (no) return no;
-    // Only businesses that have a page (a static file check: no database, no GitHub)
+    // Only businesses that have a page (a static file, or one added since the last build)
     const page = env.ASSETS ? await env.ASSETS.fetch(new Request(`${new URL(request.url).origin}/pro/${slug}/`, { method: 'HEAD', redirect: 'manual' })) : null;
-    if (page && page.status !== 200) return json({ error: 'We can’t find that business. Please search for it again.' }, 404);
+    if (page && page.status !== 200 && !(await q(env, (db) => db.prepare('SELECT 1 AS x FROM pages WHERE slug = ?1').bind(slug).first()))) return json({ error: 'We can’t find that business. Please search for it again.' }, 404);
     const id = crypto.randomUUID(), now = Math.floor(Date.now() / 1000), key = 'scan|' + slug;
     // One statement checks the limit and saves, so two clicks at the same moment can't get past it
     const r = await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, slug, hash, email) SELECT ?1, 'scan', 'new', ?2, ?3, ?4, ?7

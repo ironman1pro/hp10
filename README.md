@@ -63,9 +63,9 @@ job on its day. Updating a live city is not held back. 1 a week is the safe choi
 | **Scrape a city → Run workflow** | Enter a state and city (new cities are added automatically). It scrapes Google Maps with [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), keeps only the fields we use (no review text, no photos), ranks everything and commits it. New lists join the queue. |
 | **Publish lists** | By hand only. New lists normally go live with their city (the city scrape publishes all of them). |
 | **Scrape plan** | Runs every night by itself: scrapes the next city when its turn has come. |
-| **Listings (new and scanned again)** | Runs by itself as soon as a request comes in (and every night for leftovers): adds the businesses people sent through `/free-listing/`. The night start is meant to be 06:23 UTC. GitHub often starts that schedule hours late, so a small Cloudflare Worker can start it on time. GitHub's own schedule stays as a fallback, and a second run is skipped if one is already going or nothing is waiting. |
+| **Listings (new and scanned again)** | Runs by itself as soon as a request comes in from `/add-business/` or `/update-business/`. Every hour it also picks up what is left over and rebuilds the site when new pages wait for it. |
 
-**Automatic jobs:** the weekly update (Tuesday), the nightly scrape plan and the nightly free listings (both stop right away when nothing is waiting). Broken photos fall back in the browser.
+**Automatic jobs:** the weekly update (Tuesday), the nightly scrape plan and the hourly listings check (both stop right away when nothing is waiting). Broken photos fall back in the browser.
 
 **Weekly update** (`.github/workflows/check.yml`, `scripts/check.ts`): every Tuesday (UTC) every business on the site is
 looked up on its own Google Maps listing (by place ID, no searching). The businesses are split into 10 parts that run
@@ -124,7 +124,7 @@ from its Google category unless you pick one. This starts the **Add a business**
 `scripts/add-business.ts`): it looks the business up on Google Maps, saves it, stores its photos and gives it its own page
 in about 15 minutes. The page shows even if it isn't on a Top 10 (then it's a plain listing, no rank), and the weekly update
 keeps it fresh like every other business. Added businesses are listed in `data/added-businesses.json`. To take one off the
-site, use **Remove** in the admin. Adding that business again, from the admin or from `/free-listing/`, brings it back. Use **Block** for an owner takedown, spam, or a quality hold: those stay off until someone restores them in the admin. Any US business in one of the 10 trades with a phone number on Google can be added, in any state (`src/data/states.ts`). Top 10 lists are still only made for the cities you add.
+site, use **Remove** in the admin. Adding that business again, from the admin or from `/add-business/`, brings it back. Use **Block** for an owner takedown, spam, or a quality hold: those stay off until someone restores them in the admin. Any US business in one of the 10 trades with a phone number on Google can be added, in any state (`src/data/states.ts`). Top 10 lists are still only made for the cities you add.
 
 ## Admin page (`/admin/`)
 
@@ -160,13 +160,15 @@ If `ADMIN_PASSWORD` is missing or shorter than 16 characters, the admin stays lo
 **Badges.** Every business that was added one by one has a badge file of its own (`/badges/my/<page>/dark.svg`), redrawn with every build. It turns
 from Featured into Top 10, and back, by itself on the business's website. Businesses found by a city scrape share one badge per Top 10 list.
 
-`/free-listing/` ("For businesses") is where owners do everything themselves: find their business, see what customers see, **scan it
-again**, add a new one, and get the badge. `/contact/` points there first and keeps a short support form for the rest.
+Owners do everything themselves on two pages: **`/add-business/`** (one short form, `src/client/add.ts`) and **`/update-business/`** (find your
+page, see what customers see, copy the latest details from Google, get the badge, `src/client/update.ts`). Both show the progress of a request the
+same way (`src/client/progress.ts`), and each request has its own link (`?id=`). The old `/free-listing/` forwards to them. `/contact/` keeps a short
+support form for the rest.
 
 **Scan again** (`functions/api/forms/scan.ts`): owners change their details on Google, then ask for a fresh scan. Each business gets 3 in any
 7 days (`SCANS_PER_WEEK` in `src/config.ts`); scans Google didn't answer don't count. A scan updates name, phone, hours, website, rating,
 review count and photos, with the same safety rules as the weekly update (`scripts/check.ts`). Nothing typed by a visitor reaches a page, so no
-proof of ownership is needed. New listings and scans share the same job and its limit of 16 instant starts a day; the rest run at night.
+proof of ownership is needed. New listings and scans share the same job. There is no daily cap on starts.
 
 The forms run on Cloudflare only: a Pages Function receives the form, **Turnstile** checks the sender is a person, and a **D1** database
 keeps the messages. Until step 4 is done, the contact page keeps using Formspree, and adding and scanning stay hidden.
@@ -187,11 +189,19 @@ project: `EMAIL_TO` (your address), `CF_ACCOUNT_ID`, and `EMAIL_TOKEN` (as a Sec
 visitor and in total, no double sends, and link-filled messages go to Spam. Visitor addresses are never stored, only a daily scrambled
 code. Messages are deleted after 180 days, spam after 30.
 
-**Free listings** (`.github/workflows/listings.yml`, `scripts/listing-requests.ts`): the sender only gives a Google Maps link. We only list US businesses with a US address on Google Maps. If they go to customers, they can tick that on the form: the page then shows city and state only (`serviceArea` on the listing). The full address stays stored. That
-starts the job right away: the page is usually live in about 15 minutes, or later when a city scrape is running first. Up to 20
-are looked up together and saved in one commit. If it can't
-start right away (over 16 starts a day, or GitHub is down), the nightly run takes it. The sender then sees that the page will be ready by tomorrow morning. Every detail comes from Google, the usual rules decide if it's listed, and the
-service must match its Google category. The sender's status page shows the result and offers the badge.
+**Adding a business, step by step** (`.github/workflows/listings.yml`, `scripts/listing-requests.ts`, `scripts/add-business.ts`):
+1. The owner pastes a Google Maps link, says how they work, picks cities or whole states (`data/config/us-cities.json`, about 34,000 cities: GeoNames, CC BY 4.0, and USPS names) and leaves an email. Limits: 10 a day per person, 300 a day in total.
+2. The job looks the business up on Google (up to 20 at once). Everything on the page comes from there; nothing typed by a visitor is shown.
+3. If the link fits several businesses, the owner taps theirs ("Which one is yours?"). If Google shows no address, that's fine: the city is the picked one closest to Google's map point. Such a business gets its own page but never ranks in a Top 10 (`noAddress`), because Google doesn't confirm its city.
+4. Nearly all go live by themselves. A person looks first only when something doesn't add up (`src/lib/listing-checks.ts`): the phone belongs to a business with another name, Google's map point is over 200 miles from where they say they work, or the business or its phone was blocked before. Those wait in the admin under **Inbox → New businesses** (Approve, Reject, Block). Few or no reviews is never a reason.
+5. The finished page is stored in the D1 database and shows at once at `/new/<page>/` (`functions/new/[slug].ts`), with the same content and search tags as the final page. Its address for search engines is `/pro/<page>/` from the start, and `/new/` forwards there as soon as the site is rebuilt.
+
+**Fewer builds.** Cloudflare builds the whole site for every commit, 500 a month on the free plan. Listing commits start with `[CF-Pages-Skip]` unless the
+last build is 3 hours old, and the hourly run starts a build when something waits (`scripts/build-now.mjs`): 8 a day at most, and none when nothing is new.
+
+**Search engines are never turned away by accident.** Every build ends with `scripts/seo-check.ts`: if a page that should be found says noindex or nofollow, has no
+title, description or heading, or a wrong canonical, the build fails and Cloudflare keeps the last good version. The titles and tags of every page
+are written in one place, `src/lib/shell.ts`.
 
 **Night start on time.** Pages cannot run a cron. After this is merged, create the Worker once:
 1. From the repo: `npx wrangler deploy --config workers/wrangler.toml` (or paste `workers/listings-cron.js` into a new Worker named `homepros10-listings-cron`).

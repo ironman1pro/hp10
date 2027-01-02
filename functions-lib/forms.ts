@@ -8,8 +8,7 @@ import { json } from './github';
 export const clean = (v: unknown, max: number) => (typeof v === 'string' ? v : '').normalize('NFC').replace(/[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2069]/g, '').replace(/\r\n?/g, '\n').trim().slice(0, max);
 export const oneLine = (v: unknown, max: number) => clean(v, max * 2).replace(/\s+/g, ' ').slice(0, max);
 export const isEmail = (s: string) => /^[^\s@<>",;]{1,64}@[a-z0-9](?:[a-z0-9.-]{0,180}[a-z0-9])?\.[a-z]{2,24}$/i.test(s);
-/** Google Maps links and Google's own share links. Nothing else is ever fetched. */
-export const MAPS = /^https:\/\/(?:(?:www\.)?google\.com\/maps\/\S+|maps\.google\.com\/\S+|maps\.app\.goo\.gl\/\S+|goo\.gl\/maps\/\S+|share\.google\/\S+|g\.co\/kgs\/\S+|search\.app\/\S+)$/i;
+export { MAPS, cleanLink } from '../src/lib/maps-link';
 
 export const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 /** A visitor key for the limits: a one-way hash that changes every day. The IP address itself is never stored. */
@@ -51,7 +50,7 @@ export async function guard(request: Request, env: Env, body: Record<string, unk
   if (!v) return json({ error: 'The spam check could not be reached. Please try again in a minute.', again: true }, 503);
   if (!v.success || v.hostname !== new URL(request.url).hostname || v.action !== action) return json({ error: 'The spam check didn\'t pass. Please try again.', again: true }, 403);
   const who = await visitor(request, env), day = new Date().toISOString().slice(0, 10);
-  if (!(await allow(env, `${action}:${who}`, perDay, 86400))) return json({ error: 'You\'ve sent a few of these today. Please try again tomorrow.' }, 429);
+  if (!(await allow(env, `${action}:${who}`, perDay, 86400))) return json({ error: 'You\'ve sent quite a few today. Please send the rest tomorrow.' }, 429);
   if (!(await allow(env, `all:${action}:${day}`, 300, 86400))) return json({ error: 'We\'re getting a lot of messages today. Please try again tomorrow.' }, 429);
   return null;
 }

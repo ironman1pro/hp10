@@ -1,17 +1,19 @@
 // Service-area listings: businesses that go to customers. The public page shows where they serve, never the street.
-import { STATE, STATES } from './places';
+import { STATE } from './places';
 
 export type ServeCity = { city: string; st: string };
 export interface ServeArea { cities: ServeCity[]; states: string[] }
 
 const SLUG = /^[a-z0-9-]{2,60}$/;
 const ST = /^[a-z]{2}$/;
-const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+export const slugOf = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
 export const emptyArea = (): ServeArea => ({ cities: [], states: [] });
 export const defaultArea = (b: { city: string; st: string }): ServeArea => ({ cities: b.city && b.st ? [{ city: b.city, st: b.st }] : [], states: [] });
 
-export const cityLabel = (st: string, city: string) => STATE[st]?.cityBy[city]?.name || city.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+/** Names of cities that aren't on the site, as "tx/mcallen" -> "McAllen". Filled by src/lib/us-cities.ts (build) and the city picker (browser). */
+export const cityNames = new Map<string, string>();
+export const cityLabel = (st: string, city: string) => STATE[st]?.cityBy[city]?.name || cityNames.get(`${st}/${city}`) || city.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 export const stateLabel = (st: string) => STATE[st]?.name || st.toUpperCase();
 export const stateAbbr = (st: string) => STATE[st]?.abbr || st.toUpperCase();
 
@@ -39,7 +41,7 @@ export function parseArea(raw: unknown): ServeArea | string {
     for (const c of o.cities) {
       if (!c || typeof c !== 'object') return 'Each city needs a name and a state.';
       const st = String((c as ServeCity).st || '').toLowerCase();
-      const city = slugify(String((c as ServeCity).city || ''));
+      const city = slugOf(String((c as ServeCity).city || ''));
       if (!ST.test(st) || !STATE[st] || !SLUG.test(city)) return 'Each city needs a name and a US state.';
       if (!cities.some((x) => x.st === st && x.city === city)) cities.push({ city, st });
     }
@@ -89,6 +91,3 @@ export const servesPlace = (b: { serviceArea?: boolean; servesCities?: ServeCity
   if (area.states.includes(st)) return true;
   return !!city && area.cities.some((c) => c.st === st && c.city === city);
 };
-
-/** Places the public and admin pickers offer: every US state, and the cities already on the site. */
-export const placeChoices = () => STATES.map((s) => ({ st: s.slug, abbr: s.abbr, name: s.name, cities: s.cities.map((c) => ({ slug: c.slug, name: c.name })) }));

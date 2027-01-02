@@ -43,7 +43,7 @@ export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: 
       if (r.ok && a.ok) { say(''); done(a); return; }
       say(a.error || 'Sorry, that didn’t go through. Please try again in a minute.', 'err'); failed?.(a);
       const f = a.field ? (form.elements.namedItem(a.field) as HTMLElement | null) : null;
-      if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); }
+      if (f && (f as HTMLInputElement).type !== 'hidden') { f.setAttribute('aria-invalid', 'true'); f.focus(); }
     } catch (e) {
       say((e as Error).message === 'load' ? 'The spam check couldn’t load. An ad blocker may be stopping it. Please allow challenges.cloudflare.com and try again.' : 'Sorry, that didn’t go through. Please check your connection and try again.', 'err');
     } finally {

@@ -1,0 +1,62 @@
+---
+// "Update your business": owners find their page, see what customers see, and copy the latest details from Google. Everything runs by itself:
+// src/client/update.ts (this page), functions/api/forms/scan.ts, scripts/listing-requests.ts (the job).
+import Base from '../../layouts/Base.astro';
+import { BRAND, SITE_URL, TURNSTILE_SITE_KEY, SCANS_PER_WEEK } from '../../config';
+import { SERVICES } from '../../data/services';
+import { crumbs } from '../../lib/render';
+import { svg } from '../../lib/icons';
+
+const live = !!TURNSTILE_SITE_KEY;
+const trail: [string, string[]][] = [['Home', []], ['Update your business', ['update-business']]];
+const faq: [string, string][] = [
+  ['What does an update change?', '<p>Everything we show, copied from your Google profile:</p><ul class="cols"><li>Name</li><li>Phone</li><li>Hours</li><li>Address</li><li>Service</li><li>Website</li><li>Rating and reviews</li><li>Photos</li></ul><p>Something still wrong after an update? <a href="/contact/#support">Contact us</a>.</p>'],
+  ['Is it free?', `<p>Yes. You can update ${SCANS_PER_WEEK} times a week. We also check every business on Google each week by ourselves.</p>`],
+  ['Can I change what you show?', '<p>Change it in your Google profile, then update here. To hide your address or change the cities you serve, <a href="/add-business/">send your business again</a> with your new choices.</p>'],
+];
+const stock = Object.fromEntries(SERVICES.map((s) => [s.title, s.photo]));
+const seo = {
+  segs: ['update-business'], title: 'Update Your Business Listing for Free',
+  desc: `Find your business on ${BRAND} and update your phone, hours, photos and reviews from Google in minutes. Free, no account, no payment.`,
+  h1: 'Update your business', index: true, ctx: { cat: null, place: null },
+  ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
+};
+---
+<Base seo={seo}>
+<div class="wrap" id="own" data-live={live ? '1' : ''} data-max={SCANS_PER_WEEK} data-stock={JSON.stringify(stock)}>
+  {/* A link to one business opens on that business: no flash of the search first (owners.ts takes the class off) */}
+  <script is:inline>if(/[?&](b|id)=/.test(location.search)){var d=document.documentElement;d.classList.add('own-go');setTimeout(function(){d.classList.remove('own-go')},8000)}</script>
+  <header class="band" id="o-band">
+    <h1>Update your business</h1>
+    <p class="lead">Find your page, then copy your latest details from Google. It’s free.</p>
+    <div class="own-search">
+      <label class="sr" for="o-q">Business name</label>
+      <div class="own-q"><Fragment set:html={svg('search')} /><input id="o-q" type="search" placeholder="Your business name" autocomplete="off" spellcheck="false" aria-controls="o-res"></div>
+      <ul class="own-res" id="o-res" aria-live="polite"></ul>
+    </div>
+    <p class="own-alt">Not listed yet? <a href="/add-business/">Add your business for free</a></p>
+    <p class="own-last" id="o-last" hidden></p>
+  </header>
+
+  <section class="ocard own-status" id="o-status" tabindex="-1" aria-live="polite" hidden></section>
+  <div id="o-biz" tabindex="-1" hidden></div>
+
+  {live && <template id="o-scan"><form class="scan-form" action="/api/forms/scan" method="post" data-action="scan" data-busy="Starting…" novalidate>
+    <input type="hidden" name="b"><div class="sr" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>
+    <label class="own-f"><span>Your email</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="you@business.com" required></label>
+    <div data-ts={TURNSTILE_SITE_KEY}></div>
+    <button class="call" type="submit"><Fragment set:html={svg('refresh')} />Update now from Google</button>
+    <p class="left"></p><p class="cmsg" role="status"></p></form></template>}
+
+  <p class="own-note" id="o-home"><Fragment set:html={svg('check')} />We check every listing on Google each week, so yours stays up to date by itself.</p>
+
+  <section class="own-faq" aria-labelledby="o-faq"><h2 id="o-faq" class="sr">Questions</h2>
+    <div class="faq">{faq.map((q) => <details><summary>{q[0]}</summary><Fragment set:html={q[1]} /></details>)}</div>
+    <p class="own-help">Need help? <a href="/contact/#support">Contact us</a>. Want to be found in more places? <a href="/blog/#b-biz">See 10 directories for your trade</a>.</p>
+  </section>
+  <Fragment set:html={crumbs(trail)} />
+</div>
+<script>
+  import '../../client/update';
+</script>
+</Base>

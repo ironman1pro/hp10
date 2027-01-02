@@ -10,4 +10,6 @@ const seo = { segs: ['404'], title: `Page not found | ${BRAND}`, desc: '', h1: '
   <p><button type="button" class="go" data-find="cat">Find a pro</button></p>
   <p><a href="/">Go to the home page</a></p>
 </div>
+{/* A business added minutes ago: its page is ready, but not part of this build of the site yet (functions/new/[slug].ts) */}
+<script is:inline>var m=/^\/pro\/([a-z0-9-]+)\/?$/.exec(location.pathname);if(m)fetch('/new/'+m[1]+'/',{redirect:'manual'}).then(function(r){if(r.status===200)location.replace('/new/'+m[1]+'/')}).catch(function(){})</script>
 </Base>

@@ -24,8 +24,8 @@ export function mailOwner(env: Env, host: string, m: { topic: string; name: stri
   return send(env, host, { replyTo: m.email, subject: `${topic}: ${m.business || m.name}`,
     text: `${m.message}\n\n--\n${m.name} <${m.email}>${m.business ? `\nBusiness: ${m.business}` : ''}${m.page ? `\nPage: ${m.page}` : ''}\n\nReply to this email to answer them. All messages: https://${host}/admin/#inbox` });
 }
-export function mailListing(env: Env, host: string, m: { kind: string; ok: boolean; email: string; business: string; slug: string; link: string; note: string }) {
-  const what = m.kind === 'scan' ? (m.ok ? 'Business updated' : 'Update didn\'t work') : m.ok ? 'New business added' : 'Business not added', name = m.business || m.slug.replace(/-/g, ' ') || 'unknown';
+export function mailListing(env: Env, host: string, m: { kind: string; ok: boolean; review?: boolean; email: string; business: string; slug: string; link: string; note: string }) {
+  const what = m.review ? 'Please check this new business' : m.kind === 'scan' ? (m.ok ? 'Business updated' : 'Update didn\'t work') : m.ok ? 'New business added' : 'Business not added', name = m.business || m.slug.replace(/-/g, ' ') || 'unknown';
   return send(env, host, { replyTo: m.email, subject: `${what}: ${name}`,
     text: `${what}: ${name}\nTheir email: ${m.email}${m.slug ? `\nPage: https://${host}/pro/${m.slug}/` : ''}${m.link ? `\nGoogle Maps: ${m.link}` : ''}${m.note ? `\n\n${m.note}` : ''}\n\nReply to this email to write to them. All of them: https://${host}/admin/#inbox` });
 }

@@ -4,7 +4,6 @@ import { DatabaseSync } from 'node:sqlite';
 import { onRequestPost as listing, onRequestGet as status } from '../functions/api/forms/listing';
 import { onRequestGet as pull, onRequestPost as report } from '../functions/api/jobs/listings';
 import { onRequestPost as plan } from '../functions/api/admin/plan';
-import { INSTANT_PER_DAY } from '../functions-lib/instant';
 const ORIGIN = 'https://homepros10.com', KEY = 'k'.repeat(40);
 let env: any, runs: string[], started: any[], files: Record<string, any>, down = false;
 beforeEach(() => { const db = new DatabaseSync(':memory:'); const st = (q: string, v: any[] = []): any => ({ bind: (...x: any[]) => st(q, x), all: async () => ({ results: db.prepare(q).all(...v) }), first: async () => db.prepare(q).get(...v) ?? null, run: async () => ({ results: [], meta: { changes: Number(db.prepare(q).run(...v).changes) } }) });
@@ -30,14 +29,8 @@ test('sending the same waiting link again starts the job, and does not queue it 
   assert.equal(again.id, first.id); assert.equal(started.length, 1); assert.equal(await waiting(), 1);
 });
 test('a run that has not begun takes the next request along; a running one does not', async () => { runs = ['queued']; await send(); assert.equal(started.length, 0); runs = ['in_progress', 'completed']; await send(); assert.equal(started.length, 1); });
-test('a flood starts only so many jobs a day, and nothing is lost', async () => { for (let i = 0; i < INSTANT_PER_DAY + 4; i++) assert.equal((await send()).status, 200); assert.equal(started.length, INSTANT_PER_DAY); assert.equal(await waiting(), INSTANT_PER_DAY + 4); });
+test('no daily cap: every request starts the job, also on a busy day', async () => { for (let i = 0; i < 40; i++) assert.equal((await send()).status, 200); assert.equal(started.length, 40); assert.equal(await waiting(), 20, 'the job takes 20 at a time and starts again for the rest'); });
 test('GitHub down: the request is still saved for the night', async () => { down = true; const { id } = await (await send()).json(); assert.equal(await waiting(), 1); assert.equal((await env.DB.prepare('SELECT hold FROM inbox WHERE id = ?').bind(id).first() as { hold: string }).hold, 'fail'); });
-test('past the daily cap, the request is marked for tonight', async () => {
-  for (let i = 0; i < INSTANT_PER_DAY; i++) await send();
-  const { id } = await (await send()).json();
-  assert.equal(started.length, INSTANT_PER_DAY);
-  assert.equal((await env.DB.prepare('SELECT hold FROM inbox WHERE id = ?').bind(id).first() as { hold: string }).hold, 'cap');
-});
 test('second tries are only for the night', async () => { const { id } = await (await send()).json(); assert.equal(await waiting('?fresh=1'), 1); await report({ env, request: new Request(ORIGIN + '/x', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ results: [{ id, status: 'retry' }] }) }) }); assert.equal(await waiting('?fresh=1'), 0); assert.equal(await waiting(), 1); });
 const act = (b: any) => plan({ env, request: new Request(ORIGIN + '/api/admin/plan', { method: 'POST', body: JSON.stringify(b) }) });
 test('the admin changes the limit; other settings stay', async () => { assert.equal((await act({ action: 'pace', perWeek: 3 })).status, 200); assert.deepEqual(files['data/settings.json'], { citiesPerWeek: 3, other: 'kept' }); for (const x of [8, -1, 1.5, '2', null]) assert.equal((await act({ action: 'pace', perWeek: x })).status, 400); });

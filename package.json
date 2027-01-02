@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && tsx scripts/write-redirects.ts",
+    "build": "astro build && tsx scripts/write-redirects.ts && tsx scripts/seo-check.ts",
     "preview": "astro preview",
     "sample": "tsx scripts/make-sample.ts",
     "import": "tsx scripts/import.ts",

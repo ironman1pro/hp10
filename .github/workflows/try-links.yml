@@ -1,0 +1,43 @@
+# Tries the whole "add a business" flow with real Google links (tests/live/links.txt) and prints what each sender would see.
+# Nothing is saved and the live site is never contacted: a throwaway copy of the forms runs on this machine, and no secret is used.
+name: Try links (changes nothing)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [add-your-business]
+    paths: ['tests/live/**', '.github/workflows/try-links.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SITE: http://localhost:4600
+      JOBS_KEY: only-for-this-test-0123456789012345678901234567890
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci && npm run -s build | tail -2
+      - name: Send the links, look them up, answer
+        run: |
+          npx tsx tests/live/site.ts > site.log 2>&1 &
+          for i in $(seq 30); do grep -q ready site.log && break; sleep 1; done; cat site.log
+          for round in 1 2; do
+            rm -rf out
+            npx tsx scripts/listing-requests.ts pull
+            [ -s queries.txt ] || break
+            bash scripts/run-scraper.sh 20 -depth 1 -c 2 -exit-on-inactivity 1m > scraper.log 2>&1 || tail -20 scraper.log
+            npx tsx scripts/listing-requests.ts apply
+            npx tsx scripts/listing-requests.ts found
+            npm run -s import && npm run -s url-history && npm run -s rank-history
+            npx tsx scripts/listing-requests.ts answer
+          done
+          echo "================ RESULT"; curl -fsS "$SITE/result" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The site still builds with them, and search engines may see every page
+        run: npm run -s build | tail -2
+      - run: git diff --stat

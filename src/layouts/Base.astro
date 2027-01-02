@@ -7,64 +7,30 @@ import '@fontsource/public-sans/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../styles/site.css';
-import { BRAND, SITE_URL, SAMPLE_DATA, INDEXABLE, GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION } from '../config';
+import { BRAND, SAMPLE_DATA, GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION } from '../config';
 import { footerData, popupPics, type Seo } from '../lib/render';
 import { href } from '../lib/urls';
 import { svg } from '../lib/icons';
-import fs from 'node:fs';
-import { SERVICE } from '../data/services';
+import { headTags } from '../lib/shell';
 
 interface Props { seo: Seo }
 const { seo } = Astro.props;
-const canonical = SITE_URL + href(seo.segs);
-const index = seo.index && INDEXABLE;
-// Descriptions trimmed to what Google shows (160 characters)
-// Every title carries the brand (awareness); pages that don't already name it get " | HomePros10"
-const branded = seo.title.includes(BRAND) ? seo.title : `${seo.title} | ${BRAND}`;
-// Keep the document title near 50–60 characters: add the brand when it still fits, otherwise keep the query-matching title.
-const title = branded.length <= 62 ? branded : seo.title;
-const desc = seo.desc && seo.desc.length > 160 ? seo.desc.slice(0, 157).replace(/\s+\S*$/, '') + '…' : seo.desc;
-// Share image: the branded card for this list, city or trade (public/share/, made by scripts/share-cards.ts)
-const sg = seo.share || seo.segs, svcIdx = sg.findIndex((x) => SERVICE[x]);
-const cards = [
-  svcIdx >= 2 ? `${sg[0]}-${sg[1]}-${sg[svcIdx]}` : '', svcIdx >= 0 ? `svc-${sg[svcIdx]}` : '',
-  sg.length >= 2 && sg[0] !== 'pro' ? `${sg[0]}-${sg[1]}` : '', 'home',
-].filter(Boolean);
-const card = cards.find((c) => fs.existsSync(`public/share/${c}.jpg`));
-const image = card ? `${SITE_URL}/share/${card}.jpg` : SITE_URL + '/images/home-service-pro-greeting-homeowner.webp';
 const foot = footerData();
 const year = new Date().getFullYear();
-const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
-{desc && <meta name="description" content={desc}>}
-<link rel="canonical" href={canonical}>
-<meta name="robots" content={index ? 'index, follow, max-image-preview:large' : 'noindex, follow'}>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content={BRAND}>
-<meta property="og:title" content={title}>
-{desc && <meta property="og:description" content={desc}>}
-<meta property="og:url" content={canonical}>
-<meta property="og:image" content={image}>
-{card && <meta property="og:image:width" content="1200">}
-{card && <meta property="og:image:height" content="630">}
-<meta property="og:image:alt" content={title}>
-<meta name="twitter:image" content={image}>
-<meta name="twitter:card" content="summary_large_image">
+<Fragment set:html={headTags(seo) + "<!--/hp-->"} />
 <meta name="theme-color" content="#14212B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script is:inline>try{var t=localStorage.getItem('hp10-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 {seo.segs.length === 0 && GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION}>}
 {seo.segs.length === 0 && BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION}>}
-{seo.lastmod && <meta property="article:modified_time" content={seo.lastmod}>}
 <link rel="sitemap" href="/sitemap.xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text guide for AI assistants">
-{seo.ld.length > 0 && <script type="application/ld+json" set:html={ld}></script>}
 </head>
 <body data-ctx={JSON.stringify(seo.ctx)}>
 {SAMPLE_DATA && (
@@ -73,7 +39,7 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
 <header class="wrap head">
   <a class="logo" href="/" aria-label={`${BRAND} home`}>HomePros<span class="ten">10</span></a>
   <nav class="head-nav" aria-label="Main">
-    <a href="/sitemap/">Browse lists</a><a href="/how-we-rank/">How we rank</a><a href="/free-listing/">For businesses</a>
+    <a href="/sitemap/">Browse lists</a><a href="/how-we-rank/">How we rank</a><a href="/add-business/">For businesses</a>
   </nav>
   <div class="head-right">
     <a class="head-saved" href="/saved/" id="head-saved" hidden aria-label="Saved pros"><Fragment set:html={svg('heart')} /><span>Saved</span><b id="saved-n">0</b></a>
@@ -106,8 +72,8 @@ const ld = JSON.stringify(seo.ld.length === 1 ? seo.ld[0] : seo.ld).replace(/</g
         <ul class="foot-list"><li><a href="/how-we-rank/">How we rank</a></li><li><a href="/data/">Ratings by city (data)</a></li></ul>
         <h2 class="foot-h2b">Own a business?</h2>
         <ul class="foot-list">
-          <li><a href="/free-listing/?add">Add your business</a></li>
-          <li><a href="/free-listing/">Update your listing</a></li>
+          <li><a href="/add-business/">Add your business</a></li>
+          <li><a href="/update-business/">Update your listing</a></li>
           <li><a href="/badges/">Get your badge</a></li>
         </ul>
         <h2 class="foot-h2b">HomePros10</h2>

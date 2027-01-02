@@ -825,7 +825,7 @@ export function pPro(b: Business): Page {
         (citySpecs.length ? `<section class="section"><h2>${esc(s.title)} specialties in ${esc(city.name)}</h2><ul class="chips">${citySpecs.map((x) => chip(listSegs(x), x.spec!.title, 'check')).join('')}</ul></section>` : '') +
         (hoodLists.length && h ? `<section class="section"><h2>Top 10s near ${esc(h.name)}</h2><ul class="chips">${hoodLists.map((x) => chip([...hSegs(h), x.slug], x.title, x.slug)).join('')}</ul></section>` : '') +
         (!ranked || nearby.length || !main ? '' : `<p class="compare-line"><a href="${href(listSegs(main))}">Compare the ${ranked ? 'other ' : ''}top ${esc(s.low)} in ${nwLast(main.hood ? main.hood.name : city.name, svg('arrow'))}</a></p>`) +
-        `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a>` : `<a href="/badges/?b=${esc(b.slug)}">Get your badge</a>`} \u00b7 <a href="/free-listing/?b=${esc(b.slug)}">Update your listing</a></p>` +
+        `<p class="owner-line">Is this your business? ${ranked ? `<a href="/badges/?b=${esc(b.slug)}">Get your Top 10 badge</a>` : `<a href="/badges/?b=${esc(b.slug)}">Get your badge</a>`} \u00b7 <a href="/update-business/?b=${esc(b.slug)}">Update your listing</a></p>` +
       '</div>' +
     '</div>' +
     crumbs(trail) +

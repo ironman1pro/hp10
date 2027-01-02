@@ -145,17 +145,18 @@ $('wk-run').addEventListener('click', (ev) => {
 });
 
 // ================= Overview =================
-type Counts = { messages: number; spam: number; listings: number; listed: number; scans?: number } | null;
+type Counts = { messages: number; spam: number; review: number; listings: number; listed: number; scans?: number } | null;
 let INBOX: Counts = null, INBOX_ERR = '', WEEK: Weekly = null, READY = false;
 function drawOverview() {
   if (!READY) return;
   const waiting = PLAN.filter((t) => t.status === 'pending'), failed = PLAN.filter((t) => t.status === 'failed').length, fresh = waiting.filter((t) => !isLive(t));
-  $('ct-inbox').textContent = INBOX?.messages ? String(INBOX.messages) : '';
+  const todo = (INBOX?.messages || 0) + (INBOX?.review || 0);
+  $('ct-inbox').textContent = todo ? String(todo) : ''; $('ct-review').textContent = INBOX?.review ? String(INBOX.review) : '';
   const card = (tab: string, k: string, v: string, d: string, need = false) => `<button type="button" data-go="${tab}"${need ? ' class="need"' : ''}><span class="k">${k}</span><span class="v">${v}</span><span class="d">${d}</span></button>`;
   const forms = document.querySelector<HTMLElement>('.adm')!.dataset.forms;
   $('ov').innerHTML =
     (INBOX ? card('inbox', 'New messages', String(INBOX.messages), INBOX.messages ? 'Waiting for a reply' : 'All answered', INBOX.messages > 0) +
-      card('inbox:listings', 'Listings and scans', String(INBOX.listings), INBOX.listings ? 'Being done now' : `${INBOX.listed} added, ${INBOX.scans || 0} scanned lately`)
+      (INBOX.review ? card('inbox:review', 'New businesses', String(INBOX.review), 'Waiting for your OK', true) : card('inbox:listings', 'New businesses', String(INBOX.listings), INBOX.listings ? 'Being done now' : `${INBOX.listed} added, ${INBOX.scans || 0} updated lately`))
       : card('inbox', 'Messages', forms ? 'Unavailable' : 'Not set up', forms ? esc(INBOX_ERR || 'Connect the forms database') : 'Still using Formspree', !!forms)) +
     card('cities', 'Next new city', fresh.length ? esc(fresh[0].city) : 'None', fresh.length ? `${dayLabel(turn(0)).replace(/,.*with Start now/, '')}${fresh.length > 1 ? `, then ${fresh.length - 1} more` : ''}` : 'Add one when you\u2019re ready') +
     (failed ? card('cities', 'Needs a look', String(failed), failed === 1 ? 'A city failed. You can retry it' : 'Cities failed. You can retry them', true) : '') +
@@ -176,21 +177,30 @@ api('home').then((h) => {
 }).catch((e) => { for (const x of ['ov', 'runs', 'plan']) $(x).innerHTML = `<li class="msg err" style="list-style:none">${esc((e as Error).message)}</li>`; });
 
 // ================= Inbox =================
-type Msg = { id: string; kind?: string; status: string; created: number; topic?: string; name?: string; email?: string; business?: string; page?: string; message?: string; link?: string; slug?: string; note?: string; hold?: string };
+type Msg = { id: string; kind?: string; status: string; created: number; topic?: string; name?: string; email?: string; business?: string; page?: string; message?: string; link?: string; slug?: string; note?: string; hold?: string; phone?: string; serves?: string; code?: string };
 let BOX = 'new', MSGS: Msg[] = [];
 const TOPIC: Record<string, string> = { fix: 'Listing still wrong', remove: 'Remove a business', question: 'Question', other: 'Other' };
-const NONE: Record<string, string> = { new: 'No new messages.', done: 'Nothing here yet.', spam: 'No spam.', listings: 'No new listings or scans yet.' };
+const NONE: Record<string, string> = { new: 'No new messages.', done: 'Nothing here yet.', spam: 'No spam.', listings: 'No new listings or updates yet.', review: 'Nothing to check. New businesses go live by themselves.' };
 const ago = (t: number) => new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** "Works in Austin, TX and all of Oklahoma · " */
+function areaText(serves?: string) {
+  try { const a = JSON.parse(serves || '{}') as { cities?: { city: string; st: string }[]; states?: string[] }, l = [...(a.cities || []).map((c) => `${c.city.replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase())}, ${c.st.toUpperCase()}`), ...(a.states || []).map((s) => `all of ${s.toUpperCase()}`)]; return l.length ? `Works in ${l.slice(0, 6).join('; ')}${l.length > 6 ? ` and ${l.length - 6} more` : ''} · ` : ''; } catch { return ''; }
+}
 function drawBox() {
   document.querySelectorAll<HTMLElement>('[data-box]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.box === BOX)));
   if (!MSGS.length) { $('msgs').innerHTML = `<p class="empty">${NONE[BOX]}</p>`; return; }
   const start = BOX === 'listings' && MSGS.some((m) => m.status === 'new') ? '<p class="acts"><button type="button" class="mini-btn" id="start-waiting">Start waiting requests</button></p>' : '';
+  if (BOX === 'review') {
+    $('msgs').innerHTML = `<ul class="msgs">${MSGS.map((m) => `<li class="rev"><div class="body"><p class="who">${esc(m.business)}</p><p class="why">${esc(m.note)}</p><p class="meta2">${esc(areaText(m.serves))}${m.phone ? `${esc(m.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3'))} · ` : ''}${m.email ? `<a href="mailto:${esc(encodeURIComponent(m.email))}">${esc(m.email)}</a> · ` : ''}Sent ${ago(m.created)}</p>` +
+      `<p class="acts"><button type="button" class="primary" data-msg="approve" data-id="${m.id}">Approve</button><button type="button" class="mini-btn" data-msg="reject" data-id="${m.id}">Reject</button><button type="button" class="mini-btn danger" data-msg="block" data-id="${m.id}">Block business and phone</button>${m.link ? `<a class="mini-btn" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Open on Google</a>` : ''}</p></div></li>`).join('')}</ul>`;
+    return;
+  }
   $('msgs').innerHTML = start + `<ul class="msgs">${MSGS.map((m) => {
     if (BOX === 'listings') {
-      const late = m.status === 'new' && m.hold !== 'cap' && Date.now() / 1000 - m.created > 30 * 60;
-      const queued = m.status === 'new' && (m.hold === 'cap' || m.hold === 'fail');
-      const tag = m.status === 'live' ? `<span class="tag good">${m.kind === 'scan' ? 'Scanned' : 'Added'}</span>` : m.status === 'rejected' ? `<span class="tag bad">${m.kind === 'scan' ? 'Not scanned' : 'Not added'}</span>` : late ? '<span class="tag bad">In line too long</span>' : '<span class="tag run">In line</span>';
-      const line = m.note || (queued ? 'We’re busy right now. Your page will be ready by tomorrow morning.' : ago(m.created));
+      const late = m.status === 'new' && Date.now() / 1000 - m.created > 90 * 60;
+      const queued = m.status === 'new' && m.hold === 'fail';
+      const tag = m.status === 'live' ? `<span class="tag good">${m.kind === 'scan' ? 'Updated' : 'Added'}</span>` : m.status === 'rejected' ? `<span class="tag bad">${m.kind === 'scan' ? 'Not updated' : 'Not added'}</span>` : m.status === 'blocked' ? '<span class="tag bad">Blocked</span>' : m.status === 'review' ? '<span class="tag run">Waiting for you</span>' : m.status === 'pick' ? '<span class="tag run">Owner is choosing</span>' : late ? '<span class="tag bad">In line too long</span>' : '<span class="tag run">In line</span>';
+      const line = m.note || (queued ? 'Could not start the job. It tries again within the hour.' : ago(m.created));
       return `<li><details><summary><span class="who">${esc(m.business || (m.kind === 'scan' ? (m.slug || '').replace(/-/g, ' ') : addedLabel(m.link || '')))}</span><span>${tag}</span><span class="pre">${esc(line)}</span></summary><div class="body">` +
         `<p class="meta2">${m.email ? `<a href="mailto:${esc(encodeURIComponent(m.email))}">${esc(m.email)}</a> · ` : ''}Sent ${ago(m.created)}${m.note || queued ? `<br>${esc(m.note || line)}` : ''}</p><p class="acts">${m.link ? `<a class="mini-btn" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">Google Maps</a>` : ''}${m.slug ? `<a class="mini-btn" href="/pro/${esc(m.slug)}/" target="_blank">See page</a>` : ''}<button type="button" class="mini-btn danger" data-msg="delete" data-id="${m.id}">Delete</button></p></div></details></li>`;
     }
@@ -224,9 +234,9 @@ $('msgs').addEventListener('click', (ev) => {
   if (f) { $<HTMLInputElement>('q').value = f.dataset.findBiz!; for (const x of ['f-city', 'f-svc', 'f-show']) $<HTMLSelectElement>(x).value = ''; showTab('businesses'); if (BIZ.length) draw(true); return; }
   if (!b) return;
   const action = b.dataset.msg!, id = b.dataset.id!;
-  if (action === 'delete' && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure? Delete'; return; }
+  if ((action === 'delete' || action === 'block') && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = action === 'block' ? 'Sure? Block it' : 'Sure? Delete'; return; }
   busy(b, async () => {
-    try { const j = await api('messages', { id, action }); MSGS = MSGS.filter((m) => m.id !== id); INBOX = j.counts; drawBox(); drawOverview(); toast({ delete: 'Deleted.', done: 'Marked done.', spam: 'Moved to Spam.', new: 'Moved to New.' }[action]!); }
+    try { const j = await api('messages', { id, action }); MSGS = MSGS.filter((m) => m.id !== id); INBOX = j.counts; drawBox(); drawOverview(); toast({ delete: 'Deleted.', done: 'Marked done.', spam: 'Moved to Spam.', new: 'Moved to New.', approve: 'Approved. It goes live in about 5 minutes.', reject: 'Rejected. The owner sees that on their page.', block: 'Blocked. It can’t come back by itself.' }[action]!); }
     catch (e) { toast((e as Error).message, false); }
   });
 });
@@ -608,7 +618,7 @@ addForm.addEventListener('submit', (ev) => {
   busy(addForm.querySelector('button[type=submit]'), async () => {
     try {
       const j = await api('add', { link: field(addForm, 'link').value, service: field(addForm, 'gservice').value, serviceArea: !!addForm.querySelector<HTMLInputElement>('input[name=serviceArea][value=on]')?.checked, serves: (addForm.elements.namedItem('serves') as HTMLInputElement).value });
-      toast(j.message); addForm.reset(); addDlg.close();
+      toast(j.message); addForm.reset(); addPick.set({ cities: [], states: [] }); syncAdd(); addDlg.close();
       api('runs').then((r) => { RUNS = r.runs || []; drawRuns(); }).catch(() => {});
     } catch (e) { toast((e as Error).message, false); }
   });
@@ -629,23 +639,21 @@ handForm.addEventListener('submit', (ev) => {
     try {
       const j = await api('manual', { action: 'add', name: v('name'), service: v('service'), st, city, phone: v('phone'), rating: v('rating'), reviews: v('reviews'),
         street: v('street'), zip: v('zip'), website: v('website'), mapsUrl: v('mapsUrl'), serviceArea: !!handForm.querySelector<HTMLInputElement>('input[name=serviceArea][value=on]')?.checked, serves: (handForm.elements.namedItem('serves') as HTMLInputElement).value });
-      MANUAL = new Set((j.manual || []).map((x: { id: string }) => x.id)); toast(j.message); handForm.reset(); handDlg.close();
+      MANUAL = new Set((j.manual || []).map((x: { id: string }) => x.id)); toast(j.message); handForm.reset(); handPick.set({ cities: [], states: [] }); syncHand(); handDlg.close();
     } catch (e) { toast((e as Error).message, false); }
   });
 });
 
-const placesOf = (id: string) => JSON.parse(document.getElementById(id)?.dataset.places || '[]');
-const editPick = wireServePick($('e-serve'), placesOf('e-serve'));
-const addPick = wireServePick($('a-serve'), placesOf('a-serve'));
-const handPick = wireServePick($('ah-serve'), placesOf('ah-serve'));
+const editPick = wireServePick($('e-serve'));
+const addPick = wireServePick($('a-serve'));
+const handPick = wireServePick($('ah-serve'));
 const syncEdit = wireServeChoice(editForm, $('e-serve'));
-wireServeChoice(addForm, $('a-serve'));
+const syncAdd = wireServeChoice(addForm, $('a-serve'));
 const syncHand = wireServeChoice(handForm, $('ah-serve'));
 const handHome = () => { const [st, city] = field(handForm, 'city').value.split('/'); handPick.setHome(city && st ? { city, st } : null); };
 field(handForm, 'city').addEventListener('change', handHome);
 handHome();
 editForm.addEventListener('change', () => { syncEdit(); paint(); });
 $('e-serve').addEventListener('click', () => paint());
-void addPick; void syncHand;
 
 showTab(location.hash.slice(1));
