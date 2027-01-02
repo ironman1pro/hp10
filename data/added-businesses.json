@@ -410,5 +410,26 @@
    }
   ],
   "servesStates": []
+ },
+ {
+  "id": "ChIJfeQ1ZHQNyGERblxWB7UcQTc",
+  "name": "Liquid HVAC",
+  "service": "hvac",
+  "link": "https://www.google.com/maps/place/Liquid+HVAC/@33.5327396,-111.9173586,10z/data=!3m1!4b1!4m6!3m5!1s0x61c80d746435e47d:0x37411cb507565c6e!8m2!3d33.5327396!4d-111.9173586!16s%2Fg%2F11vr5qch_s?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-02",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "mesa",
+    "st": "az"
+   }
+  ],
+  "servesStates": [],
+  "home": {
+   "city": "Mesa",
+   "st": "az",
+   "lat": 33.42,
+   "lng": -111.82
+  }
  }
 ]
