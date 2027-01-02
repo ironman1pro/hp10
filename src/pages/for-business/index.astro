@@ -13,7 +13,7 @@ const faq: [string, string][] = [
   ['What exactly will you do for me?', 'It depends on your business, your website and how you show up today. We agree on the plan and the exact price with you before you pay.'],
   ['How is the AI visibility price calculated?', `It starts at ${usd(AI.base)} a month for one city and one service. Each extra city adds ${usd(AI.perCity)} a month, and each extra service adds ${usd(AI.perService)}.`],
   ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves and their answers change. We do the work that gives you a better chance, and show you the progress.'],
-  ['How does the Growth page work?', 'You tell us about your business, and we build the page. A real person reviews it, and it’s ready within 48 hours after we have your details and payment.'],
+  ['How does the Growth page work?', 'Send your website or Google Maps link, and add a note if you like. We write the page from what’s already public about your business, and a real person reviews it. It’s ready within 48 hours after payment.'],
   ['Does a package move me up on a Top 10?', 'No. Top 10 lists use Google rating and number of reviews, with the same formula for everyone. Nobody can pay to move up.'],
   ['Is the free listing really free?', 'Yes. There is no trial and no card, and you never have to upgrade.'],
 ];
@@ -84,8 +84,10 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
       <div class="fb-order"><b id="fb-on"></b><span id="fb-op"></span><small id="fb-od"></small></div>
       <input type="hidden" name="topic" value="ai"><input type="hidden" name="message"><input type="hidden" name="page">
       <label class="own-f"><span>Business name</span><input name="business" maxlength="120" autocomplete="organization" required></label>
+      <label class="own-f" data-growth><span>Website or Google Maps link</span><input name="link" maxlength="300" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></label>
       <label class="own-f"><span>Your name</span><input name="name" maxlength="80" autocomplete="name" required></label>
       <label class="own-f"><span>Your email</span><input name="email" type="email" inputmode="email" maxlength="160" autocomplete="email" required></label>
+      <label class="own-f" data-growth><span>Anything we should know? (optional)</span><textarea name="note" rows="3" maxlength="1500"></textarea></label>
       <div class="sr" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
       <div data-ts={TURNSTILE_SITE_KEY}></div>
       <button class="call" type="submit">Get started</button>

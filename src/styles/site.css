@@ -1554,17 +1554,10 @@ details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
 .fb-dlg{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:24px;padding:28px 24px 24px;background:var(--bg);color:var(--ink)}
 .fb-dlg::backdrop{background:var(--scrim)}.fb-dlg .fb-form h2{padding-right:44px}
 .fb-x{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);cursor:pointer}.fb-x svg{width:20px;height:20px}
-/* /for-business/example/: what a Growth page looks like */
+/* /for-business/example/: the parts around the example page; the page itself has its own styles */
 .ex-bar{position:sticky;top:0;z-index:20;background:var(--accent-soft);border-block:1px solid var(--line)}
 .ex-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;padding-block:10px}.ex-bar p{margin:0;font-size:15.5px;line-height:1.35}
 .ex-bar .call{flex:none;min-height:46px;padding:8px 18px;font-size:16px}
-.ex{padding-top:22px}.ex .pro-card .call,.ex .qa{cursor:default}
-.ex-rate{display:inline-flex;align-items:center;gap:7px}.ex-rate svg{width:20px;height:20px;color:var(--star)}
-.ex-short{margin:0 0 14px;max-width:62ch;font-size:1.15rem;line-height:1.55;font-weight:500}
-.ex-serv,.ex-facts{margin:0}.ex-serv>div{padding:14px 0;border-top:1px solid var(--line)}.ex-serv>div:last-child{border-bottom:1px solid var(--line)}
-.ex-serv dt{font-weight:700}.ex-serv dd{margin:3px 0 0;color:var(--muted)}
-.ex-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}.ex-facts>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px}
-.ex-facts dt{font-size:15px;color:var(--muted)}.ex-facts dd{margin:2px 0 0;font-weight:600;line-height:1.35}
 .ex-why{margin-top:clamp(40px,6vw,64px);background:var(--foot-bg);color:var(--foot-fg);padding-block:clamp(36px,5vw,56px)}
 .ex-why h2{margin:0;color:#fff;font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.1;text-wrap:balance}
 .ex-why ul{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:22px 26px}
@@ -1574,4 +1567,5 @@ details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
 .ex-end{margin-top:30px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 26px;border:2px solid var(--accent);border-radius:22px;padding:22px 24px}.ex-end p{margin:0;display:grid;gap:3px}.ex-end b{color:#fff;font-size:1.25rem;line-height:1.25}.ex-end .call{min-height:56px;padding-inline:30px}
 .ex-why :focus-visible{outline-color:#fff}
 .fb-eg{margin:12px 0 0;text-align:center;font-weight:600}.fb-eg a{display:inline-block;padding:5px 8px}
-@media (max-width:560px){.ex-end .call{width:100%}.ex-bar .call{padding-inline:14px}}
+@media (max-width:560px){.ex-end .call{width:100%}.ex-bar p span{display:none}.ex-bar .call{padding-inline:14px}}
+.fb-form textarea{display:block;width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:13px 15px;font:400 17px/1.45 var(--font-body)}.fb-form textarea:focus-visible{outline:3px solid var(--link);outline-offset:2px}

@@ -46,9 +46,10 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   el('topic').value = topic;
   $('#fb-on').textContent = ai ? 'AI visibility' : 'Growth';
   $('#fb-op').textContent = ai ? `${price()} a month` : `${usd(GROWTH_PRICE)} one time`;
-  $('#fb-od').textContent = ai ? picked() : 'An AI-optimized page, ready within 48 hours after we have your details and payment';
+  $('#fb-od').textContent = ai ? picked() : 'An AI-optimized page, ready within 48 hours after payment';
   message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}.`
-    : 'Wants the Growth page. Not paid yet: ask for the business details and send a payment link. Promised: ready within 48 hours after that.';
+    : 'Wants the Growth page. Not paid yet: send a payment link. Promised: ready within 48 hours after payment.';
+  for (const f of form.querySelectorAll<HTMLElement>('[data-growth]')) f.hidden = ai;
   form.hidden = false; done.hidden = true;
   dlg.showModal();
 }

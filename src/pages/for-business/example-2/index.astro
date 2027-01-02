@@ -1,0 +1,57 @@
+---
+// What a Growth page looks like, to show and send to owners. The business is made up and the page says so.
+// Its schema is only SHOWN, never published as real schema: search engines must not be told this business exists.
+import Base from '../../../layouts/Base.astro';
+import Frame from '../../../components/ExampleFrame.astro';
+import { BRAND, SITE_URL } from '../../../config';
+import { svg } from '../../../lib/icons';
+import { GROWTH_PRICE, usd } from '../../../lib/packages';
+import { name, phone, short, about, facts, services, visit, local, emergency, heater, care, choose, areas, faq } from '../../../data/growth-example';
+const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['Example page', ['for-business', 'example']]];
+const pic = (f: string, w = 960) => `/images/pros/${f}${w < 960 ? '-480w' : ''}.webp`;
+const seo = {
+  segs: ['for-business', 'example-2'], title: `Example of an AI-Optimized Business Page | ${BRAND}`,
+  desc: `See what your business gets for ${usd(GROWTH_PRICE)}: an AI-optimized page with your services, areas, FAQs and schema, reviewed by a real person and ready within 48 hours.`,
+  h1: name, index: true, ctx: { cat: null, place: null },
+  ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
+};
+---
+<Base seo={seo}><Frame>
+<article class="xs">
+  <header class="hero"><img src="/images/home-service-pro-greeting-homeowner.webp" srcset="/images/home-service-pro-greeting-homeowner-800w.webp 800w, /images/home-service-pro-greeting-homeowner.webp 1600w" sizes="100vw" width="1600" height="900" alt="Plumber greeting a homeowner at the front door" fetchpriority="high">
+    <div class="wrap"><p class="kick">Plumber in Austin, Texas</p><h1>{name}</h1><p class="lead">{short}</p>
+      <p class="acts"><span class="call"><Fragment set:html={svg('phone')} /><span>Call {phone}</span></span><a class="btn" href="#services">See services</a></p><p class="rate"><Fragment set:html={svg('star')} />Your Google rating and reviews show here</p></div></header>
+  <div class="wrap"><dl class="xf">{facts.map((f) => <div><dt>{f[0]}</dt><dd>{f[1]}</dd></div>)}</dl></div>
+  <section class="wrap two" id="about"><h2>A family plumbing company, since 2011</h2><div>{about.map((p) => <p>{p}</p>)}</div></section>
+  <section class="wrap" id="services"><h2>Plumbing services</h2>{services.map((s) => <div class="srv"><img src={pic(s[1])} srcset={`${pic(s[1], 480)} 480w, ${pic(s[1])} 960w`} sizes="(min-width:900px) 520px, 100vw" width="960" height="640" alt={`Plumber at work: ${s[0].toLowerCase()}`} loading="lazy"><div><h3>{s[0]}</h3><p>{s[2]}</p><ul class="fb-gets">{s[3].map((x) => <li><i><Fragment set:html={svg('check')} /></i>{x}</li>)}</ul><p class="sign"><b>Signs you need it:</b> {s[4]}</p></div></div>)}</section>
+  <section class="wrap" id="visit"><h2>How a visit works</h2><ol>{visit.map((v) => <li><b>{v[0]}</b><span>{v[1]}</span></li>)}</ol></section>
+  <section class="bnd yel" id="emergency"><div class="wrap two"><div><h2>What should you do in a plumbing emergency?</h2><p>Turn off the main water valve first, then call. A plumber is sent right away, day or night.</p></div><dl class="rows">{emergency.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></div></section>
+  <section class="wrap" id="local"><h2>Common plumbing problems in Austin homes</h2><div class="cards c2">{local.map((l) => <div><h3>{l[0]}</h3><p>{l[1]}</p></div>)}</div></section>
+  <section class="bnd pale" id="heater"><div class="wrap two"><div><h2>Should you repair or replace a water heater?</h2><p>Repair it if it’s under 8 years old and the tank isn’t leaking. Replace it if the tank leaks, because a leaking tank can’t be repaired.</p></div><div><table class="cmp"><thead><tr><th scope="col"><span class="sr">What to compare</span></th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead><tbody>{heater.map((x) => <tr><th scope="row">{x[0]}</th><td>{x[1]}</td><td>{x[2]}</td></tr>)}</tbody></table></div></div></section>
+  <section class="wrap" id="care"><h2>How to take care of your plumbing through the year</h2><div class="cards c4">{care.map((c) => <div><h3>{c[0]}</h3><p>{c[1]}</p></div>)}</div></section>
+  <section class="wrap split"><div id="choose"><h2>How do you choose a plumber in Austin?</h2><ul class="fb-gets">{choose.map((x) => <li><i><Fragment set:html={svg('check')} /></i>{x}</li>)}</ul></div>
+    <div id="areas"><h2>Areas served</h2><dl class="rows">{areas.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></div></section>
+  <section class="wrap" id="faq"><h2>Questions customers ask</h2><div class="fqs">{faq.map((g, i) => <div class="fg"><h3>{g[0]}</h3><div class="faq">{g[1].map((f, k) => <details open={!i && !k}><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div></div>)}</div><p class="rev">Written from the business’s website and Google profile, and reviewed by a real person at {BRAND}. The date of the last review shows here.</p></section>
+</article>
+</Frame></Base>
+<style is:global>
+  .xs table{display:table;width:100%;min-width:0;border-collapse:collapse;margin:20px 0 0;background:none;border:0;overflow:visible;font-variant-numeric:tabular-nums}
+  .xs table th,.xs table td{position:static;background:none;text-align:left;vertical-align:top;white-space:normal;padding:14px 14px 14px 0;border:0;border-bottom:1px solid var(--rule,var(--line));font:400 17px/1.4 var(--font-body);letter-spacing:0;text-transform:none;color:inherit}
+  .xs table tbody th{font-weight:600}.xs table td b{font-weight:700;white-space:nowrap}.xs table thead th{font-size:15px;font-weight:600;opacity:.75}
+  @media (max-width:620px){.xs table:not(.cmp) thead{display:none}.xs table:not(.cmp) tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 0;border-bottom:1px solid var(--rule,var(--line))}.xs table:not(.cmp) th,.xs table:not(.cmp) td{padding:0;border:0}.xs table:not(.cmp) td:last-child{grid-column:1/-1;font-size:16px;opacity:.75}.xs .cmp th,.xs .cmp td{font-size:16px;padding-right:10px}}
+  .xs{line-height:1.6}.xs .call:not(a){cursor:default}
+  .xs .hero{position:relative;border-radius:0;display:flex;align-items:flex-end;min-height:min(680px,84vh);color:#fff;background:#14212B;overflow:hidden;isolation:isolate}.xs .hero img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:60% 30%}.xs .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgb(10 18 24/.94) 12%,rgb(10 18 24/.62) 58%,rgb(10 18 24/.1))}
+  .xs .hero .wrap{width:100%;padding-block:150px clamp(64px,8vw,96px)}.xs .kick{margin:0 0 8px;font-weight:600}.xs h1{margin:0;font-size:clamp(3rem,10vw,6rem);line-height:.94;text-wrap:balance}.xs .lead{color:#fff;max-width:36em;margin:18px 0 0;font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.5}
+  .xs .acts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}.xs .acts>*{min-height:58px;padding-inline:26px}.xs .hero .btn{background:rgb(255 255 255/.14);border-color:#fff;color:#fff}.xs .rate{display:flex;align-items:center;gap:8px;margin:18px 0 0}.xs .rate svg{width:21px;height:21px;color:#FFC400}
+  .xs .xf{position:relative;margin:-34px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:20px 24px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:26px clamp(20px,3vw,34px);box-shadow:0 18px 40px -22px rgb(0 0 0/.35)}.xs .xf dt{font-size:15px;color:var(--muted)}.xs .xf dd{margin:2px 0 0;font-weight:700;line-height:1.3}
+  .xs section{padding-top:clamp(60px,9vw,104px);scroll-margin-top:10px}.xs h2{margin:0;font-size:clamp(2.1rem,5.4vw,3.3rem);line-height:1;text-wrap:balance}.xs h3{margin:0;font-size:1.6rem;line-height:1.12}.xs p{margin:12px 0 0;font-size:1.1rem}
+  .xs .two{display:grid;gap:18px 60px}.xs .two>div>p:first-child{margin-top:0}
+  .xs .bnd{margin-top:clamp(60px,9vw,104px);padding-block:clamp(52px,8vw,92px)}.xs .yel{background:var(--accent);color:var(--accent-ink);--rule:rgb(20 33 43/.25);margin-top:clamp(60px,9vw,104px)}.xs .pale{background:var(--soft);--rule:color-mix(in srgb,var(--ink) 18%,transparent)}.xs .bnd table{margin-top:0}
+  .xs .srv{display:grid;gap:20px;margin-top:40px;align-items:center}.xs .srv img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:28px}.xs .srv h3{font-size:clamp(1.8rem,3.6vw,2.3rem)}.xs .sign{margin-top:18px;color:var(--muted)}.xs .sign b{color:var(--ink)}.xs .fb-gets{font-size:1.08rem}
+  .xs ol{list-style:none;counter-reset:n;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:26px 22px}.xs ol li{counter-increment:n;border-top:4px solid var(--accent);padding-top:14px}.xs ol li::before{content:counter(n);display:block;font:800 2.6rem/1 var(--font-display);font-stretch:74%;margin-bottom:8px}.xs ol b{display:block;font-size:1.12rem;line-height:1.3}.xs ol span{display:block;margin-top:5px;color:var(--muted)}
+  .xs .rows{margin:0}.xs .rows>div{padding:15px 0;border-bottom:1px solid var(--rule,var(--line))}.xs .two .rows>div:first-child{padding-top:0}.xs .rows dt{font-weight:700;font-size:1.1rem}.xs .rows dd{margin:3px 0 0}.xs .split .rows dd{color:var(--muted)}
+  .xs .cards{display:grid;gap:14px;margin-top:30px}.xs .cards>div{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:26px}.xs .cards p{color:var(--muted)}
+  .xs .split{display:grid;gap:60px}.xs .split .rows,.xs .split .fb-gets{margin-top:24px}
+  .xs .fqs{display:grid;gap:34px 48px;margin-top:30px;align-items:start}.xs .fg h3{margin-bottom:12px;font-size:1.35rem}.xs .rev{margin-top:36px;font-size:15px;color:var(--muted)}
+  @media (min-width:900px){.xs .xf{grid-template-columns:repeat(4,1fr)}.xs .two{grid-template-columns:1fr 1.15fr}.xs .srv{grid-template-columns:1.1fr 1fr;gap:56px;margin-top:64px}.xs .srv:nth-of-type(even) img{order:1}.xs .c2,.xs .fqs,.xs .split{grid-template-columns:1fr 1fr}.xs ol{grid-template-columns:repeat(5,1fr)}.xs .c4{grid-template-columns:repeat(4,1fr)}}
+</style>

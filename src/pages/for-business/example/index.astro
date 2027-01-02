@@ -2,39 +2,14 @@
 // What a Growth page looks like, to show and send to owners. The business is made up and the page says so.
 // Its schema is only SHOWN, never published as real schema: search engines must not be told this business exists.
 import Base from '../../../layouts/Base.astro';
+import Frame from '../../../components/ExampleFrame.astro';
 import { BRAND, SITE_URL } from '../../../config';
-import { crumbs } from '../../../lib/render';
 import { svg } from '../../../lib/icons';
-import { ROSETTE } from '../../../lib/rosette';
 import { GROWTH_PRICE, usd } from '../../../lib/packages';
-
+import { name, phone, short, about, facts, services, visit, local, emergency, heater, care, choose, areas, faq } from '../../../data/growth-example';
+const toc: [string, string][] = [['about', 'About'], ['services', 'Services'], ['visit', 'How a visit works'], ['emergency', 'Emergencies'], ['local', 'Austin homes'], ['heater', 'Repair or replace'], ['care', 'Yearly care'], ['choose', 'Choosing a plumber'], ['areas', 'Areas'], ['faq', 'Questions']];
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['Example page', ['for-business', 'example']]];
-const name = 'Sample Plumbing Co.', phone = '(512) 555-0142';
-const services: [string, string][] = [
-  ['Leak repair', 'Finding and fixing leaks in walls, under sinks and under slabs.'],
-  ['Drain cleaning', 'Clearing kitchen, bathroom and main sewer lines, with a camera check when a clog keeps coming back.'],
-  ['Water heaters', 'Repair and replacement of tank and tankless water heaters, gas or electric.'],
-  ['Repiping', 'Replacing old galvanized or leaking copper pipes, one room or the whole home.'],
-  ['Fixtures', 'Installing faucets, toilets, showers and garbage disposals.'],
-];
-const facts: [string, string][] = [['In business since', '2011'], ['Licensed and insured', 'Yes, Texas plumbing license'], ['Emergency visits', 'Yes, day and night'], ['Estimates', 'Free, in writing'], ['Payment', 'Cards, cash, checks and financing'], ['Languages', 'English and Spanish']];
-const areas = ['Austin', 'Round Rock', 'Cedar Park', 'Pflugerville', 'Georgetown', 'Leander'];
-const faq: [string, string][] = [
-  ['How much does a visit cost?', 'A visit to find the problem costs $89, and it comes off the bill if you go ahead with the repair. You get the full price in writing before any work starts.'],
-  ['How fast can a plumber come?', 'Most calls in Austin are answered the same day. For a burst pipe or a sewer backup, a plumber is sent right away, day or night.'],
-  ['Should I repair or replace my water heater?', 'Repair usually makes sense when it is under 8 years old and the tank isn’t leaking. A leaking tank can’t be repaired and has to be replaced.'],
-  ['Why does my drain keep clogging?', 'A clog that comes back usually means grease, roots or a damaged pipe further down the line. A camera check shows the cause, so it gets fixed once.'],
-  ['Do you work on older homes?', 'Yes. Many homes in central Austin still have galvanized pipes, and replacing them is one of the most common jobs.'],
-  ['Is the work guaranteed?', 'Yes. Repairs are covered for 1 year and new water heaters for 6 years.'],
-];
-const schema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Plumber', name, telephone: phone, areaServed: areas, foundingDate: '2011', knowsLanguage: ['English', 'Spanish'],
-  makesOffer: services.slice(0, 2).map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s[0] } })) }, null, 2);
-const why: [string, string, string][] = [
-  ['star', 'A short answer first', 'AI tools look for a clear sentence they can repeat. Yours is at the top.'],
-  ['chat', 'Questions customers really ask', 'The FAQs match what people in your area type into AI tools.'],
-  ['check', 'Clear facts', 'Services, areas, prices and hours are written out, so nothing is guessed.'],
-  ['globe', 'Schema built in', 'Code that tells AI tools exactly who you are and what you do.'],
-];
+const pic = (f: string, w = 960) => `/images/pros/${f}${w < 960 ? '-480w' : ''}.webp`;
 const seo = {
   segs: ['for-business', 'example'], title: `Example of an AI-Optimized Business Page | ${BRAND}`,
   desc: `See what your business gets for ${usd(GROWTH_PRICE)}: an AI-optimized page with your services, areas, FAQs and schema, reviewed by a real person and ready within 48 hours.`,
@@ -42,39 +17,53 @@ const seo = {
   ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
 };
 ---
-<Base seo={seo}>
-<div class="ex-bar"><div class="wrap"><p><b>This is an example.</b> The business is made up. Yours will show your real details.</p><a class="call" href="/for-business/#growth">Get my page for {usd(GROWTH_PRICE)}</a></div></div>
-<div class="wrap pro ex">
-  <div class="pro-grid">
-    <header class="biz pro-head">
-      <p class="pro-kicker is-feat"><span class="feat-mark"><Fragment set:html={ROSETTE} /></span><span>Featured on {BRAND}</span></p>
-      <h1>{name}</h1>
-      <div class="meta"><span class="ex-rate"><Fragment set:html={svg('star')} />Your Google rating and reviews show here</span><span>Plumber in Austin</span></div>
-    </header>
-    <aside class="pro-card" aria-label="Contact">
-      <div class="pc-status"><span class="status open">Open 24 hours</span></div>
-      <span class="call"><Fragment set:html={svg('phone')} /><span>Call</span><small>{phone}</small></span>
-      <div class="pc-quick">{[['route', 'Directions'], ['globe', 'Website'], ['heart', 'Save'], ['share', 'Share']].map(([i, t]) => <span class="qa"><Fragment set:html={svg(i)} /><span>{t}</span></span>)}</div>
-      <div class="pc-row"><span class="lbl"><Fragment set:html={svg('clock')} />Hours</span><span class="pc-line">Every day, 24 hours</span></div>
-      <div class="pc-row"><span class="lbl"><Fragment set:html={svg('pin')} />Service area</span><span class="pc-line"><b>Austin and nearby cities</b></span></div>
-    </aside>
-    <div class="pro-media"><div class="biz-photo"><span class="photo-slot v0"><img src="/images/plumber-fixing-kitchen-sink.webp" srcset="/images/plumber-fixing-kitchen-sink-480w.webp 480w, /images/plumber-fixing-kitchen-sink.webp 960w" sizes="(min-width:960px) 600px, 100vw" width="960" height="640" alt="Plumber fixing a kitchen sink" fetchpriority="high"></span></div></div>
-    <div class="pro-body">
-      <section class="section"><h2>About {name}</h2>
-        <p class="ex-short">{name} is a licensed plumber in Austin, Texas, open 24 hours a day. It repairs leaks, clears drains and replaces water heaters in Austin and nearby cities, and gives the full price in writing before work starts.</p>
-        <p class="pro-about">The company has been family-run since 2011. Its plumbers work mostly in older Austin homes, where worn-out pipes and slab leaks are common.</p></section>
-      <section class="section"><h2>Services</h2><dl class="ex-serv">{services.map((s) => <div><dt>{s[0]}</dt><dd>{s[1]}</dd></div>)}</dl></section>
-      <section class="section"><h2>Good to know</h2><dl class="ex-facts">{facts.map((f) => <div><dt>{f[0]}</dt><dd>{f[1]}</dd></div>)}</dl></section>
-      <section class="section"><h2>Areas served</h2><ul class="services">{areas.map((a) => <li>{a}</li>)}</ul></section>
-      <section class="section"><h2>Questions customers ask</h2><div class="faq">{faq.map((f, i) => <details open={i === 0}><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div></section>
+<Base seo={seo}><Frame>
+<article class="xg wrap">
+  <header class="top">
+    <div><p class="kick">Plumber in Austin, Texas</p><h1>{name}</h1><p class="lead">{short}</p>
+      <p class="rate"><Fragment set:html={svg('star')} />Your Google rating and reviews show here</p>
+      <p class="acts"><span class="call"><Fragment set:html={svg('phone')} /><span>Call {phone}</span></span><a class="btn" href="#services">See services</a></p></div>
+    <img src="/images/plumber-fixing-kitchen-sink.webp" srcset="/images/plumber-fixing-kitchen-sink-480w.webp 480w, /images/plumber-fixing-kitchen-sink.webp 960w" sizes="(min-width:900px) 480px, 100vw" width="960" height="640" alt="Plumber fixing a kitchen sink" fetchpriority="high">
+  </header>
+  <dl class="xf">{facts.map((f) => <div><dt>{f[0]}</dt><dd>{f[1]}</dd></div>)}</dl>
+  <div class="cols">
+    <nav aria-label="On this page"><b>On this page</b><ul>{toc.map((t) => <li><a href={'#' + t[0]}>{t[1]}</a></li>)}</ul></nav>
+    <div class="body">
+      <section id="about"><h2>About {name}</h2>{about.map((p) => <p>{p}</p>)}</section>
+      <section id="services"><h2>Plumbing services</h2>{services.map((s) => <div class="srv"><img src={pic(s[1])} srcset={`${pic(s[1], 480)} 480w, ${pic(s[1])} 960w`} sizes="(min-width:900px) 680px, 100vw" width="960" height="640" alt={`Plumber at work: ${s[0].toLowerCase()}`} loading="lazy"><h3>{s[0]}</h3><p>{s[2]}</p><ul class="fb-gets">{s[3].map((x) => <li><i><Fragment set:html={svg('check')} /></i>{x}</li>)}</ul><p class="sign"><b>Signs you need it:</b> {s[4]}</p></div>)}</section>
+      <section id="visit"><h2>How a visit works</h2><ol>{visit.map((v) => <li><div><b>{v[0]}</b><span>{v[1]}</span></div></li>)}</ol></section>
+      <section id="emergency"><h2>What should you do in a plumbing emergency?</h2><p class="ans">Turn off the main water valve first, then call. A plumber is sent right away, day or night.</p><ol>{emergency.map((v) => <li><div><b>{v[0]}</b><span>{v[1]}</span></div></li>)}</ol></section>
+      <section id="local"><h2>Common plumbing problems in Austin homes</h2>{local.map((l) => <div class="item"><h3>{l[0]}</h3><p>{l[1]}</p></div>)}</section>
+      <section id="heater"><h2>Should you repair or replace a water heater?</h2><p class="ans">Repair it if it’s under 8 years old and the tank isn’t leaking. Replace it if the tank leaks, because a leaking tank can’t be repaired.</p><table class="cmp"><thead><tr><th scope="col"><span class="sr">What to compare</span></th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead><tbody>{heater.map((x) => <tr><th scope="row">{x[0]}</th><td>{x[1]}</td><td>{x[2]}</td></tr>)}</tbody></table></section>
+      <section id="care"><h2>How to take care of your plumbing through the year</h2><dl class="rows">{care.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></section>
+      <section id="choose"><h2>How do you choose a plumber in Austin?</h2><ul class="fb-gets">{choose.map((x) => <li><i><Fragment set:html={svg('check')} /></i>{x}</li>)}</ul></section>
+      <section id="areas"><h2>Areas served</h2><dl class="rows wide">{areas.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></section>
+      <section id="faq"><h2>Questions customers ask</h2>{faq.map((g, i) => <div class="fg"><h3>{g[0]}</h3><div class="faq">{g[1].map((f, k) => <details open={!i && !k}><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div></div>)}</section>
+      <p class="rev">Written from the business’s website and Google profile, and reviewed by a real person at {BRAND}. The date of the last review shows here.</p>
     </div>
   </div>
-</div>
-<section class="ex-why" aria-labelledby="ex-h"><div class="wrap">
-  <h2 id="ex-h">Why AI tools can use this page</h2>
-  <ul>{why.map((w) => <li><i><Fragment set:html={svg(w[0])} /></i><b>{w[1]}</b><span>{w[2]}</span></li>)}</ul>
-  <details><summary>See the schema AI tools read</summary><pre tabindex="0"><code>{schema}</code></pre></details>
-  <div class="ex-end"><p><b>Get a page like this for your business</b><span>{usd(GROWTH_PRICE)} one time. Reviewed by a real person, ready within 48 hours.</span></p><a class="call" href="/for-business/#growth">Get my page</a></div>
-</div></section>
-<div class="wrap"><Fragment set:html={crumbs(trail)} /></div>
-</Base>
+</article>
+</Frame></Base>
+<style is:global>
+  .xg table{display:table;width:100%;min-width:0;border-collapse:collapse;margin:20px 0 0;background:none;border:0;overflow:visible;font-variant-numeric:tabular-nums}
+  .xg table th,.xg table td{position:static;background:none;text-align:left;vertical-align:top;white-space:normal;padding:14px 14px 14px 0;border:0;border-bottom:1px solid var(--rule,var(--line));font:400 17px/1.4 var(--font-body);letter-spacing:0;text-transform:none;color:inherit}
+  .xg table tbody th{font-weight:600}.xg table td b{font-weight:700;white-space:nowrap}.xg table thead th{font-size:15px;font-weight:600;opacity:.75}
+  @media (max-width:620px){.xg table:not(.cmp) thead{display:none}.xg table:not(.cmp) tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 0;border-bottom:1px solid var(--rule,var(--line))}.xg table:not(.cmp) th,.xg table:not(.cmp) td{padding:0;border:0}.xg table:not(.cmp) td:last-child{grid-column:1/-1;font-size:16px;opacity:.75}.xg .cmp th,.xg .cmp td{font-size:16px;padding-right:10px}}
+  .xg{padding-top:clamp(26px,5vw,60px)}.xg .call:not(a){cursor:default}
+  .xg .top{display:grid;gap:26px}.xg .top img{width:100%;height:100%;object-fit:cover;border-radius:26px;aspect-ratio:3/2}
+  .xg .kick{margin:0 0 8px;font-weight:600;color:var(--muted)}.xg h1{margin:0;font-size:clamp(2.7rem,8vw,4.6rem);line-height:.98;text-wrap:balance}
+  .xg .lead{color:var(--ink);margin:20px 0 0;font-size:clamp(1.12rem,2vw,1.28rem);line-height:1.5;max-width:36em}.xg .rate{display:flex;align-items:center;gap:8px;margin:16px 0 0;color:var(--muted)}.xg .rate svg{width:21px;height:21px;color:var(--star)}
+  .xg .acts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}.xg .acts>*{min-height:56px;padding-inline:24px}
+  .xg .xf{margin:clamp(28px,4vw,46px) 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:20px 24px;padding:24px 0;border-block:1px solid var(--line)}.xg .xf dt{font-size:15px;color:var(--muted)}.xg .xf dd{margin:2px 0 0;font-weight:700;line-height:1.3}
+  .xg .cols{display:grid;gap:0 56px}.xg nav{display:none}
+  .xg section{padding-top:clamp(48px,7vw,76px);scroll-margin-top:30px}.xg h2{margin:0 0 16px;font-size:clamp(1.9rem,4.6vw,2.6rem);line-height:1.06;text-wrap:balance}.xg h3{margin:0;font-size:1.5rem;line-height:1.15}
+  .xg .body{font-size:1.1rem;line-height:1.65;max-width:700px;min-width:0}.xg .body p{margin:0 0 16px}
+  .xg .ans{font-size:1.25rem;line-height:1.5;font-weight:600;background:var(--accent-soft);border-radius:18px;padding:20px 22px}
+  .xg .srv{margin-top:40px}.xg .srv:first-of-type{margin-top:8px}.xg .srv img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:22px;margin-bottom:20px}.xg .srv p{margin:8px 0 0}.xg .srv .sign{margin-top:16px;color:var(--muted)}.xg .sign b{color:var(--ink)}.xg .body .fb-gets{font-size:1.05rem}
+  .xg ol{list-style:none;counter-reset:n;margin:22px 0 0;padding:0}.xg ol li{counter-increment:n;display:flex;gap:18px;padding-bottom:24px;position:relative}.xg ol li::before{content:counter(n);flex:none;z-index:1;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 1.25rem/1 var(--font-display)}.xg ol li:not(:last-child)::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}.xg ol b,.xg ol span{display:block}.xg ol span{color:var(--muted);line-height:1.5}
+  .xg .item{padding:22px 0;border-top:1px solid var(--line)}.xg .item p{margin:8px 0 0}.xg .tags{display:flex;flex-wrap:wrap;gap:8px}.xg .tags span{background:var(--soft);border-radius:999px;padding:4px 14px;font-size:16px;font-weight:600}
+  .xg .rows{margin:0}.xg .rows>div{display:grid;grid-template-columns:110px 1fr;gap:4px 18px;padding:15px 0;border-top:1px solid var(--line)}.xg .rows.wide>div{grid-template-columns:1fr 1fr}.xg .rows dt{font-weight:700}.xg .rows dd{margin:0;color:var(--muted)}
+  .xg .fg{margin-top:28px}.xg .fg h3{margin-bottom:12px;font-size:1.3rem}.xg .rev{margin-top:40px!important;font-size:15px;color:var(--muted)}
+  @media (min-width:900px){.xg .top{grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}.xg .top img{aspect-ratio:1}.xg .xf{grid-template-columns:repeat(4,1fr)}
+    .xg .cols{grid-template-columns:210px minmax(0,1fr)}.xg nav{display:block;position:sticky;top:96px;align-self:start;margin-top:76px}.xg nav b{display:block;margin-bottom:8px}.xg nav ul{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}.xg nav a{display:block;padding:6px 16px;color:var(--muted);text-decoration:none;font-size:16px;line-height:1.35}.xg nav a:hover{color:var(--ink);box-shadow:-2px 0 0 var(--accent)}.xg section{scroll-margin-top:20px}}
+</style>

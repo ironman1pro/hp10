@@ -13,11 +13,15 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
     if ('stop' in f) return f.stop;
     const b = f.body;
     const topic = TOPICS.includes(String(b.topic)) ? String(b.topic) : 'other';
-    const name = oneLine(b.name, 80), email = oneLine(b.email, 160).toLowerCase(), business = oneLine(b.business, 120), message = clean(b.message, 4000);
+    const name = oneLine(b.name, 80), email = oneLine(b.email, 160).toLowerCase(), business = oneLine(b.business, 120);
+    // Growth: the page is written from the business's own website or Google profile, plus an optional note
+    const link = topic === 'growth' ? oneLine(b.link, 300) : '', note = topic === 'growth' ? clean(b.note, 1500) : '';
+    const message = clean(b.message, 4000) + (link ? `\nLink: ${link}` : '') + (note ? `\nNote: ${note}` : '');
     const page = oneLine(b.page, 300);
     if (name.length < 2) return json({ error: 'Please enter your name.', field: 'name' }, 400);
     if (!isEmail(email)) return json({ error: 'Please check your email address.', field: 'email' }, 400);
     if (topic !== 'question' && topic !== 'other' && business.length < 2) return json({ error: 'Please enter the business name.', field: 'business' }, 400);
+    if (topic === 'growth' && !/^\S+\.\S{2,}/.test(link)) return json({ error: 'Please add your website or Google Maps link.', field: 'link' }, 400);
     if (message.length < 10) return json({ error: 'Please write a little more.', field: 'message' }, 400);
     const no = await guard(request, env, b, 'contact', 5);
     if (no) return no;
