@@ -1,6 +1,55 @@
 {
+ "ChIJba7krMwNz4cR97bmo_bDQ7g": {
+  "servesCities": [
+   {
+    "city": "branson",
+    "st": "mo"
+   }
+  ],
+  "servesStates": [],
+  "servesText": "Serving the Branson area",
+  "at": "2027-01-02"
+ },
  "ChIJlc9pE1NTfAYRFceqEWnF2eI": {
   "street": "",
   "at": "2026-12-30"
+ },
+ "ChIJM0wE2QOjZIgRTjfYS2A6eBE": {
+  "description": "Light TN is an outdoor and landscape lighting business in Burns, TN.",
+  "hours": [
+   [],
+   [
+    [
+     480,
+     1020
+    ]
+   ],
+   [
+    [
+     480,
+     1020
+    ]
+   ],
+   [
+    [
+     480,
+     1020
+    ]
+   ],
+   [
+    [
+     480,
+     1020
+    ]
+   ],
+   [
+    [
+     480,
+     1020
+    ]
+   ],
+   []
+  ],
+  "at": "2027-01-02"
  }
 }

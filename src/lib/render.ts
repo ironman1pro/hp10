@@ -1,7 +1,7 @@
 // Page HTML + SEO data for every page type. Markup and copy follow homepros10-prototype/index.html.
 import { POSTS, postHref } from '../data/posts';
 import { BRAND, SITE_URL, SOCIAL_PROFILES, RULES, INDEX_PAGES, titleYear } from '../config';
-import { SERVICES, SERVICE, HERO, type Service } from '../data/services';
+import { SERVICES, SERVICE, HERO, type Service, oneOf } from '../data/services';
 import { licenseFor, LOCAL_NOTE, FMCSA } from '../data/licenses';
 import { fallbackPhoto, fallbackCount, small, type Photo } from '../data/fallbacks';
 import { STATES, STATE, miles, type State, type City, type Hood } from './places';
@@ -495,7 +495,7 @@ function row(b: Business, rank: number, showHood: boolean, tz: string, svc: Serv
     ? `<img src="${esc(gsize(b.gphotos[0], 320, 240))}" data-fallback="${esc(small(fb.src))}" width="320" height="240" alt="${esc(b.name)}" referrerpolicy="no-referrer"${eager ? '' : ' loading="lazy" decoding="async"'}>`
     : `<img src="${esc(b.photo || small(fb.src))}" width="320" height="240" alt="${esc(b.photo ? b.name : fb.alt)}"${eager ? '' : ' loading="lazy" decoding="async"'}>`;
   const city = STATES.find((x) => x.slug === b.st)!.cityBy[b.city];
-  const where = servesArea(b) ? serveLabel(areaOf(b)) : [showHood && hood ? hood.name : '', b.zip].filter(Boolean).join(' \u00b7 ');
+  const where = servesArea(b) ? (b.servesText || serveLabel(areaOf(b))) : [showHood && hood ? hood.name : '', b.zip].filter(Boolean).join(' \u00b7 ');
   return `<li class="r${rank === 1 ? ' r1' : ''}" data-open="0" data-247="${is247(b.hours) ? 1 : 0}">` +
     `<div class="r-ph"><a class="r-photo" href="${url}" tabindex="-1" aria-hidden="true">${photo}${medal(rank)}</a>${saveBtn(b, svc, 'save')}</div>` +
     '<div class="r-body">' +
@@ -619,7 +619,7 @@ export function pList(l: List): Page {
       if (l.kind !== 'city') return '';
       const onList = new Set(items.map((b) => b.id));
       const extra = model().pros.filter((b) => b.service === s.slug && servesPlace(b, st.slug, city.slug) && !onList.has(b.id)).sort((a, b) => rankScore(b) - rankScore(a) || b.reviews - a.reviews).slice(0, 10);
-      return extra.length ? `<section class="section"><h2>Also serving ${esc(city.name)}</h2><p class="hint">These ${esc(s.low)} go to customers in ${esc(city.name)}. They are not ranked on this Top 10.</p><ul class="mini-list">${extra.map((b) => `<li><a href="${href(pSegs(b))}"><span><b>${esc(b.name)}</b><small>${b.rating.toFixed(1)} ★ · ${fmt(b.reviews)} reviews · ${esc(serveLabel(areaOf(b)))}</small></span></a></li>`).join('')}</ul></section>` : '';
+      return extra.length ? `<section class="section"><h2>Also serving ${esc(city.name)}</h2><p class="hint">These ${esc(s.low)} go to customers in ${esc(city.name)}. They are not ranked on this Top 10.</p><ul class="mini-list">${extra.map((b) => `<li><a href="${href(pSegs(b))}"><span><b>${esc(b.name)}</b><small>${b.rating.toFixed(1)} ★ · ${fmt(b.reviews)} reviews · ${esc((b.servesText || serveLabel(areaOf(b))))}</small></span></a></li>`).join('')}</ul></section>` : '';
     })() +
     `<div class="share-cta"><p><b>Know someone who needs ${(/^(a|e|i|o|u|hvac)/i.test(s.one) ? 'an ' : 'a ') + esc(s.one)}?</b> Send them this list.</p>${shareBtn(h1Text, 'Share this list', 'share-big')}</div>` +
     '<div class="more">' +
@@ -749,10 +749,10 @@ export function pPro(b: Business): Page {
   const where = h ? `${h.name} in ${city.name}` : city.name;
   const rv = fmt(b.reviews), rt = b.rating.toFixed(1);
   const firstRank = ranks[0];
-  const about = b.description || (noReviews ? `${b.name} is a ${s.one} based in ${where}, ${st.abbr}.${is247(b.hours) ? ' It is open 24 hours a day.' : opensWeekend(b.hours) ? ' It is open on weekends.' : ''}` : !ranked
-    ? [`${b.name} is a ${s.one} based in ${where}, ${st.abbr}. Across ${rv} Google review${b.reviews === 1 ? '' : 's'} it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
-      `${b.name} is a ${s.one} located in ${where}, ${st.abbr}, with ${rv} Google review${b.reviews === 1 ? '' : 's'} averaging ${rt} stars${opensWeekend(b.hours) ? '. It is open on weekends' : ''}.`][hash(b.id) % 2] : [
-    `${b.name} is a ${s.one} based in ${where}, ${st.abbr}. Across ${rv} Google review${b.reviews === 1 ? '' : 's'} it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
+  const about = b.description || (noReviews ? `${b.name} is a ${oneOf(b)} based in ${where}, ${st.abbr}.${is247(b.hours) ? ' It is open 24 hours a day.' : opensWeekend(b.hours) ? ' It is open on weekends.' : ''}` : !ranked
+    ? [`${b.name} is a ${oneOf(b)} based in ${where}, ${st.abbr}. Across ${rv} Google review${b.reviews === 1 ? '' : 's'} it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
+      `${b.name} is a ${oneOf(b)} located in ${where}, ${st.abbr}, with ${rv} Google review${b.reviews === 1 ? '' : 's'} averaging ${rt} stars${opensWeekend(b.hours) ? '. It is open on weekends' : ''}.`][hash(b.id) % 2] : [
+    `${b.name} is a ${oneOf(b)} based in ${where}, ${st.abbr}. Across ${rv} Google review${b.reviews === 1 ? '' : 's'} it holds a ${rt} rating${is247(b.hours) ? ', and it is open 24 hours a day' : ''}.`,
     `${b.name} is based in ${city.name}. It has ${rv} review${b.reviews === 1 ? '' : 's'} averaging ${rt} stars and ranks #${firstRank.rank} of the 10 best ${s.low} in ${firstRank.list.hood ? firstRank.list.hood.name : 'all of ' + city.name}.`,
     `${b.name} earns its place with a ${rt} average from ${rv} review${b.reviews === 1 ? '' : 's'}. The business is located in ${where}${opensWeekend(b.hours) ? ' and is open on weekends' : ''}.`,
   ][hash(b.id) % 3]);
@@ -787,11 +787,11 @@ export function pPro(b: Business): Page {
       (b.website ? `<a class="qa" href="${esc(b.website)}" target="_blank" rel="nofollow noopener">${svg('globe')}<span>Website</span></a>` : '') +
       saveBtn(b, s, 'qa save-btn', 'Save') +
       shareBtn(ranked ? `${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google review${b.reviews === 1 ? '' : 's'}, #${firstRank.rank} of the 10 best ${rankPhrase(firstRank.list)}`
-        : noReviews ? `${b.name}, ${s.one} in ${city.name}, ${st.abbr}` : `${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google review${b.reviews === 1 ? '' : 's'}, ${s.one} in ${city.name}, ${st.abbr}`, 'Share', 'qa') +
+        : noReviews ? `${b.name}, ${oneOf(b)} in ${city.name}, ${st.abbr}` : `${b.name}: ${b.rating.toFixed(1)}★ from ${fmt(b.reviews)} Google review${b.reviews === 1 ? '' : 's'}, ${oneOf(b)} in ${city.name}, ${st.abbr}`, 'Share', 'qa') +
     '</div>' +
     `<div class="pc-row"><span class="lbl">${svg('clock')}Hours</span>${hoursLines(b.hours).map((l) => `<span class="pc-line">${esc(l)}</span>`).join('')}</div>` +
     (areaOnly
-      ? `<div class="pc-row"><span class="lbl">${svg('pin')}Service area</span><span class="pc-line"><b>${esc(serveLabel(areaOf(b)))}</b></span><span class="pc-line">Mobile service. They come to your location.</span></div>`
+      ? `<div class="pc-row"><span class="lbl">${svg('pin')}Service area</span><span class="pc-line"><b>${esc((b.servesText || serveLabel(areaOf(b))))}</b></span><span class="pc-line">Mobile service. They come to your location.</span></div>`
       : `<div class="pc-row"><span class="lbl">${svg('pin')}Address</span><span class="pc-line"><b>${esc(b.street)}</b></span><span class="pc-line">${esc(area.replace(', ' + st.abbr, '') + ', ' + st.abbr + ' ' + b.zip)}</span></div>`) +
   '</aside>';
   const topRank = ranks[0];
@@ -805,7 +805,7 @@ export function pPro(b: Business): Page {
     '<div class="pro-grid">' +
       `<header class="biz pro-head">${ranked ? `<a class="pro-kicker" href="${href(listSegs(topRank.list))}">${medal(topRank.rank)}<span>#${topRank.rank} of the 10 best ${esc(rankPhrase(topRank.list).replace(' in all of ', ' in '))}</span>${svg('next')}</a>` : `<p class="pro-kicker is-feat"><span class="feat-mark">${ROSETTE}</span><span>Featured on ${BRAND}</span></p>`}` +
         `<h1>${esc(b.name)}</h1>` +
-        `<div class="meta">${noReviews ? '<span>No Google reviews yet</span>' : `${stars(b.rating)}<b>${rt}</b><span>(${rv} Google review${b.reviews === 1 ? '' : 's'})</span>`}<span>${esc(cap(s.one))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
+        `<div class="meta">${noReviews ? '<span>No Google reviews yet</span>' : `${stars(b.rating)}<b>${rt}</b><span>(${rv} Google review${b.reviews === 1 ? '' : 's'})</span>`}<span>${esc(cap(oneOf(b)))} in ${esc(h ? h.name + ', ' + city.name : city.name)}</span></div>` +
         (ranked ? `<div class="r-tags">${tradeTag(b, s)}</div>` : '') +
       '</header>' +
       card +
@@ -844,8 +844,8 @@ export function pPro(b: Business): Page {
     ...(b.gphotos?.length && !b.photo ? { image: b.gphotos.map((u) => gsize(u, 1200, 900)) } : b.photo ? { image: SITE_URL + b.photo } : {}),
   };
   return { html, seo: {
-    segs, title: proTitle({ name: b.name, city: city.name, zip: !areaOnly && sameName(b) ? b.zip : undefined, rating: b.rating, reviews: b.reviews, trade: cap(s.one) }),
-    desc: proDesc({ name: b.name, city: city.name, st: st.abbr, trade: s.one, rating: b.rating, reviews: b.reviews, checked: b.checked, zip: !areaOnly && sameName(b) ? b.zip : undefined, hideDirections: areaOnly }),
+    segs, title: proTitle({ name: b.name, city: city.name, zip: !areaOnly && sameName(b) ? b.zip : undefined, rating: b.rating, reviews: b.reviews, trade: cap(oneOf(b)) }),
+    desc: proDesc({ name: b.name, city: city.name, st: st.abbr, trade: oneOf(b), rating: b.rating, reviews: b.reviews, checked: b.checked, zip: !areaOnly && sameName(b) ? b.zip : undefined, hideDirections: areaOnly }),
     h1: b.name, index: proIndexed(b), lastmod: proChanged(b), ...(main ? { share: listSegs(main) } : {}), image: b.photo || (b.gphotos?.length ? gsize(b.gphotos[0], 1200, 900) : s.photo), ctx: ctx(s.slug, h && liveHoods(city, s).includes(h) ? hSegs(h) : cSegs(city)),
     ld: [bcLD(trail), biz],
   } };

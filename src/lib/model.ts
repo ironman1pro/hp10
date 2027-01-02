@@ -41,6 +41,7 @@ export interface Business {
   gw?: number[]; // original width of each stored photo, when recorded (photos stored before Dec 2026 have none)
   serviceArea?: boolean; // goes to customers: public pages show city and state only. Full street, ZIP and map point stay stored.
   servesCities?: ServeCity[]; // cities they serve, as { city, st } slugs
+  servesText?: string; // own wording for the service area (data/overrides.json)
   servesStates?: string[]; // whole states they serve, as state slugs
   noAddress?: boolean; // Google shows no address: the city is what the owner told us, so it gets its own page but never ranks
 }
@@ -138,7 +139,7 @@ const GOOGLE_CATEGORY: Record<string, string> = { plumbers: 'Plumber', electrici
 /** The business as the site shows it. Its page address (slug) never changes, so links keep working. */
 export function applyOverride(b: Business, o: Override): Business {
   const out = { ...b };
-  for (const k of ['name', 'phone', 'website', 'street', 'zip', 'hours', 'description', 'photo'] as const) if (o[k] !== undefined) (out as Record<string, unknown>)[k] = o[k];
+  for (const k of ['name', 'phone', 'website', 'street', 'zip', 'hours', 'description', 'photo', 'servesText'] as const) if (o[k] !== undefined) (out as Record<string, unknown>)[k] = o[k];
   if (b.id.startsWith('manual-')) { if (o.rating) out.rating = o.rating; if (o.reviews) out.reviews = o.reviews; }
   if (o.service && SERVICE[o.service] && o.service !== b.service) {
     out.service = o.service;

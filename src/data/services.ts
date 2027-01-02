@@ -129,3 +129,6 @@ export function specialtiesFor(service: string, categories: string[]): Specialty
   const cats = categories.map((c) => c.toLowerCase());
   return (SPECIALTIES[service] || []).filter((sp) => cats.some((c) => sp.match.some((m) => c.includes(m))));
 }
+
+/** What one business is called in a sentence. Someone who only does landscape lighting isn't "a landscaper". */
+export const oneOf = (b: { service: string; category: string }) => (b.service === 'landscapers' && /lighting/i.test(b.category) ? b.category.toLowerCase() : SERVICE[b.service].one);

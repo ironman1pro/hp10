@@ -73,7 +73,7 @@ export const onRequestPost = async ({ request, env, data }: { request: Request; 
     const clear = !Object.keys(o).length;
     if (!clear) o.at = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
     const overrides = await editJsonFile<Record<string, Override>>(env, PATH, (cur) => {
-      const next = { ...(cur || {}) }; if (clear) delete next[id]; else next[id] = o;
+      const next = { ...(cur || {}) }; if (clear) delete next[id]; else next[id] = { ...(next[id]?.servesText ? { servesText: next[id].servesText } : {}), ...o };
       return Object.fromEntries(Object.entries(next).sort(([a], [z]) => a.localeCompare(z)));
     }, `Admin: ${clear ? 'clear changes for' : 'update'} ${id} (${data.email})`);
     return json({ ok: true, message: 'Saved. The site rebuilds in a few minutes.', overrides });
