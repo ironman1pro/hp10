@@ -9,4 +9,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: time node scripts/fill-hours.cjs rows.json && cat rows.json
+      - run: |
+          node -e "const b=JSON.parse(require('fs').readFileSync('data/businesses.json'));for(const s of ['liquid-hvac-mesa-az','reasonable-painters-llc-columbus-ga','wilson-scott-ii-landscape-new-london-ct']){const x=b.find(y=>y.slug===s);console.log(x.mapsUrl+' #!# '+x.id)}" > queries.txt
+          bash scripts/run-scraper.sh 5 -depth 1 -c 3 -exit-on-inactivity 1m
+          jq -c '[.title,.open_hours]' out/results.json
