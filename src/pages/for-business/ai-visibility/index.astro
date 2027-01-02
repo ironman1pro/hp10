@@ -32,8 +32,8 @@ const faq: [string, string][] = [
 ];
 const seo = {
   segs: ['for-business', 'ai-visibility'], title: `AI Visibility for Home Service Businesses | ${BRAND}`,
-  desc: `Get named when homeowners ask ChatGPT and Google AI who to hire. See how AI picks a business, what we do for you every month, and what it costs, from ${usd(AI.base)} a month.`,
-  h1: 'Get named when homeowners ask AI', index: true, ctx: { cat: null, place: null },
+  desc: `Get recommended when homeowners ask ChatGPT and Google AI who to hire. See how AI picks a business, what we do for you every month, and what it costs, from ${usd(AI.base)} a month.`,
+  h1: 'Get recommended when homeowners ask AI', index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },
     { '@context': 'https://schema.org', '@type': 'Service', name: 'AI visibility (AEO) for home service businesses', url: SITE_URL + '/for-business/ai-visibility/', provider: { '@type': 'Organization', name: BRAND, url: SITE_URL + '/' }, areaServed: { '@type': 'Country', name: 'United States' },
@@ -44,8 +44,8 @@ const seo = {
 ---
 <Base seo={seo}>
 <div class="av">
-<header class="ai-hero wrap"><h1>Get named when<br />homeowners <em>ask AI</em></h1>
-  <p>People ask ChatGPT and Google AI who to hire. We help those tools understand your business, so they can name you.</p>
+<header class="ai-hero wrap"><h1>Get recommended<br />when homeowners <em>ask AI</em></h1>
+  <p>People ask ChatGPT and Google AI who to hire. We help those tools understand your business, so they can recommend you.</p>
   <div class="av-go"><a class="call" href={calc} data-calc>Calculate my price</a><a class="btn" href="#what">See what you get</a></div>
   <div class="av-hub" data-ai-hub role="img" aria-label="Example: a homeowner asks ChatGPT, Gemini, Google AI, Perplexity, Copilot or Claude who to call, and the answer names your business">
     <svg viewBox="0 0 1120 460" preserveAspectRatio="none" aria-hidden="true">{lines.map((d) => <g><path d={d} /><path class="go" pathLength="100" d={d} /></g>)}</svg>
