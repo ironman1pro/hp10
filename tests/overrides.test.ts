@@ -34,3 +34,5 @@ test('service-area flag can be set or cleared by hand', () => {
   assert.equal(applyOverride(biz(), {}).street, '1 Main St');
   assert.deepEqual(readChanges({ id: 'ChIJx', serves: { cities: [{ city: 'austin', st: 'tx' }, { city: 'round-rock', st: 'tx' }], states: [] } }).servesCities, [{ city: 'austin', st: 'tx' }, { city: 'round-rock', st: 'tx' }]);
 });
+test('a service area changed by hand wins over what the owner sent', async () => { const { model } = await import('../src/lib/model'), b = model().pros.find((x) => x.slug === 'hvac-master-heating-and-air-conditioning-llc-highlandville-mo')!;
+  assert.deepEqual(b.servesCities, [{ city: 'branson', st: 'mo' }]); assert.equal(b.servesText, 'Serving the Branson area'); });

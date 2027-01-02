@@ -190,8 +190,9 @@ function build() {
     if (o?.serviceArea === undefined && addedArea.has(b.id)) {
       const a = addedBy.get(b.id);
       b.serviceArea = true;
-      if (a?.servesCities?.length) b.servesCities = a.servesCities;
-      if (a?.servesStates?.length) b.servesStates = a.servesStates;
+      // Cities picked in the admin win over the ones the owner sent
+      if (!o?.servesCities && a?.servesCities?.length) b.servesCities = a.servesCities;
+      if (!o?.servesStates && a?.servesStates?.length) b.servesStates = a.servesStates;
     }
     if (b.noAddress) b.serviceArea = true; // there is no street to show
     if (b.serviceArea && !b.servesCities?.length && !b.servesStates?.length) b.servesCities = [{ city: b.city, st: b.st }];
