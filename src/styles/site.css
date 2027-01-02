@@ -1643,3 +1643,16 @@ main:has(>.fb-last){padding-bottom:0;margin-bottom:0}main:has(>.fb-last)~.site-f
 @container (max-width:390px){.ai-tool i{width:46px;height:46px;border-radius:14px}.ai-tool img{width:24px;height:24px}.ai-tool{gap:4px}.ai-tool b{padding:3px 4px}.ai-you{width:40%;padding:10px 6px;box-shadow:0 0 0 4px rgb(255 196 0/.22)}.ai-you b{font-size:1.15rem;margin:2px 0 6px}}
 @container (max-width:310px){.ai-you small{display:none}}
 @media (prefers-reduced-motion:reduce){.ai-hub .go{animation:none}}
+
+/* Plan cards: one rhythm. 12 between lines that belong together, 32 between groups */
+.fb-packs{gap:32px}.fb-pack{padding:40px 32px 44px}.fb-tag{left:32px}
+.fb-pack h2{font-size:1.45rem}.fb-price{margin-top:20px;gap:8px}.fb-price :is(small,span){font-size:16px}
+.fb-what{margin:20px 0 24px;line-height:1.5;text-wrap:pretty}.fb-what .fb-eg{margin:12px 0 0}
+.fb-in{margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}.fb-growth .fb-in{border-color:rgb(255 255 255/.16)}
+.fb-in .fb-gets{margin-top:20px;gap:16px}.fb-in .fb-gets li{gap:12px;line-height:22px}
+@media (min-width:860px){.fb-packs{gap:0 24px}}
+@media (min-width:860px) and (max-width:1120px){.fb-packs{gap:0 14px}.fb-pack{padding-inline:22px}.fb-tag{left:22px}}
+@media (max-width:560px){.fb-pack{padding:36px 26px 38px}.fb-tag{left:26px}}
+.fb-price i{font-style:normal;color:var(--muted);font-size:.62em;vertical-align:.34em;margin-left:.04em}.fb-price span{white-space:nowrap}
+.fb-hero h1{font-size:clamp(2.4rem,5vw,4rem)}
+@media (min-width:860px) and (max-width:1000px){.fb-pack>.btn,.fb-pack>.call{padding-inline:8px;font-size:15.5px}}

@@ -23,14 +23,15 @@ const faq: [string, string][] = [
   ['Is the free listing really free?', 'Yes. No card, no account and no trial. You never have to upgrade.'],
 ];
 // Shown in this order, left to right. The Premium listing's code name is still `growth`.
+// Keep each list line short enough for one line (about 28 letters).
 // No amounts in the lists (pages, questions...): they depend on the business
 const packs = [
-  { id: 'free', name: 'Free listing', price: '$0', per: 'forever', what: 'Get found in your area, with your details kept up to date from Google Maps.', list: 'What you get',
-    gets: ['Your own page with phone, hours, photos and reviews', 'Updated every week, automatically', 'A badge for your website'], href: '/add-business/', eg: '/for-business/free-example/', see: 'See a free page', cta: 'Add my business for free' },
-  { id: 'growth', name: 'Premium listing', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page about your business, built to help AI tools cite you.', list: 'Everything in the free listing, plus',
-    gets: ['Crafted and reviewed by an AEO expert', 'Your services and area, written clearly', 'Content based on what your customers search for', 'FAQs that answer what customers ask in your industry', 'Schema that explains your business to AI', 'Ready within 48 hours'], href: '/contact/?topic=question#support', eg: '/for-business/example/', see: 'See a Premium page', cta: `Get my page for ${usd(GROWTH_PRICE)}` },
-  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned when homeowners ask AI tools like ChatGPT who to hire.', eg: '/for-business/ai-visibility/', see: 'See how it works', list: 'What you get',
-    gets: ['Done for you, start to finish', 'Pages that answer what your customers ask AI', 'Content written so AI can read and quote it', 'The same correct details everywhere AI looks', 'Monthly visibility report', 'First improvements usually noticed within 2 to 4 weeks'], href: '/contact/?topic=question#support', cta: 'Calculate my price' },
+  { id: 'free', name: 'Free listing', price: '$0', per: 'forever', what: 'Get found in your area, with details kept up to date.', list: 'What you get',
+    gets: ['Your own business page', 'Phone, hours, photos, reviews', 'Updated every week', 'A badge for your website'], href: '/add-business/', eg: '/for-business/free-example/', see: 'See a free page', cta: 'Add my business for free' },
+  { id: 'growth', name: 'Premium listing', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page, built to help AI tools cite you.', list: 'Everything in free, plus',
+    gets: ['Crafted by an AEO expert', 'Your services and area', 'Keywords customers search', 'FAQs for your industry', 'Schema for AI tools', 'Ready within 48 hours'], href: '/contact/?topic=question#support', eg: '/for-business/example/', see: 'See a Premium page', cta: `Get my page for ${usd(GROWTH_PRICE)}` },
+  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned when people ask ChatGPT who to hire.', eg: '/for-business/ai-visibility/', see: 'See how it works', list: 'What you get',
+    gets: ['Fully done for you', 'Answers to what people ask', 'Content AI can quote', 'Correct details everywhere', 'Monthly visibility report', 'Often improves in 2–4 weeks'], href: '/contact/?topic=question#support', cta: 'Calculate my price' },
 ];
 const seo = {
   segs: ['for-business'], title: `For Businesses: Free Listing and AI Visibility | ${BRAND}`,
@@ -51,7 +52,7 @@ const seo = {
     <li class={`fb-pack fb-${p.id}`}>
       {p.id === 'growth' && <span class="fb-tag">Best value</span>}
       <h2>{p.name}</h2>
-      <p class="fb-price">{p.from && <small>from</small>}<b>{p.price}</b><span>{p.per}</span></p>
+      <p class="fb-price"><b>{p.price}{p.from && <i>+</i>}</b><span>{p.per}</span></p>
       <div class="fb-what">{p.what}
         {p.eg && <a class="fb-eg" href={p.eg} target="_blank" rel="noopener"><span>{p.see}</span><Fragment set:html={svg('ext')} /><span class="sr"> (opens in a new tab)</span></a>}</div>
       <a class={p.id === 'growth' ? 'call' : 'btn'} href={p.href} id={p.id === 'free' ? undefined : `fb-${p.id}`} data-calc={p.id === 'ai' ? '' : undefined}>{p.cta}</a>
