@@ -14,22 +14,23 @@ const faq: [string, string][] = [
   ['How is the AI visibility price calculated?', `It starts at ${usd(AI.base)} a month for one city and one service. Each extra city adds ${usd(AI.perCity)} a month, and each extra service adds ${usd(AI.perService)}.`],
   ['Is a website included in AI visibility?', 'No. Updating your website or building a new one is separate, with its own one-time price. Pick it in the calculator and we’ll send you a quote.'],
   ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves and their answers change. We do the work that gives you a better chance, and show you the progress.'],
-  ['How does the Growth page work?', 'Send your website or Google Maps link, and add a note if you like. The page is made from what’s already public about your business, crafted and reviewed by a real person. It’s ready within 48 hours after payment.'],
+  ['How does the Premium listing work?', 'Send your website or Google Maps link, and add a note if you like. The page is made from what’s already public about your business, crafted and reviewed by a real person. It’s ready within 48 hours after payment.'],
   ['Does a package move me up on a Top 10?', 'No. Top 10 lists use Google rating and number of reviews, with the same formula for everyone. Nobody can pay to move up.'],
   ['Is the free listing really free?', 'Yes. There is no trial and no card, and you never have to upgrade.'],
 ];
+// Shown in this order, left to right. The Premium listing's code name is still `growth`.
 // No amounts in the lists (pages, questions...): they depend on the business
 const packs = [
   { id: 'free', name: 'Free listing', price: '$0', per: 'forever', what: 'Get found in your area, with your details kept up to date from Google Maps.', list: 'What you get',
     gets: ['Your own page with phone, hours, photos and reviews', 'Updated every week, automatically', 'A badge for your website'], href: '/add-business/', cta: 'Add my business' },
+  { id: 'growth', name: 'Premium listing', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page about your business, built to help AI tools cite you.', list: 'Everything in the free listing, plus',
+    gets: ['Your business details, services and area, written clearly', 'Content based on what your customers search for', 'FAQs that answer what customers ask in your industry', 'Schema, the code that explains your business to AI', 'Crafted and reviewed by a real person', 'Ready within 48 hours'], href: '/contact/?topic=question#support', cta: 'Get my page' },
   { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned by AI tools like ChatGPT, Google AI and Perplexity when homeowners ask who to hire.', list: 'What you get',
     gets: ['Done for you, start to finish', 'Pages that answer what your customers ask AI', 'Content written so AI can read and quote it', 'The same correct details everywhere AI looks', 'Monthly visibility report', 'First improvements usually noticed within 2 to 4 weeks'], href: '#price', cta: 'Calculate my price' },
-  { id: 'growth', name: 'Growth', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page about your business, built to help AI tools cite you.', list: 'Everything in the free listing, plus',
-    gets: ['Your business details, services and area, written clearly', 'Content based on what your customers search for', 'FAQs that answer what customers ask in your industry', 'Schema, the code that explains your business to AI', 'Crafted and reviewed by a real person', 'Ready within 48 hours'], href: '/contact/?topic=question#support', cta: 'Get my page' },
 ];
 const seo = {
   segs: ['for-business'], title: `For Businesses: Free Listing and AI Visibility | ${BRAND}`,
-  desc: `Get your home service business found. List it for free, add an AI-optimized page for ${usd(GROWTH_PRICE)}, or improve your AI visibility from ${usd(AI.base)} a month.`,
+  desc: `Get your home service business found. List it for free, get a Premium listing for ${usd(GROWTH_PRICE)}, or improve your AI visibility from ${usd(AI.base)} a month.`,
   h1: 'Get found by more customers', index: true, ctx: { cat: null, place: null },
   ld: [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) },

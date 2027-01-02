@@ -1,5 +1,5 @@
-// The made-up business on the Growth example page (/for-business/example/). Nothing here is a real company or person.
-// The rule for real Growth pages too: every sentence must be about THIS business. If it could stay the same on another plumber's page, it goes.
+// The made-up business on the Premium listing example page (/for-business/example/). Nothing here is a real company or person.
+// The rule for real Premium listing pages too: every sentence must be about THIS business. If it could stay the same on another plumber's page, it goes.
 // Google can treat many near-identical pages as spam, and that would hurt the whole site. A business with little to say gets a shorter page, never filler.
 // Only what we can find ourselves: its website, its Google profile, its reviews and photos, and the owner's note. So no prices: those would need a back and forth.
 export const name = 'Sample Plumbing Co.', phone = '(512) 555-0142';
@@ -14,7 +14,7 @@ export const known: [string, string][] = [
   ['Houses other plumbers turn down', 'Crawl spaces, cast iron drains and pipes behind plaster are normal days here. The vans carry fittings for old pipe sizes.'],
   ['The person who quotes does the work', 'There is no sales visit. The plumber who looks at the problem writes the estimate and does the repair.'],
 ];
-// Photos: public/images/example/, real ones from Unsplash (free license, no AI images). A real Growth page uses the business's own photos.
+// Photos: public/images/example/, real ones from Unsplash (free license, no AI images). A real Premium listing uses the business's own photos.
 // Service, photo, how this business does it, details, what it is asked for most
 export const services: [string, string, string, string[], string][] = [
   ['Slab and hidden leaks', 'leaking-pipe', 'Dana leads these jobs herself. She listens through the floor with an acoustic sensor and marks the spot before anything is opened.', ['New line through the wall or attic, not the floor', 'Photos of the leak and the repair sent by text', 'Water back on the same day in most homes'], 'copper lines under 1970s and 1980s slabs in Round Rock.'],
