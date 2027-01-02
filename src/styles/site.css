@@ -1302,6 +1302,7 @@ a.pro-kicker>svg:last-child{width:16px;height:16px;flex:none}
 .serve-card:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .serve-pick{margin-top:14px;display:grid;gap:10px}
 .serve-pick[hidden]{display:none}
+.serve-zip small{font-weight:400;color:var(--muted);font-size:14px}.serve-zip input{max-width:170px}.serve-more{display:block;font-weight:600;margin:6px 0}
 .serve-search{position:relative;display:block}
 .serve-search-box{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .serve-search-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft)}

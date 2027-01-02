@@ -607,7 +607,7 @@ addForm.addEventListener('submit', (ev) => {
   ev.preventDefault();
   busy(addForm.querySelector('button[type=submit]'), async () => {
     try {
-      const j = await api('add', { link: field(addForm, 'link').value, service: field(addForm, 'gservice').value, serviceArea: !!addForm.querySelector<HTMLInputElement>('input[name=serviceArea][value=on]')?.checked, serves: (addForm.elements.namedItem('serves') as HTMLInputElement).value });
+      const j = await api('add', { link: field(addForm, 'link').value, service: field(addForm, 'gservice').value, serviceArea: !!addForm.querySelector<HTMLInputElement>('input[name=serviceArea][value=on]')?.checked, serves: (addForm.elements.namedItem('serves') as HTMLInputElement).value, zip: field(addForm, 'zip').value });
       toast(j.message); addForm.reset(); addDlg.close();
       api('runs').then((r) => { RUNS = r.runs || []; drawRuns(); }).catch(() => {});
     } catch (e) { toast((e as Error).message, false); }

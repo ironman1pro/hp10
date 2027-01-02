@@ -41,6 +41,7 @@ export interface Business {
   serviceArea?: boolean; // goes to customers: public pages show city and state only. Full street, ZIP and map point stay stored.
   servesCities?: ServeCity[]; // cities they serve, as { city, st } slugs
   servesStates?: string[]; // whole states they serve, as state slugs
+  noAddress?: boolean; // Google shows no address: the city is what the owner told us, so it gets its own page but never ranks
 }
 
 /** True when this listing must not show a street address, ZIP, map pin or directions. */
@@ -190,6 +191,7 @@ function build() {
       if (a?.servesCities?.length) b.servesCities = a.servesCities;
       if (a?.servesStates?.length) b.servesStates = a.servesStates;
     }
+    if (b.noAddress) b.serviceArea = true; // there is no street to show
     if (b.serviceArea && !b.servesCities?.length && !b.servesStates?.length) b.servesCities = [{ city: b.city, st: b.st }];
     // Photos: only the ones stored in R2 (Google's own photo links stop working soon after a scrape)
     const ph = photos[b.id];
@@ -200,6 +202,7 @@ function build() {
     }
     if (!STATE[b.st]?.cityBy[b.city] || !SERVICE[b.service]) continue;
     if (added.has(b.id) || o?.service || o?.place) addedPages.push(b); // moved by hand: it keeps its page, ranked or not
+    if (b.noAddress) continue; // the city isn't confirmed by Google, so it can't compete for a Top 10
     quality.checked++;
     if (!rightType(b)) { quality.wrongType++; continue; }
     if (!nearCity(b, STATE[b.st].cityBy[b.city])) { quality.far++; continue; }

@@ -187,7 +187,7 @@ project: `EMAIL_TO` (your address), `CF_ACCOUNT_ID`, and `EMAIL_TOKEN` (as a Sec
 visitor and in total, no double sends, and link-filled messages go to Spam. Visitor addresses are never stored, only a daily scrambled
 code. Messages are deleted after 180 days, spam after 30.
 
-**Free listings** (`.github/workflows/listings.yml`, `scripts/listing-requests.ts`): the sender only gives a Google Maps link. We only list US businesses with a US address on Google Maps. If they go to customers, they can tick that on the form: the page then shows city and state only (`serviceArea` on the listing). The full address stays stored. That
+**Free listings** (`.github/workflows/listings.yml`, `scripts/listing-requests.ts`): the sender only gives a Google Maps link. US businesses only. If they go to customers, they choose that on the form and give a ZIP code: the page then shows city and state only (`serviceArea` on the listing). When Google shows an address, it stays stored. When Google hides it, the city comes from the ZIP code (`home` in `data/added-businesses.json`; the ZIP itself stays in the Cloudflare database) and the business gets its own page but never ranks in a Top 10 (`noAddress`), because Google doesn't confirm its city. Refused requests keep a short reason (`code` in the inbox), and the sender can fix it and send again. That
 starts the job right away: the page is usually live in about 15 minutes, or later when a city scrape is running first. Up to 20
 are looked up together and saved in one commit. If it can't
 start right away (over 16 starts a day, or GitHub is down), the nightly run takes it. The sender then sees that the page will be ready by tomorrow morning. Every detail comes from Google, the usual rules decide if it's listed, and the

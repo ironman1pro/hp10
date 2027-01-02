@@ -1,7 +1,7 @@
 // Only for the nightly GitHub job (scripts/listing-requests.ts). Needs the shared key JOBS_KEY (Cloudflare secret + GitHub secret).
 //   GET                 -> up to 20 waiting requests (new listings and scans of listed businesses), oldest first (and deletes expired records)
 //   GET ?fresh=1        -> only ones never looked up yet (the run started by the form; second tries are for the night)
-//   POST {results: []}  -> what became of them: [{id, status: live|rejected|retry, slug, business, note}].
+//   POST {results: []}  -> what became of them: [{id, status: live|rejected|retry, slug, business, note, code}]. code = what the sender can fix.
 //                          status 'saved' = added, but the site is still rebuilding: only its page address and name are stored
 import type { Env } from '../../../functions-lib/auth';
 import { q, cleanup, hasDb } from '../../../functions-lib/db';
@@ -20,19 +20,19 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
   if (!(await allowed(request, env))) return json({ error: 'Not allowed.' }, 401);
   await cleanup(env);
   const max = new URL(request.url).searchParams.get('fresh') === '1' ? 0 : MAX_TRIES;
-  const r = await q(env, (db) => db.prepare("SELECT id, kind, link, service, slug, serviceArea, serves FROM inbox WHERE kind IN ('listing', 'scan') AND status = 'new' AND tries <= ?2 ORDER BY created LIMIT ?1").bind(BATCH, max).all());
+  const r = await q(env, (db) => db.prepare("SELECT id, kind, link, service, slug, serviceArea, serves, zip FROM inbox WHERE kind IN ('listing', 'scan') AND status = 'new' AND tries <= ?2 ORDER BY created LIMIT ?1").bind(BATCH, max).all());
   return json({ requests: r.results });
 };
 export const onRequestPost = async ({ request, env, waitUntil }: { request: Request; env: Env; waitUntil?: (p: Promise<unknown>) => void }) => {
   if (!(await allowed(request, env))) return json({ error: 'Not allowed.' }, 401);
-  const b = (await request.json().catch(() => ({}))) as { results?: { id: string; status: string; slug?: string; business?: string; note?: string }[] };
+  const b = (await request.json().catch(() => ({}))) as { results?: { id: string; status: string; slug?: string; business?: string; note?: string; code?: string }[] };
   const list = (Array.isArray(b.results) ? b.results : []).slice(0, BATCH).filter((x) => /^[0-9a-f-]{36}$/.test(String(x.id)));
   if (!list.length) return json({ ok: true, saved: 0 });
   // Who to tell: only requests that are still open, so nobody is reported twice
   type Open = { id: string; kind: string; email: string | null; link: string | null; slug: string | null; tries: number };
   const open = (await q(env, (db) => db.prepare(`SELECT id, kind, email, link, slug, tries FROM inbox WHERE status = 'new' AND kind IN ('listing', 'scan') AND id IN (${list.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...list.map((x) => x.id)).all<Open>())).results;
   await q(env, (db) => db.batch(list.map((x) => (x.status === 'live' || x.status === 'rejected'
-    ? db.prepare("UPDATE inbox SET status = ?2, slug = COALESCE(NULLIF(?3, ''), slug), business = ?4, note = ?5 WHERE id = ?1 AND kind IN ('listing', 'scan')").bind(x.id, x.status, String(x.slug || '').slice(0, 200), String(x.business || '').slice(0, 160), String(x.note || '').slice(0, 300))
+    ? db.prepare("UPDATE inbox SET status = ?2, slug = COALESCE(NULLIF(?3, ''), slug), business = ?4, note = ?5, code = ?6 WHERE id = ?1 AND kind IN ('listing', 'scan')").bind(x.id, x.status, String(x.slug || '').slice(0, 200), String(x.business || '').slice(0, 160), String(x.note || '').slice(0, 300), /^[a-z]{1,12}$/.test(String(x.code || '')) ? x.code : '')
     : x.status === 'saved'
     ? db.prepare("UPDATE inbox SET slug = COALESCE(NULLIF(?2, ''), slug), business = ?3, note = '~saved' WHERE id = ?1 AND kind IN ('listing', 'scan') AND status = 'new'").bind(x.id, String(x.slug || '').slice(0, 200), String(x.business || '').slice(0, 160))
     // Google didn't answer: try again tomorrow, at most 3 times

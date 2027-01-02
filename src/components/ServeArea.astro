@@ -3,8 +3,8 @@
 import { svg } from '../lib/icons';
 import { placeChoices } from '../lib/service-area';
 
-interface Props { id: string; home?: string }
-const { id, home = '' } = Astro.props;
+interface Props { id: string; home?: string; zip?: 'required' | 'optional' }
+const { id, home = '', zip } = Astro.props;
 ---
 <fieldset class="serve-choice" data-serve-choice>
   <legend>Where do you serve customers?</legend>
@@ -17,14 +17,17 @@ const { id, home = '' } = Astro.props;
     <label class="serve-card">
       <input type="radio" name="serviceArea" value="on">
       <span class="serve-card-ic"><Fragment set:html={svg('route')} /></span>
-      <span><b>I go to my customers</b><small>We hide the street address and directions.</small></span>
+      <span><b>I go to my customers</b><small>Also if Google hides your address. We never show it.</small></span>
     </label>
   </div>
 </fieldset>
 <div class="serve-pick" id={id} hidden data-places={JSON.stringify(placeChoices())} data-home={home}>
   <input type="hidden" name="serves" value='{"cities":[],"states":[]}'>
+  {zip && <label class="own-f serve-zip"><span>{zip === 'required' ? 'Your ZIP code' : 'Its ZIP code (needed when Google shows no address)'}</span>
+    <input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="78701" aria-describedby={`${id}-zip`}>
+    <small id={`${id}-zip`}>Only tells us the city. The ZIP code is never shown.</small></label>}
   <label class="serve-search">
-    <span class="sr">Add cities or states</span>
+    <span class={zip ? 'serve-more' : 'sr'}>{zip ? 'Other cities or states served (optional)' : 'Add cities or states'}</span>
     <span class="serve-search-box">
       <Fragment set:html={svg('search')} />
       <input type="search" data-serve-q placeholder="Add cities or states" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls={`${id}-list`}>

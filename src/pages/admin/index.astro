@@ -418,9 +418,9 @@ const ideas = JSON.stringify({ ideas: CITY_IDEAS, big: BIG_CITY_POP, live: liveN
   <form class="m-in" id="add-form" method="dialog">
     <div class="m-head"><div><h2 id="a-h">Add a business</h2><p>Paste its Google Maps link, or the link from the Share button on its Google profile. We fill in everything else (phone, address, hours, rating, photos) and give it its own page, even if it isn't on a Top 10.</p></div><button type="button" class="x-btn" data-close aria-label="Close">×</button></div>
     <label class="f">Google Maps or share link<input name="link" required maxlength="2000" placeholder="https://maps.app.goo.gl/…  or  https://share.google/…"></label>
-    <p class="own-us"><span>US businesses with a US Google Maps address only.</span></p>
+    <p class="own-us"><span>US businesses only. No address on Google? Choose “I go to my customers” and enter the ZIP code.</span></p>
     <label class="f"><span>Service <span class="muted" style="font-weight:400">(optional)</span></span><select name="gservice"><option value="">Detect from its Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label>
-    <ServeArea id="a-serve" />
+    <ServeArea id="a-serve" zip="optional" />
     <p class="muted" style="margin:0">Takes about 15 minutes. Not on Google Maps? <button type="button" class="mini-btn" id="add-hand-open">Add it by hand</button></p>
     <div class="m-foot"><span></span><span class="m-r"><button type="button" class="ghost" data-close>Cancel</button><button class="primary" type="submit">Add from Google Maps</button></span></div>
   </form>

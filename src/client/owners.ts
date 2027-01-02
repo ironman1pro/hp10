@@ -1,6 +1,7 @@
 // The owners' page (/free-listing/): find a business, see its details, scan it again, add a new one, get the badge.
 // Light on purpose: searching and details come from static files. Only picking a business (scans left) and sending a form ask the server.
 import { wire } from './forms';
+import { MAPS, cleanLink } from '../lib/maps-link';
 import { wireServePick, wireServeChoice } from './serve-pick';
 import { rotateSlots } from './rotate';
 import { BRAND, SITE_URL } from '../config';
@@ -126,10 +127,10 @@ function scanBox(slug: string) {
 }
 
 // ---------- progress of an update or a new listing ----------
-type State = { kind: 'scan' | 'listing'; status: string; stage: 'looking' | 'building' | 'done'; slug?: string; business?: string; note?: string; hold?: string; tries: number; created: number };
+type State = { kind: 'scan' | 'listing'; status: string; stage: 'looking' | 'building' | 'done'; slug?: string; business?: string; note?: string; hold?: string; code?: string; tries: number; created: number };
 /** The last request, kept in this browser so people can leave and come back. */
-type Saved = { id: string; kind: State['kind']; slug?: string; name?: string; t: number; done?: boolean };
-const KEY = 'hp10-request', GOOGLE = /^https:\/\/(?:(?:www\.)?google\.com\/maps\/|maps\.google\.com\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|share\.google\/|g\.co\/kgs\/|search\.app\/)\S+$/i;
+type Saved = { id: string; kind: State['kind']; slug?: string; name?: string; t: number; done?: boolean; link?: string };
+const KEY = 'hp10-request';
 function saved(): Saved | null { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null') as Saved | null; return s && /^[0-9a-f-]{36}$/.test(s.id) ? s : null; } catch { return null; } }
 function keep(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } } // false: private mode
 /** The email is typed once and remembered in this browser */
@@ -145,9 +146,9 @@ function last() {
   box.innerHTML = s.done ? `<a href="${s.slug ? `?b=${esc(s.slug)}` : `?id=${s.id}`}"><span>${n}: ${s.slug ? 'manage it' : 'see the result'}</span></a>` : `<a href="?id=${s.id}"><i class="spin" aria-hidden="true"></i><span>${n} is ${s.kind === 'scan' ? 'updating' : 'being added'}. See progress</span></a>`;
 }
 let polls = 0, watching = '', NOW: Saved | null = null, STORED = false, TITLE = document.title;
-async function watch(id: string, focus = false, about?: { kind: State['kind']; slug?: string; name?: string; t?: number }) {
+async function watch(id: string, focus = false, about?: { kind: State['kind']; slug?: string; name?: string; t?: number; link?: string }) {
   const s = saved(); watching = id; polls = 0; url('?id=' + id);
-  NOW = s?.id === id ? s : { id, kind: about?.kind || 'listing', slug: about?.slug, name: about?.name, t: Date.now() };
+  NOW = s?.id === id ? s : { id, kind: about?.kind || 'listing', slug: about?.slug, name: about?.name, link: about?.link, t: Date.now() };
   STORED = keep(NOW);
   const box = $('o-status'); delete box.dataset.stage; $('o-biz').innerHTML = '';
   await step(id, true); if (focus) go(box);
@@ -168,6 +169,9 @@ function waiting(s: State, stage: 'looking' | 'building', slow: '' | 'slow' | 'n
     `<span class="keep-row"><input readonly value="${esc(page ? `${location.protocol}//${page}` : `${location.origin}/free-listing/?id=${NOW!.id}`)}" aria-label="${page ? 'Your page' : 'Your link'}"><button type="button" class="btn" data-copylink>${icon('copy')}<span>Copy</span></button></span></div></div>` +
     `<p class="w-alt"><button type="button" class="textbtn" data-again>Look up another business</button></p>`;
 }
+/** What the sender can put right in the form. The form opens with their link filled in and the field to change in focus. */
+const FIX = new Set(['address', 'zip', 'link']);
+let fix = (_code: string, _note: string) => {};
 async function step(id: string, first = false) {
   if (watching !== id) return;
   const box = $('o-status'), again = '<button type="button" class="btn" data-again>Back to search</button>';
@@ -192,7 +196,8 @@ async function step(id: string, first = false) {
   }
   if (s.status === 'rejected') {
     say(scan ? 'This update didn’t go through' : 'We couldn’t add this one', esc(s.note || 'Google Maps didn’t show a business we can list for this link.') + (scan ? ' It doesn’t count toward your weekly updates.' : ''),
-      `<p class="acts">${again}<a class="btn" href="/contact/?topic=${scan ? 'fix' : 'other'}&amp;business=${encodeURIComponent(NOW.name || '')}#support">Contact us</a></p>`);
+      `<p class="acts">${!scan && FIX.has(s.code || '') ? '<button type="button" class="call" data-fix>Fix it and send again</button>' : again}<a class="btn" href="/contact/?topic=${scan ? 'fix' : 'other'}&amp;business=${encodeURIComponent(NOW.name || '')}#support">Contact us</a></p>`);
+    box.querySelector('[data-fix]')?.addEventListener('click', () => fix(s.code!, s.note || ''));
     return;
   }
   const stage = s.stage === 'building' ? 'building' : 'looking', slow = s.hold === 'cap' || s.hold === 'fail' ? 'queued' : s.tries ? 'night' : Date.now() / 1000 - s.created > 3600 ? 'slow' : '', now = [stage, slow, NOW.name, s.slug].join('|');
@@ -243,14 +248,22 @@ const addForm = root.querySelector<HTMLFormElement>('form[data-action=listing]')
 if (addForm) {
   const link = addForm.elements.namedItem('link') as HTMLInputElement, paste = $('o-pastelink');
   // The Share button on phones copies the name together with the link: keep the link only
-  const tidy = () => { const m = /https:\/\/\S+/.exec(link.value); if (m && m[0] !== link.value) link.value = m[0]; };
+  const tidy = () => { const v = cleanLink(link.value); if (MAPS.test(v) && v !== link.value) link.value = v; };
   link.addEventListener('input', tidy);
-  if (typeof navigator.clipboard?.readText === 'function') { paste.hidden = false; paste.addEventListener('click', () => navigator.clipboard.readText().then((t) => { link.value = t.trim().slice(0, 2000); tidy(); (GOOGLE.test(link.value) ? (addForm.elements.namedItem('email') as HTMLInputElement) : link).focus(); }, () => link.focus())); }
+  if (typeof navigator.clipboard?.readText === 'function') { paste.hidden = false; paste.addEventListener('click', () => navigator.clipboard.readText().then((t) => { link.value = t.trim().slice(0, 2000); tidy(); (MAPS.test(link.value) ? (addForm.elements.namedItem('email') as HTMLInputElement) : link).focus(); }, () => link.focus())); }
   email(addForm);
   const serve = document.getElementById('o-serve');
   const pick = serve ? wireServePick(serve, JSON.parse(serve.dataset.places || '[]')) : null;
   const syncArea = serve ? wireServeChoice(addForm, serve) : () => {};
-  wire(addForm, (a) => { if (a.id) { watch(a.id, true, { kind: 'listing' }); addForm.reset(); pick?.set({ cities: [], states: [] }); syncArea(); email(addForm); } else addForm.reset(); });
+  fix = (code, note) => {
+    watching = ''; home(false); show('o-status', false); show('o-add', true); url('?add');
+    link.value = code === 'link' ? '' : NOW?.link || '';
+    if (code !== 'link') { addForm.querySelector<HTMLInputElement>('input[name=serviceArea][value=on]')!.checked = true; syncArea(); }
+    const msg = addForm.querySelector<HTMLElement>('.cmsg')!; msg.textContent = note; msg.className = 'cmsg err';
+    const f = (!link.value ? link : addForm.elements.namedItem('zip')) as HTMLInputElement;
+    f.setAttribute('aria-invalid', 'true'); f.focus(); f.scrollIntoView({ block: 'center' });
+  };
+  wire(addForm, (a) => { if (a.id) { watch(a.id, true, { kind: 'listing', link: cleanLink(link.value) }); addForm.reset(); pick?.set({ cities: [], states: [] }); syncArea(); email(addForm); } else addForm.reset(); });
 }
 const p = new URLSearchParams(location.search);
 if (p.get('id')) watch(p.get('id')!);

@@ -21,6 +21,10 @@ on:
         description: 'JSON service area, e.g. {"cities":[{"city":"austin","st":"tx"}],"states":[]}'
         required: false
         default: ''
+      zip:
+        description: 'ZIP code of its home city, only when Google shows no address (goes with serviceArea = yes)'
+        required: false
+        default: ''
 
 run-name: 'Add a business: ${{ inputs.link }}'
 
@@ -42,6 +46,7 @@ jobs:
       SERVICE: ${{ inputs.service }}
       SERVICE_AREA: ${{ inputs.serviceArea }}
       SERVES: ${{ inputs.serves }}
+      ZIP: ${{ inputs.zip }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.ref_name }}" } # the latest data, also when this run waited in line

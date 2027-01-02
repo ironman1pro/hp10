@@ -13,7 +13,7 @@ const trail: [string, string[]][] = [['Home', []], ['For businesses', ['free-lis
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const faq: [string, string][] = [
   ['What does an update change?', '<p>Everything we show, copied from your Google profile:</p><ul class="cols"><li>Name</li><li>Phone</li><li>Hours</li><li>Address</li><li>Service</li><li>Website</li><li>Rating and reviews</li><li>Photos</li></ul><p>Something still wrong after an update? <a href="/contact/#support">Contact us</a>.</p>'],
-  ['Who can be listed?', `<p>Any US business that has a US address on Google Maps and a phone number, in one of these trades:</p><ul class="cols">${SERVICES.map((s) => `<li>${cap(s.low)}</li>`).join('')}</ul><p>If the business is not on Google Maps, or it has no US address there, we can't add a listing.</p><p><b>Your own page:</b> in any state.<br><b>Top 10 lists:</b> ${liveStateNames()} for now.</p>`],
+  ['Who can be listed?', `<p>Any US business with a Google Business Profile and a phone number, in one of these trades:</p><ul class="cols">${SERVICES.map((s) => `<li>${cap(s.low)}</li>`).join('')}</ul><p><b>No address on Google?</b> That's fine. Choose “I go to my customers” and enter your ZIP code. You get your own page, and we only show your city. Top 10 lists need an address on Google, because that's how we confirm the city.</p><p><b>Your own page:</b> in any state.<br><b>Top 10 lists:</b> ${liveStateNames()} for now.</p>`],
   ['How do I get on a Top 10?', '<p>Lists are ranked by rating and number of reviews, and <b>nobody can pay to move up</b>. Your city needs a Top 10 list, and you need strong Google reviews.</p>'],
 ];
 const stock = Object.fromEntries(SERVICES.map((s) => [s.title, s.photo]));
@@ -58,10 +58,10 @@ const seo = {
     <form class="add-form" action="/api/forms/listing" method="post" data-action="listing" data-busy="Adding…" novalidate>
       <ol class="fix">
         <li><b>Find your business on Google Maps</b><p id="o-how">Open it, tap <strong>Share</strong>, then <strong>Copy link</strong>. <a href="https://www.google.com/maps" target="_blank" rel="noopener">Open Google Maps</a></p>
-          <p class="own-us" id="o-us"><Fragment set:html={svg('info')} /><span>US businesses with a US Google Maps address only.</span></p></li>
+          <p class="own-us" id="o-us"><Fragment set:html={svg('info')} /><span>Open your own business, not a list of results or a street address.</span></p></li>
         <li><b>Paste the link here</b>
           <span class="own-link"><input name="link" inputmode="url" maxlength="2000" placeholder="https://share.google/…" autocomplete="off" aria-label="Google Maps link" aria-describedby="o-how o-us" required><button type="button" class="btn" id="o-pastelink" hidden>Paste</button></span>
-          <ServeArea id="o-serve" />
+          <ServeArea id="o-serve" zip="required" />
           <details class="own-more"><summary>You do more than one trade?</summary><label class="own-f"><span>List me under</span><select name="service"><option value="">My main Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label></details></li>
         <li><b>Your email</b>
           <span class="own-f"><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="you@business.com" aria-label="Your email" required></span></li>

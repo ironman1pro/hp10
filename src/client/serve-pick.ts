@@ -50,7 +50,7 @@ export function wireServePick(box: HTMLElement, places: Place[], home?: Home | n
     chips.innerHTML = rows.join('');
     chips.hidden = !rows.length;
     const label = serveLabel(shown());
-    preview.textContent = label ? `Your page will say: ${label}` : 'Your page will say: Serving the city and state on the Google Maps address.';
+    preview.textContent = label ? `Your page will say: ${label}` : 'Your page will say: Serving your home city.';
   };
 
   const close = () => { list.hidden = true; list.innerHTML = ''; input.setAttribute('aria-expanded', 'false'); active = -1; hits = []; };

@@ -21,7 +21,8 @@
     "astro": "^7.4.4",
     "aws4fetch": "^1.0.20",
     "sharp": "^0.35.6",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "zipcodes": "^8.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
