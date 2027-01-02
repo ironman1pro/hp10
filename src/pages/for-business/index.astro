@@ -25,7 +25,7 @@ const packs = [
     gets: ['Your own page with phone, hours, photos and reviews', 'Updated every week, automatically', 'A badge for your website'], href: '/add-business/', cta: 'Add my business' },
   { id: 'growth', name: 'Premium listing', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page about your business, built to help AI tools cite you.', list: 'Everything in the free listing, plus',
     gets: ['Your services and area, written clearly', 'Content based on what your customers search for', 'FAQs that answer what customers ask in your industry', 'Schema that explains your business to AI', 'Crafted and reviewed by a real person', 'Ready within 48 hours'], href: '/contact/?topic=question#support', cta: 'Get my page' },
-  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned by AI tools like ChatGPT, Google AI and Perplexity when homeowners ask who to hire.', list: 'What you get',
+  { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned when homeowners ask AI tools like ChatGPT who to hire.', list: 'What you get',
     gets: ['Done for you, start to finish', 'Pages that answer what your customers ask AI', 'Content written so AI can read and quote it', 'The same correct details everywhere AI looks', 'Monthly visibility report', 'First improvements usually noticed within 2 to 4 weeks'], href: '/contact/?topic=question#support', cta: 'Calculate my price' },
 ];
 const seo = {
@@ -51,12 +51,13 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
       {p.id === 'growth' && <span class="fb-tag">Most common</span>}
       <h2>{p.name}</h2>
       <p class="fb-price">{p.from && <small>from</small>}<b>{p.price}</b><span>{p.per}</span></p>
-      <p class="fb-what">{p.what}</p>
+      <div class="fb-what">{p.what}
+        {p.id === 'growth' && <a class="fb-eg" href="/for-business/example/" target="_blank" rel="noopener">See an example page<span class="sr"> (opens in a new tab)</span></a>}</div>
       <a class={p.id === 'growth' ? 'call' : 'btn'} href={p.href} id={p.id === 'free' ? undefined : `fb-${p.id}`}>{p.cta}</a>
       <div class="fb-in"><h3>{p.list}</h3><ul class="fb-gets">{p.gets.map((g) => <li><i><Fragment set:html={svg('check')} /></i>{g}</li>)}</ul>
-        {p.id === 'growth' && <p class="fb-eg"><a href="/for-business/example/" target="_blank" rel="noopener">See an example page<span class="sr"> (opens in a new tab)</span></a></p>}</div>
+      </div>
     </li>))}</ul>
-  <p class="fb-fair">No package changes your place on a Top 10. <a href="/how-we-rank/">See how we rank</a></p>
+  <p class="fb-fair">No package changes your place on a Top 10 list. <a href="/how-we-rank/">See how we rank</a></p>
 
   <section class="own-faq fb-faq" aria-labelledby="fb-faq"><h2 id="fb-faq">Questions</h2>
     <div class="faq">{faq.map((f) => <details><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>

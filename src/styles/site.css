@@ -1563,7 +1563,7 @@ details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
 .ex-why pre{margin:10px 0 0;max-height:340px;overflow:auto;background:rgb(0 0 0/.3);border-radius:14px;padding:16px;font:400 14px/1.55 var(--font-data)}
 .ex-end{margin-top:30px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 26px;border:2px solid var(--accent);border-radius:22px;padding:22px 24px}.ex-end p{margin:0;display:grid;gap:3px}.ex-end b{color:#fff;font-size:1.25rem;line-height:1.25}.ex-end .call{min-height:56px;padding-inline:30px}
 .ex-why :focus-visible{outline-color:#fff}
-.fb-eg{margin:12px 0 0;text-align:center;font-weight:600}.fb-eg a{display:inline-block;padding:5px 8px}
+.fb-eg{display:block;width:fit-content;padding:6px 0;margin:6px 0 -10px;font-weight:600}
 @media (max-width:560px){.ex-end .call{width:100%}.ex-bar p span{display:none}.ex-bar .call{padding-inline:14px}}
 .fb-form textarea{display:block;width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:13px 15px;font:400 17px/1.45 var(--font-body)}.fb-form textarea:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .fb-site{border:0;margin:0;padding:22px 0 0;min-width:0}.fb-site legend{float:left;width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:0;margin-bottom:12px;font-weight:600}.fb-site small{font-size:15px;font-weight:400;color:var(--muted)}
@@ -1576,9 +1576,7 @@ details[open]>summary .post-chev{transform:translateY(3px) rotate(225deg)}
 /* Pricing cards: plain checks, no divider, and every row lines up across the three cards */
 .fb-pack{padding:32px 26px;border-radius:24px}.fb-price{margin-top:14px}.fb-what{margin:14px 0 24px;color:var(--muted)}
 .fb-in{margin-top:28px;padding-top:0;border-top:0}.fb-in .fb-gets{gap:13px}.fb-in .fb-gets i{width:20px;height:22px;background:none}.fb-in .fb-gets svg{width:17px;height:17px;stroke-width:2.6}
-.fb-in .fb-eg{margin:22px 0 0;text-align:left}
 @media (min-width:860px){.fb-packs{grid-template-rows:repeat(5,auto);gap:0 18px}.fb-pack{display:grid;grid-template-rows:subgrid;grid-row:span 5;align-content:start}.fb-what{min-height:0}}
-.fb-in .fb-eg a{padding-inline:0}
 /* The example page's dark block runs straight into the footer, with a thin line between */
 .ex-crumbs{margin-top:36px}.ex-crumbs .crumbs{margin:0;padding:0}.ex-why{margin-top:28px}
 main:has(>.ex-why){padding-bottom:0;margin-bottom:0}main:has(>.ex-why)~.site-foot{margin-top:0;border-top:1px solid rgb(255 255 255/.14)}

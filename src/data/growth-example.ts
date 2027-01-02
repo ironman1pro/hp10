@@ -51,6 +51,9 @@ export const faq: [string, [string, string][]][] = [
     ['Are estimates free?', 'Yes, its website offers free estimates.'],
   ]],
 ];
+// Links to our own pages: the first time each phrase shows up in a section, plus a short list at the end. Only pages that exist and fit the business.
+export const links: [string, string][] = [['Hyde Park', '/tx/austin/hyde-park/plumbers/'], ['Travis Heights', '/tx/austin/travis-heights/'], ['checks drains with a camera', '/tx/austin/plumbers/drain-cleaning/'], ['open 24 hours', '/tx/austin/plumbers/24-hour/']];
+export const related: [string, string][] = [['Plumbers in Austin', '/tx/austin/plumbers/'], ['Drain cleaning in Austin', '/tx/austin/plumbers/drain-cleaning/'], ['24-hour plumbers in Austin', '/tx/austin/plumbers/24-hour/'], ['Plumbers near Hyde Park', '/tx/austin/hyde-park/plumbers/'], ['All home pros in Austin', '/tx/austin/']];
 export const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
   { '@type': 'Plumber', name, description: short, telephone: phone, foundingDate: '2011', founder: { '@type': 'Person', name: 'Dana Reyes', jobTitle: 'Master plumber' }, openingHours: 'Mo-Su 00:00-23:59', knowsLanguage: ['English', 'Spanish'], areaServed: areas.map((a) => a[0]),
     makesOffer: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s[0], description: s[3].join(', ') } })) },

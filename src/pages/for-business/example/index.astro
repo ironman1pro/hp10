@@ -6,9 +6,10 @@ import Frame from '../../../components/ExampleFrame.astro';
 import { BRAND, SITE_URL } from '../../../config';
 import { svg } from '../../../lib/icons';
 import { GROWTH_PRICE, usd } from '../../../lib/packages';
-import { name, phone, short, story, facts, known, services, reviews, jobs, alts, reach, areas, faq } from '../../../data/growth-example';
+import { name, phone, short, story, facts, known, services, reviews, jobs, alts, reach, areas, faq, links, related } from '../../../data/growth-example';
 const toc: [string, string][] = [['about', 'The story'], ['known', 'Known for'], ['services', 'Services'], ['reviews', 'Reviews'], ['jobs', 'Jobs'], ['areas', 'Areas'], ['contact', 'Contact'], ['faq', 'Questions']];
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['Example page', ['for-business', 'example']]];
+const link = (t: string) => links.reduce((s, [words, to]) => s.replace(words, `<a href="${to}">${words}</a>`), t); // our own text, no visitor input
 const pic = (f: string, w = '') => `/images/example/${f}${w}.webp`;
 const seo = {
   segs: ['for-business', 'example'], title: `Example of an AI-Optimized Business Page | ${BRAND}`,
@@ -20,7 +21,7 @@ const seo = {
 <Base seo={seo}><Frame>
 <article class="xg wrap">
   <header class="top">
-    <div><p class="kick">Plumber in Austin, Texas</p><h1>{name}</h1><p class="lead">{short}</p>
+    <div><p class="kick">Plumber in <a href="/tx/austin/">Austin, Texas</a></p><h1>{name}</h1><p class="lead">{short}</p>
       <p class="rate"><Fragment set:html={svg('star')} />Your Google rating and reviews show here</p>
       <p class="acts"><span class="call"><Fragment set:html={svg('phone')} /><span>Call {phone}</span></span><a class="btn" href="#services">See services</a></p></div>
     <img src={pic('plumber-at-work')} srcset={`${pic('plumber-at-work', '-640w')} 640w, ${pic('plumber-at-work')} 1400w`} sizes="(min-width:900px) 490px, 100vw" width="1400" height="933" alt={alts['plumber-at-work']} fetchpriority="high">
@@ -29,14 +30,15 @@ const seo = {
   <div class="cols">
     <nav id="toc" aria-label="On this page"><b>On this page</b><ul>{toc.map((t) => <li><a href={'#' + t[0]}>{t[1]}</a></li>)}</ul></nav>
     <div class="body">
-      <section id="about"><h2>How Dana Reyes built Sample Plumbing Co.</h2>{story.map((p) => <p>{p}</p>)}</section>
+      <section id="about"><h2>How Dana Reyes built Sample Plumbing Co.</h2>{story.map((p) => <p set:html={link(p)} />)}</section>
       <section id="known"><h2>What Sample Plumbing Co. is known for</h2>{known.map((l) => <div class="item"><h3>{l[0]}</h3><p>{l[1]}</p></div>)}</section>
-      <section id="services"><h2>Services</h2>{services.map((s) => <div class="srv"><img src={pic(s[1])} srcset={`${pic(s[1], '-640w')} 640w, ${pic(s[1])} 1400w`} sizes="(min-width:620px) 260px, 100vw" width="1400" height="933" alt={alts[s[1]]} loading="lazy"><div><h3>{s[0]}</h3><p>{s[2]}</p><ul class="fb-gets">{s[3].map((x) => <li><i><Fragment set:html={svg('check')} /></i>{x}</li>)}</ul><p class="sign"><b>Reviews mention:</b> {s[4]}</p></div></div>)}</section>
+      <section id="services"><h2>Services</h2>{services.map((s) => <div class="srv"><img src={pic(s[1])} srcset={`${pic(s[1], '-640w')} 640w, ${pic(s[1])} 1400w`} sizes="(min-width:620px) 260px, 100vw" width="1400" height="933" alt={alts[s[1]]} loading="lazy"><div><h3>{s[0]}</h3><p set:html={link(s[2])} /><ul class="fb-gets">{s[3].map((x) => <li><i><Fragment set:html={svg('check')} /></i>{x}</li>)}</ul><p class="sign"><b>Reviews mention:</b> {s[4]}</p></div></div>)}</section>
       <section id="reviews"><h2>What customers say in their reviews</h2><dl class="revs">{reviews.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></section>
       <section id="jobs"><h2>Jobs customers wrote about</h2><div class="jobs">{jobs.map((j) => <div><img src={pic(j[3])} srcset={`${pic(j[3], '-640w')} 640w, ${pic(j[3])} 1400w`} sizes="(min-width:620px) 330px, 100vw" width="1400" height="933" alt={alts[j[3]]} loading="lazy"><p class="in">{j[1]}</p><h3>{j[0]}</h3><p>{j[2]}</p></div>)}</div></section>
-      <section id="areas"><h2>Where Sample Plumbing Co. works</h2><dl class="rows wide">{areas.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></section>
+      <section id="areas"><h2>Where Sample Plumbing Co. works</h2><dl class="rows wide">{areas.map((c) => <div><dt>{c[0]}</dt><dd set:html={link(c[1])} /></div>)}</dl></section>
       <section id="contact" class="sos"><h2>How to reach Sample Plumbing Co.</h2><dl class="rows wide">{reach.map((c) => <div><dt>{c[0]}</dt><dd>{c[1]}</dd></div>)}</dl></section>
-      <section id="faq"><h2>Questions about Sample Plumbing Co.</h2><div class="faq">{faq.flatMap((g) => g[1]).map((f, k) => <details open={!k}><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div></section>
+      <section id="faq"><h2>Questions about Sample Plumbing Co.</h2><div class="faq">{faq.flatMap((g) => g[1]).map((f, k) => <details open={!k}><summary>{f[0]}</summary><p set:html={link(f[1])} /></details>)}</div></section>
+      <section id="related"><h2>Related pages</h2><ul class="rel">{related.map((r) => <li><a href={r[1]}>{r[0]}</a></li>)}</ul></section>
       <p class="rev">Written from the business’s website, Google reviews and photos. Crafted and reviewed by a real person at {BRAND}. The date of the last review shows here.</p>
     </div>
   </div>
@@ -66,4 +68,5 @@ const seo = {
   .xg .jobs{display:grid;gap:26px 20px}.xg .jobs img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:20px}.xg .jobs>div:first-child img{aspect-ratio:16/9}.xg .jobs .in{margin:12px 0 2px;font-size:16px;font-weight:600;color:var(--muted)}.xg .jobs p:last-child{margin:6px 0 0;line-height:1.5}
   .xg .sos{margin-top:clamp(48px,7vw,76px);padding:clamp(26px,4vw,40px);background:var(--surface);border:1px solid var(--line);border-radius:26px}.xg .sos .rows>div:first-child{border-top:0}.xg .sos .rows>div:last-child{padding-bottom:0}
   @media (min-width:620px){.xg .revs,.xg .jobs{grid-template-columns:1fr 1fr}.xg .jobs>div:first-child{grid-column:1/-1}}
+  .xg .rel{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.xg .rel a{display:flex;align-items:center;min-height:44px;padding:6px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none}.xg .rel a:hover{border-color:var(--ink)}.xg .kick a{color:inherit}
 </style>
