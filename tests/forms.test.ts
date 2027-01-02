@@ -104,6 +104,14 @@ const mails: any[] = []; const withMail = (answer: any = { success: true, result
 test('email: one per message, reply goes to the sender, none for repeats or spam', async () => { withMail(); await send({ topic: 'fix', business: 'Joe' }); await send({ topic: 'fix', business: 'Joe' }); await send({ message: 'We sell backlinks and seo services, see https://x.com' });
   assert.equal(mails.length, 1); assert.equal(mails[0].to, 'me@example.com'); assert.equal(mails[0].reply_to, 'ana@example.com'); assert.equal(mails[0].from.address, 'forms@homepros10.com'); assert.equal(mails[0].subject, 'Listing still wrong: Joe'); assert.match(mails[0].text, /how often do you update/); });
 test('email: a mail problem never loses the message or shows an error', async () => { withMail({ success: false, errors: [{ message: 'no' }] }, 403); assert.equal((await send()).status, 200); assert.equal(count("status='new'"), 1); });
+test('email: both package forms reach the owner, also with full links', async () => {
+  withMail(); const site = 'https://www.joeplumbing.com/seo-services', maps = 'https://www.google.com/maps/place/Joe+Plumbing/@30,-97?entry=https://x.com';
+  assert.equal((await send({ topic: 'growth', link: site, maps, token: 'contact:9' })).status, 200);
+  assert.equal((await send({ topic: 'ai', link: site, token: 'contact:9' })).status, 200);
+  assert.equal(count("status = 'new' AND topic IN ('growth', 'ai')"), 2);
+  assert.deepEqual(mails.map((m) => m.subject), ['Premium listing request: Joe Plumbing', 'AI visibility request: joeplumbing.com/seo-services']);
+  assert.ok(mails[0].text.includes(site) && mails[0].text.includes(maps));
+});
 test('email: off until it is set up', async () => { withMail(); delete env.EMAIL_TOKEN; assert.equal((await send()).status, 200); assert.equal(mails.length, 0); });
 
 test('adding and updating both need an email, and it never leaves the admin', async () => {

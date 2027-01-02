@@ -37,7 +37,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
     const hash = await sha(['contact', email, topic, business, message].join('|').toLowerCase());
     const now = Math.floor(Date.now() / 1000);
     // The same message twice within a day (double click, back button) is saved once
-    const from = page.startsWith(new URL(request.url).origin + '/') ? page : '', spam = looksSpam(message, name);
+    const from = page.startsWith(new URL(request.url).origin + '/') ? page : '', spam = topic !== 'growth' && topic !== 'ai' && looksSpam(message, name); // package requests hold links by design: they always reach the inbox and the owner's email
     const r = await q(env, (db) => db.prepare(`INSERT INTO inbox (id, kind, status, created, topic, name, email, business, page, message, hash)
       SELECT ?1, 'contact', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE NOT EXISTS (SELECT 1 FROM inbox WHERE hash = ?10 AND created > ?11)`)
       .bind(crypto.randomUUID(), spam ? 'spam' : 'new', now, topic, name, email, business, from, message, hash, now - 86400).run());

@@ -20,7 +20,7 @@ async function send(env: Env, host: string, m: { subject: string; text: string; 
   } catch (e) { console.error('email', e); return false; }
 }
 export function mailOwner(env: Env, host: string, m: { topic: string; name: string; email: string; business: string; message: string; page: string }) {
-  const topic = ({ fix: 'Listing still wrong', remove: 'Remove a business', question: 'Question', ai: 'AI visibility request', growth: 'Growth request' } as Record<string, string>)[m.topic] || 'Message';
+  const topic = ({ fix: 'Listing still wrong', remove: 'Remove a business', question: 'Question', ai: 'AI visibility request', growth: 'Premium listing request' } as Record<string, string>)[m.topic] || 'Message';
   return send(env, host, { replyTo: m.email, subject: `${topic}: ${m.business || m.name}`,
     text: `${m.message}\n\n--\n${m.name} <${m.email}>${m.business ? `\nBusiness: ${m.business}` : ''}${m.page ? `\nPage: ${m.page}` : ''}\n\nReply to this email to answer them. All messages: https://${host}/admin/#inbox` });
 }
