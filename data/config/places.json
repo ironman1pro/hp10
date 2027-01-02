@@ -5316,7 +5316,18 @@
    "name": "Alabama",
    "abbr": "AL",
    "tz": "America/Chicago",
-   "cities": []
+   "cities": [
+    {
+     "slug": "phenix-city",
+     "name": "Phenix City",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 32.47,
+     "lng": -85,
+     "neighborhoods": [],
+     "auto": true
+    }
+   ]
   },
   {
    "slug": "ia",
