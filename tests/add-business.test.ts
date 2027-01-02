@@ -47,7 +47,7 @@ test('cities: made-up names never reach a page', () => { assert.deepEqual(realAr
 test('hidden address: the home city is the picked one closest to Google’s map point', () => {
   const area = { cities: [{ city: 'san-antonio', st: 'tx' }, { city: 'round-rock', st: 'tx' }], states: [] };
   assert.equal(homeOf(area, 30.5, -97.7)?.city, 'Round Rock'); assert.equal(homeOf(area, 0, 0)?.city, 'San Antonio');
-  assert.equal(homeOf({ cities: [], states: ['mo'] }, 37.2, -93.3)?.city, 'Springfield'); assert.equal(homeOf({ cities: [], states: [] }, 37.2, -93.3), null); });
+  assert.equal(homeOf({ cities: [], states: ['mo'] }, 37.2, -93.3)?.city, 'Springfield'); assert.ok(['Colorado Springs', 'Pueblo', 'Castle Rock', 'Littleton'].includes(homeOf({ cities: [], states: ['co'] }, 38.998, -105.551)!.city), 'not the village under the point'); assert.equal(homeOf({ cities: [], states: [] }, 37.2, -93.3), null); });
 test('labels spell cities right, also ones without a page', () => { assert.equal(serveLabel({ cities: [{ city: 'mcallen', st: 'tx' }], states: [] }), 'Serving McAllen, TX'); });
 
 // ---------- when a person looks first ----------
@@ -81,6 +81,11 @@ const box = async (b: string) => (await (await inbox({ env, request: new Request
 const open = async (slug: string) => newPage({ env, request: new Request(`${ORIGIN}/new/${slug}/`), params: { slug } });
 
 test('a whole state is enough', async () => { assert.equal((await add({ serviceArea: 'on', serves: '{"cities":[],"states":["tx"]}' })).status, 200); });
+test('the database of the old version gets the new columns and keeps its messages', async () => {
+  await env.DB.prepare('CREATE TABLE inbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, topic TEXT, name TEXT, email TEXT, business TEXT, page TEXT, message TEXT, link TEXT, service TEXT, slug TEXT, note TEXT, tries INTEGER NOT NULL DEFAULT 0, hash TEXT, serviceArea INTEGER, serves TEXT, hold TEXT)').run();
+  await env.DB.prepare('CREATE TABLE hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)').run();
+  await env.DB.prepare("INSERT INTO inbox (id, kind, status, created, message) VALUES ('old', 'contact', 'new', " + Math.floor(Date.now() / 1000) + ", 'Hi')").run();
+  const id = await idOf(); assert.equal((await see(id)).status, 'new'); assert.equal((await queue()).requests.length, 1); assert.equal((await box('review')).items.length, 0); assert.equal((await open('nobody')).status, 302); assert.equal((await box('new')).items[0].id, 'old'); });
 test('10 a day per person', async () => { for (let i = 0; i < 10; i++) assert.equal((await add({ link: 'https://maps.app.goo.gl/n' + i })).status, 200); assert.equal((await add({ link: 'https://maps.app.goo.gl/n11' })).status, 429); assert.equal((await add({ link: 'https://maps.app.goo.gl/n12' }, '2.2.2.2')).status, 200); });
 test('which one is yours: the owner picks, and only from the list', async () => {
   const id = await idOf(), options = [{ name: 'Joe A', place: 'Austin, TX', rating: 5, reviews: 2, link: 'https://www.google.com/maps/place/A' }, { name: 'Joe B', place: 'Dallas, TX', rating: 4, reviews: 9, link: 'https://www.google.com/maps/place/B' }];

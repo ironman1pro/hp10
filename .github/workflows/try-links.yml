@@ -4,9 +4,6 @@ name: Try links (changes nothing)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [add-your-business]
-    paths: ['tests/live/**', '.github/workflows/try-links.yml']
 
 permissions:
   contents: read
