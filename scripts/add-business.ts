@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { SHORT, cleanLink, linkRef, lookupFor, choose, type LinkRef } from '../src/lib/maps-link';
+import { SHORT, cleanLink, linkRef, lookupFor, choose, withoutStreet, type LinkRef } from '../src/lib/maps-link';
 import { homeOf, realArea, nearestCity, type Home } from '../src/lib/us-cities';
 import { doubts, optionsFrom } from '../src/lib/listing-checks';
 import { SERVICE, serviceForCategory } from '../src/data/services';
@@ -74,7 +74,7 @@ if (cmd === 'query') {
     stop(got.why === 'several' ? 'That link opens a search with several businesses, so we can\'t tell which one is yours. Open your own business on Google Maps, tap Share, then Copy link.'
     : `We couldn't find ${ref.query ? `a business named like "${ref.query.slice(0, 80)}"` : 'the business of that link'} on Google Maps. Open your own business there, tap Share, then Copy link.`, 'link');
   }
-  const r = got.row;
+  let r = got.row;
   if (!r.title) stop('Google Maps didn\'t show the full listing.', 'retry');
   if (!r.category && !r.phone) stop(`That link opens "${r.title}" on Google Maps, which is a place or an address, not a business profile. Search for your business name there, tap Share, then Copy link.`, 'link');
   if (!r.place_id) stop('Google Maps didn\'t show the full listing.', 'retry');
@@ -122,11 +122,12 @@ if (cmd === 'query') {
   // Two businesses can share a name, also on the same day: the end of the file name tells them apart
   const name = `added-${slugify(r.title)}-${createHash('sha1').update(r.place_id).digest('hex').slice(0, 6)}`;
   fs.mkdirSync('out', { recursive: true });
-  fs.writeFileSync('out/added.json', JSON.stringify(r) + '\n');
-  execFileSync('npx', ['tsx', 'scripts/ingest.ts', 'out/added.json', name], { stdio: 'inherit' });
   const list: { id: string; name: string; service?: string; link: string; added: string; serviceArea?: boolean; servesCities?: { city: string; st: string }[]; servesStates?: string[]; home?: Home }[] = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
   const prev = list.find((x) => x.id === r.place_id);
   const hide = serviceArea || !!prev?.serviceArea || !!homeCity;
+  if (hide && !homeCity) { r = withoutStreet(r); Object.assign(ca, r.complete_address); }
+  fs.writeFileSync('out/added.json', JSON.stringify(r) + '\n');
+  execFileSync('npx', ['tsx', 'scripts/ingest.ts', 'out/added.json', name], { stdio: 'inherit' });
   const where = homeCity ? STATES.find((s) => s.slug === homeCity.st)! : st!, town = homeCity?.city || String(ca.city || '');
   const cityHit = cityByName(where, town);
   const home = defaultArea({ st: where.slug, city: cityHit?.slug || slugify(town || 'area') });
@@ -134,7 +135,7 @@ if (cmd === 'query') {
   if (asked.cities.length || asked.states.length) area = asked;
   else if (prev?.servesCities?.length || prev?.servesStates?.length) area = { cities: prev.servesCities || [], states: prev.servesStates || [] };
   if (hide && !area.cities.length && !area.states.length) area = home;
-  const next = { id: r.place_id, name: String(r.title).trim(), ...(service ? { service } : {}), link: r.link || input, added: prev?.added || today, ...(hide ? { serviceArea: true, servesCities: area.cities, servesStates: area.states } : {}), ...(homeCity ? { home: homeCity } : {}) };
+  const next = { id: r.place_id, name: String(r.title).trim(), ...(service ? { service } : {}), link: r.link || (hide ? '' : input), added: prev?.added || today, ...(hide ? { serviceArea: true, servesCities: area.cities, servesStates: area.states } : {}), ...(homeCity ? { home: homeCity } : {}) };
   fs.writeFileSync(FILE, JSON.stringify([...list.filter((x) => x.id !== r.place_id), next], null, 1) + '\n');
   out('NAME', next.name);
   out('ID', next.id);

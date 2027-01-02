@@ -68,3 +68,15 @@ export function choose<T extends Row>(rows: T[], ref: LinkRef): { row: T } | { w
   if (fit.length > 1 && fit[0].n === fit[1].n && fit[0].row.place_id !== fit[1].row.place_id) return { why: 'several' };
   return { row: fit[0].row };
 }
+
+/** A looked-up business whose owner hides the address: only the city stays. The repository is public, so the street, ZIP and exact map
+ *  point are never saved, not even behind the scenes. The point is rounded to about a kilometer, and the link names the listing by its number. */
+export function withoutStreet(r: any): any {
+  const { data_id, ...rest } = r, ca = r.complete_address || {}, ref = linkRef(r.link || ''), cid = String(r.cid || '') || dec((/:(0x[0-9a-f]{1,16})$/i.exec(data_id || '') || [])[1] || '0') || ref.cid;
+  // Some results have the city in the address line only: "1 Main St, Austin, TX 78704"
+  const line = /([^,]+),\s*([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?(?:,[^,]*)?$/.exec(String(r.address || '')), round = (v: unknown) => Math.round((Number(v) || 0) * 100) / 100;
+  const lng = round(r.longitude ?? r.longtitude);
+  return { ...rest, address: '', complete_address: { borough: '', street: '', city: ca.city || line?.[1].trim() || '', postal_code: '', state: ca.state || line?.[2] || '', country: ca.country || '' },
+    latitude: round(r.latitude), longitude: lng, longtitude: lng,
+    link: cid ? `https://www.google.com/maps/place/${encodeURIComponent(String(r.title || '_').trim()).replace(/%20/g, '+')}/data=!4m2!3m1!1s0x0:0x${BigInt(cid).toString(16)}` : '' };
+}

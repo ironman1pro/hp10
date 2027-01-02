@@ -110,13 +110,15 @@ if (process.argv[2] === 'pick') {
     const st = stateByAbbr(ca.state) || STATES.find((s) => s.name.toLowerCase() === String(ca.state || '').toLowerCase());
     const cityName = String(ca.city || '').trim(), zip = String(ca.postal_code || '').slice(0, 5), street = String(ca.street || (SCAN ? line.split(',')[0] : '')).trim();
     const here = !!st && st.slug === b.st && cityByName(st, cityName)?.slug === b.city;
+    const at = (v: unknown) => (secret ? Math.round((Number(v) || 0) * 100) / 100 : Number(v) || 0);
     const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, '');
     let address = false, service = false;
+    const secret = !!b0.serviceArea && !b.street; // its owner hides the address, so none was ever saved: only a move to another city counts
     if (prev?.addr) c.addr = prev.addr;
     if (prev?.cats) c.cats = prev.cats;
     if (st && cityName && street && /^\d{5}$/.test(zip) && (here || SCAN)) {
-      address = !here || flat(street) !== flat(b.street) || zip !== b.zip;
-      if (address) c.addr = { d: today, st: st.slug, city: cityName, street, zip, lat: Number(r.latitude) || 0, lng: Number(r.longitude ?? r.longtitude) || 0 };
+      address = !here || (!secret && (flat(street) !== flat(b.street) || zip !== b.zip));
+      if (address) c.addr = { d: today, st: st.slug, city: cityName, street: secret ? '' : street, zip: secret ? '' : zip, lat: at(r.latitude), lng: at(r.longitude ?? r.longtitude) };
     }
     // Service: from its Google categories, with the same rule as a scrape
     const all = [...new Set([r.category, ...(r.categories || [])].filter(Boolean).map(String))];
