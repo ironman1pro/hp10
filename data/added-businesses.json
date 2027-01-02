@@ -332,5 +332,19 @@
   "name": "Light TN",
   "link": "https://www.google.com/maps/place/Light+TN/@36.012409,-87.24493,17z/data=!3m1!4b1!4m6!3m5!1s0x8864a303d9044c33:0x11783a604bd8374e!8m2!3d36.012409!4d-87.24493!16s%2Fg%2F11q7f5cz64?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
   "added": "2027-01-01"
+ },
+ {
+  "id": "ChIJZVqXN4SvmaYRIrlNHWPVeOQ",
+  "name": "Elite Irrigation & Sprinkler LLC,",
+  "link": "https://www.google.com/maps/place/Elite+Irrigation+%26+Sprinkler+LLC,/@29.7366871,-82.3824995,17z/data=!3m1!4b1!4m6!3m5!1s0xa699af8437975a65:0xe478d5631d4db922!8m2!3d29.7366871!4d-82.3824995!16s%2Fg%2F11mcnbnpg1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  "added": "2027-01-01",
+  "serviceArea": true,
+  "servesCities": [
+   {
+    "city": "gainesville",
+    "st": "fl"
+   }
+  ],
+  "servesStates": []
  }
 ]

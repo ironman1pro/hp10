@@ -2336,6 +2336,16 @@
      "lng": -82.587,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "gainesville",
+     "name": "Gainesville",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 29.737,
+     "lng": -82.382,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
