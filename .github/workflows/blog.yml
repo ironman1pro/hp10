@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   ping:
+    if: github.ref_name == github.event.repository.default_branch # a test branch isn't live, so there is nothing to tell
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

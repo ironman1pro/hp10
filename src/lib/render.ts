@@ -197,8 +197,7 @@ export function pHome(): Page {
   const sts = liveStates();
   const m = model();
   const checked = latest(m.live.map((l) => l.checked));
-  // Popular lists: city lists first (config order = biggest cities first), then neighborhoods
-  // Popular lists: 6 different cities across the states, each with a different service (biggest cities first, the most solid
+  // Popular lists: 12 different cities across the states, every service once before one repeats (biggest cities first, the most solid
   // list, i.e. the most businesses compared). Picks itself and updates as cities are added.
   const cityLists = m.live.filter((l) => l.kind === 'city');
   const cityWeight = new Map<City, number>();
@@ -207,12 +206,13 @@ export function pHome(): Page {
   const byWeight = [...cityWeight.keys()].sort((a, b) => cityWeight.get(b)! - cityWeight.get(a)!);
   // First the biggest city of each state, then the next biggest cities
   const order = [...byWeight.filter((c, i) => byWeight.findIndex((x) => x.state === c.state) === i), ...byWeight];
-  for (const c of order) {
-    if (popular.some((l) => l.city === c)) continue;
+  for (let round = 0; round < 2; round++, usedSvc.clear()) for (const c of order) {
+    if (popular.length === 12 || popular.some((l) => l.city === c)) continue;
     const pick = cityLists.filter((l) => l.city === c && !usedSvc.has(l.svc.slug)).sort((a, b) => b.found - a.found)[0];
     if (pick) { popular.push(pick); usedSvc.add(pick.svc.slug); }
-    if (popular.length === 12) break;
   }
+  // Full rows only, with 2 and with 3 cards side by side: no card is ever alone on its row
+  if (popular.length > 6) popular.length -= popular.length % 6;
   // Extra crawlable city+trade links from the home page, capped so the section stays short.
   const moreCityLists = cityLists.filter((l) => !popular.includes(l)).sort((a, b) => b.found - a.found).slice(0, 18);
   const html = '<div class="wrap home">' +
