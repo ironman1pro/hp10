@@ -7,17 +7,20 @@ import { BRAND, SITE_URL } from '../../../config';
 import { crumbs } from '../../../lib/render';
 import { svg } from '../../../lib/icons';
 import { AI, usd } from '../../../lib/packages';
-import { name } from '../../../data/growth-example';
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']], ['AI visibility', ['for-business', 'ai-visibility']]];
 const calc = '/for-business/#price'; // the calculator opens on this page; this address is only for when scripts don't run
-// The graphic on top: name, logo (public/images/ai/, from @lobehub/icons-static-svg, MIT), place in a 520 x 500 box
-const tools: [string, string, number, number][] = [['ChatGPT', 'chatgpt', 260, 52], ['Gemini', 'gemini', 448, 142], ['Perplexity', 'perplexity', 448, 346], ['Google AI', 'google', 260, 436], ['Copilot', 'copilot', 72, 346], ['Claude', 'claude', 72, 142]];
-const sources = [['Your details', 'The same name, phone and area everywhere, so AI knows it’s you.'], ['Your reviews', 'How many you have, how good they are, and what customers say in them.'], ['Your website', 'Clear pages for each service and area that AI can read and quote.'], ['Other websites', 'Listings and mentions that confirm what you say about yourself.']];
-const work = [['Get understood', 'We make your details correct and the same everywhere AI looks, so it knows who you are, what you do and where you work.'], ['Get quoted', 'We build pages that answer what your customers ask AI, written so AI can read them and quote them.'], ['Get better every month', 'We ask AI the same questions again, show you the answers, and work on what’s still missing.']];
-const report = [['ChatGPT', true], ['Google AI', true], ['Gemini', true], ['Perplexity', false]] as const;
-const steps = [['Pick your cities and services', 'You see your price right away.'], ['We agree on a plan', 'We reply within 2 business days. You see the plan and price before you pay.'], ['We do the work', 'Start to finish. You stay on the job.'], ['You see what changed', 'First improvements are usually noticed within 2 to 4 weeks. Then a report every month.']];
-const yes = [['It’s all done for you', 'We handle every step.'], ['A clear report every month', 'Real AI answers, not guesses.'], ['You know the price first', 'You agree to it before you pay.']];
-const no = [['A guaranteed first place in ChatGPT', 'Nobody controls what AI says.'], ['Results overnight', 'AI tools update on their own schedule.']];
+// The graphic on top: logos in public/images/ai/ (from @lobehub/icons-static-svg, MIT). It moves with src/client/ai-hub.ts
+const left = [['ChatGPT', 'chatgpt'], ['Gemini', 'gemini'], ['Google AI', 'google']], right = [['Perplexity', 'perplexity'], ['Copilot', 'copilot'], ['Claude', 'claude']];
+const rowY = [84, 222, 360]; // in a 1120 x 460 box
+const lines = [...rowY.map((y) => `M150 ${y}C270 ${y} 270 230 400 230`), ...rowY.map((y) => `M970 ${y}C850 ${y} 850 230 720 230`)];
+const sources = [['Details that match', 'Same name, phone and area everywhere.'], ['Reviews', 'How many, how good, and what they say.'], ['Pages it can quote', 'Clear answers about each service and area.'], ['Other websites', 'Listings and mentions that back you up.']];
+const work = [['Fix', 'Your details, correct and the same everywhere AI looks.'], ['Build', 'Pages that answer what your customers ask AI.'], ['Check', 'We ask AI the same questions again every month.'], ['Improve', 'We work on the answers you’re still missing from.']];
+// Example report: one row per question, in the order of reportTools
+const reportTools = [['ChatGPT', 'chatgpt'], ['Google AI', 'google'], ['Gemini', 'gemini'], ['Perplexity', 'perplexity']];
+const report: [string, number[]][] = [['Best plumber in Austin', [1, 1, 1, 0]], ['Water heater repair near me', [1, 1, 0, 1]], ['Who fixes slab leaks?', [1, 0, 1, 0]], ['24-hour plumber in Round Rock', [0, 1, 0, 0]], ['Cost to repipe a house', [0, 0, 0, 0]]];
+const named = report.flatMap((r) => r[1]).filter(Boolean).length, asked = report.length * reportTools.length;
+const yes = ['You see the plan and price before you pay', 'First improvements usually in 2 to 4 weeks', 'A clear report every month'];
+const ok = svg('check'), no = svg('x');
 const faq: [string, string][] = [
   ['What is AI visibility?', 'It’s how often AI tools like ChatGPT and Google AI name your business when people ask who to hire. Improving it is also called AEO, or answer engine optimization.'],
   ['Is this the same as SEO?', 'No, but they help each other. SEO helps you show up in a list of links. AI visibility helps you get named inside the answer. Clear pages, good reviews and correct details help with both.'],
@@ -40,34 +43,37 @@ const seo = {
 };
 ---
 <Base seo={seo}>
-<header class="ai-hero"><div class="wrap">
-  <div><h1>Get named when homeowners <em>ask AI</em></h1>
-    <p>People now ask ChatGPT and Google AI who to hire. We help those tools understand your business, so they can mention you.</p>
-    <div class="ai-go"><a class="call" href={calc} data-calc>Calculate my price</a><a class="btn" href="#what">See what you get</a></div></div>
-  <div class="ai-hub" role="img" aria-label="ChatGPT, Google AI, Gemini, Perplexity, Copilot and Claude, all connected to your business">
-    <svg viewBox="0 0 520 500" aria-hidden="true">{tools.map((t, i) => { const d = `M${t[2]} ${t[3]}L260 250`; return <g><path class="ln" d={d} /><path class="go" d={d} pathLength="100" style={`--i:${i}`} /></g>; })}</svg>
-    {tools.map((t, i) => <span class="ai-tool" style={`left:${t[2] / 5.2}%;top:${t[3] / 5}%;--i:${i}`}><i><img src={`/images/ai/${t[1]}.svg`} width="34" height="34" alt="" /></i><b>{t[0]}</b></span>)}
-    <div class="ai-you"><small>“Who should I call?”</small><b>Your business</b><span>Named by AI</span></div>
-  </div>
-</div></header>
-<section class="ai-sec wrap"><h2>How AI decides who to name</h2><div class="ai-src">
-  <div class="ai-ans"><small>Example answer</small><p><mark>{name}</mark><sup>1</sup> is a strong choice. <u>Customers often mention fast repairs</u><sup>2</sup>, they <u>fix and replace water heaters</u><sup>3</sup>, and they’re <u>listed among the top plumbers in Austin</u><sup>4</sup>.</p></div>
-  <ol>{sources.map((s) => <li><b>{s[0]}</b><span>{s[1]}</span></li>)}</ol>
-</div></section>
-<section class="ai-band" id="what"><div class="wrap"><h2>What we do for you</h2><ul class="ai-work">{work.map((w) => <li><h3>{w[0]}</h3><p>{w[1]}</p></li>)}</ul></div></section>
-<section class="ai-sec wrap ai-rep">
-  <div><h2>See where you’re named, every month</h2><p>We ask AI tools the questions your customers ask. Your report shows who gets named, where you’re missing and what we changed.</p></div>
-  <div class="ai-card"><small>Example report</small><p class="n"><b>7</b> of 20 questions name you</p><div class="ai-bar"><i></i></div>
-    <ul>{report.map((r) => <li>{r[0]}<span class={r[1] ? 'y' : undefined}>{r[1] ? 'Named' : 'Not yet'}</span></li>)}</ul></div>
-</section>
-<section class="ai-sec wrap"><h2>How it works</h2><ol class="ai-steps">{steps.map((s) => <li><b>{s[0]}</b><span>{s[1]}</span></li>)}</ol></section>
-<section class="ai-sec wrap"><div class="ai-pro">
-  <div class="yes"><h2>What we promise</h2><ul>{yes.map((y) => <li><i><Fragment set:html={svg('check')} /></i><div><b>{y[0]}</b><span>{y[1]}</span></div></li>)}</ul></div>
-  <div><h2>What we don’t promise</h2><ul>{no.map((y) => <li><i><Fragment set:html={svg('x')} /></i><div><b>{y[0]}</b><span>{y[1]}</span></div></li>)}</ul></div>
-</div></section>
-<div class="wrap fb"><section class="ai-sec own-faq fb-faq" aria-labelledby="ai-faq"><h2 id="ai-faq">Questions</h2>
+<div class="av">
+<header class="ai-hero wrap"><h1>Get named when<br />homeowners <em>ask AI</em></h1>
+  <p>People ask ChatGPT and Google AI who to hire. We help those tools understand your business, so they can name you.</p>
+  <div class="av-go"><a class="call" href={calc} data-calc>Calculate my price</a><a class="btn" href="#what">See what you get</a></div>
+  <div class="av-hub" data-ai-hub role="img" aria-label="Example: a homeowner asks ChatGPT, Gemini, Google AI, Perplexity, Copilot or Claude who to call, and the answer names your business">
+    <svg viewBox="0 0 1120 460" preserveAspectRatio="none" aria-hidden="true">{lines.map((d) => <g><path d={d} /><path class="go" pathLength="100" d={d} /></g>)}</svg>
+    {[...left, ...right].map((t, i) => <span class="t" style={`left:${i < 3 ? 8.2 : 91.8}%;top:${(rowY[i % 3] + 12) / 4.6}%`}><i class="lg"><img src={`/images/ai/${t[1]}.svg`} width="36" height="36" alt="" /></i><b>{t[0]}</b></span>)}
+    <div class="av-chat"><p class="q">Who’s the best plumber near me?</p><p class="a"><mark>Your business</mark> is a strong choice. Customers praise the fast repairs, and it’s open today.</p></div>
+  </div></header>
+<section class="av-s av-ba wrap"><h2>Same question. Different answer.</h2><div class="two">
+  <div class="av-c was"><h3>Today</h3><p class="q">Who can fix a water heater in Austin?</p><p class="a">Here are a few companies to consider: <b>Competitor one</b>, <b>Competitor two</b> and <b>Competitor three</b>.</p><p class="v no"><i set:html={no} />You’re not in the answer</p></div>
+  <div class="av-c now"><h3>What we work toward</h3><p class="q">Who can fix a water heater in Austin?</p><p class="a"><mark>Your business</mark> repairs and replaces water heaters in Austin. Reviews often mention same‑day visits.</p><p class="v"><i set:html={ok} />You’re named, with the reason why</p></div>
+</div><small>Example answers</small></section>
+<section class="av-s wrap"><h2 class="mid">What AI looks at before it names you</h2><div class="av-src">{sources.map((s, i) => <div class="av-c" data-in>
+  {i === 0 && <div class="g nap" aria-hidden="true">{['Google', 'Website', 'Listings'].map((n) => <p><b>{n}</b><span>(512) 555-0142</span><i set:html={ok} /></p>)}</div>}
+  {i === 1 && <div class="g rev" aria-hidden="true"><b>4.9</b><span>★★★★★</span><ul><li style="--w:92%" /><li style="--w:22%" /><li style="--w:9%" /></ul></div>}
+  {i === 2 && <div class="g pg" aria-hidden="true"><div><u /><b>Water heater repair in Austin</b><u class="hl" /><u class="hl s" /><u /><u class="s" /></div></div>}
+  {i === 3 && <div class="g net" aria-hidden="true"><svg viewBox="0 0 260 130"><path d="M130 65 38 28M130 65 40 104M130 65l92-40M130 65l94 38" /><circle cx="130" cy="65" r="25" /><g><circle cx="38" cy="28" r="15" /><circle cx="40" cy="104" r="15" /><circle cx="222" cy="25" r="15" /><circle cx="224" cy="103" r="15" /></g><path class="k" d="m120 65 7 7 13-14" /></svg></div>}
+  <h3>{s[0]}</h3><p>{s[1]}</p></div>)}</div></section>
+<section class="av-band" id="what"><div class="wrap"><h2>We do all of it for you</h2><p>An AEO expert does the work. You stay on the job.</p><ol>{work.map((w) => <li><h3>{w[0]}</h3><p>{w[1]}</p></li>)}</ol></div></section>
+<section class="av-s av-rep wrap"><div><h2>An AI visibility report you can read in a minute</h2><p>Real questions, asked in real AI tools. You see where you’re named, and where we’re still working.</p><p class="big"><b>{named}</b><span>of {asked} answers<br />name you</span></p></div>
+  <div class="av-c" data-in><table><caption class="sr">Example report: which AI tools name the business for each question</caption>
+    <thead><tr><th scope="col">Example report</th>{reportTools.map((t) => <th scope="col"><i class="lg"><img src={`/images/ai/${t[1]}.svg`} width="22" height="22" alt={t[0]} /></i></th>)}</tr></thead>
+    <tbody>{report.map((r, k) => <tr><th scope="row">{r[0]}</th>{r[1].map((v, i) => <td><i class={v ? 'd y' : 'd'} style={`--d:${k * 4 + i}`}>{v ? <Fragment set:html={ok} /> : null}<span class="sr">{v ? 'Named' : 'Not yet'}</span></i></td>)}</tr>)}</tbody></table></div></section>
+<section class="av-s wrap"><div class="av-price"><div><h2>{usd(AI.base)}<sup>+</sup> <small>a month</small></h2><p>One city and one service. Add more when you want to.</p><a class="call" href={calc} data-calc>Calculate my price</a></div>
+  <ul>{yes.map((y) => <li><i set:html={ok} />{y}</li>)}<li class="n"><i set:html={no} />No promise of first place. Nobody can promise that honestly.</li></ul></div></section>
+<div class="wrap fb"><section class="av-s own-faq fb-faq" aria-labelledby="ai-faq"><h2 id="ai-faq">Questions</h2>
   <div class="faq">{faq.map((f) => <details><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
   <p class="own-help">Looking for something smaller? <a href="/for-business/">See all plans</a>. Anything else? <a href="/contact/#support">Contact us</a>.</p>
 </section><Fragment set:html={crumbs(trail)} /><Popups /></div>
-<section class="fb-last ai-last" aria-labelledby="ai-last"><div class="wrap"><h2 id="ai-last">From {usd(AI.base)} a month</h2><a class="call" href={calc} data-calc>Calculate my price</a></div></section>
+<section class="ai-last wrap"><h2>Be the one AI names</h2><a class="call" href={calc} data-calc>Calculate my price</a></section>
+</div>
+<script>import '../../../client/ai-hub';</script>
 </Base>
