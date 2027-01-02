@@ -1,6 +1,7 @@
 // /for-business/: the price calculator, and one "Get started" form for both paid packages (sent like a contact message, src/client/forms.ts).
 import { wire } from './forms';
-import { AI, GROWTH_PRICE, estimate, usd } from '../lib/packages';
+import { pay, stop } from './pay';
+import { AI, GROWTH_PRICE, PREMIUM_PLAN, estimate, usd } from '../lib/packages';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const sliders = [...document.querySelectorAll<HTMLInputElement>('.fb-range')];
@@ -44,6 +45,21 @@ const calc = $<HTMLDialogElement>('#price'); // the calculator, a pop-up too
 const dlg = $<HTMLDialogElement>('#fb-dlg'), form = $<HTMLFormElement>('#fb-form'), done = $('#fb-done');
 const el = (k: string) => form.elements.namedItem(k) as HTMLInputElement;
 let message = '';
+// One part of the pop-up at a time. Paying happens in a non-modal one: bank and PayPal windows open on the page itself and must stay on top.
+const parts = [form, done, $('#fb-pay'), $('#fb-paid'), $('#fb-later')];
+function part(show: HTMLElement) {
+  const paying = show.id === 'fb-pay';
+  if (!paying) stop();
+  for (const x of parts) x.hidden = x !== show;
+  dlg.close(); dlg.toggleAttribute('data-pay', paying); document.documentElement.classList.toggle('fb-lock', paying);
+  if (paying) dlg.show(); else dlg.showModal();
+  if (show !== form) (show.querySelector<HTMLElement>('h2[tabindex]') || show).focus();
+}
+const checkout = () => {
+  part($('#fb-pay'));
+  pay($('#fb-pay-box'), { email: el('email').value, business: el('business').value, link: el('link').value }, () => part($('#fb-paid')), () => part($('#fb-later')));
+};
+const leave = () => { stop(); dlg.close(); document.documentElement.classList.remove('fb-lock'); };
 function open(ev: Event, topic: 'ai' | 'growth') {
   ev.preventDefault();
   const ai = topic === 'ai';
@@ -52,19 +68,26 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   $('#fb-op').textContent = ai ? `${price()} a month` : `${usd(GROWTH_PRICE)} one time`;
   $('#fb-od').textContent = ai ? picked() + (site() ? `, plus ${site().toLowerCase()} (quoted separately)` : '') : 'An AI-optimized page, ready within 48 hours after payment';
   message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}. Website work: ${site() ? site() + ', needs a separate quote' : 'none'}.`
-    : 'Wants the Premium listing. Not paid yet: send a payment link. Promised: ready within 48 hours after payment.';
+    : PREMIUM_PLAN ? 'Premium listing: went on to the payment. Check Whop that it is paid before you start. Promised: ready within 48 hours after payment.' : 'Wants the Premium listing. Not paid yet: send a payment link. Promised: ready within 48 hours after payment.';
   for (const f of form.querySelectorAll<HTMLElement>('[data-growth]')) f.hidden = ai;
   $('#fb-back').hidden = !ai;
-  form.hidden = false; done.hidden = true;
+  $('#fb-form [type=submit]').textContent = !ai && PREMIUM_PLAN ? 'Continue to payment' : 'Get started';
   calc.close();
-  dlg.showModal();
+  part(form);
 }
 $('#fb-ai').addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
 $('#fb-back').addEventListener('click', () => { dlg.close(); calc.showModal(); });
 $('#fb-start').addEventListener('click', (ev) => open(ev, 'ai'));
 $('#fb-growth').addEventListener('click', (ev) => open(ev, 'growth'));
 form.addEventListener('submit', () => { el('message').value = message; el('page').value = location.origin + location.pathname; });
-wire(form, () => { form.hidden = true; done.hidden = false; done.focus(); });
-for (const d of [dlg, calc]) d.addEventListener('click', (ev) => { if (ev.target === d || (ev.target as HTMLElement).closest('[data-close]')) d.close(); });
+wire(form, () => { if (el('topic').value === 'growth' && PREMIUM_PLAN) checkout(); else part(done); });
+$('#fb-retry').addEventListener('click', () => { if (el('email').value) checkout(); else open(new Event('retry'), 'growth'); });
+for (const d of [dlg, calc]) d.addEventListener('click', (ev) => {
+  const x = (ev.target as HTMLElement).closest('[data-close]');
+  if (x || (ev.target === d && !d.hasAttribute('data-pay'))) { if (d === dlg) leave(); else d.close(); }
+});
 if (location.hash === '#growth') open(new Event('link'), 'growth'); // from the example page
+// Back from a bank or PayPal page
+const back = new URLSearchParams(location.search);
+if (back.has('paid')) { part($(back.get('status') === 'succeeded' ? '#fb-paid' : '#fb-later')); history.replaceState(null, '', location.pathname); }
 if (location.hash === '#price') calc.showModal();

@@ -99,6 +99,9 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
       <p class="cmsg" role="status"></p>
       <p class="fb-fine">We email you the next steps.</p>
     </form>
+    <div id="fb-pay" hidden><h2 tabindex="-1">Payment</h2><div id="fb-pay-box"></div></div>
+    <div class="fb-done" id="fb-paid" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks for your order</h3><p>Your page will be ready within 48 hours. We’ll email you the link.</p></div>
+    <div class="fb-done" id="fb-later" tabindex="-1" hidden><h3>The payment didn’t go through</h3><p>You can try again. If it still doesn’t work, we have your request and will email you a payment link.</p><button type="button" class="call" id="fb-retry">Try again</button></div>
     <div class="fb-done" id="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks, we have your request</h3><p>We’ll email you the next steps within 2 business days.</p><p>Not listed yet? <a href="/add-business/">Add your business</a>, it’s free.</p></div>
   </dialog>
 </div>

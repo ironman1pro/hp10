@@ -170,7 +170,7 @@ support form for the rest.
 **Premium listing promise**: "Content based on what your customers search for" means every page is written from real keyword data for that business's services and area. Look it up before writing.
 
 **Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Premium listing (code name `growth`: one AI-optimized page, one time, promised within 48 hours) and AI visibility (monthly, with a price calculator). All prices
-are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Premium listing request"; nothing is charged on the site.
+are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Premium listing request"; nothing is charged on the site until `PREMIUM_PLAN` in `src/lib/packages.ts` holds the Whop plan ID. Then the Premium listing form goes on to Whop's checkout inside the same pop-up (`src/client/pay.ts`, Whop Elements). The request still lands in the inbox first: check on Whop that it is paid before starting.
 The page to show owners what the Premium listing gives them: `/for-business/example/` (a made-up business; its schema is shown, not published). Every Premium listing page must be
 written only from that business's own website, reviews, photos and note. Never guess how it works inside (who answers the phone, how soon they come, who does the job): if it isn't written online or in the note, leave it out. A sentence that would fit another business is left out: near-identical pages can hurt the whole site.
 

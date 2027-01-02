@@ -14,7 +14,7 @@ const loadTurnstile = () => (script ??= new Promise((ok, no) => {
 export type Answer = { ok?: boolean; error?: string; field?: string; again?: boolean; id?: string; next?: number };
 export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: (a: Answer) => void) {
   const box = form.querySelector<HTMLElement>('[data-ts]')!, msg = form.querySelector<HTMLElement>('.cmsg')!, btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-  const label = btn.innerHTML, action = form.dataset.action!;
+  const action = form.dataset.action!;
   let id = '', starting: Promise<void> | null = null, waiting: ((t: string) => void) | null = null;
   const say = (text: string, cls = '') => { msg.textContent = text; msg.className = 'cmsg ' + cls; };
   const start = () => (starting ??= loadTurnstile().then((t) => {
@@ -34,6 +34,7 @@ export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: 
     ev.preventDefault();
     if (btn.disabled) return;
     form.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid'));
+    const label = btn.innerHTML;
     btn.disabled = true; btn.textContent = form.dataset.busy || 'Sending…'; say('');
     let a: Answer = {};
     try {
