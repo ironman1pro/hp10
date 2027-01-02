@@ -72,6 +72,9 @@ const seo = {
   <p class="rev">Written from the business’s website, Google reviews and photos. Crafted and reviewed by an AEO expert at {BRAND}. The date of the last review shows here.</p></section>
 </article>
 </Frame></Base>
+<script>
+  import '../../../client/tour';
+</script>
 <style is:global>
   .xg .call:not(a){cursor:default}.xg h2{margin:0;font-size:clamp(2.1rem,4.8vw,3.3rem);line-height:1.02;text-wrap:balance}.xg h3{margin:0;font-size:clamp(1.5rem,2.6vw,1.85rem);line-height:1.1}.xg p{line-height:1.6}.xg strong{font-weight:700;color:var(--ink)}
   .xg>section{margin-top:clamp(64px,9vw,112px);scroll-margin-top:90px}.xg .srv{scroll-margin-top:100px}
@@ -93,5 +96,14 @@ const seo = {
   @media (max-width:420px){.xf li{grid-template-columns:1fr;gap:3px;align-content:start}.xf i{grid-row:auto;margin-bottom:4px}}
   @media (min-width:760px){.slab ol,.xg .jobs{grid-template-columns:repeat(3,1fr)}.xg .revs{grid-template-columns:1fr 1fr}.xf{grid-template-columns:repeat(4,1fr)}}
   @media (min-width:900px){.xt .wrap{grid-template-columns:1.1fr 1fr;gap:52px;align-items:center}.house{display:grid;grid-template-columns:1fr 300px;align-items:center}.house ol{padding:20px 30px 20px 26px}.house li a{min-height:70px}.srv{grid-template-columns:1fr 1fr;gap:52px;align-items:center}.srv:nth-of-type(odd)>img{order:2}.xg .two{grid-template-columns:1fr 1.25fr;gap:56px}.xg .map{grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}.sos{grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}}
-  @media (prefers-reduced-motion:reduce){.house .ring{animation:none}}
+  .tour-light{position:absolute;z-index:70;border-radius:22px;outline:3px solid #FFC400;outline-offset:0;box-shadow:0 0 0 300vmax rgb(8 14 18/.74);pointer-events:none;transition:left .35s,top .35s,width .35s,height .35s}html:has(.tour-light:not([hidden])){overflow-x:clip}html:has(.tour-light:not([hidden])) body{overflow-x:clip}
+  .tour-card{position:fixed;z-index:80;right:24px;bottom:24px;width:min(390px,calc(100vw - 24px));background:#fff;color:#14212B;border-radius:24px;padding:24px;box-shadow:0 2px 6px rgb(8 20 28/.12),0 24px 70px rgb(8 20 28/.34)}.tour-card.tour-under{position:absolute;right:auto;bottom:auto}.tour-card.tour-under::before{content:"";position:absolute;left:34px;top:-9px;width:20px;height:20px;background:#fff;border-radius:4px;transform:rotate(45deg)}
+  .tour-card h2{position:relative;margin:0;padding-right:40px;font-size:1.65rem;line-height:1.08;text-wrap:balance;outline:0}.tour-card p{position:relative;margin:9px 0 0;line-height:1.5;color:#44525B}.tour-card .tour-n{margin:0 0 6px;font-size:15px;font-weight:600;color:#55636B}
+  .tour-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.tour-go>*{flex:1 1 auto;white-space:nowrap;min-height:50px;padding:8px 16px;border-radius:13px;cursor:pointer}.tour-go .call{background:#FFC400;border-color:#FFC400;color:#14212B;white-space:nowrap}.tour-go .btn{background:transparent;border-color:#C9D0CC;color:#14212B}.tour-go .btn[data-to=back]{flex:0 0 auto}
+  .tour-x{position:absolute;z-index:1;right:12px;top:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#14212B;cursor:pointer}.tour-x:hover{background:#EEF0ED}.tour-x svg{width:20px;height:20px}.tour-card :is(a,button):focus-visible,.tour-again:focus-visible{outline:3px solid #0B5C6B;outline-offset:2px}
+  .tour-again{position:fixed;z-index:30;right:20px;bottom:20px;min-height:50px;padding:10px 22px;border:0;border-radius:99px;background:#14212B;color:#fff;font:700 16px var(--font-body);cursor:pointer;box-shadow:0 0 0 2px rgb(255 255 255/.5),0 10px 30px rgb(8 20 28/.3)}.tour-again:hover{background:#000}
+  .tour-in{animation:tour-in .3s ease-out}@keyframes tour-in{from{opacity:0;transform:translateY(14px)}}
+  @media (max-width:759px){.tour-card{left:12px;right:12px;bottom:12px;width:auto;padding:20px}.tour-again{right:14px;bottom:14px}}
+  [hidden].tour-light,[hidden].tour-card,[hidden].tour-again{display:none}
+  @media (prefers-reduced-motion:reduce){.house .ring,.tour-in{animation:none}.tour-light{transition:none}}
 </style>
