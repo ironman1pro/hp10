@@ -14,7 +14,7 @@ const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const plain = (t: string) => t.replace(/<\/(?:p|li)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const faq: [string, string][] = [
   ['Who can be listed?', `<p>Any US business with a Google Business Profile and a phone number, in one of these trades:</p><ul class="cols">${SERVICES.map((s) => `<li>${cap(s.low)}</li>`).join('')}</ul>`],
-  ['What does it cost?', '<p>Nothing. There is no account, no payment and no trial. Nobody can pay to rank higher.</p>'],
+  ['What does it cost?', '<p>Your listing is free. There is no account, no card and no trial. We also have <a href="/for-business/">optional packages</a>, but nobody can pay to rank higher.</p>'],
   ['I work from home. Will you show my address?', '<p>No. Choose “I go to my customers” and we only show the cities and states you serve.</p>'],
   ['How do I get on a Top 10?', `<p>Top 10 lists are ranked by Google rating and number of reviews. They cover cities in ${liveStateNames()} for now, and your Google profile has to show an address, because that’s how we confirm your city. Your own page works in any state.</p>`],
   ['How do I change my details later?', '<p>Change them in your Google profile. We copy them every week, or right away if you <a href="/update-business/">update your page</a>.</p>'],

@@ -5,7 +5,7 @@ import { mailOwner } from '../../../functions-lib/mail';
 import { json } from '../../../functions-lib/github';
 import { clean, oneLine, isEmail, sha, readForm, guard, looksSpam } from '../../../functions-lib/forms';
 
-const TOPICS = ['fix', 'remove', 'question', 'other'];
+const TOPICS = ['fix', 'remove', 'question', 'other', 'ai', 'growth']; // ai, growth: requests from /for-business/
 
 export const onRequestPost = async ({ request, env, waitUntil }: { request: Request; env: Env; waitUntil?: (p: Promise<unknown>) => void }) => {
   try {
@@ -17,7 +17,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: { request: Requ
     const page = oneLine(b.page, 300);
     if (name.length < 2) return json({ error: 'Please enter your name.', field: 'name' }, 400);
     if (!isEmail(email)) return json({ error: 'Please check your email address.', field: 'email' }, 400);
-    if ((topic === 'fix' || topic === 'remove') && business.length < 2) return json({ error: 'Which business is this about?', field: 'business' }, 400);
+    if (topic !== 'question' && topic !== 'other' && business.length < 2) return json({ error: 'Please enter the business name.', field: 'business' }, 400);
     if (message.length < 10) return json({ error: 'Please write a little more.', field: 'message' }, 400);
     const no = await guard(request, env, b, 'contact', 5);
     if (no) return no;

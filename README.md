@@ -165,6 +165,9 @@ page, see what customers see, copy the latest details from Google, get the badge
 same way (`src/client/progress.ts`), and each request has its own link (`?id=`). The old `/free-listing/` forwards to them. `/contact/` keeps a short
 support form for the rest.
 
+**Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Growth (two pages, one time) and AI visibility (monthly, with a price estimator). All prices
+are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Growth request"; nothing is charged on the site.
+
 **Scan again** (`functions/api/forms/scan.ts`): owners change their details on Google, then ask for a fresh scan. Each business gets 3 in any
 7 days (`SCANS_PER_WEEK` in `src/config.ts`); scans Google didn't answer don't count. A scan updates name, phone, hours, website, rating,
 review count and photos, with the same safety rules as the weekly update (`scripts/check.ts`). Nothing typed by a visitor reaches a page, so no

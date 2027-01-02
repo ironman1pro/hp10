@@ -179,7 +179,7 @@ api('home').then((h) => {
 // ================= Inbox =================
 type Msg = { id: string; kind?: string; status: string; created: number; topic?: string; name?: string; email?: string; business?: string; page?: string; message?: string; link?: string; slug?: string; note?: string; hold?: string; phone?: string; serves?: string; code?: string };
 let BOX = 'new', MSGS: Msg[] = [];
-const TOPIC: Record<string, string> = { fix: 'Listing still wrong', remove: 'Remove a business', question: 'Question', other: 'Other' };
+const TOPIC: Record<string, string> = { fix: 'Listing still wrong', remove: 'Remove a business', question: 'Question', other: 'Other', ai: 'AI visibility request', growth: 'Growth request' };
 const NONE: Record<string, string> = { new: 'No new messages.', done: 'Nothing here yet.', spam: 'No spam.', listings: 'No new listings or updates yet.', review: 'Nothing to check. New businesses go live by themselves.' };
 const ago = (t: number) => new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 /** "Works in Austin, TX and all of Oklahoma · " */
