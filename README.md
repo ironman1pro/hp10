@@ -167,6 +167,8 @@ support form for the rest.
 
 **Example page photos** (`public/images/example/`): real photos from Unsplash (free license), no AI images. Website work is never part of AI visibility: the calculator only notes it for a separate quote.
 
+**Growth promise**: "Content based on what your customers search for" means every page is written from real keyword data for that business's services and area. Look it up before writing.
+
 **Packages** (`/for-business/`, `src/client/packages.ts`): free listing, Growth (one AI-optimized page, one time, promised within 48 hours) and AI visibility (monthly, with a price calculator). All prices
 are in `src/lib/packages.ts`. Requests arrive in the admin inbox as "AI visibility request" and "Growth request"; nothing is charged on the site.
 The page to show owners what Growth gives them: `/for-business/example/` (a made-up business; its schema is shown, not published). Every Growth page must be
