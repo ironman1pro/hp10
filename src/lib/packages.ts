@@ -3,7 +3,7 @@
 export const GROWTH_PRICE = 8; // dollars, one time
 export const AI = {
   base: 600, // dollars a month, the least it ever costs: one city, one service
-  perCity: 100, perService: 50, // each one more
+  perCity: 300, perService: 50, // each one more
   max: 10, // the sliders end here and read "10+"
 };
 const fit = (v: number) => Math.min(AI.max, Math.max(1, Math.round(v) || 1));
