@@ -34,6 +34,7 @@ jobs:
             npm run -s import && npm run -s url-history && npm run -s rank-history
             npx tsx scripts/listing-requests.ts answer
           done
+          jq -rs 'flatten[] | "FOUND \(.title) | \(.category) | phone ends \(.phone[-4:]) | Google shows a street: \((.complete_address.street // "") != "")"' out/results.json
           echo "================ RESULT"; curl -fsS "$SITE/result" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The site still builds with them, and search engines may see every page
         run: npm run -s build | tail -2
