@@ -4,7 +4,7 @@
 import { TURNSTILE_SITE_KEY } from '../config';
 import { svg } from '../lib/icons';
 import { AI, usd } from '../lib/packages';
-const sites = [['', 'Not needed'], ['New website or redesign', 'New website or redesign']];
+const sites = [['', 'No, I have one'], ['New website', 'Yes, I need one']];
 const sliders = [['cities', 'Cities you want customers from', '1 city'], ['services', 'Services you want to promote', '1 service']] as const;
 ---
 <dialog class="fb-pop" id="price" aria-labelledby="fb-h"><div class="fb-est">
@@ -14,7 +14,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
     {sliders.map(([k, label, start]) => (
       <div class="fb-q"><label for={`fb-${k}`}>{label}</label><output id={`fb-${k}-n`} for={`fb-${k}`} aria-live="off">{start}</output>
         <input class="fb-range" id={`fb-${k}`} type="range" min="1" max={AI.max} step="1" value="1"></div>))}
-    <fieldset class="fb-site"><legend>Website work <small>Not included, quoted separately</small></legend><div>
+    <fieldset class="fb-site"><legend>Need a website?</legend><div>
       {sites.map(([v, t], i) => <label><input type="radio" name="fb-site" value={v} checked={!i}><span>{t}</span></label>)}</div></fieldset>
   </div>
   <div class="fb-sum">

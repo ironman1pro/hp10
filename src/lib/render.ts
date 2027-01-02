@@ -176,7 +176,7 @@ const ownH24 = (l: List) => {
   const main = new Set((cityList(l.state, l.city, l.svc)?.items || []).map((b) => b.id));
   return l.items.filter((b) => !main.has(b.id)).length >= RULES.h24Different;
 };
-const listIndexed = (l: List) => l.kind === 'city' || (l.kind === 'hood' ? INDEX_PAGES.neighborhoods : l.kind === 'spec' ? INDEX_PAGES.specialties : INDEX_PAGES.h24 && ownH24(l));
+export const listIndexed = (l: List) => l.kind === 'city' || (l.kind === 'hood' ? INDEX_PAGES.neighborhoods : l.kind === 'spec' ? INDEX_PAGES.specialties : INDEX_PAGES.h24 && ownH24(l));
 /** A business page is worth indexing once it says something of its own: a description written in the admin. */
 const proIndexed = (b: Business) => INDEX_PAGES.businesses || !!b.description;
 

@@ -48,14 +48,14 @@ const seo = {
         <p class="own-tip" id="a-tip" aria-live="polite">Open your business in <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a>, tap <b>Share</b>, then <b>Copy link</b>.</p>
       </div>
       <div><ServeArea id="a-serve" goes /></div>
-      <label class="own-f"><span>Your email</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="you@business.com" aria-describedby="a-mail" required><small id="a-mail">Only so we can reach you. We never show it or share it.</small></label>
+      <label class="own-f"><span>Your email</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="you@business.com" required></label>
       <details class="own-more"><summary>More than one trade?</summary><label class="own-f"><span>List me under</span><select name="service"><option value="">My main Google category</option>{SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}</select></label></details>
       <div class="sr" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
       <div data-ts={TURNSTILE_SITE_KEY}></div>
       <button class="call" type="submit">Add my business</button>
       <p class="cmsg" role="status"></p>
     </form>) : <p class="ocard">For now, <a href="/contact/?topic=other">send us its Google Maps link</a> and we’ll add it.</p>}
-    <ul class="own-ticks">{['Name, phone, hours, photos and reviews come from Google', 'Your page is live within 15 minutes', 'We keep it up to date every week'].map((t) => <li><Fragment set:html={svg('check')} />{t}</li>)}</ul>
+    <ul class="own-ticks">{[['Filled in for you', 'Your details and reviews come from Google.'], ['Live in 15 minutes', 'Your page is made right after you send this.'], ['Always up to date', 'We check your Google profile every week.']].map(([b, t]) => <li><span><Fragment set:html={svg('check')} /></span><b>{b}</b><p>{t}</p></li>)}</ul>
   </div>
   <section class="ocard own-status" id="a-status" tabindex="-1" aria-live="polite" hidden></section>
 

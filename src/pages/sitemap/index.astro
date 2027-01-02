@@ -3,8 +3,10 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, SITE_URL } from '../../config';
 import { SERVICES } from '../../data/services';
-import { crumbs } from '../../lib/render';
-import { liveStates, liveCities, cityList, liveHoods, hoodList, liveSpecs, h24List, liveCitiesForService } from '../../lib/model';
+import { crumbs, listIndexed } from '../../lib/render';
+import { liveStates, liveCities, cityList, liveHoods, hoodList, liveSpecs, h24List, liveCitiesForService, model } from '../../lib/model';
+import { STATES } from '../../lib/places';
+import { pSegs } from '../../lib/urls';
 
 const trail: [string, string[]][] = [['Home', []], ['All lists', ['sitemap']]];
 const seo = {
@@ -13,6 +15,10 @@ const seo = {
   h1: 'All lists', index: true, ctx: { cat: null, place: null },
   ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + '/' + (t[1].length ? t[1].join('/') + '/' : '') })) }],
 };
+// Businesses on no indexed Top 10 (most were added by their owner). Without this list no page on the site would link to them.
+const linked = new Set([...model().live, ...model().h24.filter((l) => listIndexed(l))].flatMap((l) => l.items.map((b) => b.id)));
+const more = model().pros.filter((b) => !linked.has(b.id)).sort((a, b) => a.name.localeCompare(b.name));
+const at = (b: (typeof more)[number]) => { const st = STATES.find((x) => x.slug === b.st)!; return `${st.cityBy[b.city].name}, ${st.abbr}`; };
 const u = (...p: string[]) => '/' + p.join('/') + '/';
 ---
 <Base seo={seo}>
@@ -37,6 +43,9 @@ const u = (...p: string[]) => '/' + p.join('/') + '/';
       ))}
     </section>
   ))}
+  {more.length > 0 && <section class="section" id="businesses"><h2>More businesses</h2><div class="smap-city"><ul>
+    {more.map((b) => <li><a href={u(...pSegs(b))}>{b.name}</a> <small>{at(b)}</small></li>)}
+  </ul></div></section>}
   <Fragment set:html={crumbs(trail)} />
 </div>
 </Base>

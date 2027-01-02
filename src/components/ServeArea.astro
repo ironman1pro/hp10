@@ -32,6 +32,6 @@ const { id, goes = false } = Astro.props;
     <ul class="serve-suggest" id={`${id}-list`} role="listbox" aria-label="Cities and states" hidden></ul>
   </div>
   <ul class="serve-chips" data-serve-chips aria-label="Places you serve" hidden></ul>
-  <p class="serve-hint" id={`${id}-hint`} data-serve-hint>Add as many as you like, or a whole state.</p>
+  <p class="serve-hint" id={`${id}-hint`} data-serve-hint></p>
   <p class="sr" aria-live="polite" data-serve-say></p>
 </div>

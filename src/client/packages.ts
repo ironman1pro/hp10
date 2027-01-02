@@ -12,11 +12,11 @@ const picked = () => `${many(val('cities'), 'city', 'cities')}, ${many(val('serv
 // "+" when a slider is at its end: it can be more than what we can show
 const plus = () => val('cities') >= AI.max || val('services') >= AI.max ? '+' : '';
 const price = () => usd(estimate(val('cities'), val('services'))) + plus();
-const site = () => $<HTMLInputElement>('[name=fb-site]:checked').value; // '' = no website work
+const site = () => $<HTMLInputElement>('[name=fb-site]:checked').value; // '' = no new website
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let at = AI.base, frame = 0;
 function draw(move = true) {
-  const extra = $('#fb-plus'); extra.hidden = !site(); extra.textContent = '+ website, quoted separately';
+  const extra = $('#fb-plus'); extra.hidden = !site(); extra.textContent = '+ a new website';
   for (const s of sliders) {
     const v = Number(s.value), unit = s.id === 'fb-cities' ? many(v, 'city', 'cities') : many(v, 'service', 'services');
     s.style.setProperty('--at', (v - 1) / (AI.max - 1) + '');
@@ -99,8 +99,8 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   el('topic').value = topic;
   $('#fb-on').textContent = ai ? 'AI visibility' : 'Premium listing';
   $('#fb-op').textContent = ai ? `${price()} a month` : `${usd(GROWTH_PRICE)} one time`;
-  $('#fb-od').textContent = ai ? picked() + (site() ? `, plus ${site().toLowerCase()} (quoted separately)` : '') : 'Your page is ready within 48 hours';
-  message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}. Website work: ${site() ? site() + ', needs a separate quote' : 'none'}.`
+  $('#fb-od').textContent = ai ? picked() + (site() ? `, plus a new website` : '') : 'Your page is ready within 48 hours';
+  message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}. New website: ${site() ? 'yes, needs a separate quote' : 'no, has one'}.`
     : PREMIUM_PLAN ? 'Premium listing: went on to the payment. Check Whop that it is paid before you start. Promised: ready within 48 hours after payment.' : 'Wants the Premium listing. Not paid yet: send a payment link. Promised: ready within 48 hours after payment.';
   for (const f of form.querySelectorAll<HTMLElement>('[data-growth]')) f.hidden = ai;
   $('#fb-dh').textContent = ai ? 'Get started' : 'Get your page';
