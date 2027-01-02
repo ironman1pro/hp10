@@ -108,7 +108,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
       <div data-ts={TURNSTILE_SITE_KEY}></div>
       <button class="call" type="submit">Get started</button>
       <p class="cmsg" role="status"></p>
-      <p class="fb-fine"></p>
+      <p class="fb-fine"><span class="fb-lk"><Fragment set:html={svg('lock')} /></span><span id="fb-ft"></span></p>
     </form>
     <div id="fb-pay" hidden><h2 tabindex="-1">Premium listing</h2><div id="fb-pay-box"></div></div>
     <div class="fb-done" id="fb-paid" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks for your order</h3><p>We’ll take care of the rest. Your page will be ready within 48 hours.</p></div>

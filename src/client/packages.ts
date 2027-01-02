@@ -52,6 +52,7 @@ function part(show: HTMLElement) {
   const paying = show.id === 'fb-pay';
   if (!paying) stop();
   for (const x of parts) x.hidden = x !== show;
+  dlg.classList.toggle('fb-new', !dlg.open); // it glides in once, not at every step
   dlg.close(); dlg.toggleAttribute('data-pay', paying); document.documentElement.classList.toggle('fb-lock', paying);
   if (paying) dlg.show(); else dlg.showModal();
   // Ready to type on a computer. On a phone the keyboard would cover the form, so it waits for a tap.
@@ -62,6 +63,13 @@ const checkout = () => {
   part($('#fb-pay'));
   pay($('#fb-pay-box'), { email: el('email').value, link: el('link').value.trim(), maps: el('maps').value.trim(), name: el('name').value.trim() }, () => part($('#fb-paid')), () => part($('#fb-later')));
 };
+// Closes softly. Only the X (or the Esc key) closes a pop-up: a click next to it must not lose what someone typed.
+function shut(d: HTMLDialogElement) {
+  if (!d.open || d.classList.contains('fb-out')) return;
+  const end = () => { d.classList.remove('fb-out'); if (d === dlg) leave(); else d.close(); };
+  if (calm.matches) { end(); return; }
+  d.classList.add('fb-out'); setTimeout(end, 200);
+}
 const leave = () => { stop(); dlg.close(); document.documentElement.classList.remove('fb-lock'); };
 function open(ev: Event, topic: 'ai' | 'growth') {
   ev.preventDefault();
@@ -76,7 +84,8 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   $('#fb-dh').textContent = ai ? 'Get started' : 'Get your page';
   $('#fb-back').hidden = !ai;
   $('#fb-form [type=submit]').textContent = !ai && PREMIUM_PLAN ? 'Continue to payment' : ai ? 'Send my request' : 'Get my page';
-  $('#fb-form .fb-fine').textContent = !ai && PREMIUM_PLAN ? 'Secure payment with Whop. We take care of the rest.' : 'We reply within 2 business days.';
+  const secure = !ai && !!PREMIUM_PLAN;
+  $('#fb-ft').textContent = secure ? 'Secure payment' : 'We reply within 2 business days.'; $('.fb-lk').hidden = !secure;
   form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = false;
   if (!ai && PREMIUM_PLAN) ready();
   calc.close();
@@ -105,10 +114,10 @@ form.addEventListener('submit', (ev) => {
 wire(form, () => { if (!buying()) part(done); }, undefined, buying);
 form.addEventListener('submit', () => { if (buying()) checkout(); });
 $('#fb-retry').addEventListener('click', () => { if (el('email').value) checkout(); else open(new Event('retry'), 'growth'); });
-for (const d of [dlg, calc]) d.addEventListener('click', (ev) => {
-  const x = (ev.target as HTMLElement).closest('[data-close]');
-  if (x || (ev.target === d && !d.hasAttribute('data-pay'))) { if (d === dlg) leave(); else d.close(); }
-});
+for (const d of [dlg, calc]) {
+  d.addEventListener('click', (ev) => { if ((ev.target as HTMLElement).closest('[data-close]')) shut(d); });
+  d.addEventListener('cancel', (ev) => { ev.preventDefault(); shut(d); });
+}
 if (location.hash === '#growth') open(new Event('link'), 'growth'); // from the example page
 // Back from a bank or PayPal page
 const back = new URLSearchParams(location.search);

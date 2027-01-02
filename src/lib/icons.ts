@@ -26,6 +26,7 @@ export const P: Record<string, string> = {
  "phone": "<path d=\"M5 3.5h3.5l2 5-2.6 1.6a11 11 0 0 0 5 5l1.6-2.6 5 2V18a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z\"/>",
  "chev": "<path d=\"m6 9 6 6 6-6\"/>",
  "back": "<path d=\"M15 18l-6-6 6-6\"/>",
+ "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9.5\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>",
  "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>",
  "route": "<path d=\"M3 11 21 3l-8 18-2-8z\"/>",
  "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
