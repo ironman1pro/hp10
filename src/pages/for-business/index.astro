@@ -4,27 +4,33 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, SITE_URL, TURNSTILE_SITE_KEY } from '../../config';
 import { crumbs } from '../../lib/render';
+import { liveList } from '../../lib/model';
 import { svg } from '../../lib/icons';
-import { AI, GROWTH_PRICE, usd } from '../../lib/packages';
+import { AI, GROWTH_PRICE, serviceStep, usd } from '../../lib/packages';
 
 const trail: [string, string[]][] = [['Home', []], ['For businesses', ['for-business']]];
 const faq: [string, string][] = [
+  ['How does the Premium listing work?', 'Add your website or social media profile and your Google Maps link, then pay once. We write the page from what’s already public about your business, and a real person reviews it. It’s ready within 48 hours after payment.'],
+  ['Is it a subscription?', `No. The Premium listing is ${usd(GROWTH_PRICE)} one time. Only AI visibility is monthly.`],
+  ['I don’t have a website. Can I still get a page?', 'Yes. Your Google Maps link or a social media profile is enough.'],
   ['What is AI visibility?', 'It’s the work that helps AI tools like ChatGPT, Google AI and Perplexity understand your business, so they can mention it when someone asks for a pro. It’s also called AEO, answer engine optimization.'],
+  ['How is the AI visibility price calculated?', `It starts at ${usd(AI.base)} a month for one city and one service. Each extra city adds ${usd(AI.perCity)} a month. Each extra service adds ${usd(serviceStep(1))} a month with one city, ${usd(serviceStep(2))} with two and ${usd(serviceStep(3))} with three. It goes up ${usd(AI.perServiceCity)} with every city.`],
   ['What exactly will you do for me?', 'It depends on your business, your website and how you show up today. We agree on the plan and the exact price with you before you pay.'],
-  ['How is the AI visibility price calculated?', `It starts at ${usd(AI.base)} a month for one city and one service. Each extra city adds ${usd(AI.perCity)} a month, and each extra service adds ${usd(AI.perService)}.`],
   ['Is a website included in AI visibility?', 'No. A new website or a redesign is separate, with its own one-time price. Pick it in the calculator and we’ll send you a quote.'],
   ['Can you guarantee that ChatGPT recommends me?', 'No, and nobody honestly can. AI tools decide for themselves and their answers change. We do the work that gives you a better chance, and show you the progress.'],
-  ['How does the Premium listing work?', 'Send your website or Google Maps link, and add a note if you like. The page is made from what’s already public about your business, crafted and reviewed by a real person. It’s ready within 48 hours after payment.'],
-  ['Does a package move me up on a Top 10?', 'No. Top 10 lists use Google rating and number of reviews, with the same formula for everyone. Nobody can pay to move up.'],
+  ['Does a package move me up on a Top 10 list?', 'No. Top 10 lists use Google rating and number of reviews, with the same formula for everyone. Nobody can pay to move up.'],
   ['Is the free listing really free?', 'Yes. There is no trial and no card, and you never have to upgrade.'],
 ];
+// A real free listing to look at: whoever is first among plumbers in Austin today
+const first = liveList('tx/austin/plumbers')?.items[0];
+const steps = [['Add your links', 'Your website or social media profile, and your Google Maps link.'], ['We write your page', 'From what’s already public about your business. A real person reviews it.'], ['It’s ready within 48 hours', 'Your page is on HomePros10, for homeowners and AI tools to find.']];
 // Shown in this order, left to right. The Premium listing's code name is still `growth`.
 // No amounts in the lists (pages, questions...): they depend on the business
 const packs = [
   { id: 'free', name: 'Free listing', price: '$0', per: 'forever', what: 'Get found in your area, with your details kept up to date from Google Maps.', list: 'What you get',
-    gets: ['Your own page with phone, hours, photos and reviews', 'Updated every week, automatically', 'A badge for your website'], href: '/add-business/', cta: 'Add my business' },
+    gets: ['Your own page with phone, hours, photos and reviews', 'Updated every week, automatically', 'A badge for your website'], href: '/add-business/', eg: first ? `/pro/${first.slug}/` : '', see: 'See a free page', cta: 'Add my business for free' },
   { id: 'growth', name: 'Premium listing', price: usd(GROWTH_PRICE), per: 'one time', what: 'An AI-optimized page about your business, built to help AI tools cite you.', list: 'Everything in the free listing, plus',
-    gets: ['Your services and area, written clearly', 'Content based on what your customers search for', 'FAQs that answer what customers ask in your industry', 'Schema that explains your business to AI', 'Crafted and reviewed by a real person', 'Ready within 48 hours'], href: '/contact/?topic=question#support', cta: 'Get my page' },
+    gets: ['Your services and area, written clearly', 'Content based on what your customers search for', 'FAQs that answer what customers ask in your industry', 'Schema that explains your business to AI', 'Crafted and reviewed by a real person', 'Ready within 48 hours'], href: '/contact/?topic=question#support', eg: '/for-business/example/', see: 'See a Premium page', cta: `Get my page for ${usd(GROWTH_PRICE)}` },
   { id: 'ai', name: 'AI visibility', price: usd(AI.base), from: true, per: 'a month', what: 'Get mentioned when homeowners ask AI tools like ChatGPT who to hire.', list: 'What you get',
     gets: ['Done for you, start to finish', 'Pages that answer what your customers ask AI', 'Content written so AI can read and quote it', 'The same correct details everywhere AI looks', 'Monthly visibility report', 'First improvements usually noticed within 2 to 4 weeks'], href: '/contact/?topic=question#support', cta: 'Calculate my price' },
 ];
@@ -52,16 +58,27 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
       <h2>{p.name}</h2>
       <p class="fb-price">{p.from && <small>from</small>}<b>{p.price}</b><span>{p.per}</span></p>
       <div class="fb-what">{p.what}
-        {p.id === 'growth' && <a class="fb-eg" href="/for-business/example/" target="_blank" rel="noopener">See an example page<span class="sr"> (opens in a new tab)</span></a>}</div>
+        {p.eg && <a class="fb-eg" href={p.eg} target="_blank" rel="noopener"><span>{p.see}</span><Fragment set:html={svg('ext')} /><span class="sr"> (opens in a new tab)</span></a>}</div>
       <a class={p.id === 'growth' ? 'call' : 'btn'} href={p.href} id={p.id === 'free' ? undefined : `fb-${p.id}`}>{p.cta}</a>
       <div class="fb-in"><h3>{p.list}</h3><ul class="fb-gets">{p.gets.map((g) => <li><i><Fragment set:html={svg('check')} /></i>{g}</li>)}</ul>
       </div>
     </li>))}</ul>
   <p class="fb-fair">No package changes your place on a Top 10 list. <a href="/how-we-rank/">See how we rank</a></p>
 
+  <section class="fb-how" aria-labelledby="fb-how">
+    <div><h2 id="fb-how">Your page, done for you</h2>
+      <ol>{steps.map((t) => <li><b>{t[0]}</b><span>{t[1]}</span></li>)}</ol>
+      <a class="call" data-buy href="/contact/?topic=question#support">Get my page for {usd(GROWTH_PRICE)}</a>
+      <p class="fb-once">One payment, no subscription</p></div>
+    <a class="fb-shot" href="/for-business/example/" target="_blank" rel="noopener"><img src="/images/example/page-preview.webp" width="1430" height="1118" alt="Example of a Premium listing page for a plumber in Austin" loading="lazy" decoding="async"><span class="fb-eg"><span>See the full example</span><Fragment set:html={svg('ext')} /><span class="sr"> (opens in a new tab)</span></span></a>
+  </section>
+
   <section class="own-faq fb-faq" aria-labelledby="fb-faq"><h2 id="fb-faq">Questions</h2>
     <div class="faq">{faq.map((f) => <details><summary>{f[0]}</summary><p>{f[1]}</p></details>)}</div>
     <p class="own-help">Already listed? <a href="/update-business/">Update your page</a> or <a href="/badges/">get your badge</a>. Anything else? <a href="/contact/#support">Contact us</a>.</p>
+  </section>
+  <section class="fb-last" aria-labelledby="fb-last"><h2 id="fb-last">Help more customers find you</h2>
+    <div><a class="call" data-buy href="/contact/?topic=question#support">Get my page for {usd(GROWTH_PRICE)}</a><a class="fb-alt" href="/add-business/">Start with a free listing</a></div>
   </section>
   <Fragment set:html={crumbs(trail)} />
 
@@ -78,6 +95,7 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
     <div class="fb-sum">
       <p class="fb-sl">AI visibility for your business</p>
       <p class="fb-sp"><b id="fb-sum">{usd(AI.base)}</b><span>a month</span></p>
+      <p class="fb-step" id="fb-step">Each extra service adds {usd(serviceStep(1))} a month</p>
       <p class="fb-plus" id="fb-plus" hidden></p>
       <p class="sr" id="fb-say" aria-live="polite"></p>
       <a class="call" id="fb-start" href="/contact/?topic=question#support">Get started</a>
@@ -89,21 +107,22 @@ const sliders = [['cities', 'Cities you want customers from', '1 city'], ['servi
       <h2 id="fb-dh">Get started</h2>
       <div class="fb-order"><b id="fb-on"></b><span id="fb-op"></span><small id="fb-od"></small><button type="button" id="fb-back">Change</button></div>
       <input type="hidden" name="topic" value="ai"><input type="hidden" name="message"><input type="hidden" name="page">
-      <label class="own-f"><span>Business name</span><input name="business" maxlength="120" autocomplete="organization" required></label>
-      <label class="own-f" data-growth><span>Website or Google Maps link</span><input name="link" maxlength="300" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></label>
-      <label class="own-f"><span>Your name</span><input name="name" maxlength="80" autocomplete="name" required></label>
-      <label class="own-f"><span>Your email</span><input name="email" type="email" inputmode="email" maxlength="160" autocomplete="email" required></label>
-      <label class="own-f" data-growth><span>Anything we should know? (optional)</span><textarea name="note" rows="3" maxlength="1500"></textarea></label>
+      <div class="fb-two">
+        <label class="own-f"><span>Your name</span><input name="name" maxlength="80" autocomplete="name" required></label>
+        <label class="own-f"><span>Your email</span><input name="email" type="email" inputmode="email" maxlength="160" autocomplete="email" required></label>
+      </div>
+      <label class="own-f"><span>Website or social media profile</span><input name="link" maxlength="300" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com"></label>
+      <label class="own-f" data-growth><span>Google Maps link</span><input name="maps" maxlength="600" autocapitalize="words" autocomplete="off" spellcheck="false" placeholder="Or business name and city"></label>
       <div class="sr" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
       <div data-ts={TURNSTILE_SITE_KEY}></div>
       <button class="call" type="submit">Get started</button>
       <p class="cmsg" role="status"></p>
-      <p class="fb-fine">We email you the next steps.</p>
+      <p class="fb-fine"></p>
     </form>
-    <div id="fb-pay" hidden><h2 tabindex="-1">Payment</h2><div id="fb-pay-box"></div></div>
-    <div class="fb-done" id="fb-paid" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks for your order</h3><p>Your page will be ready within 48 hours. We’ll email you the link.</p></div>
-    <div class="fb-done" id="fb-later" tabindex="-1" hidden><h3>The payment didn’t go through</h3><p>You can try again. If it still doesn’t work, we have your request and will email you a payment link.</p><button type="button" class="call" id="fb-retry">Try again</button></div>
-    <div class="fb-done" id="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks, we have your request</h3><p>We’ll email you the next steps within 2 business days.</p><p>Not listed yet? <a href="/add-business/">Add your business</a>, it’s free.</p></div>
+    <div id="fb-pay" hidden><h2 tabindex="-1">Premium listing</h2><div id="fb-pay-box"></div></div>
+    <div class="fb-done" id="fb-paid" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks for your order</h3><p>We’ll take care of the rest. Your page will be ready within 48 hours.</p></div>
+    <div class="fb-done" id="fb-later" tabindex="-1" hidden><h3>The payment didn’t go through</h3><p>You can try again. If it still doesn’t work, <a href="/contact/">contact us</a>.</p><button type="button" class="call" id="fb-retry">Try again</button></div>
+    <div class="fb-done" id="fb-done" tabindex="-1" hidden><span class="st-sign ok"><Fragment set:html={svg('check')} /></span><h3>Thanks, we have your request</h3><p>We’ll get back to you within 2 business days.</p><p>Not listed yet? <a href="/add-business/">Add your business</a>, it’s free.</p></div>
   </dialog>
 </div>
 <script>

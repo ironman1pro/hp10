@@ -12,7 +12,8 @@ const loadTurnstile = () => (script ??= new Promise((ok, no) => {
 }));
 
 export type Answer = { ok?: boolean; error?: string; field?: string; again?: boolean; id?: string; next?: number };
-export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: (a: Answer) => void) {
+export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: (a: Answer) => void, anyway?: () => boolean) {
+  // anyway: when we can't send it (spam check or connection), returns true when the visitor already went on without it
   const box = form.querySelector<HTMLElement>('[data-ts]')!, msg = form.querySelector<HTMLElement>('.cmsg')!, btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
   const action = form.dataset.action!;
   let id = '', starting: Promise<void> | null = null, waiting: ((t: string) => void) | null = null;
@@ -42,10 +43,12 @@ export function wire(form: HTMLFormElement, done: (a: Answer) => void, failed?: 
       const r = await fetch(form.getAttribute('action')!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), token: tok }) });
       a = await r.json().catch(() => ({ error: '' }));
       if (r.ok && a.ok) { say(''); done(a); return; }
+      if (!a.field && anyway?.()) { say(''); return; }
       say(a.error || 'Sorry, that didn’t go through. Please try again in a minute.', 'err'); failed?.(a);
       const f = a.field ? (form.elements.namedItem(a.field) as HTMLElement | null) : null;
       if (f && (f as HTMLInputElement).type !== 'hidden') { f.setAttribute('aria-invalid', 'true'); f.focus(); }
     } catch (e) {
+      if (anyway?.()) { say(''); return; }
       say((e as Error).message === 'load' ? 'The spam check couldn’t load. An ad blocker may be stopping it. Please allow challenges.cloudflare.com and try again.' : 'Sorry, that didn’t go through. Please check your connection and try again.', 'err');
     } finally {
       btn.disabled = false; btn.innerHTML = label;

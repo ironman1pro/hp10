@@ -122,5 +122,17 @@ test('email: one per finished add or update, with their address, never twice', a
   assert.equal(mails.length, 1); assert.equal(mails[0].subject, 'New business added: Joe'); assert.equal(mails[0].reply_to, 'joe@example.com'); assert.match(mails[0].text, /homepros10\.com\/pro\/joe-austin-tx/);
   const s = (await (await rescan()).json()).id; await job(report, { results: [{ id: s, status: 'live', slug: 'joe-austin-tx', business: 'Joe', note: 'Updated from Google: phone.' }] }); assert.equal(mails[1].subject, 'Business updated: Joe');
   const t = (await (await add({ link: 'https://share.google/x' }, { ip: '5.5.5.5' })).json()).id; for (let i = 0; i < 3; i++) await job(report, { results: [{ id: t, status: 'retry', note: 'n' }] }); assert.equal(mails.length, 3); assert.match(mails[2].subject, /not added/); });
-test('packages: the AI visibility price grows with each city and service, and never goes under its lowest price', async () => { const { estimate, AI } = await import('../src/lib/packages'); assert.equal(AI.base, 600); assert.equal(estimate(1, 1), 600); assert.equal(estimate(2, 1), 900); assert.equal(estimate(1, 2), 650); assert.equal(estimate(3, 5), 1400); assert.equal(estimate(99, 99), estimate(AI.max, AI.max)); for (const v of [-5, 0, NaN]) assert.equal(estimate(v, v), 600); });
-test('packages: requests are saved and need a business name', async () => { assert.equal((await send({ topic: 'ai', token: 'contact:9' })).status, 400); assert.equal((await send({ topic: 'growth', business: 'Joe Plumbing', token: 'contact:9' })).status, 400); assert.equal((await send({ topic: 'growth', business: 'Joe Plumbing', link: 'joeplumbing.com', note: 'We also do gas lines', token: 'contact:9' })).status, 200); assert.equal(count("topic = 'growth' AND message LIKE '%joeplumbing.com%gas lines%'"), 1); assert.equal(count("topic = 'growth' AND business = 'Joe Plumbing'"), 1); });
+test('packages: the AI visibility price grows with each city and service, and never goes under its lowest price', async () => { const { estimate, AI } = await import('../src/lib/packages'); assert.equal(AI.base, 600); assert.equal(estimate(1, 1), 600); assert.equal(estimate(2, 1), 900); assert.equal(estimate(1, 2), 650); assert.equal(estimate(2, 2), 975); assert.equal(estimate(3, 2), 1300); assert.equal(estimate(3, 5), 1600); assert.equal(estimate(99, 99), estimate(AI.max, AI.max)); for (const v of [-5, 0, NaN]) assert.equal(estimate(v, v), 600); });
+test('packages: AI visibility needs a website, Premium a website or Google Maps profile', async () => {
+  assert.equal((await send({ topic: 'ai', token: 'contact:9' })).status, 400);
+  assert.equal((await send({ topic: 'ai', link: 'kimhvac.com', token: 'contact:9' })).status, 200);
+  assert.equal(count("topic = 'ai' AND business = 'kimhvac.com' AND message LIKE '%Website: kimhvac.com%'"), 1);
+  assert.equal((await send({ topic: 'growth', token: 'contact:9' })).status, 400);
+  assert.equal((await send({ topic: 'growth', link: 'joeplumbing.com', maps: 'https://www.google.com/maps/place/Joe+Plumbing+%26+Gas/@30,-97', token: 'contact:9' })).status, 200);
+  assert.equal(count("topic = 'growth' AND business = 'Joe Plumbing & Gas' AND message LIKE '%joeplumbing.com%maps/place%'"), 1);
+  assert.equal((await send({ topic: 'growth', maps: 'Ann Roofing Austin', token: 'contact:9' })).status, 200);
+  assert.equal(count("topic = 'growth' AND business = 'Ann Roofing Austin'"), 1);
+  assert.equal((await send({ topic: 'growth', link: 'https://www.facebook.com/samhvac', token: 'contact:9' })).status, 200);
+  assert.equal((await send({ topic: 'ai', link: '@joesplumbing', token: 'contact:9' })).status, 200); // a social media name without a link
+  assert.equal(count("topic = 'growth' AND business = 'facebook.com/samhvac'"), 1);
+});

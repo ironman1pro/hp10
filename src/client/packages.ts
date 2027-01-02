@@ -1,7 +1,7 @@
 // /for-business/: the price calculator, and one "Get started" form for both paid packages (sent like a contact message, src/client/forms.ts).
 import { wire } from './forms';
-import { pay, stop } from './pay';
-import { AI, GROWTH_PRICE, PREMIUM_PLAN, estimate, usd } from '../lib/packages';
+import { pay, ready, stop } from './pay';
+import { AI, GROWTH_PRICE, PREMIUM_PLAN, estimate, serviceStep, usd } from '../lib/packages';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const sliders = [...document.querySelectorAll<HTMLInputElement>('.fb-range')];
@@ -23,6 +23,7 @@ function draw(move = true) {
     s.setAttribute('aria-valuetext', unit);
     $('#' + s.id + '-n').textContent = unit;
   }
+  $('#fb-step').textContent = `Each extra service adds ${usd(serviceStep(val('cities')))} a month`;
   // The price counts up or down to its new value
   cancelAnimationFrame(frame);
   const from = at, to = estimate(val('cities'), val('services')), t0 = performance.now(), sum = $('#fb-sum');
@@ -57,7 +58,7 @@ function part(show: HTMLElement) {
 }
 const checkout = () => {
   part($('#fb-pay'));
-  pay($('#fb-pay-box'), { email: el('email').value, business: el('business').value, link: el('link').value }, () => part($('#fb-paid')), () => part($('#fb-later')));
+  pay($('#fb-pay-box'), { email: el('email').value, link: el('link').value.trim(), maps: el('maps').value.trim(), name: el('name').value.trim() }, () => part($('#fb-paid')), () => part($('#fb-later')));
 };
 const leave = () => { stop(); dlg.close(); document.documentElement.classList.remove('fb-lock'); };
 function open(ev: Event, topic: 'ai' | 'growth') {
@@ -66,21 +67,40 @@ function open(ev: Event, topic: 'ai' | 'growth') {
   el('topic').value = topic;
   $('#fb-on').textContent = ai ? 'AI visibility' : 'Premium listing';
   $('#fb-op').textContent = ai ? `${price()} a month` : `${usd(GROWTH_PRICE)} one time`;
-  $('#fb-od').textContent = ai ? picked() + (site() ? `, plus ${site().toLowerCase()} (quoted separately)` : '') : 'An AI-optimized page, ready within 48 hours after payment';
+  $('#fb-od').textContent = ai ? picked() + (site() ? `, plus ${site().toLowerCase()} (quoted separately)` : '') : 'Your page is ready within 48 hours';
   message = ai ? `Wants to get started with AI visibility. Price shown: ${price()} a month. Cities: ${shown(val('cities'))}. Services: ${shown(val('services'))}. Website work: ${site() ? site() + ', needs a separate quote' : 'none'}.`
     : PREMIUM_PLAN ? 'Premium listing: went on to the payment. Check Whop that it is paid before you start. Promised: ready within 48 hours after payment.' : 'Wants the Premium listing. Not paid yet: send a payment link. Promised: ready within 48 hours after payment.';
   for (const f of form.querySelectorAll<HTMLElement>('[data-growth]')) f.hidden = ai;
+  $('#fb-dh').textContent = ai ? 'Get started' : 'Get your page';
   $('#fb-back').hidden = !ai;
-  $('#fb-form [type=submit]').textContent = !ai && PREMIUM_PLAN ? 'Continue to payment' : 'Get started';
+  $('#fb-form [type=submit]').textContent = !ai && PREMIUM_PLAN ? 'Continue to payment' : ai ? 'Send my request' : 'Get my page';
+  $('#fb-form .fb-fine').textContent = !ai && PREMIUM_PLAN ? 'Secure payment with Whop. We take care of the rest.' : 'We reply within 2 business days.';
+  form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = false;
+  if (!ai && PREMIUM_PLAN) ready();
   calc.close();
   part(form);
 }
-$('#fb-ai').addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
+for (const b of document.querySelectorAll('#fb-ai, [data-calc]')) b.addEventListener('click', (ev) => { ev.preventDefault(); calc.showModal(); });
 $('#fb-back').addEventListener('click', () => { dlg.close(); calc.showModal(); });
 $('#fb-start').addEventListener('click', (ev) => open(ev, 'ai'));
-$('#fb-growth').addEventListener('click', (ev) => open(ev, 'growth'));
-form.addEventListener('submit', () => { el('message').value = message; el('page').value = location.origin + location.pathname; });
-wire(form, () => { if (el('topic').value === 'growth' && PREMIUM_PLAN) checkout(); else part(done); });
+for (const b of document.querySelectorAll('#fb-growth, [data-buy]')) b.addEventListener('click', (ev) => open(ev, 'growth'));
+const buying = () => el('topic').value === 'growth' && !!PREMIUM_PLAN;
+form.addEventListener('submit', (ev) => {
+  el('message').value = message; el('page').value = location.origin + location.pathname;
+  const ai = el('topic').value === 'ai';
+  // Checked here first, so a mistake shows at once. One of the two links is enough: not every business has both.
+  const has = (k: string) => !!el(k).value.trim();
+  const bad: [string, string] | null = el('name').value.trim().length < 2 ? ['name', 'Please enter your name.']
+    : !has('email') || !el('email').checkValidity() ? ['email', 'Please check your email address.']
+    : !has('link') && (ai || !has('maps')) ? ['link', ai ? 'Please add your website or social media profile.' : 'Please add your website, social media profile or Google Maps link.'] : null;
+  if (!bad) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const msg = form.querySelector('.cmsg')!; msg.textContent = bad[1]; msg.className = 'cmsg err';
+  el(bad[0]).setAttribute('aria-invalid', 'true'); el(bad[0]).focus();
+});
+// Paying never waits for our own form. It is sent in the background, and the order on Whop holds the same details.
+wire(form, () => { if (!buying()) part(done); }, undefined, buying);
+form.addEventListener('submit', () => { if (buying()) checkout(); });
 $('#fb-retry').addEventListener('click', () => { if (el('email').value) checkout(); else open(new Event('retry'), 'growth'); });
 for (const d of [dlg, calc]) d.addEventListener('click', (ev) => {
   const x = (ev.target as HTMLElement).closest('[data-close]');

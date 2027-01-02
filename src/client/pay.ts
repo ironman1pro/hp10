@@ -12,14 +12,18 @@ const load = () => (script ??= new Promise((ok, no) => {
   s.onerror = () => { script = null; s.remove(); no(new Error('load')); };
   document.head.append(s);
 }));
+/** Gets the checkout script early, so the payment shows at once. */
+export const ready = () => { load().catch(() => {}); };
 let now: Group | null = null;
 export const stop = () => { now?.destroy(); now = null; };
 /** Shows the checkout in `box`. `paid` runs once the payment went through, `failed` if the checkout can't be shown. */
-export async function pay(box: HTMLElement, who: { email: string; business: string; link: string }, paid: () => void, failed: () => void) {
+export async function pay(box: HTMLElement, who: { email: string; link: string; maps: string; name: string }, paid: () => void, failed: () => void) {
   stop();
   try {
-    const whop = (await load())({ appearance: { theme: { appearance: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', accentColor: 'amber' } } });
-    now = whop.checkout.create({ plan: PREMIUM_PLAN, returnUrl: `${location.origin}/for-business/?paid`, metadata: { business: who.business, link: who.link }, onComplete: paid });
-    now.create('checkout', { buyerEmail: who.email, onError: failed }).mount(box);
+    const whop = (await load())({ appearance: { theme: { appearance: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', accentColor: 'amber' },
+      // Our own heading already says what it is: only the price stays above the card fields
+      classes: { 'whop-CheckoutSummaryHead': { display: 'none' }, 'whop-CheckoutItem': { display: 'none' }, 'whop-CheckoutItemHeadline': { display: 'none' } } } });
+    now = whop.checkout.create({ plan: PREMIUM_PLAN, returnUrl: `${location.origin}/for-business/?paid`, metadata: { website: who.link, maps: who.maps.slice(0, 480), name: who.name }, onComplete: paid });
+    now.create('checkout', { buyerEmail: who.email, defaultValues: { billingDetails: { name: who.name } }, onError: failed }).mount(box);
   } catch { failed(); }
 }
