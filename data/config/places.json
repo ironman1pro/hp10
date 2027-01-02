@@ -5422,6 +5422,16 @@
      "lng": -93.238,
      "neighborhoods": [],
      "auto": true
+    },
+    {
+     "slug": "austin",
+     "name": "Austin",
+     "areaCode": "",
+     "aliases": [],
+     "lat": 43.691,
+     "lng": -92.98,
+     "neighborhoods": [],
+     "auto": true
     }
    ]
   },
